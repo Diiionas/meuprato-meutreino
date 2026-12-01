@@ -1,0 +1,449 @@
+CORREÇÕES DAS IMAGENS DO MEUTREINO
+
+Das 515 imagens, 498 estão boas e já podem entrar no app. 14 precisam ser refeitas e 3 têm ajustes opcionais.
+
+COMO FAZER (para cada exercício abaixo):
+1. Abra uma conversa nova no ChatGPT (ou continue a mesma do lote, se ele ainda lembra do estilo).
+2. Anexe a imagem referencia_estilo.png (a do estilo) e, quando houver, a foto_referencia.jpg da pasta do exercício.
+3. Cole o PROMPT do exercício.
+4. Confira o resultado com o que está em "FIGURA DA ESQUERDA" e "FIGURA DA DIREITA". Se ainda vier errado, responda só com a frase do "O QUE ESTAVA ERRADO" e peça para refazer.
+5. Salve com o nome indicado (ex.: supino_decl_b.png) e me mande todas juntas num .zip.
+
+Os links do YouTube são buscas prontas, para você ver o movimento se tiver dúvida. O ChatGPT não abre vídeos; quem precisa deles é você.
+
+======================================================================
+01. Rosca de punho com barra atrás do corpo  [rosca_punho_tras]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Rosca+de+punho+com+barra+atr%C3%A1s+do+corpo+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Behind-the-back+wrist+curl+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 01_rosca_punho_tras)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Rosca de punho com barra atrás do corpo" do MeuTreino (arquivo rosca_punho_tras.png).
+
+O QUE ESTAVA ERRADO: A barra aparece na FRENTE do corpo. Neste exercício a barra fica ATRÁS das coxas.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, vista de COSTAS, barra atrás das coxas, braços estendidos, palmas viradas para trás; a barra rolou até a ponta dos dedos.
+FIGURA DA DIREITA (fim): Mesma vista de costas: mãos fechadas e punhos dobrados para cima, levantando a barra alguns centímetros atrás das coxas; cotovelos e ombros parados.
+EQUIPAMENTO: Barra e anilhas.
+ÂNGULO DE CÂMERA: De costas (3/4 por trás), para a barra aparecer atrás das pernas.
+MÚSCULOS EM VERMELHO: Antebraços (flexores do punho). Só esses; o resto em cinza.
+NÃO FAÇA: Não mostre a barra na frente do corpo; não dobre os cotovelos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como rosca_punho_tras.png.
+
+======================================================================
+02. Remada com trenó  [remada_treno]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Remada+com+tren%C3%B3+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Sled+row+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 02_remada_treno)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Remada com trenó" do MeuTreino (arquivo remada_treno.png).
+
+O QUE ESTAVA ERRADO: Aparece uma polia/estação de cabos. O exercício é com um TRENÓ de arrastar no chão.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, joelhos levemente dobrados, tronco um pouco inclinado para trás, braços estendidos à frente segurando duas alças (ou uma corda) presas a um trenó carregado com anilhas, apoiado no chão a uns 3 metros.
+FIGURA DA DIREITA (fim): Mesma posição das pernas, mãos puxadas até o abdômen, cotovelos para trás, escápulas juntas; o trenó um pouco mais perto.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: Lateral (de perfil), para ver o trenó, as alças e o tronco.
+MÚSCULOS EM VERMELHO: Costas (meio das costas e latíssimo). Só esses; o resto em cinza.
+NÃO FAÇA: Não use máquina de cabo nem polia; o trenó fica no chão.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como remada_treno.png.
+
+======================================================================
+03. Subida na corda  [subida_corda]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Subida+na+corda+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Rope+climb+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 03_subida_corda)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Subida na corda" do MeuTreino (arquivo subida_corda.png).
+
+O QUE ESTAVA ERRADO: A corda está presa numa máquina de polia. A corda de escalada fica pendurada do TETO/estrutura alta e vai até o chão.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Corda grossa de escalada pendurada do alto até o chão; pessoa segurando a corda acima da cabeça com as duas mãos, joelhos dobrados e a corda presa entre os pés (trava dos pés).
+FIGURA DA DIREITA (fim): Mais alto na corda: pernas estendidas empurrando a trava dos pés, mãos avançadas mais para cima, cotovelos dobrados puxando.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: Frontal 3/4, mostrando a corda inteira acima e abaixo.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso, bíceps e antebraços. Só esses; o resto em cinza.
+NÃO FAÇA: Não prenda a corda em máquina ou polia; não mostre pesos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como subida_corda.png.
+
+======================================================================
+04. Alcance em estrela (equilíbrio)  [alcance_estrela]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Alcance+em+estrela+%28equil%C3%ADbrio%29+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Star+excursion+reach+%28balance%29+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Alcance em estrela (equilíbrio)" do MeuTreino (arquivo alcance_estrela.png).
+
+O QUE ESTAVA ERRADO: A pessoa só está parada com as mãos na cintura. O exercício é equilíbrio numa perna tocando o chão com o outro pé em várias direções.
+
+FIGURA DA ESQUERDA (início): Em pé apoiado só na perna esquerda, joelho levemente dobrado, mãos na cintura; o pé direito toca o chão À FRENTE.
+FIGURA DA DIREITA (fim): Ainda apoiado na perna esquerda, joelho de apoio mais dobrado, o pé direito estendido tocando o chão PARA TRÁS e na diagonal, tronco firme.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Glúteo médio e quadríceps da perna de apoio. Só esses; o resto em cinza.
+NÃO FAÇA: Não deixe os dois pés apoiados; não mostre apoio de mãos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como alcance_estrela.png.
+
+======================================================================
+05. Superman com puxada  [superman]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Superman+com+puxada+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Superman+with+pull+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Superman com puxada" do MeuTreino (arquivo superman.png).
+
+O QUE ESTAVA ERRADO: As duas figuras estão quase iguais. Falta a "puxada": na direita os cotovelos devem vir até as costelas.
+
+FIGURA DA ESQUERDA (início): Deitado de bruços, braços estendidos à frente, braços, peito e pernas levemente elevados do chão.
+FIGURA DA DIREITA (fim): Ainda com peito e pernas elevados: cotovelos dobrados e puxados para trás até perto das costelas, como numa puxada na barra, escápulas apertadas.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral 3/4 de cima, um pouco mais próxima (figuras maiores).
+MÚSCULOS EM VERMELHO: Lombar e meio das costas. Só esses; o resto em cinza.
+NÃO FAÇA: Não deixe as duas figuras iguais; não levante só a cabeça.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como superman.png.
+
+======================================================================
+06. Alongamento de bíceps em pé  [alonga_biceps]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Alongamento+de+b%C3%ADceps+em+p%C3%A9+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Standing+biceps+stretch+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 06_alonga_biceps)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Alongamento de bíceps em pé" do MeuTreino (arquivo alonga_biceps.png).
+
+O QUE ESTAVA ERRADO: As mãos aparecem à frente do corpo. O alongamento é com as mãos entrelaçadas ATRÁS do corpo.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, vista lateral, mãos entrelaçadas atrás das costas, braços estendidos para baixo.
+FIGURA DA DIREITA (fim): Braços estendidos elevados para trás e para cima atrás do corpo, peito aberto, tronco reto (sem inclinar para a frente).
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral (de perfil), para ver os braços atrás do corpo.
+MÚSCULOS EM VERMELHO: Bíceps e parte da frente dos ombros. Só esses; o resto em cinza.
+NÃO FAÇA: Não mostre as mãos na frente do corpo.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como alonga_biceps.png.
+
+======================================================================
+07. Elevação em Y com halteres (escapção)  [elev_y_h]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Eleva%C3%A7%C3%A3o+em+Y+com+halteres+%28escap%C3%A7%C3%A3o%29+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Dumbbell+scaption+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Elevação em Y com halteres (escapção)" do MeuTreino (arquivo elev_y_h.png).
+
+O QUE ESTAVA ERRADO: Os braços sobem retos para a frente (elevação frontal). Na elevação em Y os braços sobem abertos uns 30°, formando um Y.
+
+FIGURA DA ESQUERDA (início): Em pé, halteres leves ao lado do corpo, palmas viradas para dentro.
+FIGURA DA DIREITA (fim): Braços estendidos elevados até a altura dos ombros, abertos uns 30° para fora da linha da frente (formando um Y visto de cima), polegares para cima.
+EQUIPAMENTO: Halteres.
+ÂNGULO DE CÂMERA: Frontal 3/4 levemente de cima, para ver a abertura em Y.
+MÚSCULOS EM VERMELHO: Ombros (parte lateral e da frente) e trapézio inferior. Só esses; o resto em cinza.
+NÃO FAÇA: Não suba os braços retos para a frente nem para os lados em T.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como elev_y_h.png.
+
+======================================================================
+08. Elevação em Y de bruços  [y_raise]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Eleva%C3%A7%C3%A3o+em+Y+de+bru%C3%A7os+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Prone+Y+raise+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Elevação em Y de bruços" do MeuTreino (arquivo y_raise.png).
+
+O QUE ESTAVA ERRADO: Os braços estão abertos em T. Na elevação em Y os braços ficam estendidos ACIMA da cabeça, em diagonal, formando um Y.
+
+FIGURA DA ESQUERDA (início): Deitado de bruços, testa numa toalha dobrada, braços estendidos acima da cabeça em diagonal (Y), polegares para cima, mãos no chão.
+FIGURA DA DIREITA (fim): Mesma posição em Y com os braços elevados alguns centímetros do chão, escápulas apertadas, pescoço neutro.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Vista de cima em 3/4, por trás da cabeça, para o Y aparecer.
+MÚSCULOS EM VERMELHO: Ombros (parte de trás) e trapézio inferior. Só esses; o resto em cinza.
+NÃO FAÇA: Não abra os braços em T (para os lados); não levante o peito.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como y_raise.png.
+
+======================================================================
+09. Crucifixo declinado com halteres  [crucifixo_decl_h]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Crucifixo+declinado+com+halteres+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Decline+dumbbell+fly+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 09_crucifixo_decl_h)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Crucifixo declinado com halteres" do MeuTreino (arquivo crucifixo_decl_h.png).
+
+O QUE ESTAVA ERRADO: O banco está INCLINADO (cabeça mais alta). No declinado a cabeça fica MAIS BAIXA que o quadril.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado num banco DECLINADO (cabeça mais baixa que o quadril, pernas presas no rolo de apoio), halteres acima do peito, cotovelos levemente dobrados.
+FIGURA DA DIREITA (fim): Braços abertos para os lados com os cotovelos levemente dobrados, alongando a parte de baixo do peito.
+EQUIPAMENTO: Halteres + Banco.
+ÂNGULO DE CÂMERA: Lateral 3/4, mostrando bem a inclinação do banco para baixo.
+MÚSCULOS EM VERMELHO: Peitoral (parte inferior). Só esses; o resto em cinza.
+NÃO FAÇA: Não use banco inclinado nem reto.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como crucifixo_decl_h.png.
+
+======================================================================
+10. Supino declinado com barra  [supino_decl_b]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Supino+declinado+com+barra+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Decline+barbell+bench+press+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 10_supino_decl_b)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Supino declinado com barra" do MeuTreino (arquivo supino_decl_b.png).
+
+O QUE ESTAVA ERRADO: O banco aparece reto. No supino declinado a cabeça fica MAIS BAIXA que o quadril, com os pés presos nos rolos.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado num banco DECLINADO com suporte, pés presos nos rolos, barra estendida sobre a parte de baixo do peito.
+FIGURA DA DIREITA (fim): Barra descida até tocar de leve a parte de baixo do peito, cotovelos a uns 45° do tronco.
+EQUIPAMENTO: Barra e anilhas + Banco.
+ÂNGULO DE CÂMERA: Lateral 3/4, mostrando a inclinação do banco para baixo.
+MÚSCULOS EM VERMELHO: Peitoral (parte inferior) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não use banco reto nem inclinado.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como supino_decl_b.png.
+
+======================================================================
+11. Elevação em T de bruços  [prone_t]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Eleva%C3%A7%C3%A3o+em+T+de+bru%C3%A7os+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Prone+T+raise+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Elevação em T de bruços" do MeuTreino (arquivo prone_t.png).
+
+O QUE ESTAVA ERRADO: As mãos estão perto da cabeça. Na elevação em T os braços ficam abertos para os lados, formando um T.
+
+FIGURA DA ESQUERDA (início): Deitado de bruços, testa numa toalha dobrada, braços estendidos abertos para os lados na linha dos ombros (T), polegares para cima, mãos no chão.
+FIGURA DA DIREITA (fim): Mesma posição em T com os braços elevados alguns centímetros do chão, escápulas apertadas.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Vista de cima em 3/4, por trás da cabeça, para o T aparecer.
+MÚSCULOS EM VERMELHO: Meio das costas e ombros (parte de trás). Só esses; o resto em cinza.
+NÃO FAÇA: Não deixe as mãos perto da cabeça nem em Y.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como prone_t.png.
+
+======================================================================
+12. Fortalecimento de punho  [punho_el]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Fortalecimento+de+punho+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Wrist+strengthening+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 12_punho_el)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Fortalecimento de punho" do MeuTreino (arquivo punho_el.png).
+
+O QUE ESTAVA ERRADO: A imagem não mostra o punho dobrando: o cotovelo dobra. O movimento é só do punho, com o antebraço apoiado na coxa.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Sentado num banco, antebraço direito apoiado na coxa com a mão para fora do joelho, palma para cima, segurando um elástico preso sob o pé direito; punho estendido para baixo.
+FIGURA DA DIREITA (fim): Mesma posição: só o punho dobra para cima contra o elástico; antebraço continua apoiado na coxa.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral 3/4, próxima o bastante para ver o punho.
+MÚSCULOS EM VERMELHO: Antebraços (flexores do punho). Só esses; o resto em cinza.
+NÃO FAÇA: Não dobre o cotovelo; não tire o antebraço da coxa.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como punho_el.png.
+
+======================================================================
+13. Puxada supinada na polia  [puxada_supinada]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Puxada+supinada+na+polia+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Underhand+lat+pulldown+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 13_puxada_supinada)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Puxada supinada na polia" do MeuTreino (arquivo puxada_supinada.png).
+
+O QUE ESTAVA ERRADO: A pegada parece pronada e aberta. Na puxada supinada as palmas ficam viradas para o rosto, na largura dos ombros.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Sentado no pulley com as coxas presas, segurando a barra reta com as palmas viradas para você (supinada), mãos na largura dos ombros, braços estendidos.
+FIGURA DA DIREITA (fim): Barra puxada até a parte de cima do peito, cotovelos para baixo e junto ao corpo, peito aberto.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: De costas 3/4, para ver as costas e as mãos.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso e bíceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não use pegada aberta nem palmas para a frente.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como puxada_supinada.png.
+
+======================================================================
+14. Desenvolvimento com halteres pegada neutra  [desenv_neutro_h]  — Refazer
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Desenvolvimento+com+halteres+pegada+neutra+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Neutral-grip+dumbbell+shoulder+press+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 14_desenv_neutro_h)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Desenvolvimento com halteres pegada neutra" do MeuTreino (arquivo desenv_neutro_h.png).
+
+O QUE ESTAVA ERRADO: Os halteres estão na pegada comum (palmas para a frente). Na pegada neutra as palmas ficam viradas uma para a outra.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, halteres na altura dos ombros com as palmas viradas uma para a outra (halteres paralelos), cotovelos à frente do corpo.
+FIGURA DA DIREITA (fim): Halteres empurrados acima da cabeça mantendo as palmas viradas uma para a outra, braços quase estendidos.
+EQUIPAMENTO: Halteres.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Ombros (parte da frente) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não gire os halteres para a pegada pronada.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como desenv_neutro_h.png.
+
+======================================================================
+15. Muscle-up na barra  [muscle_up]  — Ajuste opcional
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Muscle-up+na+barra+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Bar+muscle-up+exercise+form
+Sem foto de referência: só o texto.
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Muscle-up na barra" do MeuTreino (arquivo muscle_up.png).
+
+O QUE ESTAVA ERRADO: A posição final aparece numa barra mais baixa que a da esquerda. A barra deve ser a mesma nas duas.
+
+FIGURA DA ESQUERDA (início): Pendurado na barra fixa alta, pegada pronada um pouco mais fechada que na barra comum.
+FIGURA DA DIREITA (fim): Na MESMA barra e na mesma altura: corpo acima da barra, braços estendidos (final do mergulho), barra na altura do quadril.
+EQUIPAMENTO: Barra fixa ou Barras de praça e paralelas.
+ÂNGULO DE CÂMERA: Lateral 3/4.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso, tríceps e peito. Só esses; o resto em cinza.
+NÃO FAÇA: Não troque a altura nem o tipo de barra entre as figuras.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como muscle_up.png.
+
+======================================================================
+16. Abdominal infra no banco  [abd_infra_banco]  — Ajuste opcional
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Abdominal+infra+no+banco+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Bench+reverse+crunch+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 16_abd_infra_banco)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Abdominal infra no banco" do MeuTreino (arquivo abd_infra_banco.png).
+
+O QUE ESTAVA ERRADO: As mãos estão atrás da cabeça e o quadril não sai do banco. O certo é segurar a borda do banco atrás da cabeça e tirar o quadril.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco reto, mãos segurando a borda do banco atrás da cabeça, joelhos dobrados a 90° acima do quadril.
+FIGURA DA DIREITA (fim): Joelhos trazidos ao peito e quadril enrolado para cima, saindo do banco; costas altas apoiadas.
+EQUIPAMENTO: Banco.
+ÂNGULO DE CÂMERA: Lateral.
+MÚSCULOS EM VERMELHO: Abdômen (parte inferior). Só esses; o resto em cinza.
+NÃO FAÇA: Não coloque as mãos atrás da cabeça; não levante o tronco como no abdominal comum.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como abd_infra_banco.png.
+
+======================================================================
+17. Supino inclinado com pegada neutra  [supino_incl_neutro_h]  — Ajuste opcional
+======================================================================
+Vídeo para você conferir o movimento (abra no YouTube e escolha um vídeo curto de demonstração):
+- Português: https://www.youtube.com/results?search_query=Supino+inclinado+com+pegada+neutra+execu%C3%A7%C3%A3o
+- Inglês: https://www.youtube.com/results?search_query=Neutral-grip+incline+dumbbell+press+exercise+form
+Anexe no ChatGPT: foto_referencia.jpg (na pasta 17_supino_incl_neutro_h)
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Supino inclinado com pegada neutra" do MeuTreino (arquivo supino_incl_neutro_h.png).
+
+O QUE ESTAVA ERRADO: Embaixo, os halteres parecem na pegada comum. Na pegada neutra as palmas ficam viradas uma para a outra o tempo todo.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Banco inclinado a uns 30°, halteres ao lado do peito com as palmas viradas uma para a outra, cotovelos perto do tronco.
+FIGURA DA DIREITA (fim): Halteres empurrados acima do peito, ainda com as palmas viradas uma para a outra.
+EQUIPAMENTO: Halteres + Banco.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Peitoral (parte superior) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não gire os halteres para palmas à frente.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como supino_incl_neutro_h.png.
+

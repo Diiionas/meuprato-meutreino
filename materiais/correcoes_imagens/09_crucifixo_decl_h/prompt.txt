@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Crucifixo declinado com halteres" do MeuTreino (arquivo crucifixo_decl_h.png).
+
+O QUE ESTAVA ERRADO: O banco está INCLINADO (cabeça mais alta). No declinado a cabeça fica MAIS BAIXA que o quadril.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado num banco DECLINADO (cabeça mais baixa que o quadril, pernas presas no rolo de apoio), halteres acima do peito, cotovelos levemente dobrados.
+FIGURA DA DIREITA (fim): Braços abertos para os lados com os cotovelos levemente dobrados, alongando a parte de baixo do peito.
+EQUIPAMENTO: Halteres + Banco.
+ÂNGULO DE CÂMERA: Lateral 3/4, mostrando bem a inclinação do banco para baixo.
+MÚSCULOS EM VERMELHO: Peitoral (parte inferior). Só esses; o resto em cinza.
+NÃO FAÇA: Não use banco inclinado nem reto.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como crucifixo_decl_h.png.

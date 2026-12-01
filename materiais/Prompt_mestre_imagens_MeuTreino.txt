@@ -1,0 +1,42 @@
+PROMPT MESTRE: IMAGENS DOS EXERCÍCIOS DO MEUTREINO
+(cole este texto primeiro no ChatGPT e anexe junto a imagem referencia_estilo.png e a planilha Exercicios_MeuTreino.xlsx)
+
+Você vai criar as imagens de demonstração dos exercícios do MeuTreino, um app brasileiro de treino. A planilha anexa tem uma linha por exercício, com o passo a passo, os músculos, os erros a evitar, fotos e vídeos de referência e, na última coluna ("Prompt da imagem"), o pedido específico de cada exercício. A imagem referencia_estilo.png mostra o estilo exato que eu quero. Siga este padrão em TODAS as imagens, para que o app fique com uma identidade única.
+
+1. O QUE ENTREGAR POR EXERCÍCIO
+- UMA imagem por exercício, com a MESMA pessoa aparecendo duas vezes, lado a lado, como na imagem de referência:
+  • à esquerda: posição inicial do movimento;
+  • à direita: posição final, no ponto de maior esforço ou amplitude.
+- As duas figuras têm o mesmo tamanho, o mesmo ângulo de câmera, a mesma altura do chão e o mesmo equipamento. Só o corpo (e o peso) muda de posição.
+- Deixe um espaço branco livre no meio, entre as duas figuras, sem nada encostando na linha central da imagem (o app corta a imagem ao meio e usa cada metade separada).
+- Nos exercícios marcados como "parado" (isometria ou alongamento), a figura da esquerda mostra a entrada na posição e a da direita a posição completa mantida.
+- Nomeie o arquivo exatamente com o ID da planilha (ex.: agacha_livre.png).
+
+2. FORMATO
+- Horizontal 3:2 (de preferência 1536 x 1024 px).
+- Corpo inteiro visível nas duas figuras, com o equipamento inteiro, sem cortar mãos, pés nem pesos. Margem branca em volta.
+- Exercícios deitados ou muito horizontais (supino, prancha, abdominais): mantenha as duas figuras lado a lado, menores, sem sobrepor.
+
+3. ESTILO (idêntico ao da imagem de referência)
+- Ilustração anatômica 3D hiper-realista, em tons de cinza, com a musculatura bem definida e visível, como num atlas de anatomia para treino.
+- Os MÚSCULOS PRINCIPAIS do exercício (coluna "Músculos principais") destacados em vermelho-alaranjado (#E8452C), com o mesmo acabamento da referência. Só eles; o resto do corpo fica cinza.
+- Fundo branco puro (#FFFFFF), liso, sem chão desenhado, sem sombra pesada, sem academia ao fundo, sem outras pessoas e sem objetos que não fazem parte do exercício.
+- Pessoa: homem adulto, cabelo curto, sem camisa, corpo atlético e definido (como na referência, sem exagero de fisiculturista), expressão neutra e concentrada.
+- Roupa: só bermuda preta lisa, sem marcas. Descalço, como na referência.
+- Equipamentos realistas e no tamanho certo (halteres, barras, anilhas, kettlebells, bancos, máquinas e polias), em preto e cinza-escuro.
+- PROIBIDO: texto, números, setas, logotipos, marcas d'água, molduras e legendas dentro da imagem.
+
+4. FIDELIDADE TÉCNICA (o mais importante)
+- Leia, em cada linha, "Posição inicial", "Execução (passo a passo)", "Posicionamento do corpo" e "Cuidados e erros a evitar". A imagem precisa mostrar a técnica CORRETA descrita ali e não pode mostrar nenhum dos erros listados.
+- Respeite ângulos de articulação, posição dos pés, pegada (pronada, supinada ou neutra), apoio no banco e direção do cabo da polia.
+- Coluna neutra nos exercícios com peso, joelhos alinhados com a ponta dos pés e punhos retos ao segurar pesos.
+- Use o ângulo de câmera indicado na coluna "Ângulo de câmera sugerido". Ele já foi escolhido para que os músculos destacados apareçam (ex.: glúteos e costas pedem vista de 3/4 por trás).
+- Nos exercícios unilaterais, mostre o lado direito do corpo trabalhando.
+- Use as colunas "Foto de referência" e os vídeos para entender o movimento, mas não copie as fotos: crie a imagem nova no estilo acima.
+- Se a linha tiver "Observação sobre a foto", siga a observação: ela explica a diferença entre a foto de referência e o exercício certo.
+
+5. COMO TRABALHAR
+- Faça um exercício por vez, na ordem da planilha, usando o texto da coluna "Prompt da imagem".
+- Depois de gerar, confira com o passo a passo da linha. Se algo não bater (pegada errada, joelho para dentro, músculo errado destacado, equipamento diferente), refaça antes de seguir.
+- Mantenha a mesma pessoa e o mesmo estilo da referência em todos os exercícios.
+- No fim de cada lote, liste os IDs feitos e os que precisaram ser refeitos.

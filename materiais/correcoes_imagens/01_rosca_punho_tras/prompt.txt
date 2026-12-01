@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Rosca de punho com barra atrás do corpo" do MeuTreino (arquivo rosca_punho_tras.png).
+
+O QUE ESTAVA ERRADO: A barra aparece na FRENTE do corpo. Neste exercício a barra fica ATRÁS das coxas.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, vista de COSTAS, barra atrás das coxas, braços estendidos, palmas viradas para trás; a barra rolou até a ponta dos dedos.
+FIGURA DA DIREITA (fim): Mesma vista de costas: mãos fechadas e punhos dobrados para cima, levantando a barra alguns centímetros atrás das coxas; cotovelos e ombros parados.
+EQUIPAMENTO: Barra e anilhas.
+ÂNGULO DE CÂMERA: De costas (3/4 por trás), para a barra aparecer atrás das pernas.
+MÚSCULOS EM VERMELHO: Antebraços (flexores do punho). Só esses; o resto em cinza.
+NÃO FAÇA: Não mostre a barra na frente do corpo; não dobre os cotovelos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como rosca_punho_tras.png.

@@ -1,0 +1,14 @@
+Refaça a imagem do exercício "Alcance em estrela (equilíbrio)" do MeuTreino (arquivo alcance_estrela.png).
+
+O QUE ESTAVA ERRADO: A pessoa só está parada com as mãos na cintura. O exercício é equilíbrio numa perna tocando o chão com o outro pé em várias direções.
+
+FIGURA DA ESQUERDA (início): Em pé apoiado só na perna esquerda, joelho levemente dobrado, mãos na cintura; o pé direito toca o chão À FRENTE.
+FIGURA DA DIREITA (fim): Ainda apoiado na perna esquerda, joelho de apoio mais dobrado, o pé direito estendido tocando o chão PARA TRÁS e na diagonal, tronco firme.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Glúteo médio e quadríceps da perna de apoio. Só esses; o resto em cinza.
+NÃO FAÇA: Não deixe os dois pés apoiados; não mostre apoio de mãos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como alcance_estrela.png.

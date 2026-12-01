@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Fortalecimento de punho" do MeuTreino (arquivo punho_el.png).
+
+O QUE ESTAVA ERRADO: A imagem não mostra o punho dobrando: o cotovelo dobra. O movimento é só do punho, com o antebraço apoiado na coxa.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Sentado num banco, antebraço direito apoiado na coxa com a mão para fora do joelho, palma para cima, segurando um elástico preso sob o pé direito; punho estendido para baixo.
+FIGURA DA DIREITA (fim): Mesma posição: só o punho dobra para cima contra o elástico; antebraço continua apoiado na coxa.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral 3/4, próxima o bastante para ver o punho.
+MÚSCULOS EM VERMELHO: Antebraços (flexores do punho). Só esses; o resto em cinza.
+NÃO FAÇA: Não dobre o cotovelo; não tire o antebraço da coxa.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como punho_el.png.

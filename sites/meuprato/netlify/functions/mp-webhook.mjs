@@ -1,0 +1,47 @@
+// Recebe os avisos do Mercado Pago. Nunca confia no conteúdo do aviso: confere a assinatura secreta (x-signature)
+// e busca o estado oficial na API do Mercado Pago antes de mudar qualquer coisa.
+// Responde 200 rápido para avisos já tratados ou que não interessam; 500 em falha temporária (o Mercado Pago tenta de novo).
+import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, atualizarAcesso } from '../lib/pagamentos.mjs';
+
+async function acharAssinatura(mpId, ref, f) {
+  const L = await fsQuery('assinaturas', 'mpId', mpId, f);
+  if (L[0]) return L[0];
+  if (ref && /^[A-Za-z0-9_-]{4,64}$/.test(ref)) { const d = await fsGet('assinaturas/' + ref, f); if (d && d.gateway === 'mercadopago') return { id: ref, ...d } }
+  return null;
+}
+export async function tratarAssinatura(id, f) {
+  const pre = await mp('/preapproval/' + encodeURIComponent(id), 'GET', null, f);
+  const a = await acharAssinatura(pre.id, pre.external_reference, f);
+  if (!a) return 'assinatura desconhecida';
+  await sincronizarAssinatura(a, pre, f);
+  await atualizarAcesso(a.uid, f); // se falhar, o webhook responde 500 e o Mercado Pago repete
+  return 'ok';
+}
+export async function tratarCobranca(id, f) {
+  const c = await mp('/authorized_payments/' + encodeURIComponent(id), 'GET', null, f);
+  const a = await acharAssinatura(c.preapproval_id, c.external_reference, f);
+  if (!a) return 'assinatura desconhecida';
+  const r = await aplicarCobranca(a, c, f);
+  await atualizarAcesso(a.uid, f); // roda também em avisos repetidos, então uma falha anterior se corrige
+  return r;
+}
+export async function receber(req, f = fetch) {
+  if (req.method !== 'POST') return json({ ok: true });
+  const url = new URL(req.url); let corpo = {};
+  try { corpo = await req.json(); } catch (_) {}
+  const tipo = url.searchParams.get('type') || url.searchParams.get('topic') || corpo.type || '';
+  const id = url.searchParams.get('data.id') || url.searchParams.get('id') || (corpo.data && corpo.data.id) || '';
+  if (!id || !/^[A-Za-z0-9_-]{1,64}$/.test(String(id))) return json({ erro: 'aviso inválido' }, 400);
+  if (!assinaturaValida(req.headers.get('x-signature'), req.headers.get('x-request-id'), url.searchParams.get('data.id') || id, env('MP_WEBHOOK_SECRET')))
+    return json({ erro: 'assinatura inválida' }, 401);
+  try {
+    let r = 'ignorado';
+    if (tipo === 'subscription_preapproval' || tipo === 'preapproval') r = await tratarAssinatura(id, f);
+    else if (tipo === 'subscription_authorized_payment' || tipo === 'authorized_payment') r = await tratarCobranca(id, f);
+    return json({ ok: true, r });
+  } catch (e) {
+    if (e.status === 404) return json({ ok: true, r: 'não encontrado no Mercado Pago' }); // aviso de outro ambiente ou removido: não repetir
+    return json({ erro: 'falha temporária' }, 500);
+  }
+}
+export default req => receber(req);

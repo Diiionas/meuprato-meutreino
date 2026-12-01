@@ -1,0 +1,23 @@
+# Cabeçalhos de segurança e cache (auditoria de novembro de 2026)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+/sw.js
+  Cache-Control: no-cache
+/*.png
+  Cache-Control: public, max-age=604800
+/ex/*
+  Cache-Control: public, max-age=604800
+/demo/*
+  Cache-Control: public, max-age=604800
+/i18n-dic.js
+  Cache-Control: public, max-age=31536000, immutable
+/i18n-ex2.js
+  Cache-Control: public, max-age=31536000, immutable
+/i18n-along.js
+  Cache-Control: public, max-age=31536000, immutable
+/i18n-plano.js
+  Cache-Control: public, max-age=31536000, immutable

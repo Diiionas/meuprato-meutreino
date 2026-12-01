@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Alongamento de bíceps em pé" do MeuTreino (arquivo alonga_biceps.png).
+
+O QUE ESTAVA ERRADO: As mãos aparecem à frente do corpo. O alongamento é com as mãos entrelaçadas ATRÁS do corpo.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, vista lateral, mãos entrelaçadas atrás das costas, braços estendidos para baixo.
+FIGURA DA DIREITA (fim): Braços estendidos elevados para trás e para cima atrás do corpo, peito aberto, tronco reto (sem inclinar para a frente).
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral (de perfil), para ver os braços atrás do corpo.
+MÚSCULOS EM VERMELHO: Bíceps e parte da frente dos ombros. Só esses; o resto em cinza.
+NÃO FAÇA: Não mostre as mãos na frente do corpo.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como alonga_biceps.png.

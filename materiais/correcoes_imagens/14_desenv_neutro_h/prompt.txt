@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Desenvolvimento com halteres pegada neutra" do MeuTreino (arquivo desenv_neutro_h.png).
+
+O QUE ESTAVA ERRADO: Os halteres estão na pegada comum (palmas para a frente). Na pegada neutra as palmas ficam viradas uma para a outra.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, halteres na altura dos ombros com as palmas viradas uma para a outra (halteres paralelos), cotovelos à frente do corpo.
+FIGURA DA DIREITA (fim): Halteres empurrados acima da cabeça mantendo as palmas viradas uma para a outra, braços quase estendidos.
+EQUIPAMENTO: Halteres.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Ombros (parte da frente) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não gire os halteres para a pegada pronada.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como desenv_neutro_h.png.

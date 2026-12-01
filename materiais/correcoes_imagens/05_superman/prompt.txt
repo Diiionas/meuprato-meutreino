@@ -1,0 +1,14 @@
+Refaça a imagem do exercício "Superman com puxada" do MeuTreino (arquivo superman.png).
+
+O QUE ESTAVA ERRADO: As duas figuras estão quase iguais. Falta a "puxada": na direita os cotovelos devem vir até as costelas.
+
+FIGURA DA ESQUERDA (início): Deitado de bruços, braços estendidos à frente, braços, peito e pernas levemente elevados do chão.
+FIGURA DA DIREITA (fim): Ainda com peito e pernas elevados: cotovelos dobrados e puxados para trás até perto das costelas, como numa puxada na barra, escápulas apertadas.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Lateral 3/4 de cima, um pouco mais próxima (figuras maiores).
+MÚSCULOS EM VERMELHO: Lombar e meio das costas. Só esses; o resto em cinza.
+NÃO FAÇA: Não deixe as duas figuras iguais; não levante só a cabeça.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como superman.png.

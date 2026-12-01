@@ -1,0 +1,14 @@
+Refaça a imagem do exercício "Elevação em Y com halteres (escapção)" do MeuTreino (arquivo elev_y_h.png).
+
+O QUE ESTAVA ERRADO: Os braços sobem retos para a frente (elevação frontal). Na elevação em Y os braços sobem abertos uns 30°, formando um Y.
+
+FIGURA DA ESQUERDA (início): Em pé, halteres leves ao lado do corpo, palmas viradas para dentro.
+FIGURA DA DIREITA (fim): Braços estendidos elevados até a altura dos ombros, abertos uns 30° para fora da linha da frente (formando um Y visto de cima), polegares para cima.
+EQUIPAMENTO: Halteres.
+ÂNGULO DE CÂMERA: Frontal 3/4 levemente de cima, para ver a abertura em Y.
+MÚSCULOS EM VERMELHO: Ombros (parte lateral e da frente) e trapézio inferior. Só esses; o resto em cinza.
+NÃO FAÇA: Não suba os braços retos para a frente nem para os lados em T.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como elev_y_h.png.

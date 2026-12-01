@@ -1,0 +1,164 @@
+EXERCÍCIOS QUE AINDA NÃO TÊM IMAGEM NOVA (130)
+
+Use o "Prompt da imagem" de cada um na planilha Exercicios_MeuTreino.xlsx (procure pelo ID). Enquanto não chegarem, o app continua com a foto atual.
+
+
+Abdômen e core:
+  - abd_maos_acima.png  (Abdominal com braços acima da cabeça)
+  - abd_completo.png  (Abdominal completo (sit-up))
+  - abd_polia_pe.png  (Abdominal em pé na polia)
+  - abd_infra_sent.png  (Abdominal infra sentado no banco)
+  - abd_bola.png  (Abdominal na bola suíça)
+  - abd_polia_obliquo.png  (Abdominal na polia com rotação)
+  - abd_decl.png  (Abdominal no banco declinado)
+  - abd_obliq_decl.png  (Abdominal oblíquo no banco declinado)
+  - abd_reverso_polia.png  (Abdominal reverso na polia)
+  - abd_rev_decl.png  (Abdominal reverso no banco declinado)
+  - canivete_lat.png  (Canivete lateral)
+  - hollow_rock.png  (Canoinha com balanço (hollow rock))
+  - carregamento_frente.png  (Carregamento com peso na frente do peito)
+  - casulo.png  (Casulo (abdominal grupado))
+  - dragon_flag.png  (Dragon flag)
+  - elev_pernas_banco.png  (Elevação de pernas deitado no banco)
+  - spider_crawl.png  (Engatinhar do homem-aranha)
+  - inclin_lat_polia.png  (Inclinação lateral na polia alta)
+  - bola_pull_in.png  (Joelhos ao peito na bola suíça)
+  - lenhador_baixo.png  (Lenhador de baixo para cima)
+  - pallof_rot.png  (Pallof press com rotação)
+  - prancha_dinamica.png  (Prancha alta e baixa (sobe e desce))
+  - prancha_bola.png  (Prancha com antebraços na bola)
+  - mb_twist.png  (Rotação russa com medicine ball)
+  - russian_polia.png  (Rotação russa na polia)
+  - tuck_sit.png  (Sentado grupado nas mãos (tuck sit))
+  - tesoura_cruzada.png  (Tesoura cruzada)
+  - toque_calcanhar.png  (Toque nos calcanhares (oblíquos))
+  - vacuo.png  (Vácuo abdominal)
+
+Adutores e abdutores:
+  - abducao_polia.png  (Abdução de quadril em pé na polia)
+  - abducao_sent_el.png  (Abdução sentado com miniband)
+  - adutora_deitado.png  (Adução deitado de lado)
+  - aperto_bola.png  (Aperto de bola entre os joelhos)
+  - abdutora_incl.png  (Cadeira abdutora com tronco inclinado)
+  - monster_walk.png  (Caminhada do monstro com elástico)
+  - hidrante.png  (Hidrante (abdução em quatro apoios))
+
+Cardio:
+  - bike_reclinada.png  (Bicicleta reclinada)
+  - esteira_incl.png  (Caminhada na esteira inclinada)
+  - trilha.png  (Caminhada ou corrida em trilha)
+  - calcanhar_gluteo.png  (Corrida no lugar com calcanhar ao glúteo)
+  - desloc_lateral.png  (Deslocamento lateral (shuffle))
+  - urso.png  (Engatinhar do urso)
+  - escada_agil.png  (Escada de agilidade)
+  - marreta.png  (Golpes de marreta no pneu)
+  - squat_thrust.png  (Meio burpee (squat thrust))
+  - polichinelo_cruzado.png  (Polichinelo cruzado)
+  - step_jack.png  (Polichinelo sem salto)
+  - corda_alt.png  (Pular corda alternando os pés)
+  - treno_re.png  (Puxar o trenó andando de costas)
+  - treno_puxar.png  (Puxar o trenó com cinto)
+  - escada_maq.png  (Simulador de escada)
+  - pneu.png  (Virar pneu)
+
+Costas:
+  - barra_arqueiro.png  (Barra fixa arqueiro)
+  - front_lever_unil.png  (Front lever com uma perna estendida)
+  - barra_iso.png  (Isometria no alto da barra)
+
+Glúteos:
+  - coice_el_4.png  (Coice em quatro apoios com elástico)
+  - hiper_el.png  (Extensão de quadril com elástico)
+  - coice_maq.png  (Glúteo na máquina (coice))
+  - ponte_bola.png  (Ponte de glúteos com pés na bola)
+  - ponte_iso.png  (Ponte de glúteos isométrica)
+
+Levantamento olímpico:
+  - snatch_b.png  (Arranco com barra (snatch))
+  - clean_jerk.png  (Arremesso (clean and jerk))
+  - mb_clean.png  (Clean com medicine ball)
+  - hang_clean.png  (Hang clean com barra)
+  - hang_snatch.png  (Hang snatch com barra)
+  - power_snatch.png  (Power snatch com barra)
+  - clean_pull.png  (Puxada do clean)
+  - sdhp_b.png  (Remada alta sumô com barra (SDHP))
+  - thruster_b.png  (Thruster com barra)
+
+Lombar:
+  - arch_hold.png  (Arco segurado de bruços (arch hold))
+  - bomdia_sent.png  (Bom-dia sentado com barra)
+  - hiper_bola.png  (Extensão lombar na bola suíça)
+  - terra_rack.png  (Terra parcial no rack (rack pull))
+
+Lutas e esportes:
+  - boxe_sombra.png  (Boxe sombra)
+  - cone_drill.png  (Corrida com mudança de direção (cones))
+  - aceleracao_parede.png  (Educativo de aceleração na parede)
+  - fuga_quadril.png  (Fuga de quadril (shrimp do jiu-jítsu))
+  - saco_areia_ombro.png  (Levantar saco de areia ao ombro)
+  - landmine_jammer.png  (Soco com barra ancorada (landmine jammer))
+  - socos_saco.png  (Socos no saco de pancada)
+  - sprawl.png  (Sprawl)
+
+Ombros:
+  - wall_walk.png  (Caminhada na parede (wall walk))
+
+Panturrilha:
+  - pant_burro.png  (Panturrilha burrinho)
+  - pant_balanco.png  (Panturrilha e ponta dos pés alternadas)
+  - pant_h_bil.png  (Panturrilha em pé com halteres)
+  - pant_iso.png  (Panturrilha isométrica)
+  - pant_sent_b.png  (Panturrilha sentado com barra)
+
+Peito:
+  - flexao_hindu.png  (Flexão hindu (dive bomber))
+  - flexao_negativa.png  (Flexão negativa)
+  - mergulho_neg.png  (Mergulho negativo nas paralelas)
+
+Pliometria e potência:
+  - mb_acima.png  (Arremesso de medicine ball acima da cabeça)
+  - mb_supino.png  (Arremesso de medicine ball deitado)
+  - mb_peito.png  (Arremesso de medicine ball do peito)
+  - mb_tras.png  (Arremesso de medicine ball para trás)
+  - mb_scoop.png  (Arremesso de medicine ball por baixo (scoop))
+  - mb_lateral.png  (Arremesso lateral de medicine ball na parede)
+  - flexao_palmas.png  (Flexão com palmas)
+  - drop_push.png  (Flexão com queda (drop push))
+  - pogo.png  (Saltitos no lugar (pogo))
+  - salto_prof.png  (Salto em profundidade)
+  - rocket_jump.png  (Salto foguete)
+  - salto_lat_caixa.png  (Salto lateral na caixa)
+  - bounding.png  (Saltos alternados à frente (bounding))
+  - salto_cone_lat.png  (Saltos laterais sobre cone)
+  - salto_unil_frente.png  (Saltos numa perna só para a frente)
+  - salto_unil_lado.png  (Saltos numa perna só para os lados)
+  - salto_barreira.png  (Saltos sobre barreiras ou cones)
+  - slam.png  (Slam com medicine ball)
+  - slam_unil.png  (Slam unilateral com medicine ball)
+
+Posterior de coxa:
+  - cadeira_flex_unil.png  (Cadeira flexora unilateral)
+  - flexora_desl_unil.png  (Flexora deslizante unilateral)
+  - flexora_bola.png  (Flexora na bola suíça)
+  - terra_deficit.png  (Levantamento terra com déficit)
+  - terra_maq.png  (Levantamento terra na máquina)
+  - mesa_flex_unil.png  (Mesa flexora unilateral)
+  - stiff_b.png  (Stiff com barra (pernas quase estendidas))
+  - stiff_aberto.png  (Stiff com pés afastados)
+  - terra_romeno_deficit.png  (Terra romeno com déficit)
+  - terra_mala.png  (Terra unilateral ao lado (mala))
+
+Quadríceps:
+  - afundo_b.png  (Afundo com barra)
+  - afundo_rotacao.png  (Afundo com rotação do tronco)
+  - afundo_iso.png  (Afundo isométrico)
+  - afundo_lateral_b.png  (Afundo lateral com barra)
+  - afundo_lateral_h.png  (Afundo lateral com halter)
+  - afundo_k_passa.png  (Afundo passando o kettlebell por baixo da perna)
+  - afundo_deslizante.png  (Afundo reverso deslizante)
+  - agacha_smith_frontal.png  (Agachamento frontal no Smith)
+  - pistol_smith.png  (Agachamento pistola no Smith)
+  - wall_ball.png  (Wall ball (agachamento com arremesso na parede))
+
+Tríceps:
+  - mergulho_pes_elev.png  (Mergulho no banco com pés elevados)

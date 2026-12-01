@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Abdominal infra no banco" do MeuTreino (arquivo abd_infra_banco.png).
+
+O QUE ESTAVA ERRADO: As mãos estão atrás da cabeça e o quadril não sai do banco. O certo é segurar a borda do banco atrás da cabeça e tirar o quadril.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco reto, mãos segurando a borda do banco atrás da cabeça, joelhos dobrados a 90° acima do quadril.
+FIGURA DA DIREITA (fim): Joelhos trazidos ao peito e quadril enrolado para cima, saindo do banco; costas altas apoiadas.
+EQUIPAMENTO: Banco.
+ÂNGULO DE CÂMERA: Lateral.
+MÚSCULOS EM VERMELHO: Abdômen (parte inferior). Só esses; o resto em cinza.
+NÃO FAÇA: Não coloque as mãos atrás da cabeça; não levante o tronco como no abdominal comum.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como abd_infra_banco.png.

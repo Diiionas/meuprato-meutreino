@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Supino inclinado com pegada neutra" do MeuTreino (arquivo supino_incl_neutro_h.png).
+
+O QUE ESTAVA ERRADO: Embaixo, os halteres parecem na pegada comum. Na pegada neutra as palmas ficam viradas uma para a outra o tempo todo.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Banco inclinado a uns 30°, halteres ao lado do peito com as palmas viradas uma para a outra, cotovelos perto do tronco.
+FIGURA DA DIREITA (fim): Halteres empurrados acima do peito, ainda com as palmas viradas uma para a outra.
+EQUIPAMENTO: Halteres + Banco.
+ÂNGULO DE CÂMERA: Frontal 3/4.
+MÚSCULOS EM VERMELHO: Peitoral (parte superior) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não gire os halteres para palmas à frente.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como supino_incl_neutro_h.png.

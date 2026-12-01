@@ -1,0 +1,14 @@
+Refaça a imagem do exercício "Elevação em Y de bruços" do MeuTreino (arquivo y_raise.png).
+
+O QUE ESTAVA ERRADO: Os braços estão abertos em T. Na elevação em Y os braços ficam estendidos ACIMA da cabeça, em diagonal, formando um Y.
+
+FIGURA DA ESQUERDA (início): Deitado de bruços, testa numa toalha dobrada, braços estendidos acima da cabeça em diagonal (Y), polegares para cima, mãos no chão.
+FIGURA DA DIREITA (fim): Mesma posição em Y com os braços elevados alguns centímetros do chão, escápulas apertadas, pescoço neutro.
+EQUIPAMENTO: Só o peso do corpo.
+ÂNGULO DE CÂMERA: Vista de cima em 3/4, por trás da cabeça, para o Y aparecer.
+MÚSCULOS EM VERMELHO: Ombros (parte de trás) e trapézio inferior. Só esses; o resto em cinza.
+NÃO FAÇA: Não abra os braços em T (para os lados); não levante o peito.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como y_raise.png.

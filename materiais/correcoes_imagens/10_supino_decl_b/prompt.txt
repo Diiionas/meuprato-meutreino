@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Supino declinado com barra" do MeuTreino (arquivo supino_decl_b.png).
+
+O QUE ESTAVA ERRADO: O banco aparece reto. No supino declinado a cabeça fica MAIS BAIXA que o quadril, com os pés presos nos rolos.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado num banco DECLINADO com suporte, pés presos nos rolos, barra estendida sobre a parte de baixo do peito.
+FIGURA DA DIREITA (fim): Barra descida até tocar de leve a parte de baixo do peito, cotovelos a uns 45° do tronco.
+EQUIPAMENTO: Barra e anilhas + Banco.
+ÂNGULO DE CÂMERA: Lateral 3/4, mostrando a inclinação do banco para baixo.
+MÚSCULOS EM VERMELHO: Peitoral (parte inferior) e tríceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não use banco reto nem inclinado.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como supino_decl_b.png.

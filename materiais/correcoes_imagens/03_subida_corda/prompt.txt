@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Subida na corda" do MeuTreino (arquivo subida_corda.png).
+
+O QUE ESTAVA ERRADO: A corda está presa numa máquina de polia. A corda de escalada fica pendurada do TETO/estrutura alta e vai até o chão.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Corda grossa de escalada pendurada do alto até o chão; pessoa segurando a corda acima da cabeça com as duas mãos, joelhos dobrados e a corda presa entre os pés (trava dos pés).
+FIGURA DA DIREITA (fim): Mais alto na corda: pernas estendidas empurrando a trava dos pés, mãos avançadas mais para cima, cotovelos dobrados puxando.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: Frontal 3/4, mostrando a corda inteira acima e abaixo.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso, bíceps e antebraços. Só esses; o resto em cinza.
+NÃO FAÇA: Não prenda a corda em máquina ou polia; não mostre pesos.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como subida_corda.png.

@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Remada com trenó" do MeuTreino (arquivo remada_treno.png).
+
+O QUE ESTAVA ERRADO: Aparece uma polia/estação de cabos. O exercício é com um TRENÓ de arrastar no chão.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Em pé, joelhos levemente dobrados, tronco um pouco inclinado para trás, braços estendidos à frente segurando duas alças (ou uma corda) presas a um trenó carregado com anilhas, apoiado no chão a uns 3 metros.
+FIGURA DA DIREITA (fim): Mesma posição das pernas, mãos puxadas até o abdômen, cotovelos para trás, escápulas juntas; o trenó um pouco mais perto.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: Lateral (de perfil), para ver o trenó, as alças e o tronco.
+MÚSCULOS EM VERMELHO: Costas (meio das costas e latíssimo). Só esses; o resto em cinza.
+NÃO FAÇA: Não use máquina de cabo nem polia; o trenó fica no chão.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como remada_treno.png.

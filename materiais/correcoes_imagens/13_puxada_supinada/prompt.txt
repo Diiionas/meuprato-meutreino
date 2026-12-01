@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Puxada supinada na polia" do MeuTreino (arquivo puxada_supinada.png).
+
+O QUE ESTAVA ERRADO: A pegada parece pronada e aberta. Na puxada supinada as palmas ficam viradas para o rosto, na largura dos ombros.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg). Use para entender o equipamento, a posição e a pegada, mas NÃO copie a foto: desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Sentado no pulley com as coxas presas, segurando a barra reta com as palmas viradas para você (supinada), mãos na largura dos ombros, braços estendidos.
+FIGURA DA DIREITA (fim): Barra puxada até a parte de cima do peito, cotovelos para baixo e junto ao corpo, peito aberto.
+EQUIPAMENTO: Máquinas e polias.
+ÂNGULO DE CÂMERA: De costas 3/4, para ver as costas e as mãos.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso e bíceps. Só esses; o resto em cinza.
+NÃO FAÇA: Não use pegada aberta nem palmas para a frente.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como puxada_supinada.png.

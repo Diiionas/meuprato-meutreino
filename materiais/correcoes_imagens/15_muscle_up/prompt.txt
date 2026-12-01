@@ -1,0 +1,14 @@
+Refaça a imagem do exercício "Muscle-up na barra" do MeuTreino (arquivo muscle_up.png).
+
+O QUE ESTAVA ERRADO: A posição final aparece numa barra mais baixa que a da esquerda. A barra deve ser a mesma nas duas.
+
+FIGURA DA ESQUERDA (início): Pendurado na barra fixa alta, pegada pronada um pouco mais fechada que na barra comum.
+FIGURA DA DIREITA (fim): Na MESMA barra e na mesma altura: corpo acima da barra, braços estendidos (final do mergulho), barra na altura do quadril.
+EQUIPAMENTO: Barra fixa ou Barras de praça e paralelas.
+ÂNGULO DE CÂMERA: Lateral 3/4.
+MÚSCULOS EM VERMELHO: Latíssimo do dorso, tríceps e peito. Só esses; o resto em cinza.
+NÃO FAÇA: Não troque a altura nem o tipo de barra entre as figuras.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro, homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado (#E8452C), sem texto, setas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = posição inicial, direita = posição final), mesmo tamanho e mesmo ângulo nas duas, e um espaço branco livre no meio da imagem.
+
+Antes de entregar, confira se a imagem mostra exatamente o que está descrito acima. Salve como muscle_up.png.
