@@ -5,9 +5,10 @@ Arquivos dos dois apps e o material de apoio.
 ## Pastas
 
 - `sites/meuprato/`: site do MeuPrato, igual ao que está publicado em https://meuprato-app.netlify.app. Inclui as funções de pagamento (`netlify/functions`).
-- `sites/meutreino/`: site do MeuTreino, com 645 exercícios, alongamentos, aviso de plano e 501 ilustrações novas. **Ainda não publicado** (falta a troca das 14 imagens a refazer).
+- `sites/meutreino/`: site do MeuTreino, igual ao publicado: 729 exercícios (incluindo máquinas, mobilidade, calistenia, gestantes e terceira idade), alongamentos, aviso de plano e ilustração própria em todos os 729.
 - `materiais/Exercicios_MeuTreino.xlsx`: planilha com todos os exercícios, instruções e o prompt de imagem de cada um.
-- `materiais/correcoes_imagens/`: prompts e fotos de referência das 14 imagens a refazer e lista das 130 que faltam.
+- `materiais/correcoes_imagens/` e `correcoes_imagens_lote2/`: prompts e fotos de referência usados para corrigir imagens.
+- `materiais/Pedido_imagens_ChatGPT.txt`: prompts usados para pedir as imagens dos exercícios novos.
 - `materiais/previa/`: prints e animação da prévia do MeuTreino.
 - `ferramentas/`: scripts usados para montar o MeuTreino (exercícios, alongamentos, aviso de plano, ilustrações).
 

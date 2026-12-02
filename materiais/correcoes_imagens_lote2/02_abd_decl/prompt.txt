@@ -1,0 +1,15 @@
+Refaça a imagem do exercício "Abdominal no banco declinado" do MeuTreino (arquivo abd_decl.png).
+
+O QUE ESTAVA ERRADO: O banco está inclinado ao contrário: a cabeça ficou mais alta que os pés.
+
+REGRA DO BANCO DECLINADO (é o erro que se repetiu): a ponta do banco com os rolos para prender as pernas é a parte MAIS ALTA; a cabeça fica na parte MAIS BAIXA, mais perto do chão. O banco é uma rampa que DESCE dos pés para a cabeça (uns 20 a 30°). Mostre de PERFIL (de lado), para a inclinação aparecer sem dúvida. Os joelhos ficam mais altos que o quadril, e o quadril mais alto que a cabeça.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco DECLINADO, pernas presas nos rolos na parte alta, costas apoiadas no banco, cabeça na parte baixa, mãos cruzadas no peito ou atrás da cabeça.
+FIGURA DA DIREITA (fim): Tronco enrolado para cima até as costas saírem do banco (ombros e parte de cima das costas fora do apoio), olhando para os joelhos.
+MÚSCULOS EM VERMELHO: Abdômen. O resto em cinza.
+ÂNGULO DE CÂMERA: De perfil (lado), câmera na altura do banco.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como abd_decl.png.

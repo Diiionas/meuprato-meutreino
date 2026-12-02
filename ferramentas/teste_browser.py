@@ -1,7 +1,7 @@
 import asyncio, json, sys, re
 from playwright.async_api import async_playwright
 
-BASE = 'http://127.0.0.1:8811/'
+BASE = 'http://127.0.0.1:8815/'
 FB = '/home/claude/fb/node_modules/firebase/'
 NOVOS = json.load(open('/home/claude/tools/novos_resumo.json'))
 
@@ -23,7 +23,7 @@ async def main():
         pg.on('console', lambda m: erros.append('console: ' + m.text) if m.type == 'error' and 'net::ERR_FAILED' not in m.text else None)
         await pg.goto(BASE + '?lang=pt')
         await pg.wait_for_timeout(1500)
-        await pg.click('#bDemo')
+        await pg.wait_for_timeout(1000); await pg.evaluate("document.getElementById('bDemo').click()")
         await pg.wait_for_timeout(2500)
         r = await pg.evaluate('''()=>{const T=window.__T,S=T.S;const out={};
           out.total=T.EXL.length;out.novos=T.NOVOS_IDS.size;out.bib=S.plano&&S.plano.bib;

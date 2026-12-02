@@ -11,10 +11,11 @@ from novos5 import N5
 from novos6 import N6
 from novos7 import N7
 from novos8 import N8
+from novos9 import N9
 from PIL import Image
 
 SRC, OUT, FEDB = sys.argv[1], sys.argv[2], sys.argv[3]
-NOVOS = N1 + N2 + N3 + N4 + N5 + N6 + N7 + N8
+NOVOS = N1 + N2 + N3 + N4 + N5 + N6 + N7 + N8 + N9
 if os.path.exists(OUT): shutil.rmtree(OUT)
 shutil.copytree(SRC, OUT)
 html = open(os.path.join(OUT, 'index.html'), encoding='utf8').read()
@@ -31,7 +32,7 @@ ids_exist = set(re.findall(r"^\s*\['([a-z0-9_]+)','", html, re.M))
 IMG = jsset('IMG'); REPDB = jsset('IMG_REPDB'); UNICA = jsset('IMG_UNICA')
 PADS = set(re.search(r'const PAD=\{(.*?)\};', html).group(1) and re.findall(r'(\w+):\[', re.search(r'const PAD=\{(.*?)\};', html).group(1)))
 ANIM_IDS = set(re.findall(r'[\n,{]\s*(\w+):\{c:\[', html[html.find('const ANIMS={'):]))
-EQL = set('mbhkefnspcqwor'); MDS = {'musc','func','calis','cross','circ','casa','card','prev','eqb','mob','esp'}
+EQL = set('mbhkefnspcqworatgu'); MDS = {'musc','func','calis','cross','circ','casa','card','prev','eqb','mob','esp','gest','idoso'}
 PADS.add('mo')
 
 # ---------- validação ----------
@@ -123,7 +124,12 @@ QX_NOVOS = {'encolhimento_h': -1.2, 'encolhimento_b': -1.2, 'encolhimento_maq': 
   'wall_walk': -.5, 'arch_hold': -.4, 'pneu': -.8, 'marreta': -.4, 'treno_re': -.4, 'snatch_b': -.8, 'clean_jerk': -.8, 'hang_snatch': -.7, 'power_snatch': -.6,
   'hang_clean': -.5, 'clean_pull': -.4, 'saco_areia_ombro': -.6, 'fuga_quadril': -.6, 'aceleracao_parede': -.4, 'adutora_deitado': -.4, 'aperto_bola': -.6,
   'pescoco_frente': -.8, 'pescoco_lado': -.8, 'rolo_punho': -.4, 'pinca_anilha': -.5, 'levantar_chao': -.3, 'barra_iso': -.4, 'mb_supino': -.3, 'rocket_jump': -.2}
-ISO_NOVOS = ['suspensao_barra', 'prancha_urso', 'caminhada_garcom',
+QX_NOVOS.update({'kegel':-1.6,'bascula_pelvica':-1.4,'queda_joelho':-1.2,'marcha_sentado':-1.2,'levantar_caminhar':-1.4,'pant_apoio':-1.0,
+  'flexao_parede':-1.0,'sentar_bola':-1.0,'levantar_rapido':-.6,'prancha_incl_banco':-.6,'remada_el_sent':-.6,'ext_joelho_caneleira':-.6,'elev_perna_reta':-1.0,
+  'hidroginastica':-.8,'natacao':-.6,'danca':-.6,'ciclismo_rua':-.4,'ponte_kegel':-.8,'skin_the_cat':-.6,'back_lever_tuck':-.6,'bandeira_grupada':-.8,'tuck_planche':-.6,
+  'muscle_up_neg':-.4,'barra_typewriter':-.4,'hspu_neg':-.4,'skip_b':-.4,'agilidade_t':-.4,'agacha_bosu':-.4,'flexao_bosu':-.3,'halo_anilha':-.6,'rotacao_maq':-.4})
+ISO_NOVOS = ['planche_lean','tuck_planche','back_lever_tuck','bandeira_grupada','parada_peito_parede','suporte_argola','lsit_grupado','prancha_incl_banco','unipodal_bosu',
+  'suspensao_barra', 'prancha_urso', 'caminhada_garcom',
   'alonga_isquio_sent','alonga_isquio_deitado','alonga_isquio_pe','alonga_quad_pe','alonga_quad_deitado','alonga_flexor_quadril','alonga_panturrilha_parede',
   'alonga_soleo','alonga_gluteo_4','alonga_piriforme_sent','alonga_adutor','alonga_peito','alonga_dorsal','alonga_triceps','alonga_ombro','alonga_pescoco',
   'alonga_antebraco','alonga_biceps','crianca','joelhos_peito','torcao_sentado','agacha_profundo','liberacao_quad','liberacao_panturrilha','liberacao_it',
@@ -242,15 +248,24 @@ troca("function infoEx(id){", "PADI.mo=" + J(PADI_MO) + ";\nfunction infoEx(id){
 troca("function passos7(id){", "FASES.mo=" + J(FASES_MO) + ";\nfunction passos7(id){")
 troca("const OBJ_EX=['Força e massa muscular','Condicionamento','Reforço e prevenção','Equilíbrio'];", "const OBJ_EX=['Força e massa muscular','Condicionamento','Reforço e prevenção','Equilíbrio','Mobilidade'];")
 troca("function objEx(x){return x.pd==='ca'?", "function objEx(x){return x.pd==='mo'?'Mobilidade':x.pd==='ca'?")
-troca("const MOD_T={musc:'Musculação',", "const MOD_T={mob:'Mobilidade e alongamento',esp:'Preparação para esportes',musc:'Musculação',")
-troca("q:'Corda de pular'};", "q:'Corda de pular',w:'Medicine ball ou slam ball',o:'Bola suíça',r:'Rolo de liberação'};")
-troca("academia:['Academia completa','mbhkefnc','']", "academia:['Academia completa','mbhkefncwor','']")
-troca("condominio:['Academia de prédio ou hotel','hnec'", "condominio:['Academia de prédio ou hotel','hnecor'")
-troca("['h','k','e','f','n','s','q','c']", "['h','k','e','f','n','s','q','c','w','o','r']")
+troca("const MOD_T={musc:'Musculação',", "const MOD_T={mob:'Mobilidade e alongamento',esp:'Preparação para esportes',gest:'Gestantes e pós-parto',idoso:'Terceira idade',musc:'Musculação',")
+troca("q:'Corda de pular'};", "q:'Corda de pular',w:'Medicine ball ou slam ball',o:'Bola suíça',r:'Rolo de liberação',a:'Caneleira',t:'Step (plataforma)',g:'Argolas',u:'Bosu'};")
+troca("academia:['Academia completa','mbhkefnc','']", "academia:['Academia completa','mbhkefncworatgu','']")
+troca("condominio:['Academia de prédio ou hotel','hnec'", "condominio:['Academia de prédio ou hotel','hnecorat'")
+troca("['h','k','e','f','n','s','q','c']", "['h','k','e','f','n','s','q','c','w','o','r','a','t','g']")
 EN_EXTRA = {'Trapézio':'Traps','Antebraço':'Forearm','Adutores e abdutores':'Adductors and abductors','Lombar':'Lower back','Pliometria e potência':'Plyometrics and power',
   'Levantamento olímpico':'Olympic lifting','Lutas e esportes':'Combat and sports','Mobilidade e alongamento':'Mobility and stretching','Mobilidade':'Mobility',
   'Preparação para esportes':'Sports preparation','Medicine ball ou slam ball':'Medicine ball or slam ball','Bola suíça':'Stability ball','Rolo de liberação':'Foam roller',
-  'Pescoço':'Neck'}
+  'Pescoço':'Neck','Caneleira':'Ankle weight','Step (plataforma)':'Step platform','Argolas':'Gymnastic rings','Bosu':'Bosu',
+  'Gestantes e pós-parto':'Pregnancy and postpartum','Terceira idade':'Older adults'}
+
+MODS_X = {'sentar_levantar':['idoso'],'mini_agacha_apoio':['idoso'],'levantar_chao':['idoso'],'unipodal':['idoso'],'tandem':['idoso'],'tandem_parado':['idoso'],
+  'caminhada_8':['idoso'],'passo_obstaculo':['idoso'],'marcha_joelho':['idoso'],'alcance_funcional':['idoso'],'caminhada_lateral':['idoso'],'ponta_calcanhar':['idoso'],
+  'bike_reclinada':['idoso','gest'],'esteira':['idoso','gest'],'bike':['gest','idoso'],'eliptico':['gest'],'agacha_parede_bola':['gest','idoso'],'bird_dog':['gest'],
+  'gato_vaca':['gest'],'remada_el':['gest','idoso'],'concha':['gest'],'abd_deitado':['gest'],'alonga_peito':['gest'],'alonga_flexor_quadril':['gest'],'corrida':[],
+  'parede':['idoso'],'ext_iso':['idoso'],'tornozelo_el':['idoso'],'step_down':['idoso']}
+for k in MODS_X: assert k in ids_exist or k in novos_ids, k
+troca("function modsEx(id){", "const MODS_X=" + J({k:v for k,v in MODS_X.items() if v}) + ";\nfunction modsEx(id){const L0=modsEx0(id),L=[...L0];for(const k of MODS_X[id]||[]){const t=MOD_T[k];if(t&&!L.includes(t))L.push(t)}return L}\nfunction modsEx0(id){")
 
 # ---------- traduções (inglês) ----------
 def h32(s):
@@ -268,7 +283,8 @@ def base36(n):
         if n == 0: return o
 norm = lambda s: re.sub(r'\s+', ' ', s).strip()
 ent, frases = {}, {}
-MUSC_EN = {'Tibial anterior': 'Tibialis anterior', 'Serrátil anterior': 'Serratus anterior', 'Manguito rotador': 'Rotator cuff'}
+MUSC_EN = {'Tibial anterior': 'Tibialis anterior', 'Serrátil anterior': 'Serratus anterior', 'Manguito rotador': 'Rotator cuff',
+  'Coluna torácica':'Thoracic spine','Diafragma':'Diaphragm','Assoalho pélvico':'Pelvic floor','Planta do pé':'Sole of the foot','Punhos':'Wrists','Quadril':'Hips','Flexores do quadril':'Hip flexors'}
 for n in NOVOS:
     ent[n['pt']] = n['en']
     for a, b in [n['dica']] + n['p'] + n['t'] + ([n['c']] if n['c'][0] != '—' else []):

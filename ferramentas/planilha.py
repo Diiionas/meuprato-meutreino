@@ -2,6 +2,12 @@ import json, urllib.parse
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
+import os
+RECUS=set()
+PRONTAS={f[:-4] for r,_,fs in os.walk('/home/claude/imgs/inall') for f in fs if f.endswith('.png')}-RECUS
+ANTIGOS={e['id'] for e in json.load(open('dump_645.json'))}
+def SIT(i):
+    return 'Pronta' if i in PRONTAS else 'Refazer' if i in RECUS else 'Falta fazer' if i in ANTIGOS else 'Nova: falta fazer'
 D=json.load(open('dump.json')); FM=json.load(open('fedbmap.json'))
 fedb={x['id']:x for x in json.load(open('/home/claude/fedb/exercises.json'))}
 SITE='https://meutreino-br.netlify.app/ex/'
@@ -51,13 +57,13 @@ for x in D:
         + (f"Referência do movimento (não copiar, só entender): {a} e {b}." if a else "Referência do movimento: use os vídeos indicados na planilha.")
         + (f" Atenção: {nota}" if nota else "")
         + f"\nSalvar como {x['id']}.png.")
-    rows.append([x['id'],x['n'],x['en'],x['grupo'],x['padn'],x['eqn'],NIV.get(x['lv'],''),'Sim' if x['uni'] else 'Não','Sim' if par else 'Não',
+    rows.append([x['id'],x['n'],SIT(x['id']),x['en'],x['grupo'],x['padn'],x['eqn'],NIV.get(x['lv'],''),'Sim' if x['uni'] else 'Não','Sim' if par else 'Não',
       x['prim'],x['sec'],ini,exe,P7(x,'Posicionamento do corpo'),P7(x,'Fase concêntrica (esforço)'),P7(x,'Fase excêntrica (volta)'),P7(x,'Respiração'),
       P7(x,'Cuidados e erros a evitar'),x['dica'],', '.join(x['mods']),a,b,nota,yt(x['n']),yt(x['en'],True),vista(x),f"{x['id']}.png",pr])
-H=['ID','Nome','Nome em inglês','Grupo','Padrão de movimento','Equipamento','Complexidade','Unilateral','Parado (isometria ou alongamento)','Músculos principais','Músculos secundários',
+H=['ID','Nome','Imagem IA (situação)','Nome em inglês','Grupo','Padrão de movimento','Equipamento','Complexidade','Unilateral','Parado (isometria ou alongamento)','Músculos principais','Músculos secundários',
    'Posição inicial','Execução (passo a passo)','Posicionamento do corpo','Fase concêntrica (esforço)','Fase excêntrica (volta)','Respiração','Cuidados e erros a evitar','Dica rápida','Modalidades',
    'Foto de referência 1 (início)','Foto de referência 2 (fim)','Observação sobre a foto','Vídeo: busca no YouTube (PT)','Vídeo: busca no YouTube (EN)','Ângulo de câmera sugerido','Arquivo a gerar','Prompt da imagem']
-W=[22,34,32,18,22,26,13,11,14,26,30,48,60,48,40,40,40,55,45,30,40,40,45,30,30,40,30,90]
+W=[22,34,20,32,18,22,26,13,11,14,26,30,48,60,48,40,40,40,55,45,30,40,40,45,30,30,40,30,90]
 wb=Workbook(); F='Arial'; hf=Font(name=F,bold=True,color='FFFFFF',size=10); fill=PatternFill('solid',fgColor='B53B0A'); bf=Font(name=F,size=10); lf=Font(name=F,size=10,color='0563C1',underline='single')
 wr=Alignment(wrap_text=True,vertical='top')
 # Como usar
@@ -92,7 +98,7 @@ s3=wb.create_sheet('Exercícios')
 for j,h in enumerate(H,1):
     c=s3.cell(row=1,column=j,value=h); c.font=hf; c.fill=fill; c.alignment=Alignment(wrap_text=True,vertical='center')
     s3.column_dimensions[get_column_letter(j)].width=W[j-1]
-LINK={21,22,24,25}
+LINK={22,23,25,26}
 for i,r in enumerate(rows,2):
     for j,v in enumerate(r,1):
         c=s3.cell(row=i,column=j,value=v); c.alignment=wr

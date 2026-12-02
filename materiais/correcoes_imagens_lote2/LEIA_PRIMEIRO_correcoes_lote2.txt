@@ -1,0 +1,147 @@
+CORREÇÕES DAS IMAGENS — LOTE 2
+
+Das 645 imagens recebidas, 641 estão aprovadas e já estão no app.
+4 precisam ser refeitas (todas com banco declinado) e 2 têm ajuste opcional.
+
+Como fazer: em cada exercício, anexe no ChatGPT a referencia_estilo.png e a foto_referencia.jpg da pasta do exercício (quando houver) e cole o prompt. Salve com o nome indicado e me mande num .zip.
+
+======================================================================
+1. Supino declinado com barra [supino_decl_b] — Obrigatória
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Supino+declinado+com+barra+execu%C3%A7%C3%A3o
+Anexe: 01_supino_decl_b/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Supino declinado com barra" do MeuTreino (arquivo supino_decl_b.png).
+
+O QUE ESTAVA ERRADO: O banco ficou quase reto, com a cabeça na mesma altura dos pés (ou mais alta).
+
+REGRA DO BANCO DECLINADO (é o erro que se repetiu): a ponta do banco com os rolos para prender as pernas é a parte MAIS ALTA; a cabeça fica na parte MAIS BAIXA, mais perto do chão. O banco é uma rampa que DESCE dos pés para a cabeça (uns 20 a 30°). Mostre de PERFIL (de lado), para a inclinação aparecer sem dúvida. Os joelhos ficam mais altos que o quadril, e o quadril mais alto que a cabeça.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco DECLINADO com suporte de barra, pernas presas nos rolos na parte alta, cabeça na parte baixa; barra estendida acima da parte de baixo do peito.
+FIGURA DA DIREITA (fim): Mesma posição, barra descida até tocar de leve a parte de baixo do peito, cotovelos a uns 45° do tronco.
+MÚSCULOS EM VERMELHO: Peitoral (parte inferior) e tríceps. O resto em cinza.
+ÂNGULO DE CÂMERA: De perfil (lado), câmera na altura do banco.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como supino_decl_b.png.
+
+======================================================================
+2. Abdominal no banco declinado [abd_decl] — Obrigatória
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Abdominal+no+banco+declinado+execu%C3%A7%C3%A3o
+Anexe: 02_abd_decl/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Abdominal no banco declinado" do MeuTreino (arquivo abd_decl.png).
+
+O QUE ESTAVA ERRADO: O banco está inclinado ao contrário: a cabeça ficou mais alta que os pés.
+
+REGRA DO BANCO DECLINADO (é o erro que se repetiu): a ponta do banco com os rolos para prender as pernas é a parte MAIS ALTA; a cabeça fica na parte MAIS BAIXA, mais perto do chão. O banco é uma rampa que DESCE dos pés para a cabeça (uns 20 a 30°). Mostre de PERFIL (de lado), para a inclinação aparecer sem dúvida. Os joelhos ficam mais altos que o quadril, e o quadril mais alto que a cabeça.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco DECLINADO, pernas presas nos rolos na parte alta, costas apoiadas no banco, cabeça na parte baixa, mãos cruzadas no peito ou atrás da cabeça.
+FIGURA DA DIREITA (fim): Tronco enrolado para cima até as costas saírem do banco (ombros e parte de cima das costas fora do apoio), olhando para os joelhos.
+MÚSCULOS EM VERMELHO: Abdômen. O resto em cinza.
+ÂNGULO DE CÂMERA: De perfil (lado), câmera na altura do banco.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como abd_decl.png.
+
+======================================================================
+3. Abdominal oblíquo no banco declinado [abd_obliq_decl] — Obrigatória
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Abdominal+obl%C3%ADquo+no+banco+declinado+execu%C3%A7%C3%A3o
+Anexe: 03_abd_obliq_decl/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Abdominal oblíquo no banco declinado" do MeuTreino (arquivo abd_obliq_decl.png).
+
+O QUE ESTAVA ERRADO: O banco está inclinado ao contrário: a cabeça ficou mais alta que os pés.
+
+REGRA DO BANCO DECLINADO (é o erro que se repetiu): a ponta do banco com os rolos para prender as pernas é a parte MAIS ALTA; a cabeça fica na parte MAIS BAIXA, mais perto do chão. O banco é uma rampa que DESCE dos pés para a cabeça (uns 20 a 30°). Mostre de PERFIL (de lado), para a inclinação aparecer sem dúvida. Os joelhos ficam mais altos que o quadril, e o quadril mais alto que a cabeça.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Igual ao abdominal declinado: deitado no banco DECLINADO, pernas presas nos rolos na parte alta, cabeça na parte baixa, mãos atrás da cabeça.
+FIGURA DA DIREITA (fim): Tronco subindo e girando: o cotovelo direito vai em direção ao joelho esquerdo.
+MÚSCULOS EM VERMELHO: Oblíquos (laterais da barriga) e abdômen. O resto em cinza.
+ÂNGULO DE CÂMERA: De perfil (lado), câmera na altura do banco.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como abd_obliq_decl.png.
+
+======================================================================
+4. Abdominal reverso no banco declinado [abd_rev_decl] — Obrigatória
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Abdominal+reverso+no+banco+declinado+execu%C3%A7%C3%A3o
+Anexe: 04_abd_rev_decl/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Abdominal reverso no banco declinado" do MeuTreino (arquivo abd_rev_decl.png).
+
+O QUE ESTAVA ERRADO: Os pés estavam presos nos rolos e as mãos atrás da cabeça. No reverso, quem se mexe são as pernas, e as mãos seguram o banco.
+
+REGRA DO BANCO DECLINADO (é o erro que se repetiu): a ponta do banco com os rolos para prender as pernas é a parte MAIS ALTA; a cabeça fica na parte MAIS BAIXA, mais perto do chão. O banco é uma rampa que DESCE dos pés para a cabeça (uns 20 a 30°). Mostre de PERFIL (de lado), para a inclinação aparecer sem dúvida. Os joelhos ficam mais altos que o quadril, e o quadril mais alto que a cabeça.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Deitado no banco declinado com a CABEÇA na parte ALTA (sem prender os pés), mãos segurando a borda do banco atrás da cabeça, joelhos dobrados a 90° acima do quadril.
+FIGURA DA DIREITA (fim): Joelhos trazidos até o peito e quadril enrolado, saindo do banco; a parte de cima das costas continua apoiada.
+MÚSCULOS EM VERMELHO: Abdômen (parte inferior). O resto em cinza.
+ÂNGULO DE CÂMERA: De perfil (lado), câmera na altura do banco.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como abd_rev_decl.png.
+
+======================================================================
+5. Caminhada ou corrida em trilha [trilha] — Opcional
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Caminhada+ou+corrida+em+trilha+execu%C3%A7%C3%A3o
+Anexe: 05_trilha/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Caminhada ou corrida em trilha" do MeuTreino (arquivo trilha.png).
+
+O QUE ESTAVA ERRADO: Tem chão de terra, grama e pedras desenhados. O padrão do app é fundo branco puro.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Caminhando com mochila pequena e tênis de trilha, passo largo.
+FIGURA DA DIREITA (fim): Correndo leve, um pé no ar e braços dobrados.
+MÚSCULOS EM VERMELHO: Quadríceps, glúteos e panturrilhas. O resto em cinza.
+ÂNGULO DE CÂMERA: Lateral 3/4.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como trilha.png.
+
+======================================================================
+6. Corrida com mudança de direção (cones) [cone_drill] — Opcional
+======================================================================
+Vídeo para conferir o movimento: https://www.youtube.com/results?search_query=Corrida+com+mudan%C3%A7a+de+dire%C3%A7%C3%A3o+%28cones%29+execu%C3%A7%C3%A3o
+Anexe: 06_cone_drill/foto_referencia.jpg
+
+PROMPT PARA COLAR NO CHATGPT:
+
+Refaça a imagem do exercício "Corrida com mudança de direção (cones)" do MeuTreino (arquivo cone_drill.png).
+
+O QUE ESTAVA ERRADO: Tem setas e linhas tracejadas no chão. O padrão do app não usa setas.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Correndo em direção a um cone, corpo inclinado à frente.
+FIGURA DA DIREITA (fim): Freando ao lado do cone com o corpo baixo, joelhos dobrados, pronto para mudar de direção.
+MÚSCULOS EM VERMELHO: Quadríceps e glúteos. O resto em cinza.
+ÂNGULO DE CÂMERA: Lateral 3/4.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como cone_drill.png.
+

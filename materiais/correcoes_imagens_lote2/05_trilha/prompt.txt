@@ -1,0 +1,13 @@
+Refaça a imagem do exercício "Caminhada ou corrida em trilha" do MeuTreino (arquivo trilha.png).
+
+O QUE ESTAVA ERRADO: Tem chão de terra, grama e pedras desenhados. O padrão do app é fundo branco puro.
+
+Anexei uma FOTO REAL de referência (foto_referencia.jpg) para mostrar o equipamento e a posição. Use só para entender; desenhe no estilo do MeuTreino.
+FIGURA DA ESQUERDA (início): Caminhando com mochila pequena e tênis de trilha, passo largo.
+FIGURA DA DIREITA (fim): Correndo leve, um pé no ar e braços dobrados.
+MÚSCULOS EM VERMELHO: Quadríceps, glúteos e panturrilhas. O resto em cinza.
+ÂNGULO DE CÂMERA: Lateral 3/4.
+
+ESTILO: Mesmo estilo de todas as outras imagens do MeuTreino: ilustração anatômica 3D em tons de cinza, fundo branco puro (sem chão desenhado, sem grama, pedras ou cenário), homem atlético de bermuda preta e descalço, músculos principais em vermelho-alaranjado, sem texto, setas, linhas tracejadas ou logotipos. Formato horizontal 1536x1024 com a mesma pessoa duas vezes lado a lado (esquerda = início, direita = fim), mesmo tamanho e mesmo ângulo, espaço branco livre no meio.
+
+Antes de entregar, confira se a imagem mostra exatamente isso. Salve como trilha.png.

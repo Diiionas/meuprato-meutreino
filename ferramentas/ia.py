@@ -3,8 +3,7 @@ Uso: python3 -I ia.py <pasta_site> <pasta_pngs...>  (ids recusados em RECUSADAS 
 import sys,os,re,json,numpy as np
 from PIL import Image
 site=sys.argv[1];fontes=sys.argv[2:]
-RECUSADAS={'rosca_punho_tras','remada_treno','subida_corda','alcance_estrela','superman','alonga_biceps','elev_y_h','y_raise',
- 'crucifixo_decl_h','supino_decl_b','prone_t','punho_el','puxada_supinada','desenv_neutro_h'}
+RECUSADAS=set()
 arqs={}
 for d in fontes:
     for r,_,fs in os.walk(d):
