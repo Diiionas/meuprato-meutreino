@@ -12,6 +12,13 @@ Arquivos dos dois apps e o material de apoio.
 - `materiais/previa/`: prints e animação da prévia do MeuTreino.
 - `ferramentas/`: scripts usados para montar o MeuTreino (exercícios, alongamentos, aviso de plano, ilustrações).
 
+## Ambiente de testes (GitHub Pages)
+
+- `docs/treino/` e `docs/prato/`: versões novas (modelo A), para testar antes de ir ao Netlify. Não gastam créditos.
+- Endereço: https://diiionas.github.io/meuprato-meutreino/ (depois de ativar o Pages em Settings › Pages, branch `main`, pasta `/docs`).
+- Login: o domínio `diiionas.github.io` precisa estar em Firebase › Authentication › Settings › Authorized domains.
+- Pagamentos não funcionam aqui (dependem da função do Netlify).
+
 ## Como publicar um site
 
 No Netlify, abra o projeto, vá em Deploys e arraste a pasta do site (ou um .zip dela). Depois clique em **Publish**.
