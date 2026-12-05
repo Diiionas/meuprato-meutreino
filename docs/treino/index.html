@@ -4984,20 +4984,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="relat
    e "destravado" no primeiro toque e reaproveitado. O apito é sintetizado (Web Audio),
    sem arquivo para baixar, e funciona offline. */
 let AC=null,apUlt=0,apTO=null;
+let AUpr=false;
+function silUrl(){const n=2205,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function bipUrl(){const sr=22050,T=[[0,0.18,2000],[0.28,0.18,2000],[0.56,0.42,2500]],n=Math.ceil(sr*1.05),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const t=i/sr;let a=0;for(const [o,d,f] of T)if(t>=o&&t<o+d){const e=Math.min(1,(t-o)/0.012,(o+d-t)/0.04);a+=Math.sign(Math.sin(2*Math.PI*f*t))*0.18*e+Math.sin(2*Math.PI*f*t)*0.3*e}v.setInt16(44+i*2,Math.max(-1,Math.min(1,a))*32767,true)}
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 let AU=null,AUok=false;
 function audioOn(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
-  try{if(!AU){AU=new Audio(bipUrl());AU.preload='auto';AU.setAttribute('playsinline','')}
-    if(!AUok){AU.muted=true;const p=AU.play();if(p&&p.then)p.then(()=>{AU.pause();AU.currentTime=0;AU.muted=false;AUok=true}).catch(()=>{AU.muted=false})}}catch(_){}
+  try{if(!AU){AU=new Audio(silUrl());AU.preload='auto';AU.setAttribute('playsinline','')}
+    if(!AUok&&!AUpr){AUpr=true;const p=AU.play();const ok=()=>{try{AU.pause()}catch(_){}AU.src=bipUrl();AU.load();AUok=true};if(p&&p.then)p.then(ok).catch(()=>{AUpr=false});else ok()}}catch(_){}
   try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume()}catch(_){}}
 addEventListener('pointerdown',audioOn,{passive:true});addEventListener('keydown',audioOn);
 function somLigado(){return S.cfg.som!==false}
 let apAg=null;
 function apito(forcar,em){if(!somLigado()&&!forcar)return null;if(em)return null;
-  try{audioOn();if(AU){AU.muted=false;AU.currentTime=0;const p=AU.play();if(p&&p.catch)p.catch(()=>apitoWA());return []}}catch(_){}
+  try{audioOn();if(AU&&AUok){AU.muted=false;AU.currentTime=0;const p=AU.play();if(p&&p.catch)p.catch(()=>apitoWA());return []}}catch(_){}
   return apitoWA()}
 function apitoWA(em){try{if(!AC)return null;const t=AC.currentTime+(em||0.03),nos=[];
   [[0,0.18,2000],[0.28,0.18,2000],[0.56,0.42,2500]].forEach(([o,d,f])=>{const os=AC.createOscillator(),g=AC.createGain();os.type='triangle';os.frequency.setValueAtTime(f,t+o);
