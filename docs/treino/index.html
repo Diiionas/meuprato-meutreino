@@ -4010,7 +4010,7 @@ function renderTreino(){
   else if(dia.fin)h+=`<div class="card"><h3>Final: ${dia.fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos('ca',loc).slice(0,3).map(x=>x.n).join(', ')||'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
   if(!A)h+=calHtml();
   if(A)h+=`<div class="fimbar"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
-  el.innerHTML=h;tickTimer();
+  el.innerHTML=h+(A?'':barraMontar());tickTimer();
 }
 function dorHtml(i){const v=(S.ativo.itens[i]||{}).dor;return `<div class="dor"><label>Dor neste exercício (0 a 10)<select data-dor="${i}"><option value="">—</option>${Array.from({length:11},(_,n)=>`<option ${v===n?'selected':''}>${n}</option>`).join('')}</select></label>${v>5?`<p class="alert">Dor acima de 5: reduza a carga ou troque o exercício. Se não melhorar até amanhã, procure um profissional. <button class="btn ghost sm" data-act="trocar" data-i="${i}">Trocar</button></p>`:v!=null&&v!==''?'<span class="note">Dentro do aceitável. Confira se melhora até amanhã.</span>':''}</div>`}
 const TIPOS_EX=['Peso livre','Máquinas','Peso do corpo','Elásticos','Funcional'];
