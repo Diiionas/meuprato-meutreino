@@ -5681,11 +5681,12 @@ function tirarSlot(sl,k){if(k>0&&sl[k-1].bs)delete sl[k-1].bs;sl.splice(k,1)}
 function normalizarPares(d){const sl=d.slots||[];for(let i=0;i<sl.length;i++){if(!sl[i].bs)continue;const y=sl[i+1];if(!y||y.t==='R'||sl[i].t==='R'){delete sl[i].bs;continue}delete y.bs;i++}}
 const PROT_T=['tr','bi','gl','qd'],ORD_T=['po','cr','el','ex','pa','co','un','fl','ev','ph','pv','eh','ag','qd','gl','bi','tr'];
 function caberNoTempo(d,dur,semana){
-  /* Prioridade: manter 3 séries por exercício e cortar exercícios inteiros, do menos importante para o mais importante.
-     Conjugados (dois exercícios de músculos diferentes, um logo após o outro) só entram se a pessoa quiser
-     (Configurações → Conjugados: automático, sempre ou nunca). Série de 2 só em último caso. */
-  const sl=d.slots||[],G=x=>PAD_G[x.pd],fora=()=>tempoDia(d)>dur,nF=()=>sl.filter(x=>x.t!=='R').length,cj='auto';
-  if(cj==='sim'&&!d.circ)conjugar(d,0);
+  /* Ordem para o treino caber no tempo, do que menos custa resultado para o que mais custa:
+     1) descanso dentro da faixa recomendada; 2) tira exercício que repete o mesmo músculo no dia;
+     3) principais de 4 para 3 séries; 4) acessórios de 3 para 2 séries; 5) tira acessório já treinado em outro dia;
+     6) descanso no mínimo recomendado; 7) no máximo 2 conjugados, de preferência entre acessórios de músculos opostos;
+     8) último caso: principais com 2 séries e menos exercícios. */
+  const sl=d.slots||[],G=x=>PAD_G[x.pd],fora=()=>tempoDia(d)>dur,nF=()=>sl.filter(x=>x.t!=='R').length;
   if(!fora())return;
   const rank=x=>{const i=ORD_T.indexOf(x.pd);return i<0?5:i};
   const noDia=x=>sl.some(y=>y!==x&&y.t!=='R'&&G(y)===G(x));
@@ -5694,24 +5695,32 @@ function caberNoTempo(d,dur,semana){
   const tira=f=>{let k=-1,bp=1e9;sl.forEach((x,j)=>{if(!f(x))return;const v=rank(x);if(v<bp||(v===bp&&j>k)){bp=v;k=j}});if(k<0)return false;tirarSlot(sl,k);return true};
   const menosSerie=(min,t)=>{while(fora()){const ps=sl.filter(x=>x.t===t&&x.s>min&&!x.skill&&!x.pot);if(!ps.length)break;ps.sort((a,b)=>b.s-a.s)[0].s--}};
   const minEx=Math.max(3,Math.min(5,Math.round(dur/15)));
-  /* 1. descanso dentro do que a ciência recomenda (sem perder resultado) */
   const capP=S.cad.objetivo==='Desempenho esportivo'?180:120;for(const x of sl)if(x.t!=='R'&&!x.pot){const m=x.t==='P'?capP:75;if(x.d>m)x.d=m}
   if(!fora())return;
-  /* 2. conjugados, se a pessoa aceita */
-  if(cj==='auto')conjugar(d,dur);
-  /* 3. tira exercícios inteiros: primeiro o que repete músculo no mesmo dia, depois o que já é treinado em outro dia */
   while(fora()&&nF()>minEx&&tira(x=>x.t==='A'&&noDia(x)&&!protegido(x)));
+  menosSerie(3,'P');
+  menosSerie(2,'A');
   while(fora()&&nF()>minEx&&tira(x=>x.t==='A'&&!PROT_T.includes(x.pd)&&naSemana(x)));
   while(fora()&&nF()>minEx&&tira(x=>x.t==='P'&&sl.some(y=>y!==x&&y.t==='P'&&G(y)===G(x))));
-  /* 4. principais de 4 para 3 séries */
-  menosSerie(3,'P');
-  /* 5. descanso no mínimo recomendado */
   for(const x of sl)if(fora()&&x.t!=='R'&&!x.pot){const m=x.t==='P'?90:60;if(x.d>m)x.d=m}
+  if(fora()&&!d.circ)conjugarMax(d,dur,2);
+  menosSerie(2,'P');
   while(fora()&&nF()>3&&tira(x=>x.t==='A'&&!protegido(x)));
-  /* 6. último caso: 2 séries */
-  menosSerie(2,'A');menosSerie(2,'P');
   while(fora()&&nF()>3&&tira(x=>x.t==='A'));
 }
+/* no máximo "max" conjugados no dia: primeiro só entre acessórios, depois, se ainda faltar tempo, com um principal */
+function conjugarMax(d,dur,max){
+  const sl=d.slots||[],nPar=()=>sl.filter(x=>x.bs===1).length,par=j=>j>0&&sl[j-1].bs;
+  for(const soA of [true,false]){
+    const livre=x=>x&&x.t!=='R'&&!x.bs&&!x.pot&&!x.fn&&!x.skill&&!x.esc&&(!soA||x.t==='A');
+    for(const [a,b] of PARES_BS){
+      if(tempoDia(d)<=dur||nPar()>=max)return;
+      let i=sl.findIndex((x,j)=>x.pd===a&&livre(x)&&!par(j)),k=sl.findIndex((x,j)=>x.pd===b&&livre(x)&&!par(j));
+      if(i<0||k<0)continue;
+      if(k<i)[i,k]=[k,i];
+      const y=sl.splice(k,1)[0];sl.splice(i+1,0,y);
+      if(sl[i+2]&&par(i+2)){sl.splice(i+1,1);sl.splice(k,0,y);continue}
+      sl[i].bs=1}}}
 function repararBracos(p,todos){
   if(!p||!Array.isArray(p.dias))return false;
   const dur=+(S.cfg&&S.cfg.duracao)||+p.dur||60,fn=(S.cfg&&S.cfg.estilo)==='func';
