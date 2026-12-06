@@ -1095,6 +1095,21 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .subrow{display:flex;align-items:center;gap:8px}.subrow .subtabs{flex:1;min-width:0}.subreg{flex:none;min-height:44px}
 @media(max-width:430px){.subreg span{display:none}.subreg{width:44px;padding:0;justify-content:center}}
 
+/* Trocar refeição no topo (mesmo layout do Trocar treino) */
+.pr-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:10px 12px;border-radius:16px;background:var(--surface,#fff);box-shadow:0 1px 3px rgba(16,24,20,.06)}
+.pr-topo span{font-size:13px;color:var(--mut);margin-right:4px}
+.pr-topo .hj-tk{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid light-dark(#E3E8E4,#2a352e);background:light-dark(#F1F4F2,#1b231e);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pr-topo .hj-tk.on{background:#1F6E46;border-color:#1F6E46;color:#fff}
+.pr-hero{padding:20px;display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.pr-big{margin:0;font-size:30px;line-height:1.1;color:var(--ink)}
+.pr-sub{margin:0;font-size:16px;font-weight:600;color:#1F6E46}
+.pr-mac,.pr-itens{margin:0;font-size:14px;color:var(--mut);line-height:1.5}
+.pr-hero .hj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pr-hero .hj-acts>*{flex:1 1 100%}
+.pr-go{flex:1;min-height:52px;white-space:nowrap;border-radius:16px;background:#1F6E46;color:#fff;border:0;font-weight:700;justify-content:center}
+.pr-ver{min-height:52px;border-radius:16px;justify-content:center}
+.pr-topo .hj-tvolta{min-height:44px;padding:0 6px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
+
 .rd-auto{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--mut,#5b6470);margin:4px 0}
 .rd-auto input{width:20px;height:20px;flex:none;accent-color:#E8551F}
 </style>
@@ -1883,6 +1898,15 @@ function riscoREDs(m){if(!m||m.ado)return null;try{const a=localStorage.getItem(
   const risco=(alto&&(defA||come||perda))||(baixo&&(m.def>0||perda||come));return risco?{mot,f:S.cad.sexo==='Feminino'}:null}
 function cardREDs(m){const r=riscoREDs(m);if(!r)return '';
   return `<div class="alert" style="margin:0 0 18px"><b>Atenção à energia para treinar</b><p style="margin:6px 0">Treinar muito comendo pouco, por várias semanas, pode deixar o corpo sem energia para funções básicas. Isso afeta hormônios, ossos, imunidade, humor e o próprio desempenho, em mulheres e em homens.</p><p class="note" style="margin:0 0 6px">O que chamou a atenção: ${r.mot.map(esc).join('; ')}.</p><p class="note" style="margin:0 0 6px">Sinais para observar: cansaço que não passa, queda de rendimento, lesões frequentes, irritabilidade, sono ruim${r.f?', menstruação irregular ou ausente':', queda da libido'}.</p><p style="margin:6px 0">Considere reduzir o déficit e converse com um nutricionista ou médico do esporte.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec sm" href="#metas">Rever minhas metas</a><button class="btn ghost sm" data-act="reds-ok">Entendi, lembrar em 2 semanas</button></div></div>`}
+function selRef(){mealAb(0);return [...S.mealAb][0]??0}
+function refCard(i){const p=S.plano;if(!p||i==null||!p.refeicoes[i])return '';const r=p.refeicoes[i],x=soma(r.itens),feita=!!(((S.dias[hoje()]||{}).ref||[])[i]);
+  return `<div class="card pr-hero"><h2 class="pr-big">${esc(r.nome)}</h2><p class="pr-sub">${esc(r.hora||'')}${r.hora?' · ':''}${n0(x.kcal)} kcal</p><p class="pr-mac">Proteína ${n0(x.p)} g · Carboidrato ${n0(x.c)} g · Gordura ${n0(x.g)} g</p><p class="pr-itens">${r.itens.map(z=>esc(z.a)).join(' · ')||'Sem alimentos'}</p><div class="hj-acts">${feita?`<span class="pill ok">${ico('ok')}Feita hoje</span>`:`<button type="button" class="btn pr-go" data-act="ref-feita" data-i="${i}">${ico('ok')}Marcar como feita</button>`}<button type="button" class="btn sec pr-ver" data-act="hj-ref" data-i="${i}">Ver e trocar alimentos</button></div></div>`}
+function refHoje(){const p=S.plano;if(!p)return -1;let v=null;try{v=localStorage.getItem('hj_ref_'+hoje())}catch(_){}const i=v==null?-1:+v;return i>=0&&i<p.refeicoes.length?i:bProxRef()}
+function trocaRef(k,kp,plano){const p=S.plano;if(!p||p.refeicoes.length<2)return '';
+  return `<div class="hj-troca hj-topo pr-topo" role="group" aria-label="Trocar refeição"><span>Trocar refeição</span>${p.refeicoes.map((r,i)=>`<button type="button" class="hj-tk${i===k?' on':''}" data-act="hj-ref" data-i="${i}" aria-pressed="${i===k}">${esc(r.nome)}</button>`).join('')}${!plano&&kp>=0&&k!==kp?`<button type="button" class="hj-tvolta" data-act="hj-ref" data-i="${kp}">Voltar à próxima</button>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="hj-ref"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const i=+b.dataset.i;
+  if(S.view==='dieta'){S.mealAb=new Set([i]);render();setTimeout(()=>{const t=document.querySelector(`#v-dieta [data-act="meal-tg"][data-m="${i}"]`),c=t&&t.closest('.meal');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+  try{if(i===bProxRef())localStorage.removeItem('hj_ref_'+hoje());else localStorage.setItem('hj_ref_'+hoje(),String(i))}catch(_){}render()},true);
 function renderInicio(){
   const m=metas(),a=adesao(),p=S.plano,el=$('v-inicio'),hr=new Date().getHours(),saud=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
   const an=essOk()?rdAnalise():null,nota=an&&an.score!=null?Math.round(an.score):null;
@@ -1890,19 +1914,19 @@ function renderInicio(){
   const topo=`<div class="hj-top"><div class="grow"><p class="hj-data">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1 id="h-inicio">${saud}${S.nome?', '+esc(S.nome.split(' ')[0]):''}</h1></div>${essOk()?selo:''}</div>`;
   if(!essOk()){el.innerHTML=topo+cardCompletar();return}
   if(!S.cad.inicio&&S.mode==='db'&&S.uid){S.cad.inicio=inicioMacro();salvarPerfil()}
-  const k=bProxRef(),mk=(S.dias[hoje()]||{}).ref||[],nF=mk.filter(Boolean).length,tot=p?p.refeicoes.length:0;
+  const k=refHoje(),kp=bProxRef(),mk=(S.dias[hoje()]||{}).ref||[],nF=mk.filter(Boolean).length,tot=p?p.refeicoes.length:0;
   let prox;
   if(!p)prox=`<div class="card"><div class="empty">Você ainda não tem um plano.<br><a class="btn" href="#dieta">Criar meu plano</a></div></div>`;
   else if(k<0)prox=`<div class="hj-ref"><p class="hj-rot">${ico('ok')}Dia completo</p><h2>Todas as refeições feitas</h2><p class="hj-info">O que conta é a média da semana.</p><a class="btn sec" href="#dieta">Ver o plano</a></div>`;
   else{const r=p.refeicoes[k],x=soma(r.itens),tg=tagsTreino(p)[k];
-    prox=`<div class="hj-ref"><p class="hj-rot">Próxima refeição${tg?` · ${tg}`:''}</p><div class="hj-rl"><h2>${esc(r.nome)}</h2><span>${esc(r.hora||'')} · ${n0(x.kcal)} kcal</span></div><p class="hj-itens">${r.itens.map(z=>esc(z.a)).join(' · ')||'Sem alimentos'}</p><div class="hj-acts"><button type="button" class="btn hj-go" data-act="ref-feita" data-i="${k}">${ico('ok')}Marcar como feita</button><a class="btn hj-ver" href="#dieta" data-act="abrir-ref" data-m="${k}">Ver e trocar</a></div></div>`}
+    prox=`<div class="hj-ref"><p class="hj-rot">${k===kp?'Próxima refeição':'Refeição escolhida'}${tg?` · ${tg}`:''}</p><div class="hj-rl"><h2>${esc(r.nome)}</h2><span>${esc(r.hora||'')} · ${n0(x.kcal)} kcal</span></div><p class="hj-itens">${r.itens.map(z=>esc(z.a)).join(' · ')||'Sem alimentos'}</p><div class="hj-acts"><button type="button" class="btn hj-go" data-act="ref-feita" data-i="${k}">${ico('ok')}Marcar como feita</button><a class="btn hj-ver" href="#dieta" data-act="abrir-ref" data-m="${k}">Ver e trocar</a></div></div>`}
   const seg=new Date(dt(hoje()));seg.setDate(seg.getDate()-((seg.getDay()+6)%7));
   const semana=Array.from({length:7},(_,i)=>{const x=new Date(seg);x.setDate(x.getDate()+i);return iso(x)});
   const sem=`<div class="card cal calint"><div class="chead"><h3>Sua semana</h3><button class="btn ghost sm" data-act="cal-mes" data-off="0">${ico('cal')}Ver mês</button></div><p class="hj-sem">${a!=null?`<b>${Math.round(a*100)}%</b> do plano seguido em 7 dias`:'Marque as refeições para ver sua semana'}${tot?` · hoje ${nF} de ${tot}`:''}</p><div class="semana">${semana.map(d=>diaBtn(d)).join('')}</div></div>`;
   const d=hoje(),ml=+((S.dias[d]||{}).agua||0),M=aguaMeta(d);
   const agua=`<div class="card hj-agua"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg><div class="grow"><b>Água: ${nf(ml/1000,1)} de ${nf(M.total/1000,1)} L</b><div class="ag-bar"><i style="width:${Math.min(100,ml/M.total*100).toFixed(0)}%"></i></div></div><button type="button" class="btn sec sm" data-act="agua" data-v="250">+ Copo</button></div>`;
   const c=conselho();
-  el.innerHTML=topo+`<div class="hj-res">${bResumo(m,p)}</div>`+cardREDs(m)+prox+sem+agua+cardRevisoes()+(/^No ritmo certo/.test(c.t)?'':`<div class="advice"><b>${esc(c.t)}</b><p>${esc(c.p)}</p></div>`);
+  el.innerHTML=trocaRef(k,kp)+topo+prox+`<div class="hj-res">${bResumo(m,p)}</div>`+cardREDs(m)+sem+agua+cardRevisoes()+(/^No ritmo certo/.test(c.t)?'':`<div class="advice"><b>${esc(c.t)}</b><p>${esc(c.p)}</p></div>`);
   rdPopAuto();
 }
 function rdAutoOn(){try{return localStorage.getItem('rd_auto')!=='0'}catch(_){return true}}
@@ -1923,7 +1947,7 @@ function renderDieta(){
   let h=vhead('dieta','Seu plano','Configure, gere e ajuste seu plano: troque alimentos, porções e horários.',p?`<button class="btn sec" data-act="pdf-menu">${ico('pdf')}Baixar PDF</button>`:'');
   if(!essOk()){el.innerHTML=h+cardCompletar();return}
   const sp=situacaoPeso(m),bloqueio=!!(sp&&sp.bloq);
-  h+=`<div style="margin-bottom:18px">${aguaHtml()}</div>`;
+  if(S.plano)h+=refCard(selRef());h+=`<div style="margin-bottom:18px">${aguaHtml()}</div>`;
   h+=`<div class="card" style="margin-bottom:18px"><div class="cfg">
     <label class="f">Objetivo<select data-ch="cfg-obj">${OBJ.map(o=>`<option ${S.cad.objetivo===o?'selected':''}>${o}</option>`).join('')}</select></label>
     <label class="f">Refeições por dia<select data-ch="cfg-ref">${['3','4','5','6'].map(o=>`<option ${String(S.cad.refeicoes)===o?'selected':''}>${o}</option>`).join('')}</select></label>
@@ -1952,7 +1976,7 @@ function renderDieta(){
      <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec sm" data-act="salvar-versao">Salvar esta versão</button></div></div>
     <div class="card"><h3>Calorias por refeição</h3>${p.refeicoes.map(r=>{const k=soma(r.itens).kcal;return `<div class="mbar"><div class="top"><span>${esc(r.nome)}</span><span>${n0(k)} kcal · ${Math.round(k/(tp.kcal||1)*100)}%</span></div><div class="track"><i style="width:${Math.min(100,k/(tp.kcal||1)*100*2)}%;background:var(--brand)"></i></div></div>`}).join('')}</div>
    </div></div></div>`+histDietasHtml();
-  h+=`<div class="card" style="margin-top:18px"><div class="chead"><h3>Comparar alimentos</h3></div><p class="note" style="margin-top:0">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p><button class="btn sec sm" data-act="comparar">Comparar</button></div>`;el.innerHTML=h;
+  h+=`<div class="card" style="margin-top:18px"><div class="chead"><h3>Comparar alimentos</h3></div><p class="note" style="margin-top:0">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p><button class="btn sec sm" data-act="comparar">Comparar</button></div>`;el.innerHTML=(S.plano?trocaRef(selRef(),-1,1):'')+h;
 }
 function histDietasHtml(){return `<div class="card" id="histDietas" style="margin-top:18px"><div class="chead"><h3>Histórico de dietas</h3></div>${S.dietas.length?`<div class="hist"><ul>${S.dietas.map(x=>`<li><div class="grow"><b>${esc(x.nome)}</b><div class="when">${br(x.criado)} · ${n0(x.kcal)} kcal</div><div class="mps" style="margin-top:4px">${mps(x)}</div></div><button class="btn ghost sm" data-act="ver-dieta" data-id="${esc(x.id)}">Ver</button><button class="btn sec sm" data-act="restaurar" data-id="${esc(x.id)}">Usar esta</button><button class="btn ghost sm" data-act="del-dieta" data-id="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${ico('lixo')}</button></li>`).join('')}</ul></div>`:'<p class="note">Quando você gerar um plano novo ou salvar uma versão, ela aparece aqui e pode ser restaurada.</p>'}</div>`}
 /* ---------------- avaliação física ---------------- */
@@ -3733,7 +3757,7 @@ const icoL=(n,cls='')=>LUC[n]?`<svg class="li ${cls}" viewBox="0 0 24 24" fill="
   window.trocarEmojis=varre;
 })();
 /* ---------- redesign: cada tela mostra o essencial; o resto fica em seções que abrem com um toque ---------- */
-const DOBRA_REGRAS={"inicio": {"so": [".rotina"]}, "dieta": {"todas": true, "manter": [".meal", ".empty", ":has(.alert [data-act=\"gerar-alg\"])"], "titulo": [[":has([data-act=\"gerar\"])", "Ajustes: refeições, alergias e novo plano"]]}, "metas": {"todas": true, "manterPrimeiro": true}, "progresso": {"todas": true, "manter": [":has(#bigChart)"]}, "avaliacao": {"todas": true, "manterPrimeiro": true, "manter": [".empty"]}, "perfil": {"todas": true, "manter": [":has([data-act=\"apagar-conta\"])"]}};
+const DOBRA_REGRAS={"inicio": {"so": [".rotina"]}, "dieta": {"todas": true, "manter": [".pr-hero", ".meal", ".empty", ":has(.alert [data-act=\"gerar-alg\"])"], "titulo": [[":has([data-act=\"gerar\"])", "Ajustes: refeições, alergias e novo plano"]]}, "metas": {"todas": true, "manterPrimeiro": true}, "progresso": {"todas": true, "manter": [":has(#bigChart)"]}, "avaliacao": {"todas": true, "manterPrimeiro": true, "manter": [".empty"]}, "perfil": {"todas": true, "manter": [":has([data-act=\"apagar-conta\"])"]}};
 function dobrarAuto(v){const k=v.id.slice(2),R=DOBRA_REGRAS[k];if(!R)return;
   const ok=(c,L)=>(L||[]).some(sel=>{try{return c.matches(sel)}catch(_){return false}});
   const cards=[...v.querySelectorAll('.card')].filter(c=>!c.parentElement.closest('.card')&&!c.closest('.wiz,dialog'));let prim=true;
