@@ -1397,7 +1397,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .rc-up{display:block;color:var(--ok,#237a49);font-weight:600;font-size:12px}
 
 /* troca rápida do treino */
-.hj-troca{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.hj-troca{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
 .hj-troca span{font-size:13px;color:rgba(255,255,255,.65);margin-right:4px}
 .hj-tk{min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;cursor:pointer}
 .hj-tk.on{background:#fff;color:#171A21;border-color:#fff}
@@ -1412,7 +1412,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .tc-hero .tc-sum h3{margin:2px 0 0;font-size:20px;font-weight:600;color:#FF8F70}
 .tc-hero .tc-sum .note{color:#D9DBE0;font-size:14px;margin:4px 0 0}
 .tc-hero .tc-sum .note .ibtn{color:#D9DBE0}
-.tc-hero .tc-dias{order:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:none;padding:0;border:0;margin-top:4px}
+.tc-hero .tc-dias{order:0;padding-bottom:14px!important;border-bottom:1px solid rgba(255,255,255,.1)!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:none;padding:0;border:0;margin-top:0}
 .tc-hero .tc-tl{font-size:13px;color:rgba(255,255,255,.65);margin-right:4px}
 .tc-hero .tc-dias button{position:relative;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;box-shadow:none}
 .tc-hero .tc-dias button[aria-pressed="true"]{background:#fff;color:#171A21;border-color:#fff}
@@ -3987,7 +3987,7 @@ function renderInicio(){
   const ehDia=(S.cfg.diasSem||[]).includes(new Date().getDay()),loc=S.local||S.cfg.locais?.[0]||'academia',exs=exsDoDia(px,loc).filter(Boolean),C=ciclo();
   const resumo=`<p class="hj-sem"><b>${sem.length} de ${alvo}</b> treinos na semana · ${min} min${sq?` · ${sq} ${sq===1?'semana':'semanas'} no ritmo`:''}</p>`;
   const hero=hojeFeito?`<div class="hj-hero feito"><p class="hj-rot">${ico('ok')}Concluído hoje</p><h2>Treino ${esc(hojeFeito.dia)}</h2><p class="hj-nome">${esc(hojeFeito.nome||'')}</p><p class="hj-info">${hojeFeito.min||0} min · ${seriesSess(hojeFeito)} séries${volSess(hojeFeito)?` · ${n0(volSess(hojeFeito))} kg levantados`:''}</p><a class="btn sec" href="#progresso">Ver progresso</a></div>`
-   :`<div class="hj-hero"><p class="hj-rot">${ehDia?'Treino de hoje':'Próximo treino'}${C.leve?' · semana leve':''}</p><h2>Treino ${esc(px.k)}</h2><p class="hj-nome">${esc(px.nome)}</p><p class="hj-info">${exs.length} exercícios · cerca de ${tempoDia(px)} min${px.fin?` · + ${px.fin.min} min de cardio`:''}</p>${trocaHtml(px)}<button type="button" class="btn hj-go" data-act="comecar" data-k="${px.k}">${ico('play')}${ehDia?'Começar treino':'Treinar mesmo assim'}</button>${ehDia?'':'<p class="hj-info">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>'}</div>`;
+   :`<div class="hj-hero">${trocaHtml(px)}<p class="hj-rot">${ehDia?'Treino de hoje':'Próximo treino'}${C.leve?' · semana leve':''}</p><h2>Treino ${esc(px.k)}</h2><p class="hj-nome">${esc(px.nome)}</p><p class="hj-info">${exs.length} exercícios · cerca de ${tempoDia(px)} min${px.fin?` · + ${px.fin.min} min de cardio`:''}</p><button type="button" class="btn hj-go" data-act="comecar" data-k="${px.k}">${ico('play')}${ehDia?'Começar treino':'Treinar mesmo assim'}</button>${ehDia?'':'<p class="hj-info">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>'}</div>`;
   const alerta=cautela()?`<div class="alert">Você marcou "sim" em alguma pergunta de saúde, então seu treino está mais leve (1 série a menos, mais folga nas repetições). Converse com um médico antes de aumentar a intensidade.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="parq-lib-home">Já tenho liberação médica</button><a class="btn ghost sm" href="#perfil" data-act="ver-saude">Rever respostas</a></div></div>`:'';
   el.innerHTML=topo+hero+alerta+cardPesagem()+cardLeve()+cardEstag(true)+notasEsp()+calInteg().replace('<h3>Calendário</h3>','<h3>Sua semana</h3>').replace('<div class="semana">',resumo+'<div class="semana">');
   checarMedalhas();rdPopAuto();
@@ -5747,7 +5747,7 @@ function dlgFolga(){abrir(`<h3 id="dlgTit">O que é "folga"?</h3>
 /* lembrete semanal de pesagem (integrado ao MeuPrato: grava no mesmo registro de peso) */
 function diasSemPeso(){const R=Object.values(S.regT||{}).filter(r=>r&&r.data&&r.peso).map(r=>r.data).sort();if(!R.length)return null;const u=R[R.length-1];return {n:Math.round((Date.parse(hoje()+'T12:00:00')-Date.parse(u+'T12:00:00'))/864e5),kg:S.regT[u]?.peso??Object.values(S.regT).find(r=>r&&r.data===u)?.peso,data:u}}
 function cardPesagem(){if(!integ('nutricao'))return '';const x=diasSemPeso();if(!x||x.n<7)return '';try{if(localStorage.getItem('pes_adiar')===hoje())return ''}catch(_){}
-  return `<div class="card pescard"><div class="chead"><h3>⚖️ Pesagem da semana</h3></div><p style="margin-top:0">Faz <b>${x.n} dias</b> desde a última pesagem${x.kg?` (${kgf(x.kg)} kg)`:''}. Uma por semana já mostra a tendência. Pese-se de manhã, em jejum e depois de ir ao banheiro.</p><div class="pesrow"><label><span class="sr">Peso de hoje em kg</span><input id="pesKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="kg"></label><button class="btn" data-act="pes-salvar">Salvar</button><button class="btn ghost" data-act="pes-depois">Depois</button></div><p class="note" style="margin-bottom:0">Vai direto para o seu histórico no MeuPrato.</p></div>`}
+  return `<div class="card pescard"><div class="chead"><h3>⚖️ Pesagem da semana</h3></div><p style="margin-top:0">Faz <b>${x.n} dias</b> <span>desde a última pesagem</span>${x.kg?` (${kgf(x.kg)} kg)`:''}. <span>Uma por semana já mostra a tendência. Pese-se de manhã, em jejum e depois de ir ao banheiro.</span></p><div class="pesrow"><label><span class="sr">Peso de hoje em kg</span><input id="pesKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="kg"></label><button class="btn" data-act="pes-salvar">Salvar</button><button class="btn ghost" data-act="pes-depois">Mais tarde</button></div><p class="note" style="margin-bottom:0">Vai direto para o seu histórico no MeuPrato.</p></div>`}
 async function salvarPesoT(id){const v=num(($(id||'pesKg')||{}).value);if(v==null||v<30||v>300){toast('Digite um peso entre 30 e 300 kg.',1);return}if(id&&typeof fecharRegistro==='function')fecharRegistro();
   const h=hoje(),old=S.regT[h]||{},r={...old,data:h,peso:Math.round(v*10)/10};S.regT={...S.regT,[h]:r};render();
   const ok=await put(doc(FDB,'users',S.uid,'registros',h),r);toast(ok?'Peso salvo. Já aparece no MeuPrato.':'Não consegui salvar. Verifique a internet.',!ok);if(ok)evento('peso')}
