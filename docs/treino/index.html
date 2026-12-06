@@ -1410,11 +1410,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .hj-topo button.on,.hj-topo button[aria-pressed="true"]{background:#171A21!important;border-color:#171A21!important;color:#fff!important}
 .hj-topo .hj-tvolta{background:none!important;border:0!important;font-family:inherit;font-size:13px;font-weight:500;text-decoration:underline;color:#5B6470!important;min-width:0}
 .hj-topo .prox{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#E8551F}
-/* barra mais arrumada: título em cima e letras do mesmo tamanho lado a lado */
-.hj-topo{display:flex!important;flex-wrap:wrap;gap:8px!important;padding:12px!important}
-.hj-topo>span,.hj-topo>.tc-tl{flex:1 1 100%;margin:0 0 2px!important;font-size:12px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.hj-topo button{flex:1 1 0!important;min-width:0!important;min-height:48px!important;padding:0!important}
-.hj-topo .hj-tk{position:relative}
 /* aba Treinos com o visual do Hoje */
 #v-treino .card.tc-hero{background:#171A21;color:#fff;border:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .tc-hero .tc-top,.tc-hero .tc-sum{display:contents}
@@ -4004,7 +3999,7 @@ function cardMontarIni(){const cj='auto',n=(S.cfg.diasSem||[]).length,at=S.cfg.e
 function trocaK(){try{return localStorage.getItem('hj_troca_'+hoje())}catch(_){return null}}
 function pxHoje(){const p=proximoDia(),k=trocaK(),d=k&&S.plano&&S.plano.dias.find(x=>x.k===k);return d||p}
 function trocaHtml(px){const D=(S.plano&&S.plano.dias)||[];if(D.length<2)return '';const sug=proximoDia();
-  return `<div class="hj-troca" role="group" aria-label="Trocar treino"><span>Trocar treino</span>${D.map(d=>`<button type="button" class="hj-tk${d.k===px.k?' on':''}" data-act="hj-troca" data-k="${esc(d.k)}" data-i18n-off aria-pressed="${d.k===px.k}" title="${esc(d.nome||'')}">${esc(d.k)}${sug&&d.k===sug.k?'<i class="prox" aria-label="sugerido"></i>':''}</button>`).join('')}</div>`}
+  return `<div class="hj-troca" role="group" aria-label="Trocar treino"><span>Trocar treino</span>${D.map(d=>`<button type="button" class="hj-tk${d.k===px.k?' on':''}" data-act="hj-troca" data-k="${esc(d.k)}" data-i18n-off aria-pressed="${d.k===px.k}" title="${esc(d.nome||'')}">${esc(d.k)}</button>`).join('')}${sug&&px.k!==sug.k?`<button type="button" class="hj-tvolta" data-act="hj-troca" data-k="${esc(sug.k)}">Voltar ao sugerido</button>`:''}</div>`}
 function tcHero(el){const c=el.querySelector('.card.tcomp');if(!c||c.classList.contains('tc-hero'))return;c.classList.add('tc-hero');
   const bs=[...c.querySelectorAll('.tc-dias [data-act="dia"]')],on=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];
   bs.forEach(b=>{const k=b.dataset.k,dot=b.querySelector('.prox');b.textContent=k;if(dot)b.appendChild(dot);b.setAttribute('aria-label','Treino '+k);b.setAttribute('data-i18n-off','')});
