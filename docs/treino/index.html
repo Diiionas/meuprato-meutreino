@@ -3999,7 +3999,7 @@ function cardMontarIni(){const cj='auto',n=(S.cfg.diasSem||[]).length,at=S.cfg.e
 function trocaK(){try{return localStorage.getItem('hj_troca_'+hoje())}catch(_){return null}}
 function pxHoje(){const p=proximoDia(),k=trocaK(),d=k&&S.plano&&S.plano.dias.find(x=>x.k===k);return d||p}
 function trocaHtml(px){const D=(S.plano&&S.plano.dias)||[];if(D.length<2)return '';const sug=proximoDia();
-  return `<div class="hj-troca" role="group" aria-label="Trocar treino"><span>Trocar treino</span>${D.map(d=>`<button type="button" class="hj-tk${d.k===px.k?' on':''}" data-act="hj-troca" data-k="${esc(d.k)}" data-i18n-off aria-pressed="${d.k===px.k}" title="${esc(d.nome||'')}">${esc(d.k)}</button>`).join('')}${sug&&px.k!==sug.k?`<button type="button" class="hj-tvolta" data-act="hj-troca" data-k="${esc(sug.k)}">Voltar ao sugerido</button>`:''}</div>`}
+  return `<div class="hj-troca" role="group" aria-label="Trocar treino"><span>Trocar treino</span>${D.map(d=>`<button type="button" class="hj-tk${d.k===px.k?' on':''}" data-act="hj-troca" data-k="${esc(d.k)}" data-i18n-off aria-pressed="${d.k===px.k}" title="${esc(d.nome||'')}">${esc(d.k)}</button>`).join('')}</div>`}
 function tcHero(el){const c=el.querySelector('.card.tcomp');if(!c||c.classList.contains('tc-hero'))return;c.classList.add('tc-hero');
   const bs=[...c.querySelectorAll('.tc-dias [data-act="dia"]')],on=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];
   bs.forEach(b=>{const k=b.dataset.k,dot=b.querySelector('.prox');b.textContent=k;if(dot)b.appendChild(dot);b.setAttribute('aria-label','Treino '+k);b.setAttribute('data-i18n-off','')});
