@@ -4003,7 +4003,7 @@ function trocaHtml(px){const D=(S.plano&&S.plano.dias)||[];if(D.length<2)return 
 function tcHero(el){const c=el.querySelector('.card.tcomp');if(!c||c.classList.contains('tc-hero'))return;c.classList.add('tc-hero');
   const bs=[...c.querySelectorAll('.tc-dias [data-act="dia"]')],on=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];
   bs.forEach(b=>{const k=b.dataset.k,dot=b.querySelector('.prox');b.textContent=k;if(dot)b.appendChild(dot);b.setAttribute('aria-label','Treino '+k);b.setAttribute('data-i18n-off','')});
-  const d=c.querySelector('.tc-dias');if(d&&bs.length>1){const sp=document.createElement('span');sp.className='tc-tl';sp.textContent='Trocar treino';d.prepend(sp);d.classList.add('hj-topo','tc-topo');el.prepend(d)}else if(d)d.style.display='none';
+  const d=c.querySelector('.tc-dias');if(d&&bs.length>1){const sp=document.createElement('span');sp.className='tc-tl';sp.textContent='Trocar treino';d.prepend(sp)}else if(d)d.style.display='none';
   const cab=c.querySelector('.tc-sum > div');if(cab&&on){const t=document.createElement('h2');t.className='tc-big';t.textContent='Treino '+on.dataset.k;cab.prepend(t)}}
 function renderInicio(){
   const el=$('v-inicio'),hr=new Date().getHours(),saud=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
@@ -4011,13 +4011,13 @@ function renderInicio(){
   const selo=`<button type="button" class="hj-selo${nota!=null?' ok':''}" data-act="rd-form">${nota!=null?`Prontidão ${nota}`:'Como está hoje?'}</button>`;
   const topo=`<div class="hj-top"><div class="grow"><p class="hj-data">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1 id="h-inicio">${saud}${S.nome?', '+esc(S.nome.split(' ')[0]):''}</h1></div>${pronto()?selo:''}</div>`;
   if(!pronto()){el.innerHTML=topo+cardMontar()+cardPrato();return}
-  const alvo=(S.cfg.diasSem||[]).length,sem=semanaSess(segDe(hoje())),min=sem.reduce((t,x)=>t+(+x.min||0),0),px=pxHoje(),sq=seqSemanas(),hojeFeito=sessL().find(x=>x.data===hoje());
+  const alvo=(S.cfg.diasSem||[]).length,sem=semanaSess(segDe(hoje())),min=sem.reduce((t,x)=>t+(+x.min||0),0),px=proximoDia(),sq=seqSemanas(),hojeFeito=sessL().find(x=>x.data===hoje());
   const ehDia=(S.cfg.diasSem||[]).includes(new Date().getDay()),loc=S.local||S.cfg.locais?.[0]||'academia',exs=exsDoDia(px,loc).filter(Boolean),C=ciclo();
   const resumo=`<p class="hj-sem"><b>${sem.length} de ${alvo}</b> treinos na semana · ${min} min${sq?` · ${sq} ${sq===1?'semana':'semanas'} no ritmo`:''}</p>`;
   const hero=hojeFeito?`<div class="hj-hero feito"><p class="hj-rot">${ico('ok')}Concluído hoje</p><h2>Treino ${esc(hojeFeito.dia)}</h2><p class="hj-nome">${esc(hojeFeito.nome||'')}</p><p class="hj-info">${hojeFeito.min||0} min · ${seriesSess(hojeFeito)} séries${volSess(hojeFeito)?` · ${n0(volSess(hojeFeito))} kg levantados`:''}</p><a class="btn sec" href="#progresso">Ver progresso</a></div>`
    :`<div class="hj-hero"><p class="hj-rot">${ehDia?'Treino de hoje':'Próximo treino'}${C.leve?' · semana leve':''}</p><h2>Treino ${esc(px.k)}</h2><p class="hj-nome">${esc(px.nome)}</p><p class="hj-info">${exs.length} exercícios · cerca de ${tempoDia(px)} min${px.fin?` · + ${px.fin.min} min de cardio`:''}</p><button type="button" class="btn hj-go" data-act="comecar" data-k="${px.k}">${ico('play')}${ehDia?'Começar treino':'Treinar mesmo assim'}</button>${ehDia?'':'<p class="hj-info">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>'}</div>`;
   const alerta=cautela()?`<div class="alert">Você marcou "sim" em alguma pergunta de saúde, então seu treino está mais leve (1 série a menos, mais folga nas repetições). Converse com um médico antes de aumentar a intensidade.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="parq-lib-home">Já tenho liberação médica</button><a class="btn ghost sm" href="#perfil" data-act="ver-saude">Rever respostas</a></div></div>`:'';
-  el.innerHTML=(hojeFeito?'':trocaHtml(px).replace('class="hj-troca"','class="hj-troca hj-topo"'))+topo+hero+alerta+cardPesagem()+cardLeve()+cardEstag(true)+notasEsp()+calInteg().replace('<h3>Calendário</h3>','<h3>Sua semana</h3>').replace('<div class="semana">',resumo+'<div class="semana">');
+  el.innerHTML=topo+hero+alerta+cardPesagem()+cardLeve()+cardEstag(true)+notasEsp()+calInteg().replace('<h3>Calendário</h3>','<h3>Sua semana</h3>').replace('<div class="semana">',resumo+'<div class="semana">');
   checarMedalhas();rdPopAuto();
 }
 /* "Como você está hoje?": abre sozinho uma vez por dia, só se ainda não respondeu (vale para os dois apps) */
