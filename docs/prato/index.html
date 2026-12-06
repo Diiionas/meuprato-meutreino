@@ -1096,8 +1096,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 @media(max-width:430px){.subreg span{display:none}.subreg{width:44px;padding:0;justify-content:center}}
 
 /* Trocar refeição no topo (mesmo layout do Trocar treino) */
-.pr-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:10px 12px;border-radius:16px;background:var(--surface,#fff);box-shadow:0 1px 3px rgba(16,24,20,.06)}
-.pr-topo span{font-size:13px;color:var(--mut);margin-right:4px}
+.pr-topo{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-items:center;gap:6px;margin:0 0 14px;padding:10px 12px;border-radius:16px;background:var(--surface,#fff);box-shadow:0 1px 3px rgba(16,24,20,.06)}
+.pr-topo>span{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 2px}
+.pr-topo .hj-tk{position:relative}
+.pr-topo .prox{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#D8A400}
 .pr-topo .hj-tk{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid light-dark(#E3E8E4,#2a352e);background:light-dark(#F1F4F2,#1b231e);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pr-topo .hj-tk.on{background:#1F6E46;border-color:#1F6E46;color:#fff}
 .pr-hero{padding:20px;display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
@@ -1903,7 +1905,7 @@ function refCard(i){const p=S.plano;if(!p||i==null||!p.refeicoes[i])return '';co
   return `<div class="card pr-hero"><h2 class="pr-big">${esc(r.nome)}</h2><p class="pr-sub">${esc(r.hora||'')}${r.hora?' · ':''}${n0(x.kcal)} kcal</p><p class="pr-mac">Proteína ${n0(x.p)} g · Carboidrato ${n0(x.c)} g · Gordura ${n0(x.g)} g</p><p class="pr-itens">${r.itens.map(z=>esc(z.a)).join(' · ')||'Sem alimentos'}</p><div class="hj-acts">${feita?`<span class="pill ok">${ico('ok')}Feita hoje</span>`:`<button type="button" class="btn pr-go" data-act="ref-feita" data-i="${i}">${ico('ok')}Marcar como feita</button>`}<button type="button" class="btn sec pr-ver" data-act="hj-ref" data-i="${i}">Ver e trocar alimentos</button></div></div>`}
 function refHoje(){const p=S.plano;if(!p)return -1;let v=null;try{v=localStorage.getItem('hj_ref_'+hoje())}catch(_){}const i=v==null?-1:+v;return i>=0&&i<p.refeicoes.length?i:bProxRef()}
 function trocaRef(k,kp,plano){const p=S.plano;if(!p||p.refeicoes.length<2)return '';
-  return `<div class="hj-troca hj-topo pr-topo" role="group" aria-label="Trocar refeição"><span>Trocar refeição</span>${p.refeicoes.map((r,i)=>`<button type="button" class="hj-tk${i===k?' on':''}" data-act="hj-ref" data-i="${i}" aria-pressed="${i===k}">${esc(r.nome)}</button>`).join('')}${!plano&&kp>=0&&k!==kp?`<button type="button" class="hj-tvolta" data-act="hj-ref" data-i="${kp}">Voltar à próxima</button>`:''}</div>`}
+  return `<div class="hj-troca hj-topo pr-topo" role="group" aria-label="Trocar refeição"><span>Trocar refeição</span>${p.refeicoes.map((r,i)=>`<button type="button" class="hj-tk${i===k?' on':''}" data-act="hj-ref" data-i="${i}" aria-pressed="${i===k}">${esc(r.nome)}${!plano&&i===kp?'<i class="prox" aria-label="próxima"></i>':''}</button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="hj-ref"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const i=+b.dataset.i;
   if(S.view==='dieta'){S.mealAb=new Set([i]);render();setTimeout(()=>{const t=document.querySelector(`#v-dieta [data-act="meal-tg"][data-m="${i}"]`),c=t&&t.closest('.meal');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
   try{if(i===bProxRef())localStorage.removeItem('hj_ref_'+hoje());else localStorage.setItem('hj_ref_'+hoje(),String(i))}catch(_){}render()},true);
