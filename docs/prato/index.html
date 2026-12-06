@@ -1914,7 +1914,7 @@ function renderInicio(){
   const topo=`<div class="hj-top"><div class="grow"><p class="hj-data">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1 id="h-inicio">${saud}${S.nome?', '+esc(S.nome.split(' ')[0]):''}</h1></div>${essOk()?selo:''}</div>`;
   if(!essOk()){el.innerHTML=topo+cardCompletar();return}
   if(!S.cad.inicio&&S.mode==='db'&&S.uid){S.cad.inicio=inicioMacro();salvarPerfil()}
-  const k=refHoje(),kp=bProxRef(),mk=(S.dias[hoje()]||{}).ref||[],nF=mk.filter(Boolean).length,tot=p?p.refeicoes.length:0;
+  const k=bProxRef(),kp=k,mk=(S.dias[hoje()]||{}).ref||[],nF=mk.filter(Boolean).length,tot=p?p.refeicoes.length:0;
   let prox;
   if(!p)prox=`<div class="card"><div class="empty">Você ainda não tem um plano.<br><a class="btn" href="#dieta">Criar meu plano</a></div></div>`;
   else if(k<0)prox=`<div class="hj-ref"><p class="hj-rot">${ico('ok')}Dia completo</p><h2>Todas as refeições feitas</h2><p class="hj-info">O que conta é a média da semana.</p><a class="btn sec" href="#dieta">Ver o plano</a></div>`;
@@ -1926,7 +1926,7 @@ function renderInicio(){
   const d=hoje(),ml=+((S.dias[d]||{}).agua||0),M=aguaMeta(d);
   const agua=`<div class="card hj-agua"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg><div class="grow"><b>Água: ${nf(ml/1000,1)} de ${nf(M.total/1000,1)} L</b><div class="ag-bar"><i style="width:${Math.min(100,ml/M.total*100).toFixed(0)}%"></i></div></div><button type="button" class="btn sec sm" data-act="agua" data-v="250">+ Copo</button></div>`;
   const c=conselho();
-  el.innerHTML=trocaRef(k,kp)+topo+prox+`<div class="hj-res">${bResumo(m,p)}</div>`+cardREDs(m)+sem+agua+cardRevisoes()+(/^No ritmo certo/.test(c.t)?'':`<div class="advice"><b>${esc(c.t)}</b><p>${esc(c.p)}</p></div>`);
+  el.innerHTML=topo+prox+`<div class="hj-res">${bResumo(m,p)}</div>`+cardREDs(m)+sem+agua+cardRevisoes()+(/^No ritmo certo/.test(c.t)?'':`<div class="advice"><b>${esc(c.t)}</b><p>${esc(c.p)}</p></div>`);
   rdPopAuto();
 }
 function rdAutoOn(){try{return localStorage.getItem('rd_auto')!=='0'}catch(_){return true}}
@@ -1976,7 +1976,7 @@ function renderDieta(){
      <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec sm" data-act="salvar-versao">Salvar esta versão</button></div></div>
     <div class="card"><h3>Calorias por refeição</h3>${p.refeicoes.map(r=>{const k=soma(r.itens).kcal;return `<div class="mbar"><div class="top"><span>${esc(r.nome)}</span><span>${n0(k)} kcal · ${Math.round(k/(tp.kcal||1)*100)}%</span></div><div class="track"><i style="width:${Math.min(100,k/(tp.kcal||1)*100*2)}%;background:var(--brand)"></i></div></div>`}).join('')}</div>
    </div></div></div>`+histDietasHtml();
-  h+=`<div class="card" style="margin-top:18px"><div class="chead"><h3>Comparar alimentos</h3></div><p class="note" style="margin-top:0">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p><button class="btn sec sm" data-act="comparar">Comparar</button></div>`;el.innerHTML=(S.plano?trocaRef(selRef(),-1,1):'')+h;
+  h+=`<div class="card" style="margin-top:18px"><div class="chead"><h3>Comparar alimentos</h3></div><p class="note" style="margin-top:0">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p><button class="btn sec sm" data-act="comparar">Comparar</button></div>`;el.innerHTML=h;
 }
 function histDietasHtml(){return `<div class="card" id="histDietas" style="margin-top:18px"><div class="chead"><h3>Histórico de dietas</h3></div>${S.dietas.length?`<div class="hist"><ul>${S.dietas.map(x=>`<li><div class="grow"><b>${esc(x.nome)}</b><div class="when">${br(x.criado)} · ${n0(x.kcal)} kcal</div><div class="mps" style="margin-top:4px">${mps(x)}</div></div><button class="btn ghost sm" data-act="ver-dieta" data-id="${esc(x.id)}">Ver</button><button class="btn sec sm" data-act="restaurar" data-id="${esc(x.id)}">Usar esta</button><button class="btn ghost sm" data-act="del-dieta" data-id="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${ico('lixo')}</button></li>`).join('')}</ul></div>`:'<p class="note">Quando você gerar um plano novo ou salvar uma versão, ela aparece aqui e pode ser restaurada.</p>'}</div>`}
 /* ---------------- avaliação física ---------------- */
