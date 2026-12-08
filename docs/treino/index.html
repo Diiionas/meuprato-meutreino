@@ -5679,6 +5679,8 @@ function bisetar(d,dur){
 function tirarSlot(sl,k){if(k>0&&sl[k-1].bs)delete sl[k-1].bs;sl.splice(k,1)}
 /* garante pares limpos: cada par tem dois exercícios, sem emendar três seguidos e sem exercício de reforço no meio */
 function normalizarPares(d){const sl=d.slots||[];for(let i=0;i<sl.length;i++){if(!sl[i].bs)continue;const y=sl[i+1];if(!y||y.t==='R'||sl[i].t==='R'){delete sl[i].bs;continue}delete y.bs;i++}}
+/* músculos que trabalham como auxiliares em cada padrão (trabalho indireto) */
+const SIN_T={bi:['ph','pv'],tr:['eh','ev'],cr:['eh'],el:['ev'],po:['ph','pv'],ex:['ag','un'],fl:['qd'],gl:['ag','qd','un']};
 const PROT_T=['tr','bi','gl','qd'],ORD_T=['po','cr','el','ex','pa','co','un','fl','ev','ph','pv','eh','ag','qd','gl','bi','tr'];
 function caberNoTempo(d,dur,semana){
   /* Ordem para o treino caber no tempo, do que menos custa resultado para o que mais custa:
@@ -5693,7 +5695,10 @@ function caberNoTempo(d,dur,semana){
   const naSemana=x=>(semana||[]).some(o=>o!==d&&(o.slots||[]).some(y=>y.t!=='R'&&G(y)===G(x)));
   const protegido=x=>!!x.esc||PROT_T.includes(x.pd)&&!sl.some(y=>y!==x&&y.pd===x.pd);
   const tira=f=>{let k=-1,bp=1e9;sl.forEach((x,j)=>{if(!f(x))return;const v=rank(x);if(v<bp||(v===bp&&j>k)){bp=v;k=j}});if(k<0)return false;tirarSlot(sl,k);return true};
-  const menosSerie=(min,t)=>{while(fora()){const ps=sl.filter(x=>x.t===t&&x.s>min&&!x.skill&&!x.pot);if(!ps.length)break;ps.sort((a,b)=>b.s-a.s)[0].s--}};
+  /* ao cortar séries, corta primeiro o músculo que já trabalha de forma indireta nos outros exercícios do dia
+     (ex.: bíceps em dia com puxada/remada; tríceps em dia com supino/desenvolvimento), e não pela ordem da lista */
+  const indir=x=>sl.reduce((a,y)=>a+(y!==x&&y.t!=='R'&&(SIN_T[x.pd]||[]).includes(y.pd)?(y.s||0):0),0);
+  const menosSerie=(min,t)=>{while(fora()){const ps=sl.filter(x=>x.t===t&&x.s>min&&!x.skill&&!x.pot);if(!ps.length)break;ps.sort((a,b)=>b.s-a.s||indir(b)-indir(a))[0].s--}};
   const minEx=Math.max(3,Math.min(5,Math.round(dur/15)));
   const capP=S.cad.objetivo==='Desempenho esportivo'?180:120;for(const x of sl)if(x.t!=='R'&&!x.pot){const m=x.t==='P'?capP:75;if(x.d>m)x.d=m}
   if(!fora())return;
