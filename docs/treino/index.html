@@ -2903,7 +2903,7 @@ const EXL=[
 ['elev_pernas','Elevação de pernas na barra','co','f|p',3,'L','Suba as pernas sem balançar o corpo.'],
 ['elev_pernas_chao','Elevação de pernas deitado','co','',2,'L','Lombar colada no chão.'],
 ['pallof','Pallof press (antirrotação)','co','m|e',1,'','Cabo ou elástico ao lado; empurre à frente sem deixar o tronco girar.'],
-['abd_polia','Abdominal na polia','co','m',1,'','Ajoelhado, flexione o tronco levando os cotovelos aos joelhos.'],
+['abd_polia','Abdominal na polia','co','m',1,'L','Ajoelhado, flexione o tronco levando os cotovelos aos joelhos.'],
 ['escalador','Escalador (mountain climber)','co','',2,'P','Quadril baixo; traga os joelhos ao peito alternando.'],
 ['fazendeiro','Caminhada do fazendeiro','co','h|k',1,'','Carregue pesos pesados e ande com o tronco firme.'],
 ['esteira','Caminhada ou corrida na esteira','ca','c',1,'',''],
@@ -3743,8 +3743,8 @@ function intercalarVf(L){if(L.length<3)return L;const g=new Map();for(const x of
   const out=[],G=[...g.values()];for(let i=0;out.length<L.length;i++)for(const q of G)if(q[i])out.push(q[i]);return out}
 function autoEx(slot,local,usados){
   let L=candidatos(slot.pd,local,false,slot.lim);if(slot.st==='calis'){const c=L.filter(ehCorpo);if(c.length){const c2=c.filter(semElastico);L=c2.length?c2:c}}if(!L.length&&FBK[slot.pd])L=candidatos(FBK[slot.pd],local).filter(x=>!usados.has(x.id));if(!L.length)L=candidatos(slot.pd,local,true,slot.lim).filter(x=>!dorBloqueia(x));if(!L.length)return null;
-  const eqs=eqDe(local);L=L.map(x=>[x,nota(x,slot.t,eqs,slot.fn,slot.st)+notaCiencia(x,slot)-(semElastico(x)?0:.6)]).sort((a,b)=>b[1]-a[1]);const braco=slot.pd==='bi'||slot.pd==='tr',top=L[0][1];let bons=intercalarVf(L.filter(x=>x[1]>=top-(braco?2.6:1)&&!usados.has(x[0].id)));
-  /* braços: alterna entre os clássicos (polia, barra, halteres, Scott) e troca a cada bloco de 4 semanas (variação sistemática, Kassiano et al., 2022) */
+  const eqs=eqDe(local);L=L.map(x=>[x,nota(x,slot.t,eqs,slot.fn,slot.st)+notaCiencia(x,slot)-(semElastico(x)?0:.6)]).sort((a,b)=>b[1]-a[1]);const braco=slot.pd==='bi'||slot.pd==='tr'||slot.pd==='co',top=L[0][1];let bons=intercalarVf(L.filter(x=>x[1]>=top-(braco?2.6:1)&&!usados.has(x[0].id)));
+  /* braços e core: alterna entre os clássicos (no core: prancha, dead bug, pallof, abdominal na polia...) e troca a cada bloco de 4 semanas (variação sistemática, Kassiano et al., 2022) */
   if(braco){const cl=bons.filter(x=>SIMPLES.has(x[0].id));if(cl.length>=2)bons=cl}const giro=braco&&S.plano?ciclo().meso-1:0;
   const ev=new Set((S.plano&&S.plano.evitar)||[]),bons2=bons.filter(x=>!ev.has(x[0].id)),pool=bons2.length?bons2:bons.length?bons:L.filter(x=>!usados.has(x[0].id));if(!pool.length){const alt=[...candidatos(slot.pd,local,true,slot.lim),...(FBK[slot.pd]?candidatos(FBK[slot.pd],local,true):[])].find(x=>!usados.has(x.id)&&!ev.has(x.id)&&!dorBloqueia(x));return alt||L[0][0]}return pool[((slot.rot||0)+giro)%pool.length][0];
 }
