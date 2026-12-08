@@ -1,0 +1,49 @@
+PEDIDO DE IMAGENS PARA O CHATGPT — MeuTreino, clássicos de braço (dezembro de 2026)
+Total: 4 imagens. Use do mesmo jeito que o Pedido_imagens_ChatGPT.txt: abra uma conversa nova, anexe a referencia_estilo.png, cole a MENSAGEM 1 daquele arquivo e depois o lote abaixo.
+Enquanto as imagens não ficam prontas, o app usa a ilustração de um exercício parecido, com o aviso "Movimento parecido".
+
+Próximo lote. Gere uma imagem por vez, na ordem, no mesmo estilo de antes; depois de cada uma, espere eu escrever "próxima".
+
+--- 1. Rosca simultânea com halteres — salvar como rosca_simult_h.png
+Exercício: Rosca simultânea com halteres (em inglês: Simultaneous dumbbell curl). ID: rosca_simult_h.
+Siga o PROMPT MESTRE e a imagem de referência: 1 imagem 3:2, fundo branco, ilustração anatômica em tons de cinza, a mesma pessoa duas vezes lado a lado: à esquerda a posição inicial, à direita a posição final (ponto de maior esforço ou amplitude). Espaço livre no meio.
+Equipamento: Halteres.
+Posição inicial: Em pé, um halter em cada mão, braços estendidos ao lado do corpo e palmas para a frente.
+Movimento até a posição final: Os dois cotovelos dobram ao mesmo tempo até os halteres chegarem perto dos ombros; cotovelos parados ao lado do corpo, tronco firme.
+Destacar em vermelho-alaranjado só estes músculos: Bíceps. O resto do corpo em cinza.
+Ângulo de câmera: Vista de 3/4 pela frente, como na imagem de referência.
+Referência do movimento: os DOIS braços sobem juntos (não é alternada).
+Salvar como rosca_simult_h.png.
+
+--- 2. Rosca Scott com barra W — salvar como rosca_scott_w.png
+Exercício: Rosca Scott com barra W (em inglês: EZ-bar preacher curl). ID: rosca_scott_w.
+Siga o PROMPT MESTRE e a imagem de referência: 1 imagem 3:2, fundo branco, ilustração anatômica em tons de cinza, a mesma pessoa duas vezes lado a lado: à esquerda a posição inicial, à direita a posição final. Espaço livre no meio.
+Equipamento: Banco Scott e barra W (barra com curvas em zigue-zague).
+Posição inicial: Sentado no banco Scott, parte de trás dos braços apoiada na almofada inclinada, braços quase estendidos segurando a barra W.
+Movimento até a posição final: Dobra os cotovelos até a barra chegar perto do queixo, sem tirar os braços do apoio.
+Destacar em vermelho-alaranjado só estes músculos: Bíceps. O resto do corpo em cinza.
+Ângulo de câmera: Vista lateral de 3/4, mostrando bem o banco Scott e a forma da barra W.
+Referência do movimento: a barra precisa aparecer claramente como barra W, não reta.
+Salvar como rosca_scott_w.png.
+
+--- 3. Rosca concentrada na polia — salvar como rosca_conc_polia.png
+Exercício: Rosca concentrada na polia (em inglês: Cable concentration curl). ID: rosca_conc_polia.
+Siga o PROMPT MESTRE e a imagem de referência: 1 imagem 3:2, fundo branco, ilustração anatômica em tons de cinza, a mesma pessoa duas vezes lado a lado: à esquerda a posição inicial, à direita a posição final. Espaço livre no meio.
+Equipamento: Polia baixa com manopla e banco.
+Posição inicial: Sentado num banco ao lado da polia baixa, cotovelo apoiado na parte interna da coxa, braço estendido segurando a manopla, cabo esticado.
+Movimento até a posição final: Dobra o cotovelo até a mão chegar perto do ombro; o braço continua apoiado na coxa.
+Destacar em vermelho-alaranjado só estes músculos: Bíceps. O resto do corpo em cinza.
+Ângulo de câmera: Vista de 3/4 pela frente, mostrando o cabo saindo da polia baixa.
+Referência do movimento: siga a descrição acima com atenção.
+Salvar como rosca_conc_polia.png.
+
+--- 4. Tríceps pulley com barra V — salvar como triceps_v.png
+Exercício: Tríceps pulley com barra V (em inglês: V-bar triceps pushdown). ID: triceps_v.
+Siga o PROMPT MESTRE e a imagem de referência: 1 imagem 3:2, fundo branco, ilustração anatômica em tons de cinza, a mesma pessoa duas vezes lado a lado: à esquerda a posição inicial, à direita a posição final. Espaço livre no meio.
+Equipamento: Polia alta com barra em V (pegador em forma de V invertido).
+Posição inicial: Em pé de frente para a polia alta, tronco levemente inclinado à frente, cotovelos colados ao corpo e dobrados, barra V na altura do peito, palmas viradas uma para a outra.
+Movimento até a posição final: Estende os cotovelos até os braços ficarem retos, barra perto das coxas; só o antebraço se move.
+Destacar em vermelho-alaranjado só estes músculos: Tríceps. O resto do corpo em cinza.
+Ângulo de câmera: Vista lateral de 3/4, mostrando bem a forma em V do pegador.
+Referência do movimento: o pegador precisa aparecer claramente em V, não como corda nem barra reta.
+Salvar como triceps_v.png.
