@@ -133,7 +133,7 @@ if(/[?&]i18ncoleta=1/.test(location.search)||(()=>{try{return localStorage.getIt
   setInterval(()=>{if(!I.falta.size)return;const a=[...I.falta];I.falta.clear();try{fetch('http://localhost:8765/i18n',{method:'POST',body:JSON.stringify({app:document.title,k:a}),mode:'no-cors'})}catch(_){}},1500)}
 })();
 
-/* </i18n> */</script><script src="i18n-dic.js?v=73942b1f5c"></script><script src="i18n-plano.js?v=86c927d096"></script><script src="i18n-pix.js?v=6c2b173068"></script><script src="i18n-ux.js?v=2"></script>
+/* </i18n> */</script><script src="i18n-dic.js?v=73942b1f5c"></script><script src="i18n-plano.js?v=86c927d096"></script><script src="i18n-pix.js?v=6c2b173068"></script><script src="i18n-ux.js?v=3"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tema_prato')||'auto'}catch(e){document.documentElement.dataset.theme='auto'}</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1148,7 +1148,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <p class="msgline" id="lMsg" role="alert" style="font-size:14px;margin:0 0 12px"></p>
       <button class="btn" type="submit" id="lBtn" style="width:100%">Entrar</button>
       <p style="text-align:center;margin-top:10px"><button type="button" class="btn ghost" id="lEsq">Esqueci minha senha</button></p>
-      <p class="disc">Este site é um apoio baseado em evidências científicas e não substitui o acompanhamento de um nutricionista (CRN) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.</p>
+      <p class="disc">O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.</p>
       <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px;text-align:center"><p class="note" style="margin-top:0">Quer conhecer antes de criar conta?</p><button type="button" class="btn sec" id="bDemo" style="width:100%">Testar com um perfil de demonstração</button></div>
       <p class="note" id="lCfg"></p>
     </form>
@@ -1481,10 +1481,12 @@ function bloqueado(k){const f=F[k];if(!f)return true;const x=f.x||'',p=perf();if
   if(p.veg&&x.includes('m'))return true;if(p.vegano&&/[oa]/.test(x))return true;if(p.lac&&x.includes('L'))return true;if(p.cel&&x.includes('G'))return true;if(p.has&&x.includes('S'))return true;
   const nm=norm(f.n+' '+(f.w||''));return evitados().some(t=>nm.includes(t));}
 function bloqueioPlano(){const p=perf();
-  if(p.gest)return 'Na gestação e na amamentação, as necessidades de energia e nutrientes mudam a cada fase e precisam de acompanhamento individual. Por segurança, o plano automático fica desativado. Siga o acompanhamento do pré-natal ou da sua nutricionista. Você pode montar o plano manualmente com a orientação dela.';
   if(p.bari&&S.cad.bariTempo!=='Mais de 1 ano')return 'No primeiro ano depois da cirurgia bariátrica, a alimentação segue fases definidas pela sua equipe (líquida, pastosa, branda) e o volume é muito pequeno. Por segurança, o plano automático fica desativado. Use o site para registrar peso, medidas e fotos e siga o plano da sua equipe.';
   return null}
 const GRUPO={p:['p','proteína','Proteínas'],d:['p','proteína','Laticínios'],c:['c','carboidrato','Carboidratos'],l:['c','carboidrato','Leguminosas'],f:['c','carboidrato','Frutas'],g:['g','gordura','Gorduras'],v:[null,'','Vegetais'],a:[null,'','Doces e açúcares'],b:[null,'','Bebidas'],u:[null,'','Seus produtos']};
+/* gestação e amamentação: energia extra por fase (Institute of Medicine, DRI 2005; também adotada pelo Ministério da Saúde) e +25 g de proteína a partir do 2º trimestre */
+const GEST_FASES=['1º trimestre','2º trimestre','3º trimestre','Amamentando (até 6 meses)','Amamentando (6 a 12 meses)'],GEST_KCAL=[0,340,452,330,400];
+function gestFase(){const i=GEST_FASES.indexOf(S.cad.gestFase);return i}
 const FORA=['Sedentário (sentado quase o dia todo)','Pouco ativo','Ativo (anda bastante)','Muito ativo (trabalho físico)'];
 const OBJ=['Emagrecimento','Hipertrofia','Manutenção','Recomposição corporal','Desempenho esportivo'];
 /* perfil: [chave, rótulo, tipo, obrigatório, opções/placeholder, [min,max], passo, ajuda] */
@@ -1518,6 +1520,7 @@ const QS=[
   ['naoGosta','Alimentos que não come','txt',0,'Ex.: peixe, ovo',0,0,'Separe por vírgula. Esses alimentos ficam fora do plano automático.'],
   ['perfis','Perfil alimentar e situações de saúde','chk',0,PERFIS.map(x=>x[1]),0,0,'Marque o que se aplica. O plano e as metas se adaptam a cada situação.'],
   ['bariTempo','Se fez bariátrica: há quanto tempo?','sel',0,['','Menos de 3 meses','3 a 12 meses','Mais de 1 ano'],0,0,'Preencha só se marcou cirurgia bariátrica.'],
+  ['gestFase','Se está gestante ou amamentando: qual fase?','sel',0,['',...GEST_FASES],0,0,'Preencha só se marcou gestante ou amamentando. As calorias e a proteína se ajustam à fase.'],
   ['alergias','Alergias ou intolerâncias','txt',0,'Ex.: nenhuma',0,0,'Informe tudo o que precisa ser evitado.'],
   ['orcamento','Orçamento','sel',0,['','Econômico','Médio','Flexível'],0,0,''],
   ['cozinhar','Tempo para cozinhar','sel',0,['','Pouco tempo','Moderado','Gosto de cozinhar'],0,0,''],
@@ -1612,11 +1615,13 @@ function clsAdo(z){return z==null?'—':z>2?'obesidade':z>1?'sobrepeso':z<-3?'ma
 function catAtiv(c){const i=Math.max(0,FORA.indexOf(c.fora)),t=num(c.treinos)||0;return Math.min(3,i+(t>=6?2:t>=3?1:0))}
 const EER_ADO={M:[[-447.51,13.01,13.15],[19.12,8.62,20.28],[-388.19,12.66,20.46],[-671.75,15.38,23.25]],F:[[55.59,8.43,17.07],[-297.54,12.77,14.73],[-189.55,11.74,18.34],[-709.59,18.22,14.25]]};
 function eerAdo(f,idade,alt,peso,cat){const [a,h,w]=(f?EER_ADO.F:EER_ADO.M)[cat];const dep=idade<14?(f?30:25):20;return a+(f?-22.25:3.68)*idade+h*alt+w*peso+dep}
+function gestAviso(m){const i=gestFase(),sp=t=>`<span>${t}</span> `;return '<b>Gestante ou amamentando: siga o pré-natal e, se possível, uma nutricionista.</b> '+sp('O plano é só uma sugestão: nunca tem déficit, mesmo que o objetivo seja emagrecer.')+(i<0?sp('Informe a fase em Perfil para somar a energia extra de cada trimestre ou da amamentação.'):m.gExtra?sp(`Pela fase informada, ele soma ${n0(m.gExtra)} kcal por dia.`):sp('No 1º trimestre, não há calorias extras.'))+sp('Confirme com sua equipe as vitaminas (como ácido fólico e ferro), o limite de café e quanto peso ganhar.')+'<span>Procure atendimento na hora se tiver sangramento, perda de líquido, contrações, dor de cabeça forte, inchaço repentino ou vômitos que não param.</span>'}
 function situacaoPeso(m){if(!m)return null;
   if(m.idade<IDADE_MIN)return {bloq:`O MeuPrato atende a partir de ${IDADE_MIN} anos. Para crianças, a alimentação deve ser orientada pelo pediatra ou por um nutricionista, junto com os responsáveis.`};
-  if(m.ado){if(m.zimc!=null&&m.zimc<-2)return {bloq:'Pelo seu IMC para a idade (curvas da OMS), seu peso está abaixo do esperado. Nessa situação, a alimentação precisa ser avaliada por um nutricionista ou pediatra, com seu responsável. Por segurança, o plano automático fica desativado.'};
+  if(m.ado){if(m.zimc!=null&&m.zimc<-2)return {aviso:'<b>Procure um nutricionista ou pediatra, com seu responsável.</b> Pelo seu IMC para a idade (curvas da OMS), seu peso está abaixo do esperado. O plano é só uma sugestão: tem um pouco mais de energia que o gasto estimado e nunca tem déficit. Não corte refeições. Se você perdeu peso sem querer, se sente cansaço forte ou tontura, ou se tem dificuldade para comer, procure atendimento antes de seguir qualquer plano.'};
     return {aviso:`<b>Você tem ${m.idade} anos.</b> Na adolescência o corpo ainda está crescendo, então suas metas usam as equações próprias para 3 a 18 anos, que já incluem a energia do crescimento, e <b>nunca têm déficit calórico</b>. O foco é comer de tudo, manter refeições regulares e garantir cálcio, ferro e proteína. O ideal é ter acompanhamento de um nutricionista e conversar com seu responsável sobre o plano.${m.zimc>1&&/Emagrec|Recompos/.test(m.obj)?' Seu IMC para a idade está acima do esperado: nesse caso, o recomendado é acompanhamento profissional com a família, e não dieta restritiva. Com energia adequada e a altura aumentando, o IMC tende a cair aos poucos.':''}`}}
-  if(m.imc<17)return {bloq:'Seu IMC está abaixo de 17. Nessa faixa, a alimentação precisa ser avaliada por um nutricionista ou médico. Por segurança, o plano automático fica desativado.'};
+  if(m.imc<17)return {aviso:'<b>Procure um nutricionista ou médico.</b> Seu IMC está abaixo de 17 (baixo peso importante). O plano é só uma sugestão: nunca tem déficit e tem cerca de 10% a mais de energia que o gasto estimado, para recuperar peso aos poucos. Aumente a comida de forma gradual. Se o IMC estiver abaixo de 16, se você perdeu peso sem querer, se sente fraqueza, tontura ou palpitação, ou se tem dificuldade para comer, procure atendimento antes de mudar a alimentação.'};
+  if(m.gest)return {aviso:gestAviso(m)};
   if(m.imc<18.5)return {aviso:'<b>IMC abaixo de 18,5 (baixo peso):</b> não há indicação de perder peso, então a meta nunca tem déficit calórico. O plano foca em manter ou ganhar peso com alimentação equilibrada. Vale procurar um nutricionista.'};
   if(m.imc<25&&m.obj==='Emagrecimento')return {aviso:'<b>Seu IMC está na faixa adequada (eutrofia).</b> Não há indicação de perder peso por saúde. Se o objetivo é estética ou desempenho, o site usa um déficit leve, de 10%, que preserva melhor a massa muscular. Também vale considerar manutenção ou recomposição corporal.'};
   return null}
@@ -1637,17 +1642,18 @@ function metas(){
   const fatorA=fatorAuto(c),fator=num(S.aj.fator)||fatorA;
   const ado=idade<18&&idade>=IDADE_MIN,zimc=ado?zImc(f,idade,imc):null;
   let defA={'Emagrecimento':imc<25?0.1:0.2,'Recomposição corporal':imc>=27?0.2:0.1,'Manutenção':0,'Hipertrofia':imc<22?-0.1:-0.05,'Desempenho esportivo':0}[obj]??0;
-  if(imc<18.5||ado)defA=Math.min(defA,0);if(ado)defA=0;
-  let def=num(S.aj.def)!=null?num(S.aj.def)/100:defA;if(imc<18.5||ado)def=Math.min(def,0);
+  const gest=perf().gest,gi=gest?gestFase():-1,gExtra=gi>=0?GEST_KCAL[gi]:0,gProt=gi>=1?25:0;
+  if(imc<18.5||ado||gest)defA=Math.min(defA,0);if(ado||gest)defA=0;if(imc<17&&!gest)defA=-0.1;
+  let def=num(S.aj.def)!=null?num(S.aj.def)/100:defA;if(imc<18.5||ado||gest)def=Math.min(def,0);
   /* Revisão 2026-12: déficit automático limitado a 500 kcal/dia (Murphy & Koehler 2022; Garthe 2011) */
   const defP=defA,getA=tmb*fator;if(defA>0&&getA>0)defA=Math.min(defA,500/getA);if(num(S.aj.def)==null)def=defA;
   /* déficit planejado de 20%: proteína 2,0 g/kg (Helms 2014) */
   const ref=imc>=30?25*(alt/100)**2:peso,gkg=imc>=30?2.2:defP>=0.2?2.0:({'Manutenção':1.6,'Desempenho esportivo':1.6}[obj]||1.8);
-  const pf=perf(),ibw=25*(alt/100)**2;let protA=ref*gkg;if(pf.bari)protA=Math.max(60,1.5*ibw);else if(pf.glp1)protA=Math.min(140,Math.max(80,ref*1.6));
-  if(ado){const cat=catAtiv(c),eer=eerAdo(f,idade,alt,peso,cat),gk=(num(c.treinos)||0)>=3?1.3:idade<14?0.95:0.85,pa=peso*gk,g=eer*0.3/9;
+  const pf=perf(),ibw=25*(alt/100)**2;let protA=ref*gkg;if(pf.bari)protA=Math.max(60,1.5*ibw);else if(pf.glp1)protA=Math.min(140,Math.max(80,ref*1.6));if(gest)protA=Math.max(60,ref*1.2)+gProt;
+  if(ado){const cat=catAtiv(c),eer=eerAdo(f,idade,alt,peso,cat)*(zimc!=null&&zimc<-2?1.1:1)+gExtra,gk=(num(c.treinos)||0)>=3?1.3:idade<14?0.95:0.85,pa=peso*gk+gProt,g=eer*0.3/9;
     return {idade,alt,peso,imc,obj,tmb,fator:eer/tmb,fatorA:eer/tmb,def:0,defA:0,get:eer,meta:eer,prot:pa,protA:pa,gord:g,carb:Math.max(0,(eer-pa*4-g*9)/4),fib:eer/1000*14,ref:peso,gkg:gk,ado,zimc,cat,ajustado:false}}
-  const get=tmb*fator,meta=get*(1-def),prot=num(S.aj.prot)||protA,gord=meta*0.25/9,carb=Math.max(0,(meta-prot*4-gord*9)/4);
-  return {idade,alt,peso,imc,obj,tmb,tmbMif,km:gOk?{g:gp.g,met:gp.met,data:gp.data,mm}:null,fator,fatorA,def,defA,get,meta,prot,protA,gord,carb,fib:meta/1000*14,ref,gkg,ado:false,zimc:null,ajustado:Object.values(S.aj||{}).some(v=>v!=null&&v!=='')};
+  const get=tmb*fator,meta=get*(1-def)+gExtra,prot=num(S.aj.prot)||protA,gord=meta*0.25/9,carb=Math.max(0,(meta-prot*4-gord*9)/4);
+  return {idade,alt,peso,imc,obj,tmb,tmbMif,km:gOk?{g:gp.g,met:gp.met,data:gp.data,mm}:null,fator,fatorA,def,defA,get,meta,prot,protA,gord,carb,fib:meta/1000*14,ref,gkg,ado:false,zimc:null,gest,gExtra,ajustado:Object.values(S.aj||{}).some(v=>v!=null&&v!=='')};
 }
 function faixaObj(m){return {'Emagrecimento':[0.5,1],'Recomposição corporal':m.imc>=27?[0.5,1]:[0,0.5],'Manutenção':[-0.25,0.25],'Hipertrofia':[-0.5,-0.25],'Desempenho esportivo':[-0.25,0.25]}[m.obj]||[-0.25,0.25]}
 function media(L,fim,dias){const ini=dt(fim).getTime()-(dias-1)*864e5;const v=L.filter(r=>dt(r.data).getTime()>=ini&&dt(r.data)<=dt(fim)).map(r=>r.peso);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
@@ -1962,7 +1968,7 @@ function renderDieta(){
     ${sp?`<div class="alert">${sp.bloq?esc(sp.bloq):sp.aviso}</div>`:''}
     <div class="algbox"><span class="note">Alergias e intolerâncias: toque para marcar. Esses alimentos saem do plano, das trocas e da lista para adicionar.</span><div class="chips">${ALERG.map(([id,n])=>{const on=alergAtivas().some(a=>a[0]===id);return `<button type="button" class="chip" data-act="alg-tg" data-k="${id}" aria-pressed="${on}">${on?'✓ ':''}${n}</button>`}).join('')}</div></div>
     ${(()=>{const L=alergNoPlano();return L.length?`<div class="alert"><b>Seu plano atual tem alimentos que você marcou:</b> ${esc(L.join(', '))}. <button type="button" class="btn sm" data-act="gerar-alg">Atualizar o plano</button></div>`:''})()}
-    <p class="note" style="margin:10px 0 0">O plano automático usa suas metas, preferências, restrições e horários. Ao mudar as refeições ou as alergias, o app oferece atualizar o plano na hora; o anterior fica no histórico.</p></div>`;
+    <p class="note" style="margin:10px 0 0"><b>É uma sugestão educativa, não uma prescrição.</b> Se você tem alguma doença, está gestante ou amamentando, muito abaixo do peso ou tem dúvidas, mostre o plano a um nutricionista. O plano automático usa suas metas, preferências, restrições e horários. Ao mudar as refeições ou as alergias, o app oferece atualizar o plano na hora; o anterior fica no histórico.</p></div>`;
   if(!p){el.innerHTML=h+`<div class="card empty">Seu plano aparecerá aqui depois de gerado.</div>`+histDietasHtml();return}
   const tp=tot(p),tags=tagsTreino(p);
   const dd=diasDoPlano();let aviso=dd!=null?`<div class="card"><div class="adapt"><span><b>${dd<DIAS_ADAPT?`Dia ${dd+1} de ${DIAS_ADAPT}`:'Período de adaptação concluído'}</b><br><span class="note">${dd<DIAS_ADAPT?'Dê tempo ao plano antes de mudá-lo: trocas de alimentos equivalentes estão liberadas.':'Já dá para reavaliar com base na média semanal do peso.'}</span></span><div class="track" aria-hidden="true"><i style="width:${Math.min(100,(dd+1)/DIAS_ADAPT*100)}%;background:var(--brand)"></i></div></div></div>`:'';if(m&&p.pesoBase&&Math.abs(m.peso-p.pesoBase)>=3)aviso+=`<div class="alert info">Seu peso mudou ${nf(uC(m.peso-p.pesoBase))} ${U()} desde que este plano foi gerado. Gere um novo plano para recalcular as porções.</div>`;
@@ -2266,7 +2272,7 @@ const REFP={
 };
 function blocosPerfil(m){
   const p=perf(),a=[],ks=[];
-  if(p.gest){a.push('<b>Gestante ou amamentando:</b> as metas abaixo não se aplicam a esta fase e o plano automático fica desativado. As necessidades de energia e nutrientes mudam a cada trimestre e na amamentação; siga o acompanhamento do pré-natal ou da sua nutricionista.')}
+  if(p.gest){a.push('<b>Gestante ou amamentando:</b> as metas não têm déficit e somam a energia extra da fase (nenhuma no 1º trimestre, cerca de 340 kcal no 2º, 450 no 3º e 330 a 400 na amamentação), com 25 g a mais de proteína a partir do 2º trimestre (Institute of Medicine, 2005). Na gestação, evite álcool, carnes, ovos e peixes crus ou malpassados, queijos não pasteurizados e mais de 200 mg de cafeína por dia (cerca de 2 xícaras de café). Tudo isso é orientação geral: siga o pré-natal e, se possível, uma nutricionista.')}
   if(p.vegano){a.push('<b>Vegano:</b> a proteína do plano vem de soja, tofu, leguminosas e oleaginosas. Com proteína suficiente, o ganho de massa no treino de força é semelhante ao de quem come carne (Hevia-Larraín et al., 2021). A vitamina B12 precisa ser suplementada; vale avaliar também vitamina D, ferro, cálcio, zinco, iodo e ômega-3 com um profissional (Melina et al., 2016; Rogerson, 2017).');ks.push('veg','vegano')}
   else if(p.veg){a.push('<b>Vegetariano:</b> o plano usa ovos, laticínios, soja e leguminosas como fontes de proteína. Variar leguminosas e cereais ao longo do dia garante todos os aminoácidos. Fique atento ao ferro (coma junto com uma fruta cítrica), à vitamina B12 e ao ômega-3 (Melina et al., 2016).');ks.push('veg')}
   if(p.glp1){a.push('<b>Mounjaro, Ozempic ou similar:</b> esses remédios reduzem muito o apetite, e parte do peso perdido pode ser músculo. Por isso o plano usa refeições menores e mais frequentes e uma meta de proteína entre 80 e 140 g por dia, junto com treino de força pelo menos 3 vezes por semana. Coma devagar, pare ao sentir saciedade, evite frituras e refeições muito gordurosas se tiver enjoo, beba água ao longo do dia e evite álcool. Se não conseguir comer tudo, priorize a proteína. Converse com quem prescreveu sobre exames e suplementos (Mozaffarian et al., 2025).');ks.push('glp1')}
@@ -2885,12 +2891,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="tema"
 /* ---------------- privacidade: avisos, consentimento (LGPD), exportar e apagar os dados ----------------
    Mesmo bloco nos dois sites. A conta e os dados são os mesmos; o consentimento fica em users/{uid}.consent.
    Base: LGPD (Lei 13.709/2018), arts. 7, 11 e 18; Lei 8.234/1991 (nutricionista); Lei 9.696/1998 (Educação Física). */
-const CONSENT_V=1;
+const CONSENT_V=2;
 const PRIV_COLS=['registros','dias','dietas','avaliacoes','fotos','sessoes','treinos','aerobio','prontidao'];
 const PRIV_DOCS=[['dados','plano'],['treino','config'],['treino','plano']];
 function termosHtml(){return `<div class="termos">
  <h4>O que são o MeuPrato e o MeuTreino</h4>
- <p>São ferramentas <b>educativas e de organização</b>. Os planos de alimentação e de treino são estimativas automáticas feitas a partir das informações que você dá e de recomendações científicas publicadas. Eles <b>não substituem</b> a avaliação e o acompanhamento de um nutricionista, de um profissional de Educação Física ou de um médico, e não servem para diagnosticar ou tratar doenças. Se você tem alguma doença, está grávida, usa remédios contínuos ou sente algo diferente durante o exercício, procure um profissional.</p>
+ <p>São ferramentas <b>educativas e de organização</b>.</p>
+ <p>Os planos de alimentação e de treino são sugestões calculadas automaticamente por regras e equações, a partir das informações que você dá e de recomendações científicas publicadas. Não são consulta, avaliação nem prescrição individual e não substituem o acompanhamento de um nutricionista (CRN), de um profissional de Educação Física (CREF) ou de um médico. Também não servem para diagnosticar ou tratar doenças.</p>
+ <h4>Para quem é</h4>
+ <p>Para pessoas a partir de 12 anos. Quando você informa uma situação especial (gestação ou amamentação, baixo peso, adolescência, mais de 65 anos, doenças, remédios ou dores), os planos se adaptam com regras mais cuidadosas e mostram avisos próprios. Menores de 18 anos devem usar com o conhecimento do responsável. No primeiro ano depois de uma cirurgia bariátrica, o plano alimentar automático não é gerado, porque a alimentação segue fases definidas pela equipe.</p>
+ <h4>Quando procurar um profissional</h4>
+ <p>Antes de seguir os planos, procure um profissional se você tem alguma doença, está grávida ou amamentando, usa remédios contínuos, está muito abaixo ou muito acima do peso, tem menos de 18 anos ou tem dúvidas sobre o que fazer. Pare o exercício e procure atendimento se sentir dor no peito, falta de ar fora do normal, tontura ou desmaio.</p>
  <h4>Quais dados guardamos</h4>
  <ul><li>Conta: nome e e-mail.</li><li>Perfil: idade, sexo, altura, peso, medidas, objetivo e rotina.</li><li><b>Dados de saúde</b> (dados sensíveis pela LGPD): condições de saúde que você marcar, dores e limitações, respostas do questionário de saúde, alimentação, treinos e fotos de progresso.</li><li>Uso: tipo de ação, app, data e o código da conta, sem dados de saúde, peso ou alimentação.</li><li>Assinaturas: plano, valores e datas. O pagamento é feito pelo Mercado Pago; não guardamos dados de cartão.</li></ul>
  <h4>Para que usamos</h4>
@@ -2909,7 +2920,7 @@ function termosHtml(){return `<div class="termos">
  <p>Os apps não são destinados a menores de 12 anos. Entre 12 e 17 anos, use com o conhecimento e o acompanhamento dos pais ou responsáveis; as metas seguem regras próprias para essa fase.</p>
  <h4>Assinatura e cancelamento</h4>
  <p>Você pode cancelar a assinatura quando quiser, no Perfil; o acesso continua até o fim do período já pago. Pelo Código de Defesa do Consumidor (art. 49), você pode desistir da contratação em até 7 dias e receber o valor de volta.</p>
- <p class="note">Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: 27 de novembro de 2026.</p></div>`}
+ <p class="note">Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: 9 de dezembro de 2026.</p></div>`}
 function dlgTermos(){abrir(`<h3 id="dlgTit">Termos de uso e privacidade</h3>${termosHtml()}<div class="dlgbtns"><button class="btn" data-act="dlg-no" autofocus>Fechar</button></div>`)}
 let consentPend=false;
 function consentOk(c){return !!(c&&+c.v>=CONSENT_V)}
@@ -3555,7 +3566,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='fWiz'){if(!validaEtapa(S.wiz)){toast('Confira os campos destacados.',1);return}coletaEtapa(S.wiz);
     if(S.wiz<2){S.wiz++;renderPerfil();window.scrollTo(0,0);salvarPerfil();return}
     S.wiz=null;let ok=await salvarPerfil();
-    if(essOk()&&!S.plano){const m=metas();if(m&&m.idade>=18&&m.imc>=18.5&&!bloqueioPlano()){S.plano=gerarPlano(m);logHist('Perfil concluído e primeiro plano gerado');ok=(await salvarPlano())&&ok;await salvarPerfil();toast('Perfil concluído! Seu plano está pronto.');location.hash='#dieta';return}}
+    if(essOk()&&!S.plano){const m=metas();if(m&&!bloqueioPlano()&&!(situacaoPeso(m)||{}).bloq){S.plano=gerarPlano(m);logHist('Perfil concluído e primeiro plano gerado');ok=(await salvarPlano())&&ok;await salvarPerfil();toast('Perfil concluído! Seu plano está pronto.');location.hash='#dieta';return}}
     toast(ok?'Perfil salvo.':'Não consegui salvar.',!ok);render();return}
   if(f.id==='fReg'){registrarEvento('peso');const d=$('rData').value,p=(x=>x==null?null:Math.round(dcv(x)*10)/10)(num($('rPeso').value)),c=num($('rCint').value),nt=$('rNota').value.trim(),old=S.reg[d]||{};
     let msg='';if(!d)msg='Escolha a data.';else if(p==null&&c==null)msg='Informe o peso, a cintura ou os dois.';else if(p!=null&&(p<30||p>300))msg=emLb()?'Peso entre 66 e 661 lb.':'Peso entre 30 e 300 kg.';else if(c!=null&&(c<40||c>200))msg='Cintura entre 40 e 200 cm.';else if(p==null&&typeof old.peso!=='number')msg='Para um dia novo, informe o peso.';
