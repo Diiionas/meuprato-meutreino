@@ -4,3 +4,6 @@ I18N.add({"6ze10g": "{n} exercises · {n} min", "eta6gm": "Warm-up", "13mh2jn": 
 /* busca na troca de exercício */
 I18N.add({"ga3lsn":"Search exercise (e.g. Bulgarian)","1nemnbe":"Search exercise","zd609j":"Other exercises","e6jzbu":"Exercises from other groups"});
 I18N.pat([[/^Nenhum exercício encontrado para “(.+)” neste local\.$/,m=>`No exercise found for “${m[1]}” at this location.`]]);
+
+/* unidade kg/lb */
+I18N.add({"13yquxx":"Weight unit","p7qbzd":"Kilograms (kg)","77oqtr":"Pounds (lb)","1ba244x":"Applies to loads, plates, records and body weight. What you have already logged is converted automatically.","16r4lgp":"Weights in pounds (lb).","ohw1ir":"Weights in kilograms (kg).","rs3y7g":"Could not save the unit.","1dlz5h6":"Enter a weight between 66 and 661 lb.","1pcfhx8":"Weight between 66 and 661 lb.","kh4ued":"Olympic (45 lb)","g4t3zz":"Women's (35 lb)","1ptvw9f":"Short or EZ (25 lb)"});
