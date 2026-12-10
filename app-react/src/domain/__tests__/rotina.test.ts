@@ -14,6 +14,7 @@ import { gastoReal, revisoes, riscoREDs } from '../metas/energia';
 import type { Contexto, Dia } from '../contexto';
 import { painelDados, rdMedias7 } from '../progresso/painel';
 import { rdHist } from '../prontidao/prontidao';
+import { cargaSemanal, exercicioDia } from '../metas/explicacao';
 import { iso } from '../../shared/lib/format';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -114,6 +115,8 @@ describe('rotina e prontidão iguais ao original', () => {
       expect(riscoREDs(c, m, null)).toEqual(json(O.riscoREDs(m ? O.metas() : null)));
       expect(painelDados(c), `painel ${n}`).toEqual(json(O.painelDados()));
       expect(rdMedias7(c)).toEqual(json(O.rdMedias7()));
+      expect(cargaSemanal(c)).toEqual(json(O.cargaSemanal()));
+      if (m) expect(exercicioDia(c, m)).toEqual(json(O.exercicioDia(O.metas())));
       expect(rdHist(c, 30)).toEqual(json(O.rdHist(30)));
       void hoje;
     }

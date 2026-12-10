@@ -37,12 +37,25 @@ Regras de trabalho:
   * Em inglês, as opções de Objetivo não têm mais o valor traduzido (o original gravaria "Weight loss" no
     cadastro ao mudar o objetivo em inglês, o que quebra o cálculo das metas). Visual igual.
   ATENÇÃO: `exigir()`/`temAcesso()` (assinaturas) ainda não migrados: PDF (pdf-menu) e novas avaliações dependem disso.
+- Progresso (`features/progresso`): sub-abas e "Registrar" (Cabecalho/SubAbas), folha "O que você quer registrar?"
+  (`features/registro/FolhaRegistro.tsx`, montada em App.tsx), Visão integrada, planejamento (cortado), Prontidão
+  (7/30 dias), gráfico do peso (`GraficoPeso`, mesmo desenho do original), registros (apagar), resumo, relatório.
+  Domínio novo com teste contra o original: `domain/progresso/painel.ts` (painelDados, rdMedias7), rdHist.
+  Comparação: tela, folha, registros, resumo e relatório iguais (PT e EN). O demo não tem prontidão nem treinos:
+  os cartões Prontidão e Visão integrada foram conferidos só pelos números (teste) e pelo código.
+  O CSS do celular esconde `.vhead [data-act=peso-modal]`: por isso o botão "Registrar medidas" mantém esse atributo.
+- Metas (`features/metas/TelaMetas.tsx`, `CardsEnergia.tsx`): meta diária, "De onde vêm os números" com detalhes
+  técnicos, estratégia e avisos por perfil, referências (o cartão "Ver referências" é cortado, como no original),
+  ajuste manual com prévia ao vivo, gasto pelos dados, gasto em partes, nutrição para o treino, suplementos.
+  Domínio: `metas/perfis.ts` (blocosPerfil, REFP), `metas/explicacao.ts` (classeImc, semRefs, exercicioDia,
+  cargaSemanal, ajPrevia), `metas/textos.ts` (ESTRATEGIA, SUPL extraídos do original), com testes de equivalência.
+  Comparação: igual em PT e EN; ajuste manual conferido lado a lado (prévia, erro, aviso de mudança, salvar).
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Folha "O que você quer registrar?" (`b-reg`, usada nas sub-abas de Progresso) e card de prontidão (Progresso).
+1. Avaliação (`renderAvaliacao` ~955-985 + seção de avaliação física: abrirAval em etapas, fotos, 3D, comparação).
 2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
-3. Avaliação (~955-985 + seção avaliação física), Progresso (~986-1016), Metas (~1017-1111), Perfil (~1112-1318).
+3. Perfil (~1112-1318): cadastro em etapas (campo()), privacidade, lembretes, integração, idioma, unidade.
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
 5. Cartões recolhíveis nas outras telas: usar `useDobra` seguindo `DOBRA_REGRAS`/`CORTES` (script `<icones>`).
    Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
