@@ -82,6 +82,10 @@ interface Contexto {
   recuperarSenha(email: string): Promise<void>;
   demonstracao(): void;
   sair(): Promise<void>;
+  /** grava a configuração do treino inteira (salvarCfg do original); false se não deu certo */
+  salvarCfg(cfg: CfgTreino): Promise<boolean>;
+  /** grava um documento com 2 tentativas (put do original); false se não deu certo */
+  gravar(caminho: string, dados: Record<string, unknown>, merge?: boolean): Promise<boolean>;
 }
 const Ctx = createContext<Contexto | null>(null);
 /** Só para testes de componentes. */
@@ -96,6 +100,15 @@ export function lerAtivo(uid: string): { dia: string; ini: number; data?: string
   } catch {
     return null;
   }
+}
+
+/** grava com uma segunda tentativa depois de 0,8 s, como o put() do original */
+async function put(b: Banco | null, caminho: string, dados: Record<string, unknown>, merge?: boolean): Promise<boolean> {
+  if (!b) return false;
+  for (let i = 0; i < 2; i++) {
+    try { await b.gravar(caminho, dados, merge ? { merge: true } : undefined); return true; } catch { if (i) return false; await new Promise((r) => setTimeout(r, 800)); }
+  }
+  return false;
 }
 
 export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
@@ -182,6 +195,8 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
       if (demoRef.current) { location.hash = ''; location.reload(); return; }
       await autenticacao.sair();
     },
+    gravar: (caminho, dados, merge) => put(banco.current, caminho, dados, merge),
+    salvarCfg: (cfg) => (estado.usuario ? put(banco.current, caminhosTreino(estado.usuario.uid).cfg, limpa(cfg as Record<string, unknown>)) : Promise.resolve(false)),
   }), [estado, iniciar, toast]);
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;

@@ -72,5 +72,13 @@ arquivo('regras.ts', 'tabelas usadas na escolha de exercícios e na montagem do 
   ['FUNC_X', 'ReadonlySet<string>', false],
   ['CROSS_X', 'ReadonlySet<string>', false],
 ]);
+
+arquivo('aerobio.ts', 'modalidades de aeróbio (ao ar livre e na academia) e intensidades.', null, [
+  ['AERO', 'readonly { id: string; n: string; [k: string]: unknown }[]', true],
+  ['ACAD', 'readonly { id: string; n: string; [k: string]: unknown }[]', true],
+  ['MODS', 'readonly (readonly string[])[]', true],
+  ['AQ_MODS', 'readonly (readonly [string, string, string, number])[]', true],
+  ['INTS', 'readonly (readonly [string, string, string, number])[]', true],
+]);
 console.log('ok', Object.keys(O.EX).length, 'exercícios');
 process.exit(0);

@@ -210,12 +210,25 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   WOD) e o formulário de prontidão compartilhado precisa deixar de depender da sessão do MeuPrato
   (receber a resposta do dia e a função de gravar) para servir aos dois apps.
 
+## MeuTreino — etapa 5 (diálogos do Início)
+- `FormProntidao` agora é `FormProntidaoBase` + uma fonte (`FonteProntidao`: respostas, compartilhamento, app e como
+  gravar). O MeuPrato continua usando `FormProntidao` (mesma sessão de antes); o MeuTreino passa a fonte dele.
+  `rdId`/`rdDia` usam o app da fonte nas respostas não compartilhadas. O Dialogo já não dependia da sessão.
+- Sessão do MeuTreino: `salvarCfg` e `gravar` (com a segunda tentativa do put() original); DialogoProvider na entrada.
+- Início do MeuTreino com as ações do original: pergunta de prontidão (selo) e abertura sozinha uma vez por dia
+  (rdPopAuto), calendário do mês (‹ ›) e do dia (`DialogosInicio.tsx`: dlgMesT, dlgDiaI, nomeMod, intLabel),
+  pesagem (salvar no histórico do MeuPrato / "Mais tarde"), semana leve (ligar/encerrar) e liberação médica
+  (confirmação). Tabelas de aeróbio extraídas para `dados/aerobio.ts`.
+- Comparação em pixels: diálogos de prontidão, mês e dia no computador, celular e inglês: 0 pixels (1 pixel 1/255
+  na prontidão do celular); Início: 0 pixels. MeuPrato conferido de novo (testes, entrada e Início com a prontidão):
+  sem mudança.
+- Ainda sem ação: "Começar treino" só abre a aba Treino (a execução vem depois); "Registrar aeróbio" no dia e
+  "Rever respostas" esperam as telas de Cardio e Perfil; o registro de uso (evento 'peso') e as medalhas também.
+
 ## Próximo
-1. MeuTreino: tornar o FormProntidao e o Dialogo independentes da sessão do MeuPrato e ligar os diálogos do Início
-   (prontidão e pop-up diário, calendário do mês/dia, pesagem, semana leve, liberação médica).
-2. Tela Treino (sem a execução): demonstrações (animEx: ANIMS/FIG/imagens de `docs/treino/ex`), alTreinoHtml,
+1. Tela Treino (sem a execução): demonstrações (animEx: ANIMS/FIG/imagens de `docs/treino/ex`), alTreinoHtml,
    metodoHtml, aquecHtml, passos7Html, dorExecHtml, tcHero, final de cardio/WOD, barraMontar; comparar em pixels.
-3. Depois: execução com cronômetro, trocar exercício, Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos;
+2. Depois: execução com cronômetro, trocar exercício, Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos;
    assinaturas, novidades, consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 

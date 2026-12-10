@@ -79,7 +79,7 @@ export interface CfgTreino {
   dores?: Dor[];
   lims?: string;
   casaEq?: string;
-  leveAte?: string;
+  leveAte?: string | null;
   mods?: string[];
   estilo?: string;
   estiloT?: string;

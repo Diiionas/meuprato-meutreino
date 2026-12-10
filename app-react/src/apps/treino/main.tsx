@@ -5,13 +5,16 @@ import { AppTreino } from './App';
 import { SessaoTreinoProvider } from './sessao';
 import { ToastsProvider } from '../../shared/ui/Toasts';
 import { SemInternet } from '../../shared/ui/SemInternet';
+import { DialogoProvider } from '../../shared/ui/Dialogo';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastsProvider>
       <SemInternet />
       <SessaoTreinoProvider>
-        <AppTreino />
+        <DialogoProvider>
+          <AppTreino />
+        </DialogoProvider>
       </SessaoTreinoProvider>
     </ToastsProvider>
   </StrictMode>,

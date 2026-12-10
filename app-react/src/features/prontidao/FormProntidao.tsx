@@ -27,14 +27,42 @@ function Escala5({ k, valor, onChange }: { k: Escala; valor: number | undefined;
   );
 }
 
-/** "Como você está hoje?": 7 perguntas, uma resposta por dia (compartilhada com o MeuTreino se a integração estiver ligada). */
+/** O que o formulário precisa do app (MeuPrato ou MeuTreino): respostas, compartilhamento e como gravar. */
+export interface FonteProntidao {
+  integra: Record<string, boolean>;
+  pront: Record<string, RespostaProntidao>;
+  /** app que responde ('prato' ou 'treino'): vai na resposta e no id quando ela não é compartilhada */
+  app: string;
+  /** muda a resposta na tela na hora (a gravação vem depois) */
+  mudar(pront: Record<string, RespostaProntidao>): void;
+  gravar(id: string, o: RespostaProntidao): Promise<void>;
+}
+
+/** "Como você está hoje?" no MeuPrato (dados da sessão do MeuPrato). */
 export function FormProntidao({ dia }: { dia?: string }) {
-  const d = dia || hoje();
   const s = useSessao();
   const c = useContexto();
+  return (
+    <FormProntidaoBase
+      dia={dia}
+      fonte={{
+        integra: c.integra,
+        pront: c.pront,
+        app: APP_ID,
+        mudar: (pront) => s.mudar({ pront }),
+        gravar: (id, o) => s.banco!.gravar(`users/${s.estado.usuario!.uid}/prontidao/${id}`, o),
+      }}
+    />
+  );
+}
+
+/** "Como você está hoje?": 7 perguntas, uma resposta por dia (compartilhada entre os apps se a integração estiver ligada). */
+export function FormProntidaoBase({ dia, fonte }: { dia?: string; fonte: FonteProntidao }) {
+  const d = dia || hoje();
+  const c = fonte;
   const toast = useToast();
   const dlg = useDialogo();
-  const ant = rdDia(c, d) || {};
+  const ant = rdDia(c, d, c.app) || {};
   const [v, setV] = useState<Partial<Record<Escala, number>>>(() => Object.fromEntries((['sq', 'ac', 'es', 'rm', 'di'] as Escala[]).filter((k) => ant[k] != null).map((k) => [k, +(ant[k] as number)])));
   const [sh, setSh] = useState(ant.sh != null ? String(ant.sh) : '');
   const [dor, setDor] = useState<string | undefined>(typeof ant.dor === 'string' ? ant.dor : undefined);
@@ -56,16 +84,16 @@ export function FormProntidao({ dia }: { dia?: string }) {
     const ob = obs.trim().slice(0, 300);
     if (ob) o.obs = ob;
     if (rdScore(o)!.score == null) return setErro('Responda pelo menos 5 das 7 perguntas para calcular a prontidão.');
-    const id = rdId(c, d);
+    const id = rdId(c, d, c.app);
     const anterior = c.pront[id];
-    o.app = APP_ID;
+    o.app = c.app;
     o.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     o.atualizado = new Date().toISOString();
     o.criado = (anterior && (anterior.criado as string)) || o.atualizado;
-    s.mudar({ pront: { ...c.pront, [id]: o } });
+    c.mudar({ ...c.pront, [id]: o });
     dlg.fechar();
     try {
-      await s.banco!.gravar(`users/${s.estado.usuario!.uid}/prontidao/${id}`, o);
+      await c.gravar(id, o);
       toast(anterior ? 'Respostas atualizadas.' : 'Prontidão registrada.');
     } catch {
       toast('Salvo neste aparelho. Será enviado quando a internet voltar.', true);

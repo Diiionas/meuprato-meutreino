@@ -73,6 +73,17 @@ async def main():
             await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(200)
         casos += [('moldura_computador.png', '?lang=pt-BR', 1280, 800, demo, ['aside.side']),
                   ('moldura_celular.png', '?lang=pt-BR', 390, 844, demo_alto, [(0, 0, 390, 66), 'nav.bottom'])]
+        # diálogos do Início (a pergunta de prontidão abre sozinha na demonstração)
+        async def so_demo(pg): await pg.click('#bDemo'); await pg.wait_for_timeout(2000); await pg.mouse.move(0, 0)
+        def clicar(sel):
+            async def f(pg):
+                await demo(pg); await pg.click(sel); await pg.wait_for_timeout(500); await pg.mouse.move(0, 0)
+            return f
+        for lg, w, h in (('pt-BR', 1280, 800), ('pt-BR', 390, 844), ('en', 390, 844)):
+            sfx = ('en' if lg == 'en' else 'computador' if w > 500 else 'celular')
+            casos += [(f'dlg_prontidao_{sfx}.png', '?lang=' + lg, w, h, so_demo, ['#dlgBody']),
+                      (f'dlg_mes_{sfx}.png', '?lang=' + lg, w, h, clicar('#v-inicio [data-act="cal-mes"]'), ['#dlgBody']),
+                      (f'dlg_dia_{sfx}.png', '?lang=' + lg, w, h, clicar('#v-inicio .semana [data-act="cal-dia"]'), ['#dlgBody'])]
         # telas já migradas, na demonstração (só o conteúdo da tela)
         for tela in ['inicio']:
             casos += [(f'{tela}_computador.png', '?lang=pt-BR', 1280, 800, demo, [f'#v-{tela}']),
