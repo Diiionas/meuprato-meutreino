@@ -236,10 +236,27 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Imagens dos exercícios: `public-treino/ex` é um link para `docs/treino/ex` (uma cópia só no repositório; o Vite
   copia os 2195 arquivos de verdade para `dist-treino/ex` no build — conferido).
 
+## MeuTreino — etapa 6, parte 2 (textos da tela Treino)
+- Geradores de texto (mesma marcação do original), todos com teste de igualdade contra o original:
+  - `info.ts`: infoEx, modsEx, modsEx0, subsEx, passos7, passos7Html (toda a biblioteca);
+  - `detalhes.ts`: metodoHtml, aquecHtml, dorExecHtml, blocoLetra (mais de 1000 exercícios em planos de todos os
+    estilos, níveis, durações, circuito, kg/lb, dores e ajuste da prontidão);
+  - `alongamentos.ts`: mobPlano, mobNotasHtml, alSugestao, alDe, alDose, alMin, alThumb, alTreinoHtml (300 perfis
+    com dores, situações especiais, idade e listas próprias);
+  - `blocos.ts`: subAbas, vhead, bannerRd, wodExs/wodHtml/wodHist/wodMelhor/wodTxt, barraMontar, nomeEstiloT,
+    dorRespHtml, dorVoltaHtml, dorTitulo, assimSugHtml, calHtml (300 perfis).
+- `icones.ts` (domínio): o objeto I do original e ico(k, cls) em texto; o componente IcoT usa o mesmo mapa.
+- Novos dados extraídos: `dados/textos.ts` (PADI, PADI_X, FASES, FASES_X, MUSC, PASSOS, MODS_X) e
+  `dados/mobilidade.ts` (AL_SUG, FLEX_COL, MOB_NOTA).
+- Observação de teste: metodoHtml/aquecHtml do original acham o espaço no dia pelo próprio objeto; o teste passa o
+  espaço e o dia da mesma cópia.
+
 ## Próximo
-1. Tela Treino, parte 2: alTreinoHtml (alongamentos do treino), metodoHtml, aquecHtml, passos7Html, dorExecHtml,
-   bannerRd, wodHtml, barraMontar, subAbas/vhead, dorRespHtml/dorVoltaHtml/assimSugHtml e calHtml (cortado);
-   depois a tela (tcHero, dias, local, iniciar, ficha) com as regras de dobrar/cortar; comparar em pixels.
+1. Tela Treino sem a execução, montada com estes blocos: vhead, cartão tcomp com tcHero (dias A/B/C com o próximo
+   marcado, local de hoje, resumo com folga/prontidão, iniciar, ficha), dorResp/dorVolta/assimSug, cardLeve, bannerRd,
+   notasEsp, alongamentos (aq/pos), lista de exercícios (demonstração, pills, descanso, trocar/anilhas, sugestão,
+   dor, detalhes com passo a passo e vídeo), final (WOD/circuito/cardio), calHtml (cortado), barraMontar;
+   regras dobrar (.cal, .albloco) e cortar (.cal); comparar em pixels (demonstração, computador/celular/EN).
 2. Depois: execução com cronômetro, trocar exercício, Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos;
    assinaturas, novidades, consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).

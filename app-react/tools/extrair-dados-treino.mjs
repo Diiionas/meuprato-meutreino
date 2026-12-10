@@ -80,6 +80,22 @@ arquivo('aerobio.ts', 'modalidades de aeróbio (ao ar livre e na academia) e int
   ['AQ_MODS', 'readonly (readonly [string, string, string, number])[]', true],
   ['INTS', 'readonly (readonly [string, string, string, number])[]', true],
 ]);
+arquivo('textos.ts', 'textos dos exercícios (informações por padrão de movimento, passos, músculos e fases).', null, [
+  ['PADI', 'Readonly<Record<string, readonly [string, readonly string[], string, readonly string[], readonly string[], string]>>', true],
+  ['PADI_X', 'Readonly<Record<string, readonly [string, readonly string[], string, readonly string[], readonly string[], string]>>', true],
+  ['FASES', 'Readonly<Record<string, readonly string[]>>', true],
+  ['FASES_X', 'Readonly<Record<string, readonly string[]>>', true],
+  ['MUSC', 'Readonly<Record<string, readonly [readonly string[], readonly string[]]>>', true],
+  ['PASSOS', 'Readonly<Record<string, readonly string[]>>', true],
+  ['MODS_X', 'Readonly<Record<string, readonly string[]>>', true],
+]);
+
+arquivo('mobilidade.ts', 'alongamentos e mobilidade (sugestões por treino, cuidados e notas).', null, [
+  ['AL_SUG', 'Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>', true],
+  ['FLEX_COL', 'readonly string[]', false],
+  ['MOB_NOTA', 'Readonly<Record<string, string>>', true],
+]);
+
 arquivo('midia.ts', 'demonstrações dos exercícios (animações próprias, quadros de traço e imagens).', 'DefAnimacao', [
   ['ANIMS', 'Readonly<Record<string, DefAnimacao>>', true],
   ['FIG', 'Readonly<Record<string, readonly [number, number, string]>>', true],
