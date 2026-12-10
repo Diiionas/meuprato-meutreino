@@ -15,6 +15,8 @@ export interface OpcoesGravar {
 }
 
 export interface Filtro {
+  /** comparação (padrão: igual) */
+  op?: '==' | '>=';
   campo: string;
   valor: unknown;
 }

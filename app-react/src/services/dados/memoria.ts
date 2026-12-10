@@ -8,7 +8,7 @@ export function criarBancoMemoria(inicial: Record<string, Dados> = {}): Banco & 
   const snap = (col: string, w?: Filtro): Instantaneo[] => {
     const pre = col + '/';
     return Object.keys(DB)
-      .filter((k) => k.startsWith(pre) && !k.slice(pre.length).includes('/') && (!w || DB[k]![w.campo] === w.valor))
+      .filter((k) => k.startsWith(pre) && !k.slice(pre.length).includes('/') && (!w || (w.op === '>=' ? String(DB[k]![w.campo] ?? '') >= String(w.valor) : DB[k]![w.campo] === w.valor)))
       .map((k) => ({ id: k.slice(pre.length), data: limpa(DB[k]!) }));
   };
   const avisa = () => {

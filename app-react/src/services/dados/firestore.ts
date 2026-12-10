@@ -8,7 +8,7 @@ export function criarBancoFirestore(db: Firestore): Banco {
   const ref = (c: string) => doc(db, ...partes(c));
   const col = (c: string, f?: Filtro) => {
     const base = collection(db, ...partes(c));
-    return f ? query(base, where(f.campo, '==', f.valor)) : base;
+    return f ? query(base, where(f.campo, f.op || '==', f.valor)) : base;
   };
   return {
     async ler<T>(c: string) {

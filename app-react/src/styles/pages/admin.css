@@ -34,3 +34,13 @@
 .sw-d{grid-area:d;font-size:11px;font-weight:600;text-align:right;color:var(--mut)}
 .sw-d.eq{color:var(--ok)}.sw-d.up{color:var(--acc)}.sw-d.down{color:var(--cc)}
 .sw-vazio{font-size:13px;color:var(--mut);padding:8px 2px}
+/* Antes em atributos style do HTML (mesmo resultado visual) */
+.grid.bi-mt,.card.bi-mt{margin-top:18px}
+.grid.bi-mb{margin-bottom:18px}
+.bi-mt10{margin-top:10px}
+label.chk.bi-mt8,p.note.bi-mt8{margin-top:8px}
+form.bi-mt12{margin-top:12px}
+p.note.bi-mt14{margin-top:14px}
+label.f.bi-busca{margin:0 0 10px}
+.bi-bts{display:flex;gap:6px;flex-wrap:wrap}
+td.bi-nowrap{white-space:nowrap}

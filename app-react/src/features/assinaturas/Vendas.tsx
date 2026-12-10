@@ -21,6 +21,8 @@ interface Ctx {
   /** inclui a assinatura de teste na lista (só na demonstração, como o original) */
   incluirAss(a: Assinatura): void;
   consultar(id: string, silencioso?: boolean): Promise<void>;
+  /** muda a configuração de vendas na tela (painel do admin; na conta real o Firestore também avisa) */
+  definirVendas(v: Vendas): void;
 }
 const C = createContext<Ctx | null>(null);
 /** Só para testes de componentes. */
@@ -102,6 +104,7 @@ export function VendasProvider({ children }: { children: ReactNode }) {
     temAcesso: (app = 'prato') => temAcesso(E, app, hj),
     mudarAss,
     incluirAss: (a) => setMinhas((L) => [...L.filter((x) => x.id !== a.id), a]),
+    definirVendas: (x) => setVendas(x),
     async consultar(id, silencioso) {
       if (!minhas.some((x) => x.id === id)) return;
       try {

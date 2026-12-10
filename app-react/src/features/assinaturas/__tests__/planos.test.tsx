@@ -21,7 +21,7 @@ const norm = (el: Element) => {
   el.querySelectorAll('button[disabled]').forEach((b) => b.setAttribute('data-off', '1')); return el.textContent!.replace(/\s+/g, ' ').trim() + ' |off:' + el.querySelectorAll('[data-off]').length + ' |bt:' + [...el.querySelectorAll('button')].map((b) => b.getAttribute('data-act')).join(','); };
 
 function montar(E: EstadoVendas, ui: React.ReactNode) {
-  const vd: CtxVendas = { E, hj: hoje(), carregarPlanos: async () => [], planoPub: async () => null, temAcesso: () => true, mudarAss: () => {}, incluirAss: () => {}, consultar: async () => {} };
+  const vd: CtxVendas = { E, hj: hoje(), carregarPlanos: async () => [], planoPub: async () => null, temAcesso: () => true, mudarAss: () => {}, incluirAss: () => {}, consultar: async () => {}, definirVendas: () => {} };
   const sess = { estado: { modo: 'app', demo: E.demo, usuario: { uid: 'u1', email: 'a@b.c', nome: 'A' }, dados: { admin: E.admin } } } as any;
   return render(<ToastsProvider><SessaoCtxTeste.Provider value={sess}><VendasCtxTeste.Provider value={vd}><DialogoProvider><div data-testid="r">{ui}</div></DialogoProvider></VendasCtxTeste.Provider></SessaoCtxTeste.Provider></ToastsProvider>);
 }

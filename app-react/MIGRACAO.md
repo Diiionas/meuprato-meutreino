@@ -96,12 +96,22 @@ Regras de trabalho:
   cartão "Seu plano" (336 combinações de vendas, assinatura, admin e teste). Na demonstração não há planos à venda:
   Ver planos e Meu plano iguais ao original (PT e EN); o resto foi conferido pelos testes.
   Não testado de verdade: pagamento no Mercado Pago e Pix (só em produção, com conta real).
+- Painel do administrador (`features/admin`, `domain/admin/bi.ts`): abas Visão geral, Usuários (busca), Uso dos apps,
+  Conversão, Retenção, Cancelamentos, Planos e pagamentos (cobrança e teste grátis, oferta, planos recomendados, novo
+  plano/editar, simular assinatura e pagamento, cancelar/reativar), Financeiro, Comentários (filtros, marcar como lido,
+  responder, excluir) e Registro de ações; período 7/30/90 dias ou personalizado; CSV (usuários, eventos, assinaturas,
+  pagamentos e resumo). Gráficos sem biblioteca (`Graficos.tsx`), como no original.
+  Teste contra o original: os dados fictícios da demonstração (mesma semente) e todos os indicadores (biCalc) em
+  5 períodos. Comparação: todas as abas e os diálogos (novo plano, simular, responder) iguais (PT e EN); no celular só a
+  barra do topo e a hora "Atualizado às". Comportamento lado a lado (período, busca, criar plano, simular, cancelar,
+  vendas de teste, CSV, registro de ações, responder comentário): mesmos resultados.
+  Banco: filtro `>=` (eventos dos últimos 400 dias).
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Admin (`renderAdmin` ~2012 e `renderBI` ~1371-1575: comentários, planos e pagamentos, configuração de vendas).
-2. Conferir o que sobrou do módulo original (funções ainda não usadas, ex.: assistente) e um passe final de comparação.
-3. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+1. Revisão final do MeuPrato: conferir o que sobrou do módulo original (funções ainda não usadas, ex.: assistente,
+   integração, feedback manual), comparar todas as telas de novo (PT e EN) e preparar a troca (o que muda no Netlify).
+2. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)
