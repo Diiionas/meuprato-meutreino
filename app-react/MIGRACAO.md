@@ -86,11 +86,11 @@ Regras de trabalho:
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, meuPlanoHtml, avisos de teste/plano, ~1576-1671) e o botão "Meu plano".
-2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
-3. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, ~1576-1671).
-4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
-5. Cartões recolhíveis nas outras telas: usar `useDobra` seguindo `DOBRA_REGRAS`/`CORTES` (script `<icones>`).
+1. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, meuPlanoHtml, avisos de teste/plano, ~1576-1671) e o
+   botão "Meu plano"; depois disso, liberar PDF e novas avaliações só com acesso, como no original.
+2. Admin (`renderBI`, ~1371-1575).
+3. Assistente/chat, se existir no MeuPrato, e o que mais sobrar do módulo (conferir funções não usadas).
+4. MeuTreino (mesmo processo).
    Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 6. Novidades e instalação (PWA), avisos de plano/teste (~1951-2011).
 7. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
