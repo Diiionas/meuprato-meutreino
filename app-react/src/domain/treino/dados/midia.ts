@@ -38,6 +38,8 @@ export const IMG_UNICA: ReadonlySet<string> = new Set([]);
 
 export const IMG_AERO: ReadonlySet<string> = new Set(["bike_h","escada_erg"]);
 
+export const ANIM_ALIAS: ReadonlySet<string> = new Set([]);
+
 export const DEMOS: Readonly<Record<string, { f: string; n: number; ms: number; seq: number[] }>> = {
 
 };

@@ -88,6 +88,7 @@ arquivo('textos.ts', 'textos dos exercícios (informações por padrão de movim
   ['MUSC', 'Readonly<Record<string, readonly [readonly string[], readonly string[]]>>', true],
   ['PASSOS', 'Readonly<Record<string, readonly string[]>>', true],
   ['MODS_X', 'Readonly<Record<string, readonly string[]>>', true],
+  ['PI_NOME', 'Readonly<Record<string, string>>', true],
 ]);
 
 arquivo('mobilidade.ts', 'alongamentos e mobilidade (sugestões por treino, cuidados e notas).', null, [
@@ -106,6 +107,7 @@ arquivo('midia.ts', 'demonstrações dos exercícios (animações próprias, qua
   ['IMG_IA', 'ReadonlySet<string>', false],
   ['IMG_UNICA', 'ReadonlySet<string>', false],
   ['IMG_AERO', 'ReadonlySet<string>', false],
+  ['ANIM_ALIAS', 'ReadonlySet<string>', false],
   ['DEMOS', 'Readonly<Record<string, { f: string; n: number; ms: number; seq: number[] }>>', true],
 ]);
 console.log('ok', Object.keys(O.EX).length, 'exercícios');

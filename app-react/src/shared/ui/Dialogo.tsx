@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { trocarEmojis } from '../lib/emojisDom';
 
 interface Api {
   /** Abre o diálogo com um conteúdo; o primeiro campo/botão (ou [autofocus]) recebe o foco.
@@ -7,6 +8,9 @@ interface Api {
   /** Trava o diálogo (consentimento pendente): não fecha por Esc nem toque fora e não aceita outro conteúdo. */
   travar(v: boolean): void;
   fechar(): void;
+  /** Abre o diálogo com marcação em texto (telas do MeuTreino geradas como no original). Os cliques dentro dele
+   *  chegam a `aoClicar` (o botão com data-act="dlg-no" fecha sozinho). */
+  abrirHtml(html: string, aoClicar?: (e: MouseEvent) => void, aoFechar?: () => void): void;
   /** Pergunta de confirmação (Cancelar / OK). */
   confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
 }
@@ -16,7 +20,8 @@ const Ctx = createContext<Api | null>(null);
 export function DialogoProvider({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
-  const [conteudo, setConteudo] = useState<ReactNode>(null);
+  const [conteudo, setConteudo] = useState<ReactNode | { html: string }>(null);
+  const cliqueHtml = useRef<((e: MouseEvent) => void) | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   const aoFecharRef = useRef<(() => void) | null>(null);
   const travado = useRef(false);
@@ -37,7 +42,8 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     const f = aoFecharRef.current;
     aoFecharRef.current = aoFechar ?? null;
     if (f && f !== aoFechar) f();
-    setConteudo(c);
+    setConteudo(c as ReactNode);
+    cliqueHtml.current = null;
     requestAnimationFrame(() => {
       const d = ref.current;
       // como no HTML original: o atributo autofocus de verdade, para o showModal() focar (e rolar até) o elemento
@@ -51,6 +57,11 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
   const api = useMemo<Api>(
     () => ({
       abrir,
+      abrirHtml: (html, aoClicar, aoFechar) => {
+        abrir(null, aoFechar);
+        setConteudo({ html });
+        cliqueHtml.current = aoClicar ?? null;
+      },
       fechar: () => fechar(false),
       travar: (v) => { travado.current = v; },
       confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
@@ -90,13 +101,30 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     };
   }, [fechar]);
 
+  // marcação em texto: troca os emojis por ícones, como a varredura do original fazia depois de desenhar
+  useLayoutEffect(() => { if (conteudo && typeof conteudo === 'object' && 'html' in conteudo) trocarEmojis(corpo.current); }, [conteudo]);
+
   return (
     <Ctx.Provider value={api}>
       {children}
       <dialog id="dlg" aria-labelledby="dlgTit" ref={ref}>
-        <div className="dlg" id="dlgBody" ref={corpo}>
-          {conteudo}
-        </div>
+        {conteudo && typeof conteudo === 'object' && 'html' in conteudo ? (
+          <div
+            className="dlg"
+            id="dlgBody"
+            ref={corpo}
+            dangerouslySetInnerHTML={{ __html: conteudo.html }}
+            onClick={(e) => {
+              const b = (e.target as Element).closest<HTMLElement>('[data-act]');
+              if (b?.dataset.act === 'dlg-no') { fechar(false); return; }
+              cliqueHtml.current?.(e.nativeEvent);
+            }}
+          />
+        ) : (
+          <div className="dlg" id="dlgBody" ref={corpo}>
+            {conteudo as ReactNode}
+          </div>
+        )}
       </dialog>
     </Ctx.Provider>
   );

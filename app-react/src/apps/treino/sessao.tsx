@@ -86,6 +86,11 @@ interface Contexto {
   salvarCfg(cfg: CfgTreino): Promise<boolean>;
   /** grava um documento com 2 tentativas (put do original); false se não deu certo */
   gravar(caminho: string, dados: Record<string, unknown>, merge?: boolean): Promise<boolean>;
+  /**
+   * Recurso pago (exigir('treino', recurso) do original). PROVISÓRIO: libera sempre, como o original faz quando a
+   * cobrança está desligada; a verificação da assinatura entra quando as assinaturas do MeuTreino forem migradas.
+   */
+  exigir(recurso: string): boolean;
 }
 const Ctx = createContext<Contexto | null>(null);
 /** Só para testes de componentes. */
@@ -196,6 +201,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
       await autenticacao.sair();
     },
     gravar: (caminho, dados, merge) => put(banco.current, caminho, dados, merge),
+    exigir: () => true,
     salvarCfg: (cfg) => (estado.usuario ? put(banco.current, caminhosTreino(estado.usuario.uid).cfg, limpa(cfg as Record<string, unknown>)) : Promise.resolve(false)),
   }), [estado, iniciar, toast]);
 

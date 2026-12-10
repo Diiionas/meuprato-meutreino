@@ -287,10 +287,29 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Comparação em pixels (demonstração): treino iniciado no celular, computador e inglês, série marcada e foco em
   outro exercício: 0 pixels; todas as comparações anteriores do MeuTreino continuam com 0.
 
+## MeuTreino — etapa 7, parte 2 (fim do treino e diálogos do exercício)
+- `domain/treino/conquistas.ts`: recordes (eventosPR), medalhas (conquistas, medalha, medalhasNovas), resumo do
+  treino (resumoTreino) e o diálogo do resumo (dlgResumoHtml). `montarSessao` (telaTreino.ts) monta a sessão gravada.
+- `domain/treino/dialogosExercicio.ts`: "como fazer" com biomecânica (dlgComoHtml) e trocar exercício com busca
+  (dlgTrocar, swLista). `domain/treino/anilhas.ts`: anilhas por lado e aquecimento (lb e kg).
+  `domain/treino/fichaPdf.ts` + `services/pdf/fichaTreinoPdf.ts`: ficha em PDF (html2pdf só quando precisa; sem ele,
+  impressão do navegador), mesmas opções do original.
+- Tela do treino: Concluir (nota do treino → grava `sessoes/{id}`, marca o dia no MeuPrato se integrado, volta ao
+  Início e abre o resumo), Trocar (vale para os próximos treinos no local), Anilhas, Baixar ficha. O Início confere
+  medalhas novas (cfg.medVistas) e avisa.
+- O resumo só abre depois que a tela do Início entrou: a troca de tela leva o foco ao conteúdo e o botão "Fechar"
+  perdia o foco (o anel de foco aparecia no original e não aqui).
+- PROVISÓRIO: `exigir()` da sessão do MeuTreino libera sempre (como o original com a cobrança desligada). A verificação
+  da assinatura para o PDF entra na etapa das assinaturas do MeuTreino.
+- Testes de igualdade com o original: 80 treinos concluídos (sessão, resumo, recordes, medalhas, HTML do resumo);
+  "como fazer" da biblioteca inteira; troca e 8 buscas em 60 perfis; anilhas (1.200 cargas, 3 barras, kg e lb) e o
+  diálogo de todos os exercícios com barra; ficha em PDF em 60 perfis e todos os locais. Suíte: 29 arquivos, 57 testes.
+- Pixels (demonstração), todos 0: trocar (celular, computador, com busca), nota do treino, resumo, anilhas (vazio e
+  com carga e outra barra) e todas as comparações anteriores (38 casos). O "como fazer" não abre pela tela do treino
+  da demonstração (só pelos alongamentos, que a demonstração não tem); ele é coberto pelo teste de igualdade.
+
 ## Próximo
-1. MeuTreino etapa 7, parte 2: Concluir (como foi o treino, gravar a sessão, marcar o dia no MeuPrato, resumo com
-   recordes e medalhas: resumoTreino, dlgResumo, eventosPR, checarMedalhas), Trocar exercício (busca), Anilhas, ficha
-   em PDF e o "como fazer" (dlgComo) dos alongamentos e exercícios.
+1. MeuTreino etapa 8: tela Exercícios (biblioteca, busca, filtros, "como fazer" a partir dela) e Alongamentos.
 2. Depois: Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos; assinaturas, novidades, consentimento e admin
    compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).

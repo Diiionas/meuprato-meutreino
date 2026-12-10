@@ -10,7 +10,14 @@ import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
 import { rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
-import { depoisTreino, tecDe, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
+import { depoisTreino, montarSessao, tecDe, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
+import { dlgResumoHtml, resumoTreino } from '../../../domain/treino/conquistas';
+import { dlgComoHtml, dlgTrocar, swLista } from '../../../domain/treino/dialogosExercicio';
+import { integ } from '../../../domain/treino/sessoes';
+import { anilhasHtml, dlgAnilhasHtml } from '../../../domain/treino/anilhas';
+import { pdfHtml } from '../../../domain/treino/fichaPdf';
+import { baixarFichaPdf } from '../../../services/pdf/fichaTreinoPdf';
+import { limpa } from '../../../services/dados/banco';
 import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
@@ -100,6 +107,69 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
     })();
   }
 
+  /** "como fazer" (também pelas substituições dentro do próprio diálogo) */
+  function abrirComo(id: string) {
+    dlg.abrirHtml(dlgComoHtml(id), (ev) => { const b = (ev.target as Element).closest<HTMLElement>('[data-act="como"]'); if (b) abrirComo(b.dataset.id!); });
+    requestAnimationFrame(() => { const d = document.getElementById('dlgBody'); if (d) d.scrollTop = 0; });
+  }
+  function abrirAnilhas(id: string, kg: number | null) {
+    dlg.abrirHtml(dlgAnilhasHtml(id, kg, u));
+    requestAnimationFrame(() => {
+      const k = document.getElementById('anKg') as HTMLInputElement | null, br2 = document.getElementById('anBar') as HTMLSelectElement | null;
+      const up = () => { const o = document.getElementById('anOut'); if (o && k && br2) o.innerHTML = anilhasHtml(num(k.value), +br2.value, u); };
+      k?.addEventListener('input', up);
+      br2?.addEventListener('change', up);
+    });
+  }
+  async function baixarPDF() {
+    if (!c.plano) return;
+    // TODO(assinaturas do MeuTreino): o original pede exigir('treino','Baixar a ficha em PDF') antes de gerar
+    if (!s.exigir('Baixar a ficha em PDF')) return;
+    const loc = local || ((c.cfg.locais as string[] | undefined) || [])[0]!;
+    toast('Gerando o PDF…');
+    const r = await baixarFichaPdf(pdfHtml(c, loc, s.estado.usuario?.nome || '', new Date().toLocaleDateString('pt-BR')), c.hoje);
+    toast(r.msg, r.erro);
+  }
+  function abrirTroca(i: number) {
+    const A = ativo.current, P = c.plano!, d = ((P.dias || []) as DiaPlano[]).find((x) => x.k === treinoHtml(c, { dia, local, u, ativo: A }).dia)!;
+    const loc = A ? A.local : (local || ((c.cfg.locais as string[] | undefined) || [])[0]!);
+    const t = dlgTrocar(c, d, i, loc);
+    dlg.abrirHtml(t.html, (ev) => {
+      const b = (ev.target as Element).closest<HTMLElement>('[data-act="troca-ok"]');
+      if (!b) return;
+      // a escolha vale para os próximos treinos neste local
+      const plano = structuredClone(P) as typeof P;
+      const sl = ((plano.dias || []) as DiaPlano[]).find((x) => x.k === d.k)!.slots[Number(b.dataset.i)]!;
+      sl.esc = { ...(sl.esc || {}), [loc]: b.dataset.id! };
+      dlg.fechar();
+      s.mudar({ plano: plano as never });
+      void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? 'Exercício trocado. Vale para os próximos treinos neste local.' : 'Não consegui salvar a troca.', !ok));
+    });
+    requestAnimationFrame(() => {
+      const q = document.getElementById('swBusca') as HTMLInputElement | null;
+      q?.addEventListener('input', () => { t.SW.q = q.value; const r = document.getElementById('swRes'); if (r) { r.innerHTML = swLista(c, t.SW); const l = r.querySelector('.sw-list'); if (l) l.scrollTop = 0; } });
+    });
+  }
+  async function concluir(rpe: string) {
+    const A = ativo.current!, sess = montarSessao(c, A, rpe), res = resumoTreino(c, sess);
+    ativo.current = null;
+    pularDescanso();
+    guardaAtivo();
+    dlg.fechar();
+    s.mudar({ sess: { ...s.estado.dados.sess, [sess.id]: sess } as never });
+    const ok = await s.gravar(`users/${uid}/sessoes/${sess.id}`, limpa(sess as unknown as Record<string, unknown>));
+    if (integ(c, 'treino')) await s.gravar(`users/${uid}/dias/${sess.data}`, { treino: true, treinoMin: sess.min, treinoNome: 'Treino ' + sess.dia }, true);
+    // vai para o Início e só abre o resumo depois que a tela trocou (a troca de tela leva o foco para o conteúdo;
+    // no original o desenho era imediato e o resumo, aberto em seguida, ficava com o foco)
+    const trocou = new Promise<void>((ok2) => { if (location.hash === '#inicio') ok2(); else addEventListener('hashchange', () => ok2(), { once: true }); });
+    location.hash = '#inicio';
+    redesenhar();
+    await trocou;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (!ok) { toast('Não consegui salvar. Verifique a internet.', true); return; }
+    dlg.abrirHtml(dlgResumoHtml(sess, res, u));
+  }
+
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
@@ -133,6 +203,16 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
       }
       guardaAtivo();
       redesenhar();
+    }
+    else if (a === 'como') abrirComo(b.dataset.id!);
+    else if (a === 'trocar') abrirTroca(Number(b.dataset.i));
+    else if (a === 'anilhas') abrirAnilhas(b.dataset.id!, num(b.dataset.kg));
+    else if (a === 'pdf') await baixarPDF();
+    else if (a === 'concluir' && A) {
+      const n = A.itens.reduce((t, x) => t + ((x && x.ser) || []).filter((z) => z && z.ok).length, 0);
+      if (!n) { toast('Marque pelo menos uma série como feita.', true); return; }
+      dlg.abrirHtml(`<h3 id="dlgTit">Como foi o treino?</h3><p class="note">Isso ajuda a ajustar a intensidade das próximas semanas.</p><div class="pdf-ops">${[['Leve', 'Sobrou bastante energia'], ['Na medida', 'Cansativo, mas com folga'], ['Difícil', 'Cheguei perto do limite'], ['Muito difícil', 'Passei do ponto']].map(([t, d]) => `<button class="pdf-op" data-act="rpe" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="dlgbtns"><button class="btn sec" data-act="dlg-no">Voltar</button></div>`,
+        (ev) => { const r = (ev.target as Element).closest<HTMLElement>('[data-act="rpe"]'); if (r) void concluir(r.dataset.v!); });
     }
     else if (a === 'cancelar' && A) {
       if (!(await dlg.confirmar('Cancelar o treino?', 'As séries marcadas não serão salvas.', 'Cancelar treino', true))) return;

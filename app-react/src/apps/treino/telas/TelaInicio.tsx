@@ -12,6 +12,7 @@ import { useToast } from '../../../shared/ui/Toasts';
 import { dcv } from '../../../shared/lib/unidades';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 import { DlgDiaI, DlgMesT, type AcoesCal } from './DialogosInicio';
+import { MED_NOME, medalhasNovas } from '../../../domain/treino/conquistas';
 import { cirRecente, dores } from '../../../domain/treino/dor';
 import { tempoDia } from '../../../domain/treino/montagem';
 import { exsDoDia } from '../../../domain/treino/nota';
@@ -215,6 +216,19 @@ export function TelaInicioT({ c, nome, unid, pront }: PropsInicioT) {
   }
   const okRd = pronto(c);
   const respondeu = !!rdDia({ integra: c.integra, pront }, c.hoje, 'treino');
+  /* medalhas novas (checarMedalhas do original): só depois de carregar o histórico, para não anunciar as antigas */
+  const { sessOk, aeroOk } = s.estado.dados;
+  useEffect(() => {
+    if (!sessOk || !aeroOk || !okRdOuNao()) return;
+    const r = medalhasNovas(c);
+    if (!r) return;
+    const cfg = { ...c.cfg, medVistas: r.vistas };
+    s.mudar({ cfg });
+    if (!s.estado.demo) void s.salvarCfg(cfg);
+    r.novas.slice(0, 2).forEach((m, i) => setTimeout(() => toast(`🏅 Nova conquista: ${m.t} (${MED_NOME[m.nv]!.toLowerCase()})`), 400 + i * 2600));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessOk, aeroOk, c.sess, c.aero]);
+  function okRdOuNao() { return pronto(c); }
   /* "Como você está hoje?": abre sozinha uma vez por dia, só se ainda não respondeu (rdPopAuto do original) */
   useEffect(() => {
     if (!okRd || respondeu || !podeAbrirSozinha(c.hoje)) return;

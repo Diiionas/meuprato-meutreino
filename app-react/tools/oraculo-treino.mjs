@@ -50,6 +50,8 @@ function expoe(code) {
     nomes.add(m[1]);
     for (const n of nomesDaDeclaracao(code, m.index + m[0].length)) nomes.add(n);
   }
+  // declarados depois de outra instrução na mesma linha (ex.: "for(...)...;const ANIM_ALIAS=")
+  for (const n of ['ANIM_ALIAS']) nomes.add(n);
   return ';window.__O={};' + [...nomes].map((n) => `try{Object.defineProperty(window.__O,${JSON.stringify(n)},{get(){return ${n}},set(v){${n}=v},enumerable:true})}catch(e){}`).join('');
 }
 

@@ -21,7 +21,7 @@ import { exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, jovem, temEsp } from './perfil';
 import { ciclo, nivelN } from './prescricao';
 import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao } from './progressao';
-import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist } from './sessoes';
+import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
 
 /* ----- cartões compartilhados com o Início (versão em texto, como no original) ----- */
@@ -259,4 +259,21 @@ export function depoisTreino(el: Element): void {
   cortarTreino(el);
   prepDobra(el);
   trocarEmojis(el);
+}
+
+/** sessão gravada ao concluir o treino (concluirTreino do original): só as séries feitas, com a técnica e a dor */
+export function montarSessao(c: CtxHist, A: TreinoAtivo, rpe: string, agora = Date.now()): Sessao & { id: string; dia: string; min: number } {
+  const dia = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === A.dia)!, exs = exsDoDia(c, dia, A.local);
+  const num0 = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+  const itens = dia.slots.map((sl, i) => ({
+    ex: exs[i]?.id, pd: sl.pd,
+    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ISO.has(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}) })),
+    ...(exs[i] && tecDe(c, A, i, exs[i]!, sl) ? { tec: tecDe(c, A, i, exs[i]!, sl) } : {}),
+    ...((A.itens[i] || {}).dor != null ? { dor: A.itens[i]!.dor } : {}),
+  })).filter((x) => x.ex && x.ser.length);
+  const min = Math.max(1, Math.round((agora - A.ini) / 6e4));
+  return {
+    id: A.data + '_' + A.dia + '_' + String(A.ini).slice(-5), data: A.data, dia: A.dia, nome: dia.nome, local: A.local, ini: A.ini, fim: agora, min: Math.min(min, 240), rpe: rpe || '', itens,
+    ...(A.wod && A.wod.v != null && dia.wod && A.wod.fmt === dia.wod.fmt ? { wod: { fmt: A.wod.fmt, min: A.wod.min, v: A.wod.v } } : {}),
+  } as unknown as Sessao & { id: string; dia: string; min: number }; // itens sem exercício já saíram no filtro
 }

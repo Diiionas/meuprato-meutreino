@@ -119,6 +119,28 @@ async def main():
                   ('treino_iniciado_en.png', '?lang=en', 390, 844, treino_acao(iniciar), ['#v-treino']),
                   ('treino_serie.png', '?lang=pt-BR', 390, 844, depois_de_iniciar(serie), ['#v-treino']),
                   ('treino_foco.png', '?lang=pt-BR', 390, 844, depois_de_iniciar("document.querySelectorAll('#v-treino [data-act=ex-foco]')[2].click()"), ['#v-treino'])]
+        trocar = "document.querySelector('#v-treino [data-act=trocar]').click()"
+        busca = "setTimeout(()=>{const q=document.getElementById('swBusca');q.value='supino';q.dispatchEvent(new Event('input',{bubbles:true}))},200)"
+        marcar = ("(()=>{const q=s=>document.querySelector('#v-treino '+s);const kg=q('input[data-set=kg]'),r=q('input[data-set=r]');"
+                  "kg.value='60';kg.dispatchEvent(new Event('input',{bubbles:true}));r.value='12';r.dispatchEvent(new Event('input',{bubbles:true}));"
+                  "q('[data-act=set-ok]').click()})()")
+        concluir = "setTimeout(()=>document.querySelector('#v-treino [data-act=concluir]').click(),300)"
+        rpe = "setTimeout(()=>document.querySelector('#dlgBody [data-act=rpe]').click(),700)"
+        def seq(*js):
+            async def f(pg):
+                await ir('treino')(pg)
+                for j in js: await pg.evaluate(j); await pg.wait_for_timeout(900)
+                await pg.mouse.move(0, 0)
+            return f
+        anil = "document.querySelector('#v-treino [data-act=anilhas]').click()"
+        anilKg = "setTimeout(()=>{const k=document.getElementById('anKg');k.value='87,5';k.dispatchEvent(new Event('input',{bubbles:true}));const b=document.getElementById('anBar');b.value=b.options[1].value;b.dispatchEvent(new Event('change',{bubbles:true}))},200)"
+        casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
+                  ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
+        casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),
+                  ('dlg_trocar_busca.png', '?lang=pt-BR', 390, 844, seq(trocar, busca), ['#dlgBody']),
+                  ('dlg_trocar_pc.png', '?lang=pt-BR', 1280, 800, seq(trocar), ['#dlgBody']),
+                  ('dlg_rpe.png', '?lang=pt-BR', 390, 844, seq(iniciar, marcar, "document.querySelector('[data-act=timer-x]')?.click()", concluir), ['#dlgBody']),
+                  ('dlg_resumo.png', '?lang=pt-BR', 390, 844, seq(iniciar, marcar, "document.querySelector('[data-act=timer-x]')?.click()", concluir, rpe), ['#dlgBody'])]
         casos += [('treino_outro_dia.png', '?lang=pt-BR', 390, 844, treino_acao(outro_dia), ['#v-treino']),
                   ('treino_outro_local.png', '?lang=pt-BR', 1280, 800, treino_acao(outro_local), ['#v-treino']),
                   ('treino_detalhes.png', '?lang=pt-BR', 390, 844, treino_acao("document.querySelector('#v-treino details.exmais summary').click()"), ['#v-treino'])]

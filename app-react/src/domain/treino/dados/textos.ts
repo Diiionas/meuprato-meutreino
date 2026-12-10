@@ -353,3 +353,11 @@ export const MODS_X: Readonly<Record<string, readonly string[]>> = {
   "tornozelo_el": ["idoso"],
   "step_down": ["idoso"],
 };
+
+export const PI_NOME: Readonly<Record<string, string>> = {
+  "trap": "Encolhimento",
+  "adu": "Adução de quadril",
+  "abd": "Abdução de quadril",
+  "tib": "Tibial anterior",
+  "hang": "Suspensão na barra",
+};
