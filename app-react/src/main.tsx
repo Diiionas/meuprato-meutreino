@@ -6,10 +6,12 @@ import { SessaoProvider } from './app/sessao';
 import { ToastsProvider } from './shared/ui/Toasts';
 import { DialogoProvider } from './shared/ui/Dialogo';
 import { VendasProvider } from './features/assinaturas/Vendas';
+import { SemInternet } from './shared/ui/SemInternet';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastsProvider>
+      <SemInternet />
       <SessaoProvider>
         {/* o diálogo fica dentro da sessão: o conteúdo dele usa os dados da conta */}
         <VendasProvider>

@@ -106,12 +106,43 @@ Regras de trabalho:
   barra do topo e a hora "Atualizado às". Comportamento lado a lado (período, busca, criar plano, simular, cancelar,
   vendas de teste, CSV, registro de ações, responder comentário): mesmos resultados.
   Banco: filtro `>=` (eventos dos últimos 400 dias).
+- Revisão final do MeuPrato: as 298 funções do módulo original foram conferidas. Sem equivalente porque não aparecem
+  na tela do original: o assistente (ASSIST=false: renderAssistente, propostaKcal, aplicarKcal, trocarItem, REFS_TOP…),
+  o cartão de prontidão antigo (cardProntidao, rdRecApp, rdInfo: definidos mas nunca chamados), trocaRef, rotinaHtml,
+  refHoje e CFG_OK (configuração já preenchida). Faltava e foi migrado: o aviso "Sem internet" (`shared/ui/SemInternet`).
+  Comparação final de todas as telas (login, Início, Dieta, Progresso, Metas, Avaliação, Perfil, Admin), PT e EN:
+  computador 0 px; celular só 1/255 em 40 pixels da barra do topo.
+
+## Como trocar o site oficial pela versão nova (só com a aprovação do Johnny)
+A versão React copia o **ambiente de teste** (`docs/prato`), que está à frente do oficial (`sites/meuprato`). Trocar o
+oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix).
+
+1. Testar antes, com a conta real:
+   `cd app-react && npm ci && npm test && npm run build && npx vite preview` e abrir o endereço mostrado. Conferir
+   entrar, criar conta nova (cadastro e primeiro plano), consentimento, uma assinatura de teste, Admin e, se a cobrança
+   estiver ligada, um pagamento de verdade (cartão e Pix).
+2. Pix: o app chama a função `mp-pix`, que **não existe** em `sites/meuprato/netlify/functions` (lá só há mp-assinar,
+   mp-cancelar, mp-consultar, mp-webhook e acesso-sincronizar). Antes da troca, criar essa função ou deixar
+   `config/vendas.pix = false` no Firebase (o botão "Pagar com Pix" some).
+3. Ambiente de teste primeiro (GitHub Pages): copiar `app-react/dist/*` para `docs/prato/` (guardando o
+   `index.html` antigo como `docs/prato/index-antigo.html`), enviar e testar no endereço do GitHub Pages.
+4. Oficial (Netlify): copiar `app-react/dist/*` para `sites/meuprato/`, **mantendo** `_headers`, `netlify.toml` e a
+   pasta `netlify/` (funções). Os arquivos `i18n-dic.js` e `i18n-plano.js` da raiz deixam de ser usados (agora ficam em
+   `i18n/`). No `_headers`, trocar as regras desses dois arquivos por:
+   `/assets/*` → `Cache-Control: public, max-age=31536000, immutable` e `/i18n/*` → `Cache-Control: public, max-age=604800`.
+   Mudar o nome do cache no `sw.js` (ex.: `prato-v2026-12r`) para os celulares pegarem a versão nova.
+5. Nada muda no Firebase: mesmos caminhos (users/{uid}, dados/plano, registros, dias, dietas, avaliacoes, fotos,
+   comentarios, assinaturas, testes, contas, config/vendas, planos, pagamentos, adminlog, eventos) e as mesmas regras.
+6. Se algo der errado: no Netlify, em Deploys, publicar de novo o deploy anterior ("Publish deploy"); no repositório,
+   reverter o commit da troca.
+7. Depois de uns dias sem problemas, apagar o `index.html` antigo e as cópias que não forem mais usadas.
+
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Revisão final do MeuPrato: conferir o que sobrou do módulo original (funções ainda não usadas, ex.: assistente,
-   integração, feedback manual), comparar todas as telas de novo (PT e EN) e preparar a troca (o que muda no Netlify).
-2. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+1. MeuTreino (`docs/treino/index.html`) com a mesma base: extrair o módulo, oráculo próprio, telas por etapas
+   (Início/treino do dia, execução com cronômetro, trocar exercício com busca, aeróbio, histórico, progresso, perfil,
+   admin) e as partes compartilhadas que já existem (login, moldura, assinaturas, privacidade, novidades, idioma).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)
