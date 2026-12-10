@@ -183,10 +183,26 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   conferido de novo depois da mudança na tela de entrada: 0 pixels.
 - Ainda não migrado: as telas dentro da moldura (aparecem vazias), meu plano, novidades e a pergunta de prontidão.
 
+## MeuTreino — etapa 3 (Início)
+- `src/domain/treino/sessoes.ts`: integ, pronto, parqSim, cautela, sessL, aeroL, proximoDia, volSess, seriesSess,
+  semanaSess, segDe, seqSemanas, rm1, estagnados, pedeLeve, nRefPlano, diaInfo, diasSemPeso e assimMedida, com teste
+  de equivalência em 150 perfis (histórico da demonstração com variações sorteadas).
+- `src/apps/treino/telas/TelaInicio.tsx` (renderInicio): saudação e selo de prontidão, treino de hoje/próximo ou
+  concluído, aviso de saúde, pesagem da semana, semana leve, cargas paradas, cuidados especiais, "Sua semana" com o
+  calendário integrado (diaBtnI) e, sem plano, o convite para montar o treino e o resumo do MeuPrato.
+  Ícones do MeuTreino gerados do objeto I do original (`src/apps/treino/icones.tsx`).
+- A sessão do MeuTreino agora lê também a prontidão, as pesagens e as avaliações do MeuPrato (integração ligada).
+  `rdId`/`rdDia` (compartilhados) recebem o app, para as respostas não compartilhadas ({data}_treino).
+- Comparação em pixels na demonstração (computador, celular e inglês): 1 pixel com diferença de 6/255 na borda
+  arredondada do dia de hoje no calendário (antisserrilhado), o resto idêntico.
+- Ainda sem ação: os botões da tela (começar, pergunta de prontidão e o pop-up diário, semana leve, pesagem,
+  calendário do mês e do dia, liberação médica) entram junto com as telas e diálogos que abrem; medalhas também.
+
 ## Próximo
-1. MeuTreino: Início (treino do dia, prontidão, calendário) e Treino (dias, local, iniciar), depois execução com
-   cronômetro, trocar exercício com busca, Exercícios (biblioteca, fichas, animações), Cardio, Progresso, Perfil
-   (assistente de montagem), Montar e Alongamentos; assinaturas, novidades, consentimento e admin compartilhados.
+1. MeuTreino: Treino (renderTreino sem execução: dias, local, resumo, iniciar) e os diálogos do Início (prontidão,
+   calendário do mês/dia, pesagem, semana leve), depois execução com cronômetro, trocar exercício com busca,
+   Exercícios, Cardio, Progresso, Perfil (assistente de montagem), Montar e Alongamentos; assinaturas, novidades,
+   consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

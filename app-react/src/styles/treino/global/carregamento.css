@@ -8,3 +8,10 @@
 .esq .esq-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .esq .esq-mini{height:64px}
 .esq .esq-bloco{height:120px}
+
+/* Antes em atributos style das telas do MeuTreino (Início); mesmo resultado visual */
+#v-inicio .card.hero .btn.hero-ir{margin-top:10px}
+#v-inicio .note.mb0{margin-bottom:0}
+#v-inicio .mt0{margin-top:0}
+#v-inicio .mt8{margin-top:8px}
+#v-inicio .alert-acoes{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}

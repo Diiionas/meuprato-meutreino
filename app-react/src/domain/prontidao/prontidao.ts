@@ -23,8 +23,9 @@ export const rdAdd = (d: string, k: number): string => {
   x.setDate(x.getDate() + k);
   return iso(x);
 };
-export const rdId = (c: Pick<Contexto, 'integra'>, d: string): string => (integ(c, 'prontidao') ? d : d + '_' + APP_ID);
-export const rdDia = (c: Pick<Contexto, 'integra' | 'pront'>, d: string): RespostaProntidao | null => (c.pront || {})[rdId(c, d)] || null;
+/** Resposta do dia: compartilhada entre os apps ou, sem compartilhamento, uma por app ({data}_{app}). */
+export const rdId = (c: Pick<Contexto, 'integra'>, d: string, app: string = APP_ID): string => (integ(c, 'prontidao') ? d : d + '_' + app);
+export const rdDia = (c: Pick<Contexto, 'integra' | 'pront'>, d: string, app: string = APP_ID): RespostaProntidao | null => (c.pront || {})[rdId(c, d, app)] || null;
 
 export function rdHoras(h: unknown): number | null {
   const v = +(h as number);

@@ -55,3 +55,10 @@ export const vazio = (v: unknown): boolean => /^(nenhum|nenhuma|não|nao|-)?\s*$
 /** Escapa texto para HTML (usado só onde o texto vai para documentos gerados, como PDF e .ics). */
 export const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** Soma dias a uma data AAAA-MM-DD (addD do original). */
+export const addD = (s: string, k: number): string => {
+  const x = dt(s);
+  x.setDate(x.getDate() + k);
+  return iso(x);
+};

@@ -73,6 +73,11 @@ async def main():
             await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(200)
         casos += [('moldura_computador.png', '?lang=pt-BR', 1280, 800, demo, ['aside.side']),
                   ('moldura_celular.png', '?lang=pt-BR', 390, 844, demo_alto, [(0, 0, 390, 66), 'nav.bottom'])]
+        # telas já migradas, na demonstração (só o conteúdo da tela)
+        for tela in ['inicio']:
+            casos += [(f'{tela}_computador.png', '?lang=pt-BR', 1280, 800, demo, [f'#v-{tela}']),
+                      (f'{tela}_celular.png', '?lang=pt-BR', 390, 844, demo, [f'#v-{tela}']),
+                      (f'{tela}_en.png', '?lang=en', 390, 844, demo, [f'#v-{tela}'])]
     ok = True
     async with async_playwright() as p:
         b = await p.chromium.launch()

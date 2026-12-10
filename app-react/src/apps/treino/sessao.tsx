@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { autenticacao, type UsuarioSessao } from '../../features/conta/autenticacao';
 import { repararBracos, type PlanoGerado } from '../../domain/treino/montagem';
 import type { CadTreino, CfgTreino } from '../../domain/treino/tipos';
+import type { RespostaProntidao } from '../../domain/contexto';
 import type { Banco } from '../../services/dados/banco';
 import { limpa } from '../../services/dados/banco';
 import { criarBancoFirestore } from '../../services/dados/firestore';
@@ -43,6 +44,10 @@ export interface DadosTreino {
   unid?: 'kg' | 'lb';
   sessOk: boolean;
   aeroOk: boolean;
+  /** prontidão diária (users/{uid}/prontidao), pesagens e avaliações do MeuPrato (com a integração ligada) */
+  pront: Record<string, RespostaProntidao>;
+  regT: Record<string, Record<string, unknown>>;
+  avalT: Doc[];
 }
 export interface EstadoSessaoTreino {
   modo: 'carregando' | 'fora' | 'app';
@@ -50,7 +55,7 @@ export interface EstadoSessaoTreino {
   usuario: UsuarioSessao | null;
   dados: DadosTreino;
 }
-const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, integra: {}, sessOk: false, aeroOk: false };
+const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, integra: {}, sessOk: false, aeroOk: false, pront: {}, regT: {}, avalT: [] };
 
 type Acao =
   | { t: 'carregando'; usuario: UsuarioSessao; demo: boolean }
@@ -146,6 +151,12 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     ouvir(c.aero, (d) => ({ aero: Object.fromEntries(d.map((x) => [x.id, x])), aeroOk: true }));
     ouvir(c.treinos, (d) => ({ treinos: d }));
     ouvir(c.dias, (d) => ({ dias: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
+    ouvir(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map(({ id, ...x }) => [id, x as RespostaProntidao])) }));
+    // pesagens e avaliações do MeuPrato (ouvirRegT do original), só com "Alimentação e peso" compartilhado
+    if ((parcial.integra || {}).nutricao !== false) {
+      ouvir(`users/${u.uid}/registros`, (d) => ({ regT: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
+      ouvir(`users/${u.uid}/avaliacoes`, (d) => ({ avalT: d }));
+    }
   }, [toast]);
 
   useEffect(() => {
