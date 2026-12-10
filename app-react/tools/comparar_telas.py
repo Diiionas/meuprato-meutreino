@@ -28,6 +28,7 @@ async def main(telas):
                         if cliques:
                             for sel in cliques.split('|'):
                                 await pg.click(sel); await pg.wait_for_timeout(500)
+                            await pg.mouse.move(0, 0)  # tira o "passar o mouse" incidental do último clique
                             await pg.add_style_tag(content='#toasts{display:none!important}*{animation:none!important;transition:none!important}')
                         else:
                             await pg.add_style_tag(content=ESCONDE)

@@ -5,6 +5,7 @@ import { useSessao } from './sessao';
 import { useView } from './rotas';
 import { Shell } from './shell/Shell';
 import { TelaInicio } from '../features/inicio/TelaInicio';
+import { TelaDieta } from '../features/dieta/TelaDieta';
 
 export function App() {
   const s = useSessao();
@@ -29,7 +30,7 @@ export function App() {
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
       }}
-      telas={{ inicio: <TelaInicio /> }}
+      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta /> }}
     />
   );
 }

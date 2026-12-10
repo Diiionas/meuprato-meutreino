@@ -31,3 +31,5 @@
 /* ---------- redesign 3: cortes ---------- */
 #v-inicio .b-mac small{display:none}
 #v-dieta .vhead p,#v-dieta .vh p{display:none}
+/* Antes em atributos style do HTML (mesmo resultado visual): cartões cortados da tela (display:none aplicado por cortarAuto) */
+.card[data-cortado]{display:none}

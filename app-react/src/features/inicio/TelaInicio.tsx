@@ -35,7 +35,7 @@ const lerRedsAte = (): string | null => {
 /** Próxima refeição ainda não marcada hoje (-1 se todas). */
 export const proximaRefeicao = (p: Plano | null, marcadas: boolean[]): number => (p ? p.refeicoes.findIndex((_r, i) => !marcadas[i]) : -1);
 
-function CardCompletar({ cad }: { cad: Record<string, string | undefined> }) {
+export function CardCompletar({ cad }: { cad: Record<string, string | undefined> }) {
   const n = etapasOk(cad).filter(Boolean).length;
   return (
     <div className="card hero">

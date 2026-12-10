@@ -21,21 +21,31 @@ Regras de trabalho:
   diálogos de mês e dia (refeição/dia livre), registro de peso, prontidão automática uma vez por dia.
   Comparação: idêntica ao original (PT e EN, celular e computador; só 1/255 em bordas da barra do topo).
   Diálogos de mês/dia: iguais; diferença só no desfoque da barra do topo atrás do diálogo (rolagem da página).
-- Dieta (em andamento): componentes de macros (Mp, Mps, MStack, Donut, LegendaMacros, Barra), usePlano
-  (planoMudou com gravação em 600 ms, guardarVersao, guarda com AvisoGuarda, gerar), AvisoSituacao (textos das
-  situações especiais), sessão com dadosAtuais() e diálogo com aoFechar. Falta: TelaDieta (renderDieta ~769-804),
-  CardAgua (aguaHtml ~2027 + aguaInfo, agua-treino, agua-clima), PainelTroca (~2196-2215), AdicionarAlimento com
-  código de barras (~2216-2249), HistoricoDietas (ver/restaurar/excluir/salvar versão), Comparar (~1922-1932),
-  PDF (~2151-2176, html2pdf via carregarH2P), ações de config (cfg-obj com guarda, cfg-ref com gerar), alergias (alg-tg).
-  ATENÇÃO: `exigir()`/`temAcesso()` (assinaturas) ainda não migrados: PDF e "gerar novo plano" dependem disso.
+- Dieta completa (`features/dieta`): TelaDieta (cartão da refeição, água, ajustes com objetivo/refeições/meta/gerar,
+  situação, alergias, aviso de alergia no plano, refeições recolhíveis com horário, quantidade, trocar, remover,
+  adicionar alimento/bebida com código de barras, remover/adicionar refeição, total do dia, calorias por refeição),
+  HistoricoDietas (ver, usar esta, excluir, salvar versão), Comparar, MenuPdf (services/pdf/planoPdf.ts).
+  Cartões recolhíveis: `shared/ui/Dobra.tsx` (useDobra) faz o que DOBRA_REGRAS/CORTES faziam depois de desenhar;
+  cartões cortados ficam no DOM com `data-cortado` (display:none, como o original).
+  Comparação: tela, ajustes, total do dia, troca, adicionar, histórico, PDF, água: computador 0 px (PT e EN);
+  celular só 1/255 na barra do topo ou o desfoque da barra fixa na posição de rolagem (até 28/255).
+  Comportamento conferido lado a lado (troca, remover, quantidade, adicionar, nova refeição, avisos, alergia,
+  gerar com aviso de mudança antecipada, salvar versão): mesmos textos e avisos.
+  Diferenças intencionais (correções de defeitos do original, anotadas aqui):
+  * No original, tocar no ícone da seta do cartão recolhível não abria o cartão (o clique trocava o desenho do
+    botão e o título tratava o clique de novo, fechando). Tocar no título funcionava. Aqui os dois abrem.
+  * Em inglês, as opções de Objetivo não têm mais o valor traduzido (o original gravaria "Weight loss" no
+    cadastro ao mudar o objetivo em inglês, o que quebra o cálculo das metas). Visual igual.
+  ATENÇÃO: `exigir()`/`temAcesso()` (assinaturas) ainda não migrados: PDF (pdf-menu) e novas avaliações dependem disso.
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
 1. Folha "O que você quer registrar?" (`b-reg`, usada nas sub-abas de Progresso) e card de prontidão (Progresso).
-2. Dieta (`renderDieta` ~769-954): refeições, troca de alimentos, código de barras, comparar, PDF.
+2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
 3. Avaliação (~955-985 + seção avaliação física), Progresso (~986-1016), Metas (~1017-1111), Perfil (~1112-1318).
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
-5. Cartões recolhíveis e cortes automáticos (script `<icones>` no fim do HTML: `DOBRA_REGRAS`, `CORTES`).
+5. Cartões recolhíveis nas outras telas: usar `useDobra` seguindo `DOBRA_REGRAS`/`CORTES` (script `<icones>`).
+   Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 6. Novidades e instalação (PWA), avisos de plano/teste (~1951-2011).
 7. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
 

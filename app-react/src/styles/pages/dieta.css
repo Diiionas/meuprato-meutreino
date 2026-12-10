@@ -54,3 +54,20 @@ h4.gp-tit{margin-top:14px}
 fieldset.chkset.gp-motivos{margin-top:12px}
 .arg.gp-aval{border-left:3px solid var(--line);padding-left:10px}
 .arg.gp-aval.jus{border-left-color:#2fb37a}
+.card.hist-card{margin-top:18px}
+.hist .mps.hist-mps{margin-top:4px}
+h4.hist-ref{margin-top:14px}
+ul.refs.hist-itens{color:var(--ink)}
+/* Seu plano */
+.dt-agua{margin-bottom:18px}
+.card.dt-cfg{margin-bottom:18px}
+.dt-meta{font:700 24px Plus Jakarta Sans,sans-serif}
+.mps.dt-mps{margin-top:4px}
+p.note.dt-edu{margin:10px 0 0}
+.grid.dt-col{align-content:start}
+.btn.dt-addref{justify-self:start}
+.track i.dt-cor{background:var(--brand)}
+.donutwrap.dt-mb,.macrobox.dt-mb{margin-bottom:14px}
+.btns.dt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.card.dt-cmp{margin-top:18px}
+p.note.dt-cmpnota{margin-top:0}
