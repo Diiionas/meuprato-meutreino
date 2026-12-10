@@ -1,0 +1,54 @@
+import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
+import { clienteFirebase } from '../../services/firebase/cliente';
+
+/** Mensagens de erro do Firebase Auth (mesmas do original). */
+const ERR: Record<string, string> = {
+  'auth/invalid-credential': 'E-mail e/ou senha incorretos. Confira e tente de novo.',
+  'auth/invalid-login-credentials': 'E-mail e/ou senha incorretos. Confira e tente de novo.',
+  'auth/wrong-password': 'Senha incorreta. Confira e tente de novo.',
+  'auth/user-not-found': 'Não existe conta com este e-mail. Confira o e-mail ou crie uma conta.',
+  'auth/missing-password': 'Digite sua senha.',
+  'auth/user-disabled': 'Esta conta foi desativada.',
+  'auth/email-already-in-use': 'Já existe uma conta com este e-mail. Use "Entrar".',
+  'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+  'auth/invalid-email': 'E-mail inválido.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+  'auth/network-request-failed': 'Sem conexão com a internet.',
+};
+
+export const codigoErro = (e: unknown): string => (e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '');
+export const mensagemErro = (e: unknown): string => ERR[codigoErro(e)] || 'Não deu certo. Tente de novo.';
+export const emailValido = (em: string): boolean => /^\S+@\S+\.\S+$/.test(em);
+
+export interface UsuarioSessao {
+  uid: string;
+  email: string;
+  nome: string;
+}
+
+export const paraUsuario = (u: User): UsuarioSessao => ({ uid: u.uid, email: u.email || '', nome: u.displayName || '' });
+
+/** Serviço de conta: separa a interface do Firebase Auth. */
+export const autenticacao = {
+  observar(cb: (u: UsuarioSessao | null) => void): () => void {
+    return onAuthStateChanged(clienteFirebase().auth, (u) => cb(u ? paraUsuario(u) : null));
+  },
+  async entrar(email: string, senha: string) {
+    await signInWithEmailAndPassword(clienteFirebase().auth, email, senha);
+  },
+  /** Cria a conta e grava o nome (se houver). Retorna o nome gravado. */
+  async criar(email: string, senha: string, nome: string): Promise<string> {
+    const cr = await createUserWithEmailAndPassword(clienteFirebase().auth, email, senha);
+    if (nome) {
+      try {
+        await updateProfile(cr.user, { displayName: nome });
+        return nome;
+      } catch {
+        /* sem nome: segue */
+      }
+    }
+    return '';
+  },
+  recuperarSenha: (email: string) => sendPasswordResetEmail(clienteFirebase().auth, email),
+  sair: () => signOut(clienteFirebase().auth),
+};

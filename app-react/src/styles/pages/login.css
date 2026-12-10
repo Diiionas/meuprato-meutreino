@@ -16,3 +16,12 @@
 .login .seg button{border:0;background:transparent;font:600 15px Plus Jakarta Sans,sans-serif;color:var(--mut);padding:10px;border-radius:9px;cursor:pointer;min-height:42px}
 .login .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--sh)}
 .disc{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+
+/* Antes em atributos style do HTML da tela de entrada (mesmo resultado visual) */
+.login .msgline.lmsg{font-size:14px;margin:0 0 12px}
+.login .msgline.lmsg.lok{color:var(--ok)}
+.login .msgline.lmsg.lbad{color:var(--bad)}
+.login .btn.lcheio{width:100%}
+.login .lcentro{text-align:center;margin-top:10px}
+.login .ldemo{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;text-align:center}
+.login .ldemo .note{margin-top:0}

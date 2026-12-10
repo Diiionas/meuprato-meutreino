@@ -1,0 +1,22 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './styles/index.css';
+import { App } from './app/App';
+import { SessaoProvider } from './app/sessao';
+import { ToastsProvider } from './shared/ui/Toasts';
+import { DialogoProvider } from './shared/ui/Dialogo';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ToastsProvider>
+      <DialogoProvider>
+        <SessaoProvider>
+          <App />
+        </SessaoProvider>
+      </DialogoProvider>
+    </ToastsProvider>
+  </StrictMode>,
+);
+
+// app instalável: mesmo service worker do original (rede primeiro, cópia sem internet)
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));

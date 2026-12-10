@@ -1,0 +1,204 @@
+/**
+ * Sessão: conta, modo demonstração e dados do usuário (perfil, plano, pesagens, dias, dietas, avaliações, comentários).
+ * Substitui o objeto global S do original; as telas leem por hooks e gravam pelo repositório.
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { autenticacao, type UsuarioSessao } from '../features/conta/autenticacao';
+import { semearDemo, UID_DEMO } from '../features/demo/semente';
+import { CATALOGO_BASE } from '../domain/alimentos/catalogo';
+import { migrarPlano } from '../domain/alimentos/itens';
+import type { Plano } from '../domain/alimentos/tipos';
+import type { Cadastro } from '../domain/cadastro/questoes';
+import type { AjustesMetas, Avaliacao, Registro } from '../domain/metas/tipos';
+import type { DiaRefeicoes } from '../domain/metas/acompanhamento';
+import type { Banco } from '../services/dados/banco';
+import { caminhos } from '../services/dados/caminhos';
+import { criarBancoFirestore } from '../services/dados/firestore';
+import { criarBancoMemoria } from '../services/dados/memoria';
+import { criarRepositorio, type Repositorio } from '../services/dados/repositorio';
+import { ADMIN_UID } from '../services/firebase/config';
+import { clienteFirebase } from '../services/firebase/cliente';
+import { useToast } from '../shared/ui/Toasts';
+
+export interface ItemComId<T> { id: string; dados: T }
+
+export interface DadosUsuario {
+  cad: Cadastro;
+  aj: AjustesMetas;
+  hist: { d: string; t: string }[];
+  livres: { d: string; tipo: string }[];
+  plano: Plano | null;
+  reg: Record<string, Registro>;
+  dias: Record<string, DiaRefeicoes>;
+  dietas: (Record<string, unknown> & { id: string; criado?: string })[];
+  avals: (Avaliacao & { id: string })[];
+  coments: (Record<string, unknown> & { id: string; criado?: string })[];
+  admin: boolean;
+  unid?: 'kg' | 'lb';
+  consent: unknown;
+}
+
+export interface EstadoSessao {
+  modo: 'carregando' | 'fora' | 'app';
+  demo: boolean;
+  usuario: UsuarioSessao | null;
+  dados: DadosUsuario;
+}
+
+const VAZIO: DadosUsuario = { cad: {}, aj: {}, hist: [], livres: [], plano: null, reg: {}, dias: {}, dietas: [], avals: [], coments: [], admin: false, consent: null };
+
+type Acao =
+  | { t: 'carregando'; usuario: UsuarioSessao; demo: boolean }
+  | { t: 'fora' }
+  | { t: 'pronto'; parcial: Partial<DadosUsuario> }
+  | { t: 'dados'; parcial: Partial<DadosUsuario> }
+  | { t: 'nome'; nome: string };
+
+function redutor(s: EstadoSessao, a: Acao): EstadoSessao {
+  switch (a.t) {
+    case 'carregando':
+      return { modo: 'carregando', demo: a.demo, usuario: a.usuario, dados: { ...VAZIO } };
+    case 'fora':
+      return { modo: 'fora', demo: false, usuario: null, dados: { ...VAZIO } };
+    case 'pronto':
+      return { ...s, modo: 'app', dados: { ...s.dados, ...a.parcial } };
+    case 'dados':
+      return { ...s, dados: { ...s.dados, ...a.parcial } };
+    case 'nome':
+      return s.usuario ? { ...s, usuario: { ...s.usuario, nome: a.nome } } : s;
+  }
+}
+
+interface Contexto {
+  estado: EstadoSessao;
+  repo: Repositorio | null;
+  entrar(email: string, senha: string): Promise<void>;
+  criar(email: string, senha: string, nome: string): Promise<void>;
+  recuperarSenha(email: string): Promise<void>;
+  demonstracao(): void;
+  sair(): Promise<void>;
+}
+
+const Ctx = createContext<Contexto | null>(null);
+
+/** Mais recente primeiro, pelo campo de data (texto ISO), como no original. */
+const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Record<string, unknown>) => (String(a[campo] ?? '') < String(b[campo] ?? '') ? 1 : -1);
+
+export function SessaoProvider({ children }: { children: ReactNode }) {
+  const [estado, despachar] = useReducer(redutor, { modo: 'carregando', demo: false, usuario: null, dados: VAZIO });
+  const toast = useToast();
+  const banco = useRef<Banco | null>(null);
+  const parar = useRef<(() => void)[]>([]);
+  const demoRef = useRef(false);
+
+  const encerrarOuvintes = () => {
+    parar.current.forEach((f) => f());
+    parar.current = [];
+  };
+
+  /** Carrega a conta (igual ao iniciar() original). */
+  const iniciar = useCallback(
+    async (u: UsuarioSessao | null, b: Banco | null) => {
+      encerrarOuvintes();
+      if (!u || !b) {
+        banco.current = null;
+        despachar({ t: 'fora' });
+        return;
+      }
+      banco.current = b;
+      despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
+      const c = caminhos(u.uid);
+      let admin = demoRef.current || u.uid === ADMIN_UID;
+      if (!admin && !demoRef.current) {
+        try {
+          admin = (await b.ler(c.admin)) != null;
+        } catch {
+          /* sem permissão: não é admin */
+        }
+      }
+      const parcial: Partial<DadosUsuario> = { admin };
+      try {
+        const [p, pl] = await Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<Plano>(c.plano)]);
+        if (p) {
+          parcial.consent = p.consent || null;
+          parcial.cad = { ...((p.cad as Cadastro) || {}) };
+          parcial.aj = { ...((p.aj as AjustesMetas) || {}) };
+          parcial.hist = Array.isArray(p.hist) ? (p.hist as DadosUsuario['hist']) : [];
+          parcial.livres = Array.isArray(p.livres) ? (p.livres as DadosUsuario['livres']) : [];
+          if (p.unid === 'kg' || p.unid === 'lb') {
+            parcial.unid = p.unid;
+            try {
+              localStorage.setItem('unid_peso', p.unid);
+            } catch {
+              /* armazenamento indisponível */
+            }
+          }
+        }
+        if (pl) {
+          parcial.plano = pl;
+          if (migrarPlano(CATALOGO_BASE, pl)) void criarRepositorio(b, c).salvarPlano(pl as unknown as Record<string, unknown>);
+        }
+      } catch {
+        toast('Não consegui ler seus dados. Verifique a internet e recarregue a página.', true);
+      }
+      despachar({ t: 'pronto', parcial });
+      const ouvir = <T,>(col: string, f: (docs: { id: string; data: T }[]) => Partial<DadosUsuario>, filtro?: { campo: string; valor: unknown }) =>
+        parar.current.push(b.observar<T>(col, (d) => despachar({ t: 'dados', parcial: f(d) }), filtro));
+      ouvir<Registro>(c.registros, (d) => ({ reg: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
+      ouvir<DiaRefeicoes>(c.dias, (d) => ({ dias: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
+      ouvir<Avaliacao>(c.avaliacoes, (d) => ({ avals: d.map((x) => ({ id: x.id, ...x.data })).sort(porData('data')) }));
+      ouvir<Record<string, unknown>>(c.comentarios, (d) => ({ coments: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }), admin ? undefined : { campo: 'uid', valor: u.uid });
+      ouvir<Record<string, unknown>>(c.dietas, (d) => ({ dietas: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }));
+    },
+    [toast],
+  );
+
+  useEffect(() => {
+    const { db } = clienteFirebase();
+    const real = criarBancoFirestore(db);
+    const sair = autenticacao.observar((u) => {
+      if (!demoRef.current) void iniciar(u, u ? real : null);
+    });
+    return () => {
+      sair();
+      encerrarOuvintes();
+    };
+  }, [iniciar]);
+
+  const valor = useMemo<Contexto>(() => {
+    const u = estado.usuario;
+    return {
+      estado,
+      repo: u && banco.current ? criarRepositorio(banco.current, caminhos(u.uid)) : null,
+      entrar: (e, s) => autenticacao.entrar(e, s),
+      async criar(e, s, n) {
+        const nome = await autenticacao.criar(e, s, n);
+        if (nome) despachar({ t: 'nome', nome });
+      },
+      recuperarSenha: (e) => autenticacao.recuperarSenha(e),
+      demonstracao() {
+        demoRef.current = true;
+        location.hash = '#inicio';
+        void iniciar({ uid: UID_DEMO, email: 'demonstracao@exemplo.com', nome: 'Visitante' }, criarBancoMemoria(semearDemo()));
+        toast('Bem-vindo à demonstração! Explore à vontade.');
+      },
+      async sair() {
+        if (demoRef.current) {
+          // como no original: sai da demonstração recarregando a página (nada fica salvo)
+          location.hash = '';
+          location.reload();
+          return;
+        }
+        await autenticacao.sair();
+      },
+    };
+  }, [estado, iniciar, toast]);
+
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}
+
+export function useSessao(): Contexto {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useSessao fora do SessaoProvider');
+  return c;
+}

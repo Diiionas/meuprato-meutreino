@@ -1,0 +1,110 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Icone, Logo } from '../../shared/ui/Icone';
+import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
+import { Emo } from '../../shared/ui/Emo';
+import { ASSIST, EXTRAS, VIEWS, type View } from '../rotas';
+
+const IconePrato = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z" />
+    <path d="M5 19l7-7" />
+  </svg>
+);
+const IconeTreino = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
+  </svg>
+);
+
+/** Troca de produto (Prato / Treino). data-i18n-off: os nomes não são traduzidos. */
+function TrocaProduto() {
+  return (
+    <nav className="prodsw" aria-label="Produto" data-i18n-off="">
+      <a href="#inicio" aria-current="page" title="MeuPrato"><IconePrato />Prato</a>
+      <a href="../treino/#inicio" title="MeuTreino"><IconeTreino />Treino</a>
+    </nav>
+  );
+}
+
+export interface PropsShell {
+  view: View;
+  admin: boolean;
+  demo: boolean;
+  nome: string;
+  email: string;
+  onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
+  telas: Partial<Record<View, ReactNode>>;
+}
+
+/** Moldura do app: menu lateral (computador), barra do topo e barra inferior (celular). */
+export function Shell({ view, admin, demo, nome, email, onAcao, telas }: PropsShell) {
+  const mainRef = useRef<HTMLElement>(null);
+  const anterior = useRef<View | null>(null);
+  useEffect(() => {
+    if (anterior.current !== null && anterior.current !== view) {
+      window.scrollTo(0, 0);
+      mainRef.current?.focus({ preventScroll: true });
+    }
+    anterior.current = view;
+  }, [view]);
+
+  const lateral = [...VIEWS, ...EXTRAS.filter(([k]) => (k !== 'admin' || admin) && (k !== 'assistente' || ASSIST))];
+  const inferior: [View, string, boolean][] = [
+    ['inicio', 'Hoje', view === 'inicio'],
+    ['dieta', 'Plano', view === 'dieta'],
+    ['progresso', 'Progresso', ['progresso', 'avaliacao', 'metas'].includes(view)],
+    ['perfil', 'Perfil', view === 'perfil'],
+  ];
+
+  return (
+    <div className="shell" id="app">
+      <a className="skip" href="#main">Pular para o conteúdo</a>
+      <aside className="side" aria-label="Menu principal">
+        <a className="brand" href="#inicio"><Logo /><span>MeuPrato<small>nutrição baseada em evidências</small></span></a>
+        <TrocaProduto />
+        <nav className="nav" id="navSide">
+          {lateral.map(([k, n]) => (
+            <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Icone nome={k} /><span>{n}</span></a>
+          ))}
+        </nav>
+        <SeletorIdioma id="langSlotSide" className="langside" />
+        <div className="me">
+          <b id="meNome">{nome || 'Minha conta'}</b>
+          <span id="meEmail">{email}</span>
+          <button className="btn ghost sm me-acao me-primeira" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span> Meu plano</button>
+          <button className="btn ghost sm me-acao" onClick={() => onAcao('novidades')}><Emo e="✨" /> Novidades</button>
+          <button className="btn ghost sm me-acao" onClick={() => onAcao('sair')}>Sair da conta</button>
+        </div>
+      </aside>
+      <header className="topbar">
+        <a className="brand" href="#inicio"><Logo />MeuPrato</a>
+        <TrocaProduto />
+        <div className="acts">
+          <button type="button" className="btn ghost sm plchip" aria-label="Meu plano e pagamento" title="Meu plano e pagamento" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span></button>
+          <SeletorIdioma id="langSlot" as="span" />
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} ref={mainRef}>
+        <div id="demoBar" className="demobar" hidden={!demo}>
+          <b>Demonstração</b>
+          <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
+          <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
+        </div>
+        {[...VIEWS, ...EXTRAS].map(([k]) => (
+          <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
+            {k === view ? telas[k] : null}
+          </section>
+        ))}
+      </main>
+      <nav className="bottom" id="navBottom" aria-label="Menu principal">
+        {inferior.map(([k, n, ativo]) => (
+          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
+        ))}
+      </nav>
+      <a className="fab" id="fab" href="#assistente" hidden={!ASSIST || view === 'assistente'}>
+        <Icone nome="assistente" />
+        <span>Pergunte</span>
+      </a>
+    </div>
+  );
+}

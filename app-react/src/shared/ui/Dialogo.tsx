@@ -1,0 +1,92 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+
+interface Api {
+  /** Abre o diálogo com um conteúdo; o primeiro campo/botão (ou [autofocus]) recebe o foco. */
+  abrir(conteudo: ReactNode): void;
+  fechar(): void;
+  /** Pergunta de confirmação (Cancelar / OK). */
+  confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
+}
+const Ctx = createContext<Api | null>(null);
+
+/** Diálogo modal único do app (o <dialog id="dlg"> do original). */
+export function DialogoProvider({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const corpo = useRef<HTMLDivElement>(null);
+  const [conteudo, setConteudo] = useState<ReactNode>(null);
+  const resolver = useRef<((v: boolean) => void) | null>(null);
+
+  const fechar = useCallback((v = false) => {
+    if (ref.current?.open) ref.current.close();
+    const r = resolver.current;
+    resolver.current = null;
+    r?.(v);
+  }, []);
+
+  const abrir = useCallback((c: ReactNode) => {
+    setConteudo(c);
+    requestAnimationFrame(() => {
+      const d = ref.current;
+      if (d && !d.open) d.showModal();
+      const f = corpo.current?.querySelector<HTMLElement>('[autofocus],input,select,button');
+      f?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const api = useMemo<Api>(
+    () => ({
+      abrir,
+      fechar: () => fechar(false),
+      confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
+        new Promise<boolean>((r) => {
+          resolver.current = r;
+          abrir(
+            <>
+              <h3 id="dlgTit">{titulo}</h3>
+              <p>{texto}</p>
+              <div className="dlgbtns">
+                <button className="btn sec" onClick={() => fechar(false)}>Cancelar</button>
+                <button className={'btn' + (perigo ? ' danger' : '')} autoFocus onClick={() => fechar(true)}>{ok}</button>
+              </div>
+            </>,
+          );
+        }),
+    }),
+    [abrir, fechar],
+  );
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    const cancelar = (e: Event) => {
+      e.preventDefault();
+      fechar(false);
+    };
+    const fora = (e: MouseEvent) => {
+      if (e.target === d) fechar(false);
+    };
+    d.addEventListener('cancel', cancelar);
+    d.addEventListener('click', fora);
+    return () => {
+      d.removeEventListener('cancel', cancelar);
+      d.removeEventListener('click', fora);
+    };
+  }, [fechar]);
+
+  return (
+    <Ctx.Provider value={api}>
+      {children}
+      <dialog id="dlg" aria-labelledby="dlgTit" ref={ref}>
+        <div className="dlg" id="dlgBody" ref={corpo}>
+          {conteudo}
+        </div>
+      </dialog>
+    </Ctx.Provider>
+  );
+}
+
+export function useDialogo(): Api {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useDialogo fora do DialogoProvider');
+  return c;
+}

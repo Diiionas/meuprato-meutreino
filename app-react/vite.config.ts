@@ -8,7 +8,9 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { target: 'es2022', sourcemap: true },
+  // cssTarget moderno: o CSS original usa light-dark() e color-mix(); sem isso o minificador
+  // "rebaixa" essas funções e muda a cascata (cores diferentes do original).
+  build: { target: 'es2022', cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'], sourcemap: true },
   test: {
     globals: true,
     environment: 'jsdom',
