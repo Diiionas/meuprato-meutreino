@@ -2,6 +2,7 @@
  * Unidade de peso escolhida no Perfil. Os dados ficam sempre em kg; lb só na tela e na digitação.
  * A escolha é compartilhada com o MeuTreino (users/{uid}.unid e localStorage "unid_peso").
  */
+import { num } from './format';
 export type UnidadePeso = 'kg' | 'lb';
 export const LB = 2.2046226218;
 
@@ -23,3 +24,13 @@ export const paraTela = (kg: number, u: UnidadePeso): number => (u === 'lb' ? Nu
 /** Valor digitado na unidade da tela → kg (2 casas, como no original). */
 export const paraKg = (v: number | null, u: UnidadePeso): number | null =>
   v == null ? null : u === 'lb' ? Math.round((v / LB) * 100) / 100 : v;
+
+/** Valor guardado (kg) como aparece no campo de texto na unidade da tela (pesoIn no original). */
+export function pesoIn(v: unknown, u: UnidadePeso): string {
+  if (v == null || v === '') return '';
+  const x = num(v);
+  return x == null ? String(v) : u === 'lb' ? String(Math.round(x * LB * 10) / 10).replace('.', ',') : String(v);
+}
+
+/** Valor digitado na unidade da tela → kg com 2 casas (dcv no original). */
+export const dcv = (n: number | null, u: UnidadePeso): number | null => (n == null ? null : u === 'lb' ? Math.round((n / LB) * 100) / 100 : n);

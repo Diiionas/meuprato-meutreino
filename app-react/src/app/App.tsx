@@ -6,6 +6,7 @@ import { useView } from './rotas';
 import { Shell } from './shell/Shell';
 import { TelaInicio } from '../features/inicio/TelaInicio';
 import { TelaDieta } from '../features/dieta/TelaDieta';
+import { TelaAvaliacao } from '../features/avaliacao/TelaAvaliacao';
 import { TelaMetas } from '../features/metas/TelaMetas';
 import { TelaProgresso } from '../features/progresso/TelaProgresso';
 import { FolhaRegistro } from '../features/registro/FolhaRegistro';
@@ -34,7 +35,7 @@ export function App() {
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
       }}
-      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta />, progresso: <TelaProgresso />, metas: <TelaMetas /> }}
+      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta />, progresso: <TelaProgresso />, metas: <TelaMetas />, avaliacao: <TelaAvaliacao /> }}
     />
     <FolhaRegistro />
     </>

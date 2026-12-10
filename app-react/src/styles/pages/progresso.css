@@ -14,3 +14,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .pg-tab{overflow-x:auto}
 .mcards.pg-mc{grid-template-columns:1fr 1fr;margin-top:0}
 p.note.pg-nota0{margin-bottom:0}
+span.note.av-escolher{display:block;text-align:center;margin-top:4px}
+label.f.av-obs{margin-top:12px}
+p.note.av-n8{margin-top:8px}
+.seg.av-seg{display:flex;gap:6px}
+/* o original tinha display:flex no atributo style, que vencia a regra que esconde [role=group] no cartão fechado */
+.card[data-dobra]>.chead>.seg.av-seg[role=group][aria-label]{display:flex}
+.av-foto{margin-top:8px}
+.av-acoes{display:flex;gap:4px}

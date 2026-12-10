@@ -50,12 +50,21 @@ Regras de trabalho:
   Domínio: `metas/perfis.ts` (blocosPerfil, REFP), `metas/explicacao.ts` (classeImc, semRefs, exercicioDia,
   cargaSemanal, ajPrevia), `metas/textos.ts` (ESTRATEGIA, SUPL extraídos do original), com testes de equivalência.
   Comparação: igual em PT e EN; ajuste manual conferido lado a lado (prévia, erro, aviso de mudança, salvar).
+- Avaliação (`features/avaliacao`): indicadores, evolução das medidas, comparar fotos (pose e datas), cartão de cada
+  avaliação (editar, excluir com as fotos), guias "Como medir" com ilustração e 3D (three.js do mesmo CDN, pelo
+  importmap que agora está no index.html), formulário em 4 etapas com validação, fotos comprimidas (até 900 px).
+  Domínio: `domain/avaliacao` (MED, POSES, indic, classInd, assimAv, avValida, GUIA extraído do original), com teste.
+  Comparação: tela, etapas do formulário, guias, cartões abertos: iguais (PT e EN). Criar, validar, salvar agora,
+  enviar foto, editar e excluir conferidos lado a lado: mesmos resultados.
+  Lição: o original às vezes punha `display:flex` em atributo style num [role=group] dentro do título; isso vencia a
+  regra que esconde esses grupos no cartão fechado. A classe nova precisa de seletor mais forte (ver progresso.css).
+  ATENÇÃO: "Nova avaliação" (a partir da segunda) e o PDF dependem de `exigir()`, ainda não migrado.
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Avaliação (`renderAvaliacao` ~955-985 + seção de avaliação física: abrirAval em etapas, fotos, 3D, comparação).
+1. Perfil (~1112-1318): cadastro em etapas (campo()), privacidade, lembretes, integração, idioma, unidade.
 2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
-3. Perfil (~1112-1318): cadastro em etapas (campo()), privacidade, lembretes, integração, idioma, unidade.
+3. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, ~1576-1671).
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
 5. Cartões recolhíveis nas outras telas: usar `useDobra` seguindo `DOBRA_REGRAS`/`CORTES` (script `<icones>`).
    Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).

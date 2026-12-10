@@ -15,9 +15,11 @@ export interface EstadoTela {
   registro: boolean;
   /** período do gráfico de prontidão (7 ou 30 dias) */
   rdPer: number;
+  /** comparação de fotos na Avaliação */
+  cmp: { a: string | null; b: string | null; pose: 'frente' | 'lado' | 'costas' };
 }
 
-let estado: EstadoTela = { mealAb: null, troca: null, wiz: null, registro: false, rdPer: 7 };
+let estado: EstadoTela = { mealAb: null, troca: null, wiz: null, registro: false, rdPer: 7, cmp: { a: null, b: null, pose: 'frente' } };
 const ouvintes = new Set<() => void>();
 
 export const lerTela = (): EstadoTela => estado;
