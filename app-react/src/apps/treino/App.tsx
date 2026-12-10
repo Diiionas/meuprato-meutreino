@@ -1,26 +1,34 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { TelaLogin } from '../../features/login/TelaLogin';
 import { Carregando } from '../../shared/ui/Carregando';
 import { ShellTreino } from './Shell';
 import { useViewT } from './rotas';
-import { useSessaoTreino } from './sessao';
+import { useSessaoTreino, type DadosTreino } from './sessao';
 import { TelaInicioT } from './telas/TelaInicio';
+import { useTelaTreino } from './telas/TelaTreino';
+import { resolverUnidade } from '../../shared/lib/unidades';
 import { hoje } from '../../shared/lib/format';
 import type { CtxHist } from '../../domain/treino/sessoes';
 
-/** MeuTreino: entrada, carregamento e moldura. As telas entram nas próximas etapas da migração. */
+/** MeuTreino: entrada, carregamento e moldura com as telas já migradas. */
 export function AppTreino() {
   const s = useSessaoTreino();
   const { estado } = s;
-  const view = useViewT();
   const emApp = estado.modo === 'app';
   useEffect(() => { window.scrollTo(0, 0); }, [emApp]);
-
   if (estado.modo === 'carregando') return <Carregando />;
-  const d = estado.dados;
-  // contexto das regras (o original lia tudo de S)
-  const c: CtxHist = { cad: d.cad, cfg: d.cfg, plano: d.plano, hoje: hoje(), sess: d.sess as unknown as CtxHist['sess'], aero: d.aero as unknown as CtxHist['aero'], dias: d.dias, regT: d.regT, avalT: d.avalT, integra: d.integra, dieta: d.dieta };
   if (estado.modo === 'fora') return <TelaLogin acoes={s} app="treino" />;
+  return <Telas d={estado.dados} />;
+}
+
+function Telas({ d }: { d: DadosTreino }) {
+  const s = useSessaoTreino();
+  const { estado } = s;
+  const view = useViewT();
+  // contexto das regras (o original lia tudo de S)
+  const c = useMemo<CtxHist>(() => ({ cad: d.cad, cfg: d.cfg, plano: d.plano, hoje: hoje(), sess: d.sess as unknown as CtxHist['sess'], aero: d.aero as unknown as CtxHist['aero'], dias: d.dias, regT: d.regT, avalT: d.avalT, integra: d.integra, dieta: d.dieta }), [d]);
+  const u = resolverUnidade(d.unid ?? (d.cfg.unid as string | undefined));
+  const treino = useTelaTreino(c, u);
   return (
     <ShellTreino
       view={view}
@@ -29,6 +37,7 @@ export function AppTreino() {
       email={estado.usuario?.email ?? ''}
       onAcao={(a) => { if (a === 'sair') void s.sair(); }}
       telas={{ inicio: <TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /> }}
+      telasHtml={{ treino }}
     />
   );
 }

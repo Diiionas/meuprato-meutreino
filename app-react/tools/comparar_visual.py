@@ -85,10 +85,32 @@ async def main():
                       (f'dlg_mes_{sfx}.png', '?lang=' + lg, w, h, clicar('#v-inicio [data-act="cal-mes"]'), ['#dlgBody']),
                       (f'dlg_dia_{sfx}.png', '?lang=' + lg, w, h, clicar('#v-inicio .semana [data-act="cal-dia"]'), ['#dlgBody'])]
         # telas já migradas, na demonstração (só o conteúdo da tela)
-        for tela in ['inicio']:
-            casos += [(f'{tela}_computador.png', '?lang=pt-BR', 1280, 800, demo, [f'#v-{tela}']),
-                      (f'{tela}_celular.png', '?lang=pt-BR', 390, 844, demo, [f'#v-{tela}']),
-                      (f'{tela}_en.png', '?lang=en', 390, 844, demo, [f'#v-{tela}'])]
+        def ir(tela):
+            async def f(pg):
+                await demo(pg)
+                if tela != 'inicio':
+                    await pg.evaluate(f"location.hash='#{tela}'"); await pg.wait_for_timeout(1200)
+                    # as demonstrações em 2 quadros alternam sozinhas: mesmo quadro nos dois
+                    await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))")
+                    await pg.mouse.move(0, 0)
+            return f
+        def treino_acao(js):
+            async def f(pg):
+                await ir('treino')(pg)
+                await pg.evaluate(js); await pg.wait_for_timeout(800)
+                await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))")
+                await pg.mouse.move(0, 0)
+            return f
+        outro_dia = "[...document.querySelectorAll('#v-treino [data-act=dia]')].find(b=>b.getAttribute('aria-pressed')!=='true').click()"
+        outro_local = "(s=>{s.value=[...s.options].map(o=>o.value).find(v=>v!==s.value);s.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('#v-treino [data-ch=local-hoje]'))"
+        abrir_cal = "document.querySelector('#v-treino .albloco .dobra-b, #v-treino details.exmais')?.click?.()"
+        casos += [('treino_outro_dia.png', '?lang=pt-BR', 390, 844, treino_acao(outro_dia), ['#v-treino']),
+                  ('treino_outro_local.png', '?lang=pt-BR', 1280, 800, treino_acao(outro_local), ['#v-treino']),
+                  ('treino_detalhes.png', '?lang=pt-BR', 390, 844, treino_acao("document.querySelector('#v-treino details.exmais summary').click()"), ['#v-treino'])]
+        for tela in ['inicio', 'treino']:
+            casos += [(f'{tela}_computador.png', '?lang=pt-BR', 1280, 800, ir(tela), [f'#v-{tela}']),
+                      (f'{tela}_celular.png', '?lang=pt-BR', 390, 844, ir(tela), [f'#v-{tela}']),
+                      (f'{tela}_en.png', '?lang=en', 390, 844, ir(tela), [f'#v-{tela}'])]
     ok = True
     async with async_playwright() as p:
         b = await p.chromium.launch()

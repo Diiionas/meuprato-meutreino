@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
@@ -31,6 +31,30 @@ function TrocaProduto() {
   );
 }
 
+/** Tela montada a partir de marcação em texto (como no original): HTML, o que fazer depois de desenhar e os eventos. */
+export interface TelaHtml {
+  html: string;
+  depois?(el: HTMLElement): void;
+  onClick?(e: Event): void;
+  onChange?(e: Event): void;
+}
+/* Os eventos vão por ouvintes nativos: o React não entrega "change" de elementos que ele não desenhou. */
+function SecaoHtml({ k, t }: { k: ViewT; t: TelaHtml }) {
+  const ref = useRef<HTMLElement>(null);
+  const atual = useRef(t);
+  atual.current = t;
+  useLayoutEffect(() => { if (ref.current) atual.current.depois?.(ref.current); }, [t.html]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const clique = (e: Event) => atual.current.onClick?.(e), muda = (e: Event) => atual.current.onChange?.(e);
+    el.addEventListener('click', clique);
+    el.addEventListener('change', muda);
+    return () => { el.removeEventListener('click', clique); el.removeEventListener('change', muda); };
+  }, []);
+  return <section id={'v-' + k} aria-labelledby={'h-' + k} ref={ref} dangerouslySetInnerHTML={{ __html: t.html }} />;
+}
+
 export interface PropsShellTreino {
   view: ViewT;
   demo: boolean;
@@ -38,10 +62,12 @@ export interface PropsShellTreino {
   email: string;
   onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
   telas: Partial<Record<ViewT, ReactNode>>;
+  /** telas montadas a partir de marcação em texto */
+  telasHtml?: Partial<Record<ViewT, TelaHtml>>;
 }
 
 /** Moldura do MeuTreino: menu lateral (computador), barra do topo e barra inferior (celular). */
-export function ShellTreino({ view, demo, nome, email, onAcao, telas }: PropsShellTreino) {
+export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml = {} }: PropsShellTreino) {
   const mainRef = useRef<HTMLElement>(null);
   const anterior = useRef<ViewT | null>(null);
   useEffect(() => {
@@ -93,11 +119,11 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas }: PropsShe
           <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
           <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
         </div>
-        {SECOES_T.map((k) => (
+        {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={telasHtml[k]} /> : (
           <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
             {k === view ? telas[k] : null}
           </section>
-        ))}
+        )))}
       </main>
       <nav className="bottom" id="navBottom" aria-label="Menu principal">
         {inferior.map(([k, n, ativo]) => (

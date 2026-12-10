@@ -6,6 +6,7 @@ import { SessaoTreinoProvider } from './sessao';
 import { ToastsProvider } from '../../shared/ui/Toasts';
 import { SemInternet } from '../../shared/ui/SemInternet';
 import { DialogoProvider } from '../../shared/ui/Dialogo';
+import { exAnimLoop } from '../../domain/treino/demonstracao';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,6 +20,9 @@ createRoot(document.getElementById('root')!).render(
     </ToastsProvider>
   </StrictMode>,
 );
+
+// demonstrações em 2 quadros: um laço só para a página, como no original
+exAnimLoop();
 
 // app instalável: mesmo service worker do original (rede primeiro, cópia sem internet)
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));

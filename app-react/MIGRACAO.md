@@ -251,14 +251,30 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Observação de teste: metodoHtml/aquecHtml do original acham o espaço no dia pelo próprio objeto; o teste passa o
   espaço e o dia da mesma cópia.
 
+## MeuTreino — etapa 6, parte 3 (tela Treino antes de começar)
+- `src/domain/treino/telaTreino.ts`: treinoHtml (renderTreino sem treino em andamento), cardMontarHtml, cardLeveHtml,
+  notasEspHtml, assimHtml, ytEx e as transformações feitas depois de desenhar: tcHero, dobrarTreino (regra "treino":
+  .cal e .albloco), cortarTreino (.cal), prepDobra (botão de abrir/fechar, estado guardado enquanto o app está aberto)
+  e a troca dos emojis por ícones (`src/shared/lib/emojisDom.ts`, trocarEmojis do original).
+- Decisão: as telas do MeuTreino feitas de marcação em texto no original são geradas pelo mesmo texto (com teste de
+  igualdade) e inseridas pela moldura (`TelaHtml` no Shell, com ouvintes nativos de clique e mudança, porque o React
+  não entrega "change" de elementos que ele não desenhou). Assim a fidelidade é verificável caractere a caractere.
+- Teste: a marcação é idêntica à do original em 120 perfis (todos os estilos, níveis, durações, locais, kg/lb,
+  prontidão, semana leve, situações especiais, dores e lado mais fraco), antes e depois das transformações
+  (a classe "on" que o laço das demonstrações alterna sozinha fica fora da comparação).
+- Ações ligadas: escolher o treino (dias), local de hoje (guardado só para hoje, com o aviso), "O que é folga?",
+  semana leve e "Voltar ao plano" (prontidão). O laço das demonstrações em 2 quadros roda desde a entrada.
+- Comparação em pixels na demonstração: tela Treino no computador, celular e inglês, outro dia, outro local e
+  detalhes abertos: 0 pixels de diferença. Início continua com 0.
+- Ainda sem ação: Iniciar (execução), Trocar, Anilhas, Baixar ficha, "Como fazer" dos alongamentos, editar
+  alongamentos, perguntas sobre a dor e lado mais fraco, Registrar.
+
 ## Próximo
-1. Tela Treino sem a execução, montada com estes blocos: vhead, cartão tcomp com tcHero (dias A/B/C com o próximo
-   marcado, local de hoje, resumo com folga/prontidão, iniciar, ficha), dorResp/dorVolta/assimSug, cardLeve, bannerRd,
-   notasEsp, alongamentos (aq/pos), lista de exercícios (demonstração, pills, descanso, trocar/anilhas, sugestão,
-   dor, detalhes com passo a passo e vídeo), final (WOD/circuito/cardio), calHtml (cortado), barraMontar;
-   regras dobrar (.cal, .albloco) e cortar (.cal); comparar em pixels (demonstração, computador/celular/EN).
-2. Depois: execução com cronômetro, trocar exercício, Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos;
-   assinaturas, novidades, consentimento e admin compartilhados.
+1. Execução do treino (S.ativo): séries com carga/reps/folga, marcar série, cronômetro de descanso (tickTimer),
+   foco no exercício atual, dor no exercício, técnica, WOD anotado, concluir/cancelar, gravar a sessão e o dia no
+   MeuPrato; trocar exercício (busca) e anilhas; comparar em pixels.
+2. Depois: Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos; assinaturas, novidades, consentimento e admin
+   compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)
