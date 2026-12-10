@@ -11,11 +11,14 @@ import { TelaPerfil } from '../features/perfil/TelaPerfil';
 import { TelaMetas } from '../features/metas/TelaMetas';
 import { TelaProgresso } from '../features/progresso/TelaProgresso';
 import { FolhaRegistro } from '../features/registro/FolhaRegistro';
+import { AoEntrar } from '../features/consentimento/Consentimento';
+import { useNovidades } from '../features/novidades/Novidades';
 
 export function App() {
   const s = useSessao();
   const { estado } = s;
   const view = useView(estado.dados.admin);
+  const nov = useNovidades();
   const emApp = estado.modo === 'app';
 
   // ao trocar entre entrada e app, volta ao topo (como mostra() no original)
@@ -35,10 +38,12 @@ export function App() {
       email={estado.usuario?.email ?? ''}
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
+        else if (a === 'novidades') nov.mostraNovidades();
       }}
       telas={{ inicio: <TelaInicio />, dieta: <TelaDieta />, progresso: <TelaProgresso />, metas: <TelaMetas />, avaliacao: <TelaAvaliacao />, perfil: <TelaPerfil /> }}
     />
     <FolhaRegistro />
+    <AoEntrar />
     </>
   );
 }

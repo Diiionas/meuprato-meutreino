@@ -74,10 +74,19 @@ Regras de trabalho:
     original); o `autoFocus` do React não rolava o conteúdo até o botão.
   Falta nesta tela: "Seu plano" só no caso da demonstração; Novidades e Instalar app (botões sem ação) entram com a
   etapa Novidades/PWA; "Ver planos" com a etapa de assinaturas.
+- Novidades e instalação (`features/novidades`): diálogo Novidades (lista copiada do original), "Tenha o MeuPrato na
+  tela inicial" com a dica certa (instalado, botão Instalar pelo beforeinstallprompt, iPhone, Android), comentário
+  periódico ("Envie um comentário", no máximo a cada 21 dias somando os dois apps) e a decisão ao entrar
+  (talvezNovidades → talvezPromo → talvezFeedback), só em conta de verdade (na demonstração nada abre, como no original).
+  Botões ligados: Perfil (Novidades, Instalar app) e menu lateral (Novidades).
+- Consentimento LGPD (`features/consentimento`): ao entrar numa conta sem consentimento da versão atual (CONSENT_V = 2),
+  abre "Antes de continuar"; o diálogo fica travado (Dialogo.travar: sem Esc, sem toque fora, sem outro conteúdo).
+  Comparação: Novidades e Instalar iguais (PT e EN). O consentimento e o comentário periódico não aparecem na
+  demonstração; foram conferidos pelo código e por teste (consentOk).
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Novidades e instalação (mostraNovidades, mostraPromo, dicaInstalar), consentimento LGPD (consentPend, fConsent) e avisos de plano/teste.
+1. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, meuPlanoHtml, avisos de teste/plano, ~1576-1671) e o botão "Meu plano".
 2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
 3. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, ~1576-1671).
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).

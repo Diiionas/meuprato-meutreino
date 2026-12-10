@@ -12,6 +12,7 @@ import { Icone } from '../../shared/ui/Icone';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
 import { Cabecalho } from '../progresso/Cabecalho';
+import { useNovidades } from '../novidades/Novidades';
 import { AssistenteCadastro } from './Cadastro';
 import { CardPrivacidade } from './Privacidade';
 
@@ -184,6 +185,7 @@ export function TelaPerfil() {
   const dbUn = useDobra('Unidade de peso');
   const dbCt = useDobra('Conta');
   const dbIn = useDobra('Integração com o MeuTreino');
+  const nov = useNovidades();
   const [tema, setTema] = useState(() => document.documentElement.dataset.theme || 'auto');
   if (wiz != null) return <AssistenteCadastro key={wiz} s={wiz} />;
   const d = s.estado.dados;
@@ -239,8 +241,8 @@ export function TelaPerfil() {
             <p><b>{u.nome || '—'}</b>{d.admin ? <>{' '}<span className="pill">Administrador</span></> : null}<br /><span className="note">{u.email}</span></p>
             <div className="pf-btns">
               {d.admin ? <a className="btn sm" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a> : null}
-              <button className="btn sec sm" data-act="novidades"><Emo e="✨" /> Novidades</button>
-              <button className="btn sec sm" data-act="promo"><Emo e="📱" /> Instalar app</button>
+              <button className="btn sec sm" data-act="novidades" onClick={nov.mostraNovidades}><Emo e="✨" /> Novidades</button>
+              <button className="btn sec sm" data-act="promo" onClick={nov.mostraPromo}><Emo e="📱" /> Instalar app</button>
               <button className="btn sec sm" onClick={() => void s.sair()}>Sair da conta</button>
             </div>
           </div>

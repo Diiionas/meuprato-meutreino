@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 interface Api {
   /** Abre o diálogo com um conteúdo; o primeiro campo/botão (ou [autofocus]) recebe o foco.
    *  `aoFechar` roda quando o diálogo fecha (Esc, toque fora, Cancelar ou fechar()). */
-  abrir(conteudo: ReactNode, aoFechar?: () => void): void;
+  abrir(conteudo: ReactNode, aoFechar?: () => void, opcoes?: { forcar?: boolean }): void;
+  /** Trava o diálogo (consentimento pendente): não fecha por Esc nem toque fora e não aceita outro conteúdo. */
+  travar(v: boolean): void;
   fechar(): void;
   /** Pergunta de confirmação (Cancelar / OK). */
   confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
@@ -17,6 +19,7 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
   const [conteudo, setConteudo] = useState<ReactNode>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   const aoFecharRef = useRef<(() => void) | null>(null);
+  const travado = useRef(false);
 
   const fechar = useCallback((v = false) => {
     if (ref.current?.open) ref.current.close();
@@ -28,7 +31,8 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     f?.();
   }, []);
 
-  const abrir = useCallback((c: ReactNode, aoFechar?: () => void) => {
+  const abrir = useCallback((c: ReactNode, aoFechar?: () => void, opcoes?: { forcar?: boolean }) => {
+    if (travado.current && !opcoes?.forcar) return;
     // abrir outro conteúdo por cima conta como fechar o anterior (como no original)
     const f = aoFecharRef.current;
     aoFecharRef.current = aoFechar ?? null;
@@ -48,6 +52,7 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     () => ({
       abrir,
       fechar: () => fechar(false),
+      travar: (v) => { travado.current = v; },
       confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
         new Promise<boolean>((r) => {
           resolver.current = r;
@@ -71,10 +76,11 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     if (!d) return;
     const cancelar = (e: Event) => {
       e.preventDefault();
+      if (travado.current) return;
       fechar(false);
     };
     const fora = (e: MouseEvent) => {
-      if (e.target === d) fechar(false);
+      if (e.target === d && !travado.current) fechar(false);
     };
     d.addEventListener('cancel', cancelar);
     d.addEventListener('click', fora);
