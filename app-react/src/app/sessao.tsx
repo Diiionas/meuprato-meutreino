@@ -84,6 +84,8 @@ interface Contexto {
   banco: Banco | null;
   /** muda dados na tela na hora (a gravação é feita à parte, pelo repositório) */
   mudar(parcial: Partial<DadosUsuario>): void;
+  /** dados mais recentes, mesmo antes de a tela redesenhar (para ações em sequência) */
+  dadosAtuais(): DadosUsuario;
   entrar(email: string, senha: string): Promise<void>;
   criar(email: string, senha: string, nome: string): Promise<void>;
   recuperarSenha(email: string): Promise<void>;
@@ -97,7 +99,13 @@ const Ctx = createContext<Contexto | null>(null);
 const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Record<string, unknown>) => (String(a[campo] ?? '') < String(b[campo] ?? '') ? 1 : -1);
 
 export function SessaoProvider({ children }: { children: ReactNode }) {
-  const [estado, despachar] = useReducer(redutor, { modo: 'carregando', demo: false, usuario: null, dados: VAZIO });
+  const [estado, despachar0] = useReducer(redutor, { modo: 'carregando', demo: false, usuario: null, dados: VAZIO });
+  const atual = useRef<DadosUsuario>(VAZIO);
+  const despachar = useCallback((a: Acao) => {
+    if (a.t === 'carregando' || a.t === 'fora') atual.current = { ...VAZIO };
+    else if (a.t === 'pronto' || a.t === 'dados') atual.current = { ...atual.current, ...a.parcial };
+    despachar0(a);
+  }, []);
   const toast = useToast();
   const banco = useRef<Banco | null>(null);
   const parar = useRef<(() => void)[]>([]);
@@ -199,6 +207,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       repo: u && banco.current ? criarRepositorio(banco.current, caminhos(u.uid)) : null,
       banco: banco.current,
       mudar: (parcial) => despachar({ t: 'dados', parcial }),
+      dadosAtuais: () => atual.current,
       entrar: (e, s) => autenticacao.entrar(e, s),
       async criar(e, s, n) {
         const nome = await autenticacao.criar(e, s, n);
@@ -221,7 +230,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         await autenticacao.sair();
       },
     };
-  }, [estado, iniciar, toast]);
+  }, [estado, iniciar, toast, despachar]);
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

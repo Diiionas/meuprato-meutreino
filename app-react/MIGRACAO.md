@@ -21,6 +21,13 @@ Regras de trabalho:
   diálogos de mês e dia (refeição/dia livre), registro de peso, prontidão automática uma vez por dia.
   Comparação: idêntica ao original (PT e EN, celular e computador; só 1/255 em bordas da barra do topo).
   Diálogos de mês/dia: iguais; diferença só no desfoque da barra do topo atrás do diálogo (rolagem da página).
+- Dieta (em andamento): componentes de macros (Mp, Mps, MStack, Donut, LegendaMacros, Barra), usePlano
+  (planoMudou com gravação em 600 ms, guardarVersao, guarda com AvisoGuarda, gerar), AvisoSituacao (textos das
+  situações especiais), sessão com dadosAtuais() e diálogo com aoFechar. Falta: TelaDieta (renderDieta ~769-804),
+  CardAgua (aguaHtml ~2027 + aguaInfo, agua-treino, agua-clima), PainelTroca (~2196-2215), AdicionarAlimento com
+  código de barras (~2216-2249), HistoricoDietas (ver/restaurar/excluir/salvar versão), Comparar (~1922-1932),
+  PDF (~2151-2176, html2pdf via carregarH2P), ações de config (cfg-obj com guarda, cfg-ref com gerar), alergias (alg-tg).
+  ATENÇÃO: `exigir()`/`temAcesso()` (assinaturas) ainda não migrados: PDF e "gerar novo plano" dependem disso.
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo

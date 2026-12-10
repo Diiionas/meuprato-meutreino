@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface Api {
-  /** Abre o diálogo com um conteúdo; o primeiro campo/botão (ou [autofocus]) recebe o foco. */
-  abrir(conteudo: ReactNode): void;
+  /** Abre o diálogo com um conteúdo; o primeiro campo/botão (ou [autofocus]) recebe o foco.
+   *  `aoFechar` roda quando o diálogo fecha (Esc, toque fora, Cancelar ou fechar()). */
+  abrir(conteudo: ReactNode, aoFechar?: () => void): void;
   fechar(): void;
   /** Pergunta de confirmação (Cancelar / OK). */
   confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
@@ -15,15 +16,23 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
   const corpo = useRef<HTMLDivElement>(null);
   const [conteudo, setConteudo] = useState<ReactNode>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
+  const aoFecharRef = useRef<(() => void) | null>(null);
 
   const fechar = useCallback((v = false) => {
     if (ref.current?.open) ref.current.close();
     const r = resolver.current;
     resolver.current = null;
     r?.(v);
+    const f = aoFecharRef.current;
+    aoFecharRef.current = null;
+    f?.();
   }, []);
 
-  const abrir = useCallback((c: ReactNode) => {
+  const abrir = useCallback((c: ReactNode, aoFechar?: () => void) => {
+    // abrir outro conteúdo por cima conta como fechar o anterior (como no original)
+    const f = aoFecharRef.current;
+    aoFecharRef.current = aoFechar ?? null;
+    if (f && f !== aoFechar) f();
     setConteudo(c);
     requestAnimationFrame(() => {
       const d = ref.current;
