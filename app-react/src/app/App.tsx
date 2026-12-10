@@ -6,6 +6,8 @@ import { useView } from './rotas';
 import { Shell } from './shell/Shell';
 import { TelaInicio } from '../features/inicio/TelaInicio';
 import { TelaDieta } from '../features/dieta/TelaDieta';
+import { TelaProgresso } from '../features/progresso/TelaProgresso';
+import { FolhaRegistro } from '../features/registro/FolhaRegistro';
 
 export function App() {
   const s = useSessao();
@@ -21,6 +23,7 @@ export function App() {
   if (estado.modo === 'carregando') return <Carregando />;
   if (estado.modo === 'fora') return <TelaLogin acoes={s} />;
   return (
+    <>
     <Shell
       view={view}
       admin={estado.dados.admin}
@@ -30,7 +33,9 @@ export function App() {
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
       }}
-      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta /> }}
+      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta />, progresso: <TelaProgresso /> }}
     />
+    <FolhaRegistro />
+    </>
   );
 }

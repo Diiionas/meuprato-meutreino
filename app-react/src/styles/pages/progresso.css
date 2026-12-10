@@ -7,3 +7,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap}
+/* Antes em atributos style do HTML (mesmo resultado visual) */
+.pg-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pg-cal{margin-bottom:18px}
+.grid.pg-col{align-content:start}
+.pg-tab{overflow-x:auto}
+.mcards.pg-mc{grid-template-columns:1fr 1fr;margin-top:0}
+p.note.pg-nota0{margin-bottom:0}

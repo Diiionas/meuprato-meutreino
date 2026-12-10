@@ -12,6 +12,8 @@ import { ciclos, fracDia, inicioMacro, marcadores, semanasMacro, seqDias } from 
 import { cargaApp, rdAnalise, rdBase, rdScore, treinouApp } from '../prontidao/prontidao';
 import { gastoReal, revisoes, riscoREDs } from '../metas/energia';
 import type { Contexto, Dia } from '../contexto';
+import { painelDados, rdMedias7 } from '../progresso/painel';
+import { rdHist } from '../prontidao/prontidao';
 import { iso } from '../../shared/lib/format';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -47,7 +49,7 @@ function contextoAleatorio(r: () => number): Contexto {
   const sessT: Contexto['sessT'] = {};
   const aeroT: Contexto['aeroT'] = {};
   for (let k = 30; k >= 0; k--) {
-    if (r() < 0.4) sessT['s' + k] = { data: dia(k), min: 30 + Math.floor(r() * 60), dia: 'A', nome: r() < 0.5 ? 'Peito' : '' };
+    if (r() < 0.4) sessT['s' + k] = { data: dia(k), min: 30 + Math.floor(r() * 60), dia: 'A', nome: r() < 0.5 ? 'Peito' : '', itens: [{ ser: [{ kg: 20 + Math.floor(r() * 40), r: 8 + Math.floor(r() * 5) }, { kg: '30', r: '10' }] }] } as never;
     if (r() < 0.15) aeroT['a' + k] = { data: dia(k), min: 20 + Math.floor(r() * 30) };
   }
   const avals = r() < 0.5 ? [{ data: dia(10), metodo: 'Fita métrica' }, { data: dia(37) }] : [];
@@ -110,6 +112,9 @@ describe('rotina e prontidão iguais ao original', () => {
       expect(rv.map((x) => [x.t, x.p])).toEqual(ro.map((x: any) => [x.t, x.p]));
       const m = metas({ cad: c.cad, aj: c.aj, reg: c.reg, avals: c.avals });
       expect(riscoREDs(c, m, null)).toEqual(json(O.riscoREDs(m ? O.metas() : null)));
+      expect(painelDados(c), `painel ${n}`).toEqual(json(O.painelDados()));
+      expect(rdMedias7(c)).toEqual(json(O.rdMedias7()));
+      expect(rdHist(c, 30)).toEqual(json(O.rdHist(30)));
       void hoje;
     }
   });

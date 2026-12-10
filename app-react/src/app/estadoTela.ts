@@ -11,9 +11,13 @@ export interface EstadoTela {
   troca: string | null;
   /** etapa do cadastro em edição no Perfil (null = fora do assistente) */
   wiz: number | null;
+  /** folha "O que você quer registrar?" aberta */
+  registro: boolean;
+  /** período do gráfico de prontidão (7 ou 30 dias) */
+  rdPer: number;
 }
 
-let estado: EstadoTela = { mealAb: null, troca: null, wiz: null };
+let estado: EstadoTela = { mealAb: null, troca: null, wiz: null, registro: false, rdPer: 7 };
 const ouvintes = new Set<() => void>();
 
 export const lerTela = (): EstadoTela => estado;
