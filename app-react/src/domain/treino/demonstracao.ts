@@ -34,6 +34,6 @@ let exAnimT: ReturnType<typeof setInterval> | null = null;
 export function exAnimLoop(): void {
   if (exAnimT) return;
   const passo = () => { document.querySelectorAll('.exanim').forEach((e) => { if (e.querySelector('.f2')) e.classList.toggle('on'); }); };
-  const ms = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 2200 : 1400;
+  const ms = typeof window.matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 2200 : 1400;
   exAnimT = setInterval(() => { if (document.visibilityState === 'visible') passo(); }, ms);
 }
