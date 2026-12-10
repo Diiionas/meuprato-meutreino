@@ -11,6 +11,17 @@ const I = {
   admin: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></>,
   mais: <path d="M12 5v14M5 12h14" />,
   ok: <path d="M5 12l5 5L20 7" />,
+  cal: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
+  balanca: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 10a5 5 0 0 1 7 0M12 10l1.5-1.5" /></>,
+  agua: <path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" />,
+  troca: <path d="M7 7h11l-3-3M17 17H6l3 3" />,
+  lixo: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  chev: <path d="M6 9l6 6 6-6" />,
+  camera: <><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /><circle cx="12" cy="13" r="4" /></>,
+  pdf: <><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3" /></>,
+  enviar: <path d="M4 12l16-8-6 16-2-7z" />,
 } as const;
 
 export type NomeIcone = keyof typeof I;

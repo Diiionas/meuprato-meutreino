@@ -4,6 +4,7 @@ import { Carregando } from '../shared/ui/Carregando';
 import { useSessao } from './sessao';
 import { useView } from './rotas';
 import { Shell } from './shell/Shell';
+import { TelaInicio } from '../features/inicio/TelaInicio';
 
 export function App() {
   const s = useSessao();
@@ -28,7 +29,7 @@ export function App() {
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
       }}
-      telas={{}}
+      telas={{ inicio: <TelaInicio /> }}
     />
   );
 }

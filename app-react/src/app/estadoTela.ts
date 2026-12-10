@@ -1,0 +1,33 @@
+/**
+ * Estado de tela compartilhado entre telas (o que o original guardava em S.mealAb, S.troca, S.wiz...).
+ * Pequeno armazenamento externo, lido com useSyncExternalStore.
+ */
+import { useSyncExternalStore } from 'react';
+
+export interface EstadoTela {
+  /** refeições abertas na Dieta */
+  mealAb: Set<number> | null;
+  /** item em troca na Dieta: "refeição_item" */
+  troca: string | null;
+  /** etapa do cadastro em edição no Perfil (null = fora do assistente) */
+  wiz: number | null;
+}
+
+let estado: EstadoTela = { mealAb: null, troca: null, wiz: null };
+const ouvintes = new Set<() => void>();
+
+export const lerTela = (): EstadoTela => estado;
+export function mudarTela(p: Partial<EstadoTela>): void {
+  estado = { ...estado, ...p };
+  ouvintes.forEach((f) => f());
+}
+export function useTela(): EstadoTela {
+  return useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f);
+      return () => ouvintes.delete(f);
+    },
+    lerTela,
+    lerTela,
+  );
+}

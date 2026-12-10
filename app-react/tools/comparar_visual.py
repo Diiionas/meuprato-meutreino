@@ -22,7 +22,6 @@ async def abrir(pg, raiz, url, nome, w, h, acao=None):
             f = raiz / p
             if f.exists() and f.is_file(): return await r.fulfill(path=str(f))
             return await r.fulfill(status=404)
-        if 'fonts.g' in u: return await r.continue_()
         await r.abort()
     await pg.route('**/*', rota)
     await pg.set_viewport_size({'width': w, 'height': h})

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { ComEmojis } from './ComEmojis';
 
 interface Toast {
   id: number;
@@ -23,7 +24,7 @@ export function ToastsProvider({ children }: { children: ReactNode }) {
       <div id="toasts" aria-live="polite">
         {lista.map((t) => (
           <div key={t.id} className={'toast' + (t.err ? ' err' : '')}>
-            {t.msg}
+            <ComEmojis texto={t.msg} />
           </div>
         ))}
       </div>

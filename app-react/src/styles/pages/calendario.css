@@ -15,3 +15,8 @@
 .mes-g .cd{min-height:52px;padding:5px 1px;border-radius:10px}.mes-g .cd-n{font-size:14px}.mes-g .cd-m{font-size:10px}
 .cal-lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.cal-lista li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cal-lista li>span{font-size:20px}.cal-lista p{margin:2px 0 6px;font-size:14px}
 .alert.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+
+/* Antes em atributos style do HTML (mesmo resultado visual) */
+.cal-livre-tit{margin-top:14px}
+.note.cal-livre-txt{margin-top:0}
+.dlgbtns.cal-livre-btns{justify-content:flex-start;margin-top:8px}

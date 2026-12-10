@@ -75,7 +75,7 @@ export function FormProntidao({ dia }: { dia?: string }) {
   return (
     <>
       <h3 id="dlgTit">Como você está hoje?</h3>
-      <p className="note">É uma autoavaliação rápida (cerca de 1 minuto), não um diagnóstico. {integ(c, 'prontidao') ? 'A resposta vale para o MeuPrato e o MeuTreino.' : 'A resposta fica só neste app.'}</p>
+      <p className="note">{`É uma autoavaliação rápida (cerca de 1 minuto), não um diagnóstico. ${integ(c, 'prontidao') ? 'A resposta vale para o MeuPrato e o MeuTreino.' : 'A resposta fica só neste app.'}`}</p>
       <form id="fRd" data-d={d} noValidate onSubmit={salvar}>
         <Escala5 k="sq" valor={v.sq} onChange={set('sq')} />
         <label className="f">Quantas horas você dormiu?<input type="text" inputMode="decimal" id="rd_sh" value={sh} placeholder="Ex.: 7,5" onChange={(e) => setSh(e.target.value)} /></label>

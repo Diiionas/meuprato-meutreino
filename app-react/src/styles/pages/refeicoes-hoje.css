@@ -14,3 +14,11 @@
 .today .t{font-weight:600}.today .k{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
 .today .h{color:var(--mut);font-size:13px}
 .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--acc);color:#1d1006;border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+
+/* Antes em atributos style do HTML da tela Início (mesmo resultado visual) */
+.card.hero .btn.hero-acao{margin-top:10px}
+.b-mac small.b-mac-nota{color:rgba(255,255,255,.6)}
+.alert.reds{margin:0 0 18px}
+.alert.reds .reds-p{margin:6px 0}
+.alert.reds .note.reds-n{margin:0 0 6px}
+.alert.reds .reds-acts{display:flex;gap:8px;flex-wrap:wrap}

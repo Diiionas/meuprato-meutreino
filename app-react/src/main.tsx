@@ -9,11 +9,12 @@ import { DialogoProvider } from './shared/ui/Dialogo';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastsProvider>
-      <DialogoProvider>
-        <SessaoProvider>
+      <SessaoProvider>
+        {/* o diálogo fica dentro da sessão: o conteúdo dele usa os dados da conta */}
+        <DialogoProvider>
           <App />
-        </SessaoProvider>
-      </DialogoProvider>
+        </DialogoProvider>
+      </SessaoProvider>
     </ToastsProvider>
   </StrictMode>,
 );

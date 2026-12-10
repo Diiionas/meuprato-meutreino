@@ -17,14 +17,21 @@ Regras de trabalho:
 - Domínio: água, calendário (ciclos e marcadores), prontidão, gasto real, revisões, REDs (testes de equivalência).
 - Serviços: uso (eventos, contas, erros). Sessão: integração, prontidão e treinos do MeuTreino.
 - Prontidão: formulário (FormProntidao).
+- Tela Início completa: próxima refeição, anel de calorias, REDs, semana (calendário), água, revisões, conselho,
+  diálogos de mês e dia (refeição/dia livre), registro de peso, prontidão automática uma vez por dia.
+  Comparação: idêntica ao original (PT e EN, celular e computador; só 1/255 em bordas da barra do topo).
+  Diálogos de mês/dia: iguais; diferença só no desfoque da barra do topo atrás do diálogo (rolagem da página).
+- Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Tela Início (`renderInicio`, linhas ~734-768 do módulo) e diálogos que ela abre: dia do calendário (`cal-dia`),
-   mês (`cal-mes`), registro de peso (`peso-modal`), água (`agua`), folha "O que você quer registrar?" (`b-reg`),
-   card de prontidão, revisões (`rev-treinos`), REDs (`reds-ok`), marcar refeição (`ref-feita`, `check`).
+1. Folha "O que você quer registrar?" (`b-reg`, usada nas sub-abas de Progresso) e card de prontidão (Progresso).
 2. Dieta (`renderDieta` ~769-954): refeições, troca de alimentos, código de barras, comparar, PDF.
 3. Avaliação (~955-985 + seção avaliação física), Progresso (~986-1016), Metas (~1017-1111), Perfil (~1112-1318).
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
 5. Cartões recolhíveis e cortes automáticos (script `<icones>` no fim do HTML: `DOBRA_REGRAS`, `CORTES`).
 6. Novidades e instalação (PWA), avisos de plano/teste (~1951-2011).
 7. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+
+## Regra importante aprendida (Início)
+Texto com valores deve virar **um único nó de texto** (template string em JSX: {`Água: ${x} de ${y} L`}).
+O original gerava um nó só; separar em vários nós muda a renderização (kerning) e quebra a tradução (o i18n traduz por nó).
