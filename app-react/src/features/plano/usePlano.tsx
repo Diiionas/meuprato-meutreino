@@ -123,7 +123,7 @@ export function usePlano() {
           <>
             <h3 id="dlgTit">Plano automático desativado</h3>
             <p>{bq}</p>
-            <div className="dlgbtns"><button type="button" className="btn" autoFocus onClick={() => dlg.fechar()}>Entendi</button></div>
+            <div className="dlgbtns"><button type="button" className="btn" data-autofocus="" onClick={() => dlg.fechar()}>Entendi</button></div>
           </>,
         );
         return;

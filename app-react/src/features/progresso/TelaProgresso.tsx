@@ -94,7 +94,7 @@ export function TelaProgresso() {
               <div><b>{t ? t.n : 0}</b><span>pesagens</span></div>
             </div>
           </div>
-          <div className="card" data-cortado="">
+          <div className="card" data-cortado="" data-dobra="">
             <div className="chead"><h3>Como medir</h3></div>
             <p className="note">Pese-se 2 ou 3 vezes por semana, ao acordar e depois de ir ao banheiro. A cintura deve ser medida a cada 2 semanas, com a fita na altura do umbigo e sem encolher a barriga.</p>
           </div>

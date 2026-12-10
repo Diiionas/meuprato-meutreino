@@ -1,0 +1,129 @@
+import { useState, type FormEvent } from 'react';
+import { useSessao } from '../../app/sessao';
+import { TERMOS_HTML } from '../../domain/conta/termos';
+import { apagarUsuario, codigoErro, mensagemErro, reautenticar } from '../conta/autenticacao';
+import { br, hoje } from '../../shared/lib/format';
+import { useDialogo } from '../../shared/ui/Dialogo';
+import { useToast } from '../../shared/ui/Toasts';
+
+const PRIV_COLS = ['registros', 'dias', 'dietas', 'avaliacoes', 'fotos', 'sessoes', 'treinos', 'aerobio', 'prontidao'];
+const PRIV_DOCS = [['dados', 'plano'], ['treino', 'config'], ['treino', 'plano']];
+
+export function Termos() {
+  const dlg = useDialogo();
+  return (
+    <>
+      <h3 id="dlgTit">Termos de uso e privacidade</h3>
+      <div className="termos" dangerouslySetInnerHTML={{ __html: TERMOS_HTML.replace(/^<div class="termos">/, '').replace(/<\/div>$/, '') }} />
+      <div className="dlgbtns"><button className="btn" data-autofocus="" onClick={() => dlg.fechar()}>Fechar</button></div>
+    </>
+  );
+}
+
+function useDados() {
+  const s = useSessao();
+  const toast = useToast();
+  async function coletar() {
+    const b = s.banco!, u = s.estado.usuario!, uid = u.uid;
+    const o: Record<string, unknown> & { documentos: Record<string, unknown>; colecoes: Record<string, unknown> } = { exportado: new Date().toISOString(), conta: { uid, email: u.email, nome: u.nome }, perfil: null, documentos: {}, colecoes: {}, assinaturas: [], resumo_conta: null };
+    o.perfil = await b.ler(`users/${uid}`);
+    for (const [a, c] of PRIV_DOCS) { const d = await b.ler(`users/${uid}/${a}/${c}`); if (d) o.documentos[a + '/' + c] = d; }
+    for (const c of PRIV_COLS) { const L = await b.listar(`users/${uid}/${c}`); if (L.length) o.colecoes[c] = Object.fromEntries(L.map((d) => [d.id, d.data])); }
+    if (!s.estado.demo) {
+      try { o.assinaturas = (await b.listar('assinaturas', { campo: 'uid', valor: uid })).map((d) => ({ id: d.id, ...d.data })); } catch { /* sem permissão */ }
+      try { const r = await b.ler(`contas/${uid}`); if (r) o.resumo_conta = r; } catch { /* sem permissão */ }
+    }
+    return o;
+  }
+  async function exportar() {
+    toast('Juntando seus dados…');
+    try {
+      const o = await coletar();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' }));
+      a.download = `meus-dados-${hoje()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('Arquivo baixado.');
+    } catch {
+      toast('Não consegui juntar os dados. Verifique a internet e tente de novo.', true);
+    }
+  }
+  async function apagarTudo() {
+    const b = s.banco!, uid = s.estado.usuario!.uid;
+    for (const c of PRIV_COLS) for (const d of await b.listar(`users/${uid}/${c}`)) await b.apagar(`users/${uid}/${c}/${d.id}`);
+    for (const [a, c] of PRIV_DOCS) await b.apagar(`users/${uid}/${a}/${c}`);
+    try { await b.apagar(`contas/${uid}`); } catch { /* sem permissão */ }
+    await b.apagar(`users/${uid}`);
+  }
+  return { exportar, apagarTudo };
+}
+
+function ApagarConta() {
+  const dlg = useDialogo();
+  const toast = useToast();
+  const { exportar, apagarTudo } = useDados();
+  const [erro, setErro] = useState('');
+  const [bt, setBt] = useState<{ t: string; off: boolean }>({ t: 'Apagar tudo', off: false });
+  async function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErro('');
+    const f = e.currentTarget;
+    const conf = (f.querySelector('#apConf') as HTMLInputElement).value;
+    const senha = (f.querySelector('#apSenha') as HTMLInputElement).value;
+    if (conf.trim().toUpperCase() !== 'APAGAR') { setErro('Digite APAGAR para confirmar.'); return; }
+    if (!senha) { setErro('Digite sua senha.'); return; }
+    setBt({ t: 'Apagando…', off: true });
+    let u;
+    try { u = await reautenticar(senha); } catch (x) {
+      setBt({ t: 'Apagar tudo', off: false });
+      const c = codigoErro(x);
+      setErro(c === 'sem-usuario' ? 'Entre na sua conta de novo e tente outra vez.' : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Senha incorreta.' : mensagemErro(x));
+      return;
+    }
+    try { await apagarTudo(); await apagarUsuario(u); } catch {
+      setBt({ t: 'Tentar de novo', off: false });
+      setErro('Não consegui apagar tudo. Verifique a internet e tente de novo.');
+      return;
+    }
+    try { localStorage.clear(); } catch { /* armazenamento indisponível */ }
+    dlg.fechar();
+    toast('Sua conta foi apagada.');
+    setTimeout(() => location.reload(), 1500);
+  }
+  return (
+    <>
+      <h3 id="dlgTit">Apagar minha conta</h3>
+      <p>Isto apaga <b>de vez</b> sua conta e todos os seus dados nos dois apps (MeuPrato e MeuTreino): perfil, planos, registros, treinos, avaliações e fotos. Não dá para desfazer.</p>
+      <p className="note">Ficam guardados só os registros de assinatura e pagamento, pelo tempo que a lei exige, e os registros de uso, que não têm nome, e-mail nem dados de saúde. Se quiser, <a href="#" onClick={(e) => { e.preventDefault(); void exportar(); }}>baixe uma cópia dos seus dados</a> antes.</p>
+      <form id="fApagar" noValidate onSubmit={(e) => void enviar(e)}>
+        <label className="f">Digite APAGAR para confirmar<input type="text" id="apConf" autoComplete="off" autoCapitalize="characters" /></label>
+        <label className="f">Sua senha<input type="password" id="apSenha" autoComplete="current-password" /></label>
+        <span className="err" id="apErr" role="alert">{erro}</span>
+        <div className="dlgbtns"><button type="button" className="btn sec" onClick={() => dlg.fechar()}>Cancelar</button><button className="btn danger" type="submit" id="bApagar" disabled={bt.off}>{bt.t}</button></div>
+      </form>
+    </>
+  );
+}
+
+/** "Privacidade e dados": termos, baixar meus dados, apagar a conta. */
+export function CardPrivacidade() {
+  const s = useSessao();
+  const dlg = useDialogo();
+  const toast = useToast();
+  const { exportar } = useDados();
+  const cs = s.estado.dados.consent as { em?: string } | null;
+  return (
+    <div className="card">
+      <div className="chead"><h3>Privacidade e dados</h3></div>
+      <p className="note mt-n0">O MeuPrato é uma ferramenta educativa e não substitui o acompanhamento de um profissional. Seus dados são seus: veja os termos, baixe uma cópia ou apague sua conta.</p>
+      {cs && cs.em ? <p className="note">{`Consentimento dado em ${br(cs.em.slice(0, 10))}.`}</p> : null}
+      <div className="pf-btns">
+        <button className="btn ghost sm" onClick={() => dlg.abrir(<Termos />)}>Termos e privacidade</button>
+        <button className="btn sec sm" onClick={() => void exportar()}>Baixar meus dados</button>
+        <button className="btn danger sec sm" data-act="apagar-conta" onClick={() => { if (s.estado.demo) { toast('Indisponível na demonstração.', true); return; } dlg.abrir(<ApagarConta />); }}>Apagar minha conta</button>
+      </div>
+    </div>
+  );
+}

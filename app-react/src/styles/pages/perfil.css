@@ -10,3 +10,9 @@
 .sum dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 14px;margin:0;font-size:15px}
 .sum dt{color:var(--mut)}.sum dd{margin:0;overflow-wrap:anywhere}
 .loghist li{font-size:14px;margin-bottom:8px}
+/* Antes em atributos style do HTML (mesmo resultado visual) */
+.pf-ast{color:var(--acc)}
+.pf-wbtns{display:flex;gap:10px;flex-wrap:wrap}
+.alert.info.pf-alerta{margin:0 0 12px}
+.pf-btns{display:flex;gap:8px;flex-wrap:wrap}
+h4.pf-h4{margin-top:16px}

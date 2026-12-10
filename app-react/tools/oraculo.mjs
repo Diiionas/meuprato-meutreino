@@ -18,7 +18,7 @@ const getFirestore=()=>({}),initializeFirestore=()=>({}),persistentLocalCache=()
 
 /** Expõe nomes do escopo do módulo original. */
 const EXPOE = `
-;window.__O={S,F,QS,PERFIS,metas,perf,situacaoPeso,bloqueioPlano,gerarPlano,tot,nf,n0,num,hm,fmtH,r10,vazio,br,iso,dt,sugestoes,substituto,equivalentes,acharAlimentos,migrarPlano,tagsTreino,conselho,tendencia,adesao,bloqueado,alergToggle,fatorAuto,zImc,eerAdo,mk,rot,porcaoOk,arred,aguaBase,aguaMeta,minTreino,inicioMacro,semanasMacro,ciclos,marcadores,fracDia,seqDias,rdScore,rdAnalise,rdBase,cargaApp,treinouApp,revisoes,gastoReal,riscoREDs,painelDados,rdMedias7,rdHist,exercicioDia,cargaSemanal,blocosPerfil,clsAdo,ajPrevHtml,indic,classInd,assimAv,
+;window.__O={S,F,QS,PERFIS,metas,perf,situacaoPeso,bloqueioPlano,gerarPlano,tot,nf,n0,num,hm,fmtH,r10,vazio,br,iso,dt,sugestoes,substituto,equivalentes,acharAlimentos,migrarPlano,tagsTreino,conselho,tendencia,adesao,bloqueado,alergToggle,fatorAuto,zImc,eerAdo,mk,rot,porcaoOk,arred,aguaBase,aguaMeta,minTreino,inicioMacro,semanasMacro,ciclos,marcadores,fracDia,seqDias,rdScore,rdAnalise,rdBase,cargaApp,treinouApp,revisoes,gastoReal,riscoREDs,painelDados,rdMedias7,rdHist,exercicioDia,cargaSemanal,blocosPerfil,clsAdo,ajPrevHtml,indic,classInd,assimAv,itensLembrete,gerarICS,
  get refs(){return refs},set refs(v){refs=v},usarMemoria,semearDemo};
 `;
 

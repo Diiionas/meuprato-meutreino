@@ -36,6 +36,8 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     setConteudo(c);
     requestAnimationFrame(() => {
       const d = ref.current;
+      // como no HTML original: o atributo autofocus de verdade, para o showModal() focar (e rolar até) o elemento
+      corpo.current?.querySelectorAll('[data-autofocus]').forEach((e) => e.setAttribute('autofocus', ''));
       if (d && !d.open) d.showModal();
       const f = corpo.current?.querySelector<HTMLElement>('[autofocus],input,select,button');
       f?.focus({ preventScroll: true });
@@ -55,7 +57,7 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
               <p>{texto}</p>
               <div className="dlgbtns">
                 <button className="btn sec" onClick={() => fechar(false)}>Cancelar</button>
-                <button className={'btn' + (perigo ? ' danger' : '')} autoFocus onClick={() => fechar(true)}>{ok}</button>
+                <button className={'btn' + (perigo ? ' danger' : '')} data-autofocus="" onClick={() => fechar(true)}>{ok}</button>
               </div>
             </>,
           );

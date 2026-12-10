@@ -59,10 +59,25 @@ Regras de trabalho:
   Lição: o original às vezes punha `display:flex` em atributo style num [role=group] dentro do título; isso vencia a
   regra que esconde esses grupos no cartão fechado. A classe nova precisa de seletor mais forte (ver progresso.css).
   ATENÇÃO: "Nova avaliação" (a partir da segunda) e o PDF dependem de `exigir()`, ainda não migrado.
+- Perfil (`features/perfil`): resumo das 3 etapas (editar cada uma), assistente do cadastro (Campo = campo(),
+  validação, coleta com histórico das mudanças, "Salvar e sair", e ao concluir gera o primeiro plano e vai para a
+  Dieta), lembretes .ics (cartão cortado, como no original), aparência, unidade kg/lb, conta, integração com o
+  MeuTreino (liga/desliga a leitura dos treinos: `ouvirTreinos` na sessão), privacidade (termos, baixar meus dados,
+  apagar conta com senha), idioma (botões tratados pelo núcleo de idiomas), comentários e respostas, histórico (cortado).
+  Domínio: `domain/conta/lembretes.ts` (itens e .ics, teste contra o original), `domain/conta/termos.ts` (texto copiado).
+  Comparação: tela, cartões abertos, etapas do assistente, termos: iguais (PT e EN). Conferido lado a lado: validação
+  (mensagens, foco, aria-invalid), salvar e sair, kg/lb, integração, comentário, apagar conta na demonstração.
+  Correções que valem para as telas anteriores:
+  * Cartão cortado que tinha título recebe `data-dobra` também (o original dobrava antes de cortar), por causa da regra
+    `.card[data-dobra]+.card[data-dobra]{margin-top:-4px}`.
+  * Diálogos: usar `data-autofocus` (o Dialogo põe o atributo autofocus de verdade antes do showModal, como o HTML do
+    original); o `autoFocus` do React não rolava o conteúdo até o botão.
+  Falta nesta tela: "Seu plano" só no caso da demonstração; Novidades e Instalar app (botões sem ação) entram com a
+  etapa Novidades/PWA; "Ver planos" com a etapa de assinaturas.
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Perfil (~1112-1318): cadastro em etapas (campo()), privacidade, lembretes, integração, idioma, unidade.
+1. Novidades e instalação (mostraNovidades, mostraPromo, dicaInstalar), consentimento LGPD (consentPend, fConsent) e avisos de plano/teste.
 2. Assinaturas (`exigir`, `temAcesso`, `dlgPlanos`) antes de liberar PDF em produção.
 3. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, ~1576-1671).
 4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).

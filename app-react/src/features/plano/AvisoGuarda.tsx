@@ -51,7 +51,7 @@ export function AvisoGuarda({ acao, dias, adesao, mudancas, onFim }: { acao: str
       </div>
       <div className="dlgbtns">
         <button className="btn ghost" id="gpOk" disabled={desab} onClick={() => onFim({ ok: true, motivo: label + (txt ? ' (' + txt + ')' : '') })}>{jus ? 'Mudar o plano' : 'Mudar mesmo assim'}</button>
-        <button className="btn" autoFocus onClick={() => onFim({ ok: false, motivo: '' })}>Manter meu plano</button>
+        <button className="btn" data-autofocus="" onClick={() => onFim({ ok: false, motivo: '' })}>Manter meu plano</button>
       </div>
     </>
   );

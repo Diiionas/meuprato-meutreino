@@ -82,7 +82,7 @@ export function useHistorico() {
             }
           }}
         >
-          <label className="f">Nome<input type="text" id="vNome" maxLength={60} defaultValue={nome} autoFocus onChange={(e) => (nome = e.target.value)} /></label>
+          <label className="f">Nome<input type="text" id="vNome" maxLength={60} defaultValue={nome} data-autofocus="" onChange={(e) => (nome = e.target.value)} /></label>
           <div className="dlgbtns"><button type="button" className="btn sec" onClick={() => dlg.fechar()}>Cancelar</button><button className="btn" type="submit">Salvar</button></div>
         </form>
       </>,

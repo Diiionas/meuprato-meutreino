@@ -55,7 +55,7 @@ export function RegistroPeso() {
       <form id="fReg" noValidate onSubmit={salvar}>
         <label className="f">Data<input type="date" id="rData" value={data} max={hoje()} required onChange={(e) => setData(e.target.value)} /></label>
         <div className="grid2f">
-          <label className="f">{`Peso (${u})`}<input type="text" id="rPeso" inputMode="decimal" autoFocus value={peso} onChange={(e) => setPeso(e.target.value)} /></label>
+          <label className="f">{`Peso (${u})`}<input type="text" id="rPeso" inputMode="decimal" data-autofocus="" value={peso} onChange={(e) => setPeso(e.target.value)} /></label>
           <label className="f">Cintura (cm) <span className="help">opcional</span><input type="text" id="rCint" min="40" max="200" inputMode="decimal" value={cint} onChange={(e) => setCint(e.target.value)} /></label>
         </div>
         <label className="f">Observação <span className="help">opcional</span><input type="text" id="rNota" maxLength={140} placeholder="Ex.: dormi mal, treino puxado" value={nota} onChange={(e) => setNota(e.target.value)} /></label>

@@ -91,9 +91,12 @@ interface Contexto {
   recuperarSenha(email: string): Promise<void>;
   demonstracao(): void;
   sair(): Promise<void>;
+  /** liga ou desliga a leitura dos treinos do MeuTreino (integração) */
+  ouvirTreinos(ligar: boolean): void;
 }
 
 const Ctx = createContext<Contexto | null>(null);
+
 
 /** Mais recente primeiro, pelo campo de data (texto ISO), como no original. */
 const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Record<string, unknown>) => (String(a[campo] ?? '') < String(b[campo] ?? '') ? 1 : -1);
@@ -109,9 +112,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const banco = useRef<Banco | null>(null);
   const parar = useRef<(() => void)[]>([]);
+  const treinosParar = useRef<(() => void)[]>([]);
+  const ligarTreinos = useRef<(ligar: boolean) => void>(() => {});
   const demoRef = useRef(false);
 
   const encerrarOuvintes = () => {
+    treinosParar.current.forEach((f) => f());
+    treinosParar.current = [];
     parar.current.forEach((f) => f());
     parar.current = [];
   };
@@ -179,10 +186,15 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       ouvir<Avaliacao>(c.avaliacoes, (d) => ({ avals: d.map((x) => ({ id: x.id, ...x.data })).sort(porData('data')) }));
       ouvir<Record<string, unknown>>(c.comentarios, (d) => ({ coments: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }), admin ? undefined : { campo: 'uid', valor: u.uid });
       ouvir<RespostaProntidao>(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
-      if ((parcial.integra || {}).treino !== false) {
-        ouvir<TreinoExterno>(`users/${u.uid}/sessoes`, (d) => ({ sessT: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
-        ouvir<TreinoExterno>(`users/${u.uid}/aerobio`, (d) => ({ aeroT: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
-      }
+      // treinos do MeuTreino: ligados conforme a integração (aoMudarIntegra no original)
+      ligarTreinos.current = (ligar: boolean) => {
+        treinosParar.current.forEach((f) => f());
+        treinosParar.current = [];
+        if (!ligar) { despachar({ t: 'dados', parcial: { sessT: {}, aeroT: {} } }); return; }
+        treinosParar.current.push(b.observar<TreinoExterno>(`users/${u.uid}/sessoes`, (d) => despachar({ t: 'dados', parcial: { sessT: Object.fromEntries(d.map((x) => [x.id, x.data])) } })));
+        treinosParar.current.push(b.observar<TreinoExterno>(`users/${u.uid}/aerobio`, (d) => despachar({ t: 'dados', parcial: { aeroT: Object.fromEntries(d.map((x) => [x.id, x.data])) } })));
+      };
+      if ((parcial.integra || {}).treino !== false) ligarTreinos.current(true);
       ouvir<Record<string, unknown>>(c.dietas, (d) => ({ dietas: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }));
     },
     [toast],
@@ -220,6 +232,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         void iniciar({ uid: UID_DEMO, email: 'demonstracao@exemplo.com', nome: 'Visitante' }, criarBancoMemoria(semearDemo()));
         toast('Bem-vindo à demonstração! Explore à vontade.');
       },
+      ouvirTreinos: (l) => ligarTreinos.current(l),
       async sair() {
         if (demoRef.current) {
           // como no original: sai da demonstração recarregando a página (nada fica salvo)

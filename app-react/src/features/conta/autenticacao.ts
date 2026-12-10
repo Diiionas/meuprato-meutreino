@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
+import { createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
 import { clienteFirebase } from '../../services/firebase/cliente';
 
 /** Mensagens de erro do Firebase Auth (mesmas do original). */
@@ -52,3 +52,12 @@ export const autenticacao = {
   recuperarSenha: (email: string) => sendPasswordResetEmail(clienteFirebase().auth, email),
   sair: () => signOut(clienteFirebase().auth),
 };
+
+/** Confirma a senha de novo e apaga o usuário do login (os dados são apagados antes, por quem chama). */
+export async function reautenticar(senha: string): Promise<User> {
+  const u = clienteFirebase().auth.currentUser;
+  if (!u) throw Object.assign(new Error('sem usuário'), { code: 'sem-usuario' });
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email || '', senha));
+  return u;
+}
+export const apagarUsuario = (u: User) => deleteUser(u);

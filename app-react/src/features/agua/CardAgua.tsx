@@ -102,7 +102,7 @@ export function AguaInfo() {
           <li>Sawka MN et al. American College of Sports Medicine position stand: exercise and fluid replacement. Med Sci Sports Exerc. 2007;39(2):377-90.</li>
         </ul>
       </details>
-      <div className="dlgbtns"><button type="button" className="btn" autoFocus onClick={() => dlg.fechar()}>Entendi</button></div>
+      <div className="dlgbtns"><button type="button" className="btn" data-autofocus="" onClick={() => dlg.fechar()}>Entendi</button></div>
     </>
   );
 }

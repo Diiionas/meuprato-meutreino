@@ -184,7 +184,7 @@ export function TelaDieta() {
   }
 
   const comparar = (
-    <div className="card dt-cmp" data-cortado="">
+    <div className="card dt-cmp" data-cortado="" data-dobra="">
       <div className="chead"><h3>Comparar alimentos</h3></div>
       <p className="note dt-cmpnota">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p>
       <button className="btn sec sm" onClick={() => dlg.abrir(<Comparar F={F} />)}>Comparar</button>
@@ -359,7 +359,7 @@ export function TelaDieta() {
               <p className="note">Valores aproximados pela tabela TACO/USDA. Diferenças de até ~10% em relação à meta são normais.</p>
               <div className="btns dt-btns"><button className="btn sec sm" onClick={hist.salvarVersao}>Salvar esta versão</button></div>
             </div>
-            <div className="card" data-cortado="">
+            <div className="card" data-cortado="" data-dobra="">
               <h3>Calorias por refeição</h3>
               {p.refeicoes.map((r, i) => {
                 const k = soma(r.itens).kcal;

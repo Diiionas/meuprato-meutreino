@@ -18,7 +18,7 @@ export function CardPlanejamento({ cortado = false }: { cortado?: boolean }) {
   seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
   const semana = Array.from({ length: 7 }, (_, i) => { const x = new Date(seg); x.setDate(x.getDate() + i); return iso(x); });
   return (
-    <div className="card cal" data-cortado={cortado ? '' : undefined}>
+    <div className="card cal" data-cortado={cortado ? '' : undefined} data-dobra={cortado ? '' : undefined}>
       <div className="chead"><h3>Seu planejamento</h3><button className="btn ghost sm" onClick={() => cal.abrirMes(0)}><Icone nome="cal" />Ver mês</button></div>
       <div className="ciclo">
         <div className="cl-lab"><b>Macrociclo</b><span>{C.passou ? 'concluído: hora de definir a próxima fase' : `semana ${C.sem} de ${C.W}`}</span></div>
