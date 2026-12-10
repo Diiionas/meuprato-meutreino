@@ -1,6 +1,7 @@
 """Compara a versão React com a original, pixel a pixel, em telas equivalentes.
 Uso: python3 tools/comparar_visual.py  (precisa de `npx vite build` antes)
 MeuTreino: APP=treino python3 tools/comparar_visual.py  (precisa de `npx vite build -c vite.treino.config.ts`)"""
+import os
 import asyncio, os, sys, pathlib
 from playwright.async_api import async_playwright
 from PIL import Image, ImageChops
@@ -134,6 +135,38 @@ async def main():
             return f
         anil = "document.querySelector('#v-treino [data-act=anilhas]').click()"
         anilKg = "setTimeout(()=>{const k=document.getElementById('anKg');k.value='87,5';k.dispatchEvent(new Event('input',{bubbles:true}));const b=document.getElementById('anBar');b.value=b.options[1].value;b.dispatchEvent(new Event('change',{bubbles:true}))},200)"
+        def seqT(tela, *js):
+            async def f(pg):
+                await ir(tela)(pg)
+                for j in js: await pg.evaluate(j); await pg.wait_for_timeout(900)
+                await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))")
+                await pg.mouse.move(0, 0)
+            return f
+        q = lambda sel: f"document.querySelector('{sel}').click()"
+        digitar = "(n=>{n.focus();n.value='remada';n.setSelectionRange(3,3);n.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('exBusca'))"
+        filtros = "document.querySelectorAll('#v-exercicios [data-act=f-grupo]')[2].click()"
+        mais_f = "(d=>{d.open=true})(document.querySelector('#v-exercicios details.maisf'))"
+        tipo = "document.querySelectorAll('#v-exercicios [data-act=f-tipo]')[2].click()"
+        casos += [('ex_celular.png', '?lang=pt-BR', 390, 844, seqT('exercicios'), ['#v-exercicios']),
+                  ('ex_computador.png', '?lang=pt-BR', 1280, 800, seqT('exercicios'), ['#v-exercicios']),
+                  ('ex_en.png', '?lang=en', 390, 844, seqT('exercicios'), ['#v-exercicios']),
+                  ('ex_busca.png', '?lang=pt-BR', 390, 844, seqT('exercicios', digitar), ['#v-exercicios']),
+                  ('ex_filtros.png', '?lang=pt-BR', 390, 844, seqT('exercicios', filtros, mais_f, tipo), ['#v-exercicios']),
+                  ('ex_mais.png', '?lang=pt-BR', 1280, 800, seqT('exercicios', q('#v-exercicios [data-act=ex-mais]')), ['#v-exercicios']),
+                  ('ex_recordes.png', '?lang=pt-BR', 390, 844, seqT('exercicios', q('#v-exercicios [data-act=exsec][data-v=rec]')), ['#v-exercicios']),
+                  ('ex_recordes_pc.png', '?lang=pt-BR', 1280, 800, seqT('exercicios', q('#v-exercicios [data-act=exsec][data-v=rec]')), ['#v-exercicios']),
+                  ('dlg_rm_info.png', '?lang=pt-BR', 390, 844, seqT('exercicios', q('#v-exercicios [data-act=exsec][data-v=rec]'), q('#v-exercicios [data-act=rm-info]')), ['#dlgBody']),
+                  ('dlg_como_lib.png', '?lang=pt-BR', 390, 844, seqT('exercicios', q('#v-exercicios [data-act=como]')), ['#dlgBody']),
+                  ('dlg_como_lib_pc.png', '?lang=pt-BR', 1280, 800, seqT('exercicios', "document.querySelectorAll('#v-exercicios [data-act=como]')[5].click()"), ['#dlgBody']),
+                  ('al_celular.png', '?lang=pt-BR', 390, 844, seqT('alongamentos'), ['#v-alongamentos']),
+                  ('al_computador.png', '?lang=pt-BR', 1280, 800, seqT('alongamentos'), ['#v-alongamentos']),
+                  ('al_en.png', '?lang=en', 390, 844, seqT('alongamentos'), ['#v-alongamentos']),
+                  ('al_todos.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-dia][data-k="*"]'), q('#v-alongamentos [data-act=al-fil][data-v=pos]')), ['#v-alongamentos']),
+                  ('al_add.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-add][data-t=aq]'), "document.querySelectorAll('#v-alongamentos [data-act=al-add][data-t=pos]')[3].click()"), ['#v-alongamentos']),
+                  ('al_sug.png', '?lang=pt-BR', 1280, 800, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), q('#v-alongamentos [data-act=al-sug][data-t=pos]')), ['#v-alongamentos']),
+                  ('al_limpar_dlg.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), q('#v-alongamentos [data-act=al-limpar]')), ['#dlgBody']),
+                  ('dlg_como_al.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=como]')), ['#dlgBody']),
+                  ('treino_com_along.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), "location.hash='#treino'", "document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"), ['#v-treino'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),
@@ -151,6 +184,8 @@ async def main():
     ok = True
     async with async_playwright() as p:
         b = await p.chromium.launch()
+        # SO=prefixo1,prefixo2 roda só esses casos
+        if os.environ.get('SO'): casos = [x for x in casos if any(x[0].startswith(p) for p in os.environ['SO'].split(','))]
         for nome, url, w, h, acao, partes in casos:
             for raiz, pref in ((ORIG, 'orig_'), (NOVO, 'novo_')):
                 ctx = await b.new_context(color_scheme='light'); pg = await ctx.new_page()

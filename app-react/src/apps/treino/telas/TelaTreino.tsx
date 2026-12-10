@@ -12,7 +12,8 @@ import { rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
 import { depoisTreino, montarSessao, tecDe, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
 import { dlgResumoHtml, resumoTreino } from '../../../domain/treino/conquistas';
-import { dlgComoHtml, dlgTrocar, swLista } from '../../../domain/treino/dialogosExercicio';
+import { abrirComo as abrirComoFazer } from '../comoFazer';
+import { dlgTrocar, swLista } from '../../../domain/treino/dialogosExercicio';
 import { integ } from '../../../domain/treino/sessoes';
 import { anilhasHtml, dlgAnilhasHtml } from '../../../domain/treino/anilhas';
 import { pdfHtml } from '../../../domain/treino/fichaPdf';
@@ -55,7 +56,9 @@ function DlgParq({ fim }: { fim(v: 'lib' | 'leve' | null): void }) {
   );
 }
 
-export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
+/** estado que a tela Treino divide com Alongamentos (S.dia e S.alDia no original) */
+export interface CompartilhadoTreino { setAlDia(k: string): void }
+export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -108,10 +111,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
   }
 
   /** "como fazer" (também pelas substituições dentro do próprio diálogo) */
-  function abrirComo(id: string) {
-    dlg.abrirHtml(dlgComoHtml(id), (ev) => { const b = (ev.target as Element).closest<HTMLElement>('[data-act="como"]'); if (b) abrirComo(b.dataset.id!); });
-    requestAnimationFrame(() => { const d = document.getElementById('dlgBody'); if (d) d.scrollTop = 0; });
-  }
+  const abrirComo = (id: string) => abrirComoFazer(dlg, id);
   function abrirAnilhas(id: string, kg: number | null) {
     dlg.abrirHtml(dlgAnilhasHtml(id, kg, u));
     requestAnimationFrame(() => {
@@ -175,6 +175,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
     if (!b) return;
     const a = b.dataset.act, A = ativo.current;
     if (a === 'dia') setDia(b.dataset.k!);
+    else if (a === 'al-ir') comp?.setAlDia(b.dataset.k!); // o link segue para #alongamentos
     else if (a === 'folga-info') dlg.abrir(<DlgFolga fechar={() => dlg.fechar()} />);
     else if (a === 'leve-on') { const ate = addD(c.hoje, 6); mudarCfg({ ...c.cfg, leveIni: c.hoje, leveAte: ate }, 'Semana leve ativada até ' + br(ate) + '.'); }
     else if (a === 'leve-off') mudarCfg({ ...c.cfg, leveAte: null }, 'Semana leve encerrada.');
@@ -262,5 +263,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso): TelaHtml {
       redesenhar();
     }
   }
-  return { html, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
 }

@@ -6,6 +6,7 @@ import { useViewT } from './rotas';
 import { useSessaoTreino, type DadosTreino } from './sessao';
 import { TelaInicioT } from './telas/TelaInicio';
 import { useTelaTreino } from './telas/TelaTreino';
+import { useEstadoExAl, useTelaAlongamentos, useTelaExercicios } from './telas/TelaExercicios';
 import { resolverUnidade } from '../../shared/lib/unidades';
 import { hoje } from '../../shared/lib/format';
 import type { CtxHist } from '../../domain/treino/sessoes';
@@ -28,7 +29,10 @@ function Telas({ d }: { d: DadosTreino }) {
   // contexto das regras (o original lia tudo de S)
   const c = useMemo<CtxHist>(() => ({ cad: d.cad, cfg: d.cfg, plano: d.plano, hoje: hoje(), sess: d.sess as unknown as CtxHist['sess'], aero: d.aero as unknown as CtxHist['aero'], dias: d.dias, regT: d.regT, avalT: d.avalT, integra: d.integra, dieta: d.dieta }), [d]);
   const u = resolverUnidade(d.unid ?? (d.cfg.unid as string | undefined));
-  const treino = useTelaTreino(c, u);
+  const exal = useEstadoExAl();
+  const treino = useTelaTreino(c, u, { setAlDia: exal.setAlDia });
+  const exercicios = useTelaExercicios(c, u, exal);
+  const alongamentos = useTelaAlongamentos(c, exal, treino.dia);
   return (
     <ShellTreino
       view={view}
@@ -37,7 +41,7 @@ function Telas({ d }: { d: DadosTreino }) {
       email={estado.usuario?.email ?? ''}
       onAcao={(a) => { if (a === 'sair') void s.sair(); }}
       telas={{ inicio: <TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /> }}
-      telasHtml={{ treino }}
+      telasHtml={{ treino, exercicios, alongamentos }}
     />
   );
 }

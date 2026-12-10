@@ -89,6 +89,7 @@ arquivo('textos.ts', 'textos dos exercícios (informações por padrão de movim
   ['PASSOS', 'Readonly<Record<string, readonly string[]>>', true],
   ['MODS_X', 'Readonly<Record<string, readonly string[]>>', true],
   ['PI_NOME', 'Readonly<Record<string, string>>', true],
+  ['METODOS_T', 'readonly (readonly [string, string, string, string, string, number])[]', false],
 ]);
 
 arquivo('mobilidade.ts', 'alongamentos e mobilidade (sugestões por treino, cuidados e notas).', null, [

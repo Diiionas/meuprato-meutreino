@@ -308,10 +308,26 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   com carga e outra barra) e todas as comparações anteriores (38 casos). O "como fazer" não abre pela tela do treino
   da demonstração (só pelos alongamentos, que a demonstração não tem); ele é coberto pelo teste de igualdade.
 
+## MeuTreino — etapa 8 (Exercícios e Alongamentos)
+- `domain/treino/telaExercicios.ts`: biblioteca com busca e filtros (grupo, equipamento, objetivo, complexidade,
+  local), "Mostrar mais", Recordes (recDados, recordesHtml, diálogo da força estimada), métodos de treino
+  (cardMetodos; METODOS_T entrou no extrator de dados) e Alongamentos (alongamentosHtml, alSecao) com as mudanças
+  no plano (alToggle, alSugerir, alLimpar), que devolvem um plano novo em vez de mexer no estado.
+- `apps/treino/telas/TelaExercicios.tsx`: as duas telas por TelaHtml. A parte da aba (Biblioteca/Recordes) e o treino
+  escolhido nos alongamentos ficam no App, porque as duas telas e o link "Adicione aquecimento" do treino usam o mesmo
+  estado (S.exSec e S.alDia no original). A busca redesenha a cada letra e devolve o foco e o cursor ao campo, como
+  no original. `apps/treino/comoFazer.ts`: o "como fazer" agora é aberto do treino, da biblioteca e dos alongamentos.
+- Testes de igualdade: biblioteca, filtros e recordes em 150 combinações (kg e lb, com e sem histórico);
+  alongamentos em 120 perfis (dores, situações especiais, sem plano, "todos os treinos") com 3 mudanças seguidas no
+  plano por perfil, comparando o plano salvo. Suíte: 30 arquivos, 59 testes.
+- Pixels (demonstração), todos 0: Exercícios (celular, computador, inglês, busca, filtros, mostrar mais, recordes),
+  "como fazer" pela biblioteca e pelos alongamentos, força estimada, Alongamentos (celular, computador, inglês,
+  todos os treinos, adicionar, sugestão, apagar a lista) e o treino com o aquecimento adicionado.
+- `tools/comparar_visual.py`: `SO=prefixo1,prefixo2` roda só esses casos.
+
 ## Próximo
-1. MeuTreino etapa 8: tela Exercícios (biblioteca, busca, filtros, "como fazer" a partir dela) e Alongamentos.
-2. Depois: Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos; assinaturas, novidades, consentimento e admin
-   compartilhados.
+1. MeuTreino etapa 9: Cardio (aerobio: registro, sugestões, corrida por objetivo com zonas) e Progresso.
+2. Depois: Perfil, Montar; assinaturas (inclui o exigir do PDF), novidades, consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)
