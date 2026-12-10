@@ -104,6 +104,21 @@ async def main():
         outro_dia = "[...document.querySelectorAll('#v-treino [data-act=dia]')].find(b=>b.getAttribute('aria-pressed')!=='true').click()"
         outro_local = "(s=>{s.value=[...s.options].map(o=>o.value).find(v=>v!==s.value);s.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('#v-treino [data-ch=local-hoje]'))"
         abrir_cal = "document.querySelector('#v-treino .albloco .dobra-b, #v-treino details.exmais')?.click?.()"
+        iniciar = "document.querySelector('#v-treino [data-act=iniciar]').click()"
+        serie = ("(()=>{const q=s=>document.querySelector('#v-treino '+s);const kg=q('input[data-set=kg]'),r=q('input[data-set=r]');"
+                 "kg.value='50';kg.dispatchEvent(new Event('input',{bubbles:true}));r.value='10';r.dispatchEvent(new Event('input',{bubbles:true}));"
+                 "q('[data-act=set-ok]').click();setTimeout(()=>q('[data-act=timer-x]')?.click(),300)})()")
+        async def iniciar_e(pg, js):
+            await treino_acao(iniciar)(pg); await pg.evaluate(js); await pg.wait_for_timeout(900)
+            await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"); await pg.mouse.move(0, 0)
+        def depois_de_iniciar(js):
+            async def f(pg): await iniciar_e(pg, js)
+            return f
+        casos += [('treino_iniciado.png', '?lang=pt-BR', 390, 844, treino_acao(iniciar), ['#v-treino']),
+                  ('treino_iniciado_pc.png', '?lang=pt-BR', 1280, 800, treino_acao(iniciar), ['#v-treino']),
+                  ('treino_iniciado_en.png', '?lang=en', 390, 844, treino_acao(iniciar), ['#v-treino']),
+                  ('treino_serie.png', '?lang=pt-BR', 390, 844, depois_de_iniciar(serie), ['#v-treino']),
+                  ('treino_foco.png', '?lang=pt-BR', 390, 844, depois_de_iniciar("document.querySelectorAll('#v-treino [data-act=ex-foco]')[2].click()"), ['#v-treino'])]
         casos += [('treino_outro_dia.png', '?lang=pt-BR', 390, 844, treino_acao(outro_dia), ['#v-treino']),
                   ('treino_outro_local.png', '?lang=pt-BR', 1280, 800, treino_acao(outro_local), ['#v-treino']),
                   ('treino_detalhes.png', '?lang=pt-BR', 390, 844, treino_acao("document.querySelector('#v-treino details.exmais summary').click()"), ['#v-treino'])]

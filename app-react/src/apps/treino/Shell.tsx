@@ -37,6 +37,7 @@ export interface TelaHtml {
   depois?(el: HTMLElement): void;
   onClick?(e: Event): void;
   onChange?(e: Event): void;
+  onInput?(e: Event): void;
 }
 /* Os eventos vão por ouvintes nativos: o React não entrega "change" de elementos que ele não desenhou. */
 function SecaoHtml({ k, t }: { k: ViewT; t: TelaHtml }) {
@@ -47,10 +48,11 @@ function SecaoHtml({ k, t }: { k: ViewT; t: TelaHtml }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const clique = (e: Event) => atual.current.onClick?.(e), muda = (e: Event) => atual.current.onChange?.(e);
+    const clique = (e: Event) => atual.current.onClick?.(e), muda = (e: Event) => atual.current.onChange?.(e), digita = (e: Event) => atual.current.onInput?.(e);
     el.addEventListener('click', clique);
     el.addEventListener('change', muda);
-    return () => { el.removeEventListener('click', clique); el.removeEventListener('change', muda); };
+    el.addEventListener('input', digita);
+    return () => { el.removeEventListener('click', clique); el.removeEventListener('change', muda); el.removeEventListener('input', digita); };
   }, []);
   return <section id={'v-' + k} aria-labelledby={'h-' + k} ref={ref} dangerouslySetInnerHTML={{ __html: t.html }} />;
 }

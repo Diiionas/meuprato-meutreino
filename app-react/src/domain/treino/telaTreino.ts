@@ -8,7 +8,7 @@ import { trocarEmojis } from '../../shared/lib/emojisDom';
 import type { UnidadePeso } from '../../shared/lib/unidades';
 import { alTreinoHtml } from './alongamentos';
 import { assimSugHtml, barraMontar, bannerRd, calHtml, dorRespHtml, dorVoltaHtml, vhead, wodHtml } from './blocos';
-import { EX, LOCAIS, PAD, PAD_G } from './dados/biblioteca';
+import { EX, ISO, LOCAIS, PAD, PAD_G } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
 import { animEx } from './demonstracao';
 import { aquecHtml, blocoLetra, dorExecHtml, metodoHtml } from './detalhes';
@@ -20,7 +20,7 @@ import { circuitoEx, tempoDia } from './montagem';
 import { exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, jovem, temEsp } from './perfil';
 import { ciclo, nivelN } from './prescricao';
-import { ehBarra, fmtDesc, fmtR, grupoEx, ladosEx, RD_AJ, rdAj, sugestao } from './progressao';
+import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao } from './progressao';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist } from './sessoes';
 import type { Exercicio } from './tipos';
 
@@ -77,52 +77,126 @@ export function ytEx(id: string): string {
   return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(en ? I!.t!(n) + ' exercise proper form' : n + ' como fazer execução correta');
 }
 
+/** Série anotada no treino em andamento (carga sempre em kg; u/uv guardam o que foi digitado em lb). */
+export interface SerieAtiva { kg?: number | string; r?: number | string; rir?: number | string; ok?: boolean; u?: string; uv?: string; x?: number | boolean; [k: string]: unknown }
+export interface ItemAtivo { ser?: SerieAtiva[]; dor?: number | string | null; tec?: string; ex?: string; [k: string]: unknown }
+/** Treino em andamento (S.ativo do original, guardado no aparelho em mt_ativo_{uid}). */
+export interface TreinoAtivo { dia: string; local: string; ini: number; data: string; itens: (ItemAtivo | null | undefined)[]; wod?: { fmt: string; min: number; v: number } | null; [k: string]: unknown }
+
 export interface OpcoesTreino {
   /** treino escolhido (S.dia) e local de hoje (S.local) */
   dia?: string | null;
   local?: string | null;
   u: UnidadePeso;
+  /** treino em andamento, exercício em foco (S.exFoco) e alongamentos marcados (S.alFeito) */
+  ativo?: TreinoAtivo | null;
+  exFoco?: number | null;
+  alFeito?: Record<string, Record<string, boolean>>;
 }
 
-/** Marcação da tela Treino antes de começar. Devolve também o dia e o local usados. */
+const LB = 2.20462;
+/** carga da série para o campo (em lb quando o app está em lb) */
+export function kgVal(r: SerieAtiva | undefined, u: UnidadePeso): string {
+  if (!r || r.kg == null || r.kg === '') return '';
+  if (r.u === u && r.uv != null) return r.uv;
+  if (u !== 'lb') return String(r.kg);
+  const v = parseFloat(String(r.kg).replace(',', '.'));
+  return isFinite(v) ? String(Math.round(v * LB * 10) / 10).replace('.', ',') : '';
+}
+
+/* ----- técnicas dentro da série ----- */
+export const TEC: [string, string, number][] = [['', 'Séries normais', 1], ['super', 'Conjugado com o próximo (músculo oposto)', 1], ['biset', 'Bi-set com o próximo (mesmo músculo)', 2], ['drop', 'Drop set na última série', 2], ['rp', 'Rest-pause na última série', 2], ['myo', 'Myo-reps na última série', 2], ['cluster', 'Cluster (pausas curtas)', 2]];
+const TEC_DICA: Record<string, string> = { super: 'Faça este e logo o próximo (músculo oposto). Entre os dois, só o tempo de trocar de aparelho (cerca de 30 s); o descanso normal vem depois do segundo.', biset: 'Faça este e logo o próximo, para o mesmo músculo, sem descanso entre eles. O segundo rende menos: tudo bem usar um pouco menos de carga. Descanse depois do segundo.', drop: 'Na última série, ao chegar perto da falha, tire 20% a 30% da carga e continue. Anote a minissérie extra.', rp: 'Na última série, descanse 15 a 20 s e faça mais repetições com a mesma carga. Anote a minissérie extra.', myo: 'Depois da última série, faça minisséries de 3 a 5 repetições com 10 a 15 s de pausa. Anote o total extra.', cluster: 'Divida cada série em blocos (por exemplo, 2 + 2 + 2) com 15 a 30 s de pausa entre eles.' };
+export const tecPode = (c: CtxHist, ex: Exercicio, sl: Espaco): boolean => !jovem(c) && !ISO.has(ex.id) && !['rf', 'eq', 'iso', 'ca'].includes(sl.pd) && !sl.pot && !cautela(c) && !['reduzido', 'recup'].includes(rdAj(c) ?? '');
+/* técnica prescrita pelo treinador: nada para iniciantes, na fase de base, na semana 4 do mesociclo (alívio) ou em semana leve;
+   intermediário: última série do último acessório; avançado: também no penúltimo acessório. Exercícios principais nunca.
+   Bi-set montado pelo app para caber no tempo (sl.bs) vale para todos os níveis, inclusive nos principais. */
+export function tecPresc(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco): string {
+  const dias = (c.plano?.dias || []) as DiaPlano[];
+  if (A && sl.bs && tecPode(c, ex, sl)) { const dia = dias.find((d) => d.k === A.dia); if (dia && dia.slots[i + 1]) return sl.bs === 2 ? 'biset' : 'super'; }
+  if (!A || !tecPode(c, ex, sl) || sl.t !== 'A' || ['co', 'pa'].includes(sl.pd)) return '';
+  const nv = nivelN(c), C = ciclo(c);
+  if (nv <= 1 || C.leve || C.meso === 1 || C.sm === 4) return '';
+  const dia = dias.find((d) => d.k === A.dia);
+  if (!dia) return '';
+  const ac = dia.slots.map((x, j) => (x.t === 'A' && !['co', 'pa', 'rf', 'eq', 'iso', 'ca'].includes(x.pd) && !x.pot ? j : -1)).filter((j) => j >= 0);
+  const pos = ac.length - 1 - ac.indexOf(i);
+  if (pos === 0) return ['bi', 'tr', 'el', 'cr', 'ex', 'fl', 'po'].includes(sl.pd) ? 'drop' : 'rp';
+  if (pos === 1 && nv >= 3) return 'myo';
+  return '';
+}
+export function tecDe(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco): string {
+  const it = (A && A.itens[i]) || {};
+  return it.tec != null ? it.tec : tecPresc(c, A, i, ex, sl);
+}
+export function tecHtml(c: CtxHist, A: TreinoAtivo, i: number, ex: Exercicio, sl: Espaco, s: number, reg: SerieAtiva[], u: UnidadePeso): string {
+  if (!tecPode(c, ex, sl)) return '';
+  const pr = tecPresc(c, A, i, ex, sl), tc = tecDe(c, A, i, ex, sl), ops = TEC.filter((x) => x[2] <= Math.max(1, nivelN(c)) || x[0] === pr);
+  const extra = ['drop', 'rp', 'myo'].includes(tc) ? (() => { const r = reg[s] || {}; return `<div class="set comrir xset${r.ok ? ' on' : ''}"><span class="sn">+</span><label><input type="text" inputmode="decimal" value="${kgVal(r, u)}" placeholder="${u}" data-set="kg" data-x="1" data-i="${i}" data-j="${s}" aria-label="Carga da minissérie extra"><small>${u}</small></label><label><input type="text" inputmode="numeric" value="${r.r ?? ''}" placeholder="reps" data-set="r" data-x="1" data-i="${i}" data-j="${s}" aria-label="Repetições da minissérie extra"><small>reps</small></label><span></span><button class="tk" data-act="set-ok" data-x="1" data-i="${i}" data-j="${s}" aria-pressed="${!!r.ok}" aria-label="Concluir minissérie extra">${ico('ok')}</button></div>`; })() : '';
+  return `<div class="tecf">${pr ? `<p class="tecpr"><b>Técnica sugerida:</b> ${esc((TEC.find((x) => x[0] === pr) || [, ''])[1])}${tc !== pr ? ' (você trocou)' : ''}</p>` : ''}<label class="f" style="margin:8px 0 0">${pr ? 'Mudar técnica (opcional)' : 'Técnica (opcional)'}<select data-ch="tec" data-i="${i}">${ops.map(([k, n]) => `<option value="${k}" ${tc === k ? 'selected' : ''}>${n}${pr && k === pr ? ' · sugerida' : ''}</option>`).join('')}</select></label>${tc ? `<p class="note" style="margin:4px 0 0">${TEC_DICA[tc]}</p>` : ''}</div>${extra}`;
+}
+/** dor anotada em cada exercício (para quem tem limitação) */
+export function dorHtml(A: TreinoAtivo, i: number): string {
+  const v = (A.itens[i] || {}).dor as number | string | null | undefined;
+  return `<div class="dor"><label>Dor neste exercício (0 a 10)<select data-dor="${i}"><option value="">—</option>${Array.from({ length: 11 }, (_, n) => `<option ${v === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>${(v as number) > 5 ? `<p class="alert">Dor acima de 5: reduza a carga ou troque o exercício. Se não melhorar até amanhã, procure um profissional. <button class="btn ghost sm" data-act="trocar" data-i="${i}">Trocar</button></p>` : v != null && v !== '' ? '<span class="note">Dentro do aceitável. Confira se melhora até amanhã.</span>' : ''}</div>`;
+}
+
+/** Marcação da tela Treino (antes de começar ou com o treino em andamento). Devolve também o dia e o local usados. */
 export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: string | null; local: string | null } {
   if (!pronto(c)) return { html: vhead('treino', 'Treino') + cardMontarHtml(c), dia: null, local: null };
-  const P = c.plano!, dias = P.dias as DiaPlano[], px = proximoDia(c)!;
-  const dia = dias.find((d) => d.k === o.dia) || px;
+  const P = c.plano!, dias = P.dias as DiaPlano[], px = proximoDia(c)!, A = o.ativo || null;
+  const dia = dias.find((d) => d.k === (A ? A.dia : o.dia)) || px;
   const EST = new Set(ciclo(c).leve ? [] : estagnados(c).map((x) => x.ex)), AJ = rdAj(c);
   const locais = (c.cfg.locais as string[] | undefined) || [];
-  const loc = o.local || locais[0]!, exs = exsDoDia(c, dia, loc), C = ciclo(c), u = o.u;
-  let h = vhead('treino', 'Treino', `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, '');
+  const loc = A ? A.local : (o.local || locais[0]!), exs = exsDoDia(c, dia, loc), C = ciclo(c), u = o.u;
+  let h = vhead('treino', A ? `Treino ${dia.k} em andamento` : 'Treino', A ? `Começou às ${new Date(A.ini).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${esc(LOCAIS[loc]![0])}` : `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, '');
   const resumo = `${exs.filter(Boolean).length} exercícios · cerca de ${tempoDia(dia)} min · ${AJ ? RD_AJ[AJ].t.toLowerCase() + ' pela prontidão · ' : ''}${cautela(c) ? 'intensidade leve por segurança: folga de ' + Math.max(3, dia.slots[0]!.rir ?? 0) + '+ repetições' : C.leve ? 'semana leve (1 série a menos)' : 'folga de ' + dia.slots[0]!.rir + ' repetições'} <button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button>`;
-  h += dorRespHtml(c, false) + dorVoltaHtml(c, false) + assimSugHtml(c, false);
-  const L = Object.keys(LOCAIS).filter((k) => locais.includes(k) || k === 'viagem');
-  h += `<div class="card tcomp"><div class="tc-top"><div class="segf tc-dias" role="group" aria-label="Escolha o treino">${dias.map((d) => `<button aria-pressed="${d.k === dia.k}" data-act="dia" data-k="${d.k}" title="${d.k === px.k ? 'Próximo da sequência' : ''}">Treino ${d.k}${d.k === px.k ? '<i class="prox" aria-label="próximo"></i>' : ''}</button>`).join('')}</div>
+  if (!A) {
+    h += dorRespHtml(c, false) + dorVoltaHtml(c, false) + assimSugHtml(c, false);
+    const L = Object.keys(LOCAIS).filter((k) => locais.includes(k) || k === 'viagem');
+    h += `<div class="card tcomp"><div class="tc-top"><div class="segf tc-dias" role="group" aria-label="Escolha o treino">${dias.map((d) => `<button aria-pressed="${d.k === dia.k}" data-act="dia" data-k="${d.k}" title="${d.k === px.k ? 'Próximo da sequência' : ''}">Treino ${d.k}${d.k === px.k ? '<i class="prox" aria-label="próximo"></i>' : ''}</button>`).join('')}</div>
       <label class="tc-loc">${ico('pin')}<span class="sr">Onde vai treinar hoje</span><select data-ch="local-hoje" aria-label="Onde vai treinar hoje">${L.map((k) => `<option value="${k}" ${k === loc ? 'selected' : ''}>${esc(LOCAIS[k]![0])}</option>`).join('')}</select></label></div>
       <div class="tc-sum"><div><h3>${esc(dia.nome)}</h3><p class="note">${resumo}</p></div><button class="btn" data-act="iniciar">${ico('play')}Iniciar treino</button></div>
       <div class="tc-pe"><p class="note tc-ger">${ico('timer')}Antes: 5 min de aquecimento leve.</p><button class="btn ghost sm" data-act="pdf">${ico('pdf')}Baixar ficha</button></div></div>`;
-  h += cardLeveHtml(c);
+  } else h += `<div class="card dhead"><div><h3>${esc(dia.nome)}</h3><p class="note" style="margin:2px 0 0">${resumo}</p></div></div>`;
+  const menos = C.leve || cautela(c) || AJ === 'reduzido' || AJ === 'recup';
+  if (A) {
+    const tot = dia.slots.reduce((t, sl, i) => t + (exs[i] ? (menos ? Math.max(1, sl.s - 1) : sl.s) : 0), 0), fe = A.itens.reduce((t, x) => t + ((x && x.ser) || []).filter((z) => z && z.ok).length, 0);
+    h += `<div class="tprog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${fe}" aria-label="Progresso do treino"><div><b>${fe} de ${tot} séries</b><span>${Math.round(fe / Math.max(1, tot) * 100)}%</span></div><div class="track"><i style="width:${Math.min(100, fe / Math.max(1, tot) * 100)}%"></i></div></div>`;
+  }
+  if (!A) h += cardLeveHtml(c);
   h += bannerRd(c) + notasEspHtml(c);
-  h += alTreinoHtml(c, dia, 'aq', false);
-  h += '<div class="exl">' + dia.slots.map((sl, i) => {
+  h += alTreinoHtml(c, dia, 'aq', !!A, (o.alFeito || {})[dia.k + 'aq']);
+  const _fe = dia.slots.map((sl, i) => { if (!A || !exs[i]) return true; const s = menos ? Math.max(1, sl.s - 1) : sl.s; return ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).length >= s; });
+  const FOCO = A && !dia.circ ? (o.exFoco != null && _fe[o.exFoco] === false ? o.exFoco : _fe.indexOf(false)) : -1;
+  const ehFoco = (i: number) => FOCO < 0 || i === FOCO || (!!dia.slots[FOCO] && !!dia.slots[FOCO]!.bs && i === FOCO + 1) || (FOCO > 0 && !!dia.slots[FOCO - 1]!.bs && i === FOCO - 1);
+  h += '<div class="exl' + (A ? ' ativa' : '') + '">' + dia.slots.map((sl, i) => {
     const ex = exs[i];
     const cbH = dia.circ && dia.circ.nb && sl.cb != null && (i === 0 || dia.slots[i - 1]!.cb !== sl.cb) ? `<div class="cbloco"><b>Bloco ${blocoLetra(sl.cb)}</b><span>${dia.slots.filter((x) => x.cb === sl.cb).length} exercícios em sequência${dia.circ.motor ? '' : dia.circ.work ? ` · ${dia.circ.work} s em cada um, ${dia.circ.trans} s para trocar` : ''} · ${dia.circ.voltas} voltas · ${fmtDesc(dia.circ.entreVoltas)} entre voltas</span></div>` : '';
     return cbH + (() => {
       if (!ex) return `<div class="card exc"><p class="note">${baseLista(sl.pd, sl.lim).filter((x): x is Exercicio => !!x).every((x) => dorBloqueia(c, x)) ? `Exercícios de ${esc(PAD[sl.pd]![0].toLowerCase())} estão pausados por causa da dor que você registrou. Faça os exercícios de reforço do treino e reavalie a dor em Perfil.` : `Nenhum exercício de ${esc(PAD[sl.pd]![0].toLowerCase())} disponível neste local. Pule ou troque o local.`}</p></div>`;
-      const s = (C.leve || cautela(c) || AJ === 'reduzido' || AJ === 'recup') ? Math.max(1, sl.s - 1) : sl.s, sg = sugestao(c, ex, sl, u),
-        dd = sl.bs && dia.slots[i + 1] ? (sl.bs === 2 ? 15 : 30) : sl.d + (AJ ? 30 : 0);
-      return `<div class="card exc"><div class="exh"><span class="exn">${i + 1}</span><div class="grow"><b>${esc(ex.n)}</b><div class="exm"><span class="pill">${esc(String(grupoEx(ex)))}</span><span>${s} × ${fmtR(ex, sl)}${ladosEx(ex.id) ? ' cada lado' : ''}</span>${limOk(c, ex) || sl.t === 'R' ? '' : '<span class="warn">⚠ pode forçar sua limitação: vá devagar ou troque</span>'}${sl.t === 'R' ? '<span class="pill ok">reforço</span>' : ''}${sl.pot ? '<span class="pill">potência</span>' : ''}${sl.bs && dia.slots[i + 1] ? `<span class="pill">${sl.bs === 2 ? 'bi-set' : 'conjugado'} · 1º</span>` : ''}${i > 0 && dia.slots[i - 1]!.bs ? `<span class="pill">${dia.slots[i - 1]!.bs === 2 ? 'bi-set' : 'conjugado'} · 2º</span>` : ''}${sl.mod && !sl.pot && !['motor', 'calis', 'cross'].includes(sl.st ?? '') ? '<span class="pill ok">modalidade</span>' : ''}<span>${ico('timer')}${dd >= 120 ? nf(dd / 60, 1).replace(',0', '') + ' min' : dd + ' s'}</span></div></div>
+      const s = menos ? Math.max(1, sl.s - 1) : sl.s, sg = sugestao(c, ex, sl, u, A ? A.data : null),
+        dd = sl.bs && dia.slots[i + 1] ? (sl.bs === 2 ? 15 : 30) : sl.d + (AJ ? 30 : 0), reg: SerieAtiva[] = A ? (A.itens[i] || {}).ser || [] : [];
+      let corpo = '';
+      if (A) {
+        const iso = ISO.has(ex.id);
+        corpo = `<div class="sets">${iso ? '' : '<div class="set comrir sethd"><span></span><span class="chd">carga<button type="button" class="unbtn" data-act="unid-tg" aria-label="Carga em ' + u + '. Toque para trocar para ' + (u === 'lb' ? 'kg' : 'lb') + '">' + u + ' ⇄</button></span><span>reps</span><span class="fhd">folga<button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">' + ico('info') + '</button></span><span></span></div>'}${Array.from({ length: s }, (_, j) => { const r = reg[j] || {}; return `<div class="set${r.ok ? ' on' : ''}${iso ? '' : ' comrir'}"><span class="sn">${j + 1}</span><label><input type="text" inputmode="decimal" placeholder="${sg && sg.kg ? kgf(sg.kg, u) : u}" value="${kgVal(r, u)}" data-set="kg" data-i="${i}" data-j="${j}" aria-label="Carga da série ${j + 1} em ${u}"><small>${u}</small></label><label><input type="text" inputmode="numeric" placeholder="${iso ? 'seg' : sl.hi}" value="${r.r ?? ''}" data-set="r" data-i="${i}" data-j="${j}" aria-label="${iso ? 'Segundos' : 'Repetições'} da série ${j + 1}"><small>${iso ? 'seg' : 'reps'}</small></label>${iso ? '' : `<label class="rirf"><select data-set="rir" data-i="${i}" data-j="${j}" aria-label="Folga da série ${j + 1}: repetições que ainda faria"><option value="">–</option>${[0, 1, 2, 3, 4].map((n) => `<option value="${n}" ${r.rir != null && r.rir !== '' && Number(r.rir) === n ? 'selected' : ''}>${n === 4 ? '4+' : n}</option>`).join('')}</select></label>`}<button class="tk" data-act="set-ok" data-i="${i}" data-j="${j}" aria-pressed="${!!r.ok}" aria-label="Concluir série ${j + 1}">${ico('ok')}</button></div>`; }).join('')}</div>`;
+      }
+      const _ft = !!A && reg.filter((x) => x.ok).length >= s, _mini = !!A && !_ft && !ehFoco(i), _fc = !!A && !_ft && !_mini;
+      return `<div class="card exc${_ft ? ' feito' : ''}${_mini ? ' mini' : ''}${A && !_ft && !_mini && FOCO >= 0 ? ' foco' : ''}"><div class="exh"><span class="exn">${_ft ? ico('ok') : i + 1}</span><div class="grow"${A ? ` data-act="ex-foco" data-i="${i}" role="button" tabindex="0" aria-label="Abrir ${esc(ex.n)}"` : ''}><b>${esc(ex.n)}</b><div class="exm"><span class="pill">${esc(String(grupoEx(ex)))}</span><span>${s} × ${fmtR(ex, sl)}${ladosEx(ex.id) ? ' cada lado' : ''}</span>${limOk(c, ex) || sl.t === 'R' ? '' : '<span class="warn">⚠ pode forçar sua limitação: vá devagar ou troque</span>'}${sl.t === 'R' ? '<span class="pill ok">reforço</span>' : ''}${sl.pot ? '<span class="pill">potência</span>' : ''}${sl.bs && dia.slots[i + 1] ? `<span class="pill">${sl.bs === 2 ? 'bi-set' : 'conjugado'} · 1º</span>` : ''}${i > 0 && dia.slots[i - 1]!.bs ? `<span class="pill">${dia.slots[i - 1]!.bs === 2 ? 'bi-set' : 'conjugado'} · 2º</span>` : ''}${sl.mod && !sl.pot && !['motor', 'calis', 'cross'].includes(sl.st ?? '') ? '<span class="pill ok">modalidade</span>' : ''}<span>${ico('timer')}${dd >= 120 ? nf(dd / 60, 1).replace(',0', '') + ' min' : dd + ' s'}</span></div></div>
       <div class="exa"><button class="btn ghost sm" data-act="trocar" data-i="${i}" aria-label="Trocar ${esc(ex.n)}">${ico('troca')}<span class="hide-s">Trocar</span></button>${ehBarra(ex) ? `<button class="btn ghost sm" data-act="anilhas" data-id="${ex.id}" data-kg="${sg && sg.kg ? sg.kg : ''}" aria-label="Anilhas e aquecimento de ${esc(ex.n)}">${ico('anilha')}<span class="hide-s">Anilhas</span></button>` : ''}</div></div>
-      ${sg ? `<p class="sug sug1"><span>Última vez: ${esc(sg.ult)}</span> ${esc(sg.txt)}${EST.has(ex.id) ? ' <b>Carga parada há algumas semanas:</b> se continuar assim, troque por uma variação.' : ''}</p>` : ''}${dorExecHtml(c, ex, sl)}<details class="exmais exd"><summary>${ico('info')}Como fazer, aquecimento e detalhes</summary><div class="exdemo">${animEx(ex.id, 'mini')}</div>${assimHtml(c, ex, sl)}${metodoHtml(c, i, ex, sl, dia) + aquecHtml(c, i, ex, sl, dia, sg, AJ, u)}${passos7Html(ex.id)}<a class="btn sec sm exvid" href="${ytEx(ex.id)}" target="_blank" rel="noopener">${ico('video')}Ver vídeo no YouTube</a></details></div>`;
+      ${_fc ? `<div class="exdemo exfoto">${animEx(ex.id, 'mini')}</div>` : ''}${sg ? `<p class="sug sug1"><span>Última vez: ${esc(sg.ult)}</span> ${esc(sg.txt)}${EST.has(ex.id) ? ' <b>Carga parada há algumas semanas:</b> se continuar assim, troque por uma variação.' : ''}</p>` : ''}${dorExecHtml(c, ex, sl)}${A ? metodoHtml(c, i, ex, sl, dia) + aquecHtml(c, i, ex, sl, dia, sg, AJ, u) : ''}${corpo}<details class="exmais exd"><summary>${ico('info')}Como fazer, aquecimento e detalhes</summary>${_fc ? '' : `<div class="exdemo">${animEx(ex.id, 'mini')}</div>`}${assimHtml(c, ex, sl)}${A ? '' : metodoHtml(c, i, ex, sl, dia) + aquecHtml(c, i, ex, sl, dia, sg, AJ, u)}${passos7Html(ex.id)}<a class="btn sec sm exvid" href="${ytEx(ex.id)}" target="_blank" rel="noopener">${ico('video')}Ver vídeo no YouTube</a>${A ? tecHtml(c, A, i, ex, sl, s, reg, u) : ''}</details>${A && c.cfg.lims ? dorHtml(A, i) : ''}</div>`;
     })();
   }).join('') + '</div>';
-  h += alTreinoHtml(c, dia, 'pos', false);
+  h += alTreinoHtml(c, dia, 'pos', !!A, (o.alFeito || {})[dia.k + 'pos']);
   const fin = dia.fin as ({ min: number; tipo: string; cross?: boolean }) | undefined;
-  if (dia.wod) h += wodHtml(c, dia.wod, loc, false);
+  if (dia.wod) h += wodHtml(c, dia.wod, loc, !!A && A.dia === dia.k, A ? A.wod : null);
   else if (fin && fin.cross) h += `<div class="card"><h3>Final: condicionamento de ${fin.min} min (AMRAP)</h3><p class="note">O máximo de voltas possível em ${fin.min} min, com técnica limpa: ${esc(circuitoEx(c, loc).join(' → '))}, ${nivelN(c) <= 1 ? '8' : '12'} repetições de cada (ou 30 s nos exercícios de tempo). Anote quantas voltas fez para tentar superar na próxima.</p></div>`;
   else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
   else if (fin) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
-  h += calHtml(c);
-  return { html: h + barraMontar(c), dia: dia.k, local: loc };
+  if (!A) h += calHtml(c);
+  if (A) h += `<div class="fimbar"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
+  return { html: h + (A ? '' : barraMontar(c)), dia: dia.k, local: loc };
 }
 
 /* ----- depois de desenhar (mesmas transformações do original) ----- */

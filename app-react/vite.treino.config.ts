@@ -16,6 +16,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { '@': r('./src') } },
   // mesmo motivo do MeuPrato: o CSS original usa light-dark() e color-mix(), que o minificador não pode "rebaixar"
-  build: { outDir: r('./dist-treino'), emptyOutDir: true, target: 'es2022', cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'], sourcemap: true },
+  // CSS sem minificar: o CSS original tem declarações que o navegador ignora (ex.: ".unbtn{font:600 11px inherit;
+  // font-family:inherit}") e o minificador as "junta", apagando a que vale (o botão kg/lb mudava de fonte).
+  build: { outDir: r('./dist-treino'), emptyOutDir: true, target: 'es2022', cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'], cssMinify: false, sourcemap: true },
   server: { fs: { allow: [r('.')] } },
 });

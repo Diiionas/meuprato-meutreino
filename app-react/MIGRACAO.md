@@ -269,10 +269,28 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Ainda sem ação: Iniciar (execução), Trocar, Anilhas, Baixar ficha, "Como fazer" dos alongamentos, editar
   alongamentos, perguntas sobre a dor e lado mais fraco, Registrar.
 
+## MeuTreino — etapa 7, parte 1 (treino em andamento)
+- `treinoHtml` também gera a tela com o treino em andamento (cabeçalho "em andamento", barra de progresso, foco no
+  exercício atual, séries com carga/reps/folga, minissérie extra, técnica, dor no exercício, WOD anotado, alongamentos
+  marcados, barra final com cronômetro, Cancelar e Concluir); kgVal, TEC, tecPode, tecPresc, tecDe, tecHtml, dorHtml.
+  Teste: marcação idêntica à do original em 150 treinos em andamento sorteados (séries, folga, técnica, dor, foco,
+  kg/lb, WOD, alongamentos, prontidão, menor de 18).
+- `src/apps/treino/descanso.ts`: cronômetro de descanso (caixa atualizada direto na página, como no original),
+  apito sintetizado (Web Audio e áudio "destravado" no primeiro toque), vibração, botão do apito e tela ligada.
+- Ações ligadas: Iniciar (com "Antes de começar" quando há "sim" na saúde), treino em andamento guardado no aparelho
+  (mt_ativo_), digitar carga/reps/folga (só guarda, sem redesenhar, como no original), marcar série (completa carga
+  e reps pela sugestão e inicia o descanso pelo tipo de par/técnica), foco, alongamentos feitos, Pular descanso,
+  apito ligado/desligado, kg/lb, técnica, dor, resultado do WOD e Cancelar (com confirmação).
+- Correção de fidelidade: o build do MeuTreino passa a não minificar o CSS. O minificador juntava
+  ".unbtn{font:600 11px inherit;font-family:inherit}" (a primeira declaração é inválida e o navegador ignora) e apagava
+  a que vale; o botão kg/lb aparecia com outra fonte. O MeuPrato não tem esse caso.
+- Comparação em pixels (demonstração): treino iniciado no celular, computador e inglês, série marcada e foco em
+  outro exercício: 0 pixels; todas as comparações anteriores do MeuTreino continuam com 0.
+
 ## Próximo
-1. Execução do treino (S.ativo): séries com carga/reps/folga, marcar série, cronômetro de descanso (tickTimer),
-   foco no exercício atual, dor no exercício, técnica, WOD anotado, concluir/cancelar, gravar a sessão e o dia no
-   MeuPrato; trocar exercício (busca) e anilhas; comparar em pixels.
+1. MeuTreino etapa 7, parte 2: Concluir (como foi o treino, gravar a sessão, marcar o dia no MeuPrato, resumo com
+   recordes e medalhas: resumoTreino, dlgResumo, eventosPR, checarMedalhas), Trocar exercício (busca), Anilhas, ficha
+   em PDF e o "como fazer" (dlgComo) dos alongamentos e exercícios.
 2. Depois: Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos; assinaturas, novidades, consentimento e admin
    compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).

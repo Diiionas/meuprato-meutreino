@@ -128,3 +128,17 @@ export function calHtml(c: CtxHist): string {
    <div class="ciclo"><div class="cl-lab"><b>Mesociclo ${Math.min(C.meso, nM)} de ${nM}</b><span class="pill">${C.leve ? 'Semana leve' : C.fase}</span></div><p class="note" style="margin:4px 0 0">${C.leve ? 'Semana de recuperação: mesma carga, uma série a menos em cada exercício. Isso ajuda o corpo a absorver o treino.' : C.fase === 'Adaptação' ? 'Aprenda bem os movimentos e termine cada série com folga de 2 a 3 repetições.' : C.fase === 'Progressão' ? 'Hora de subir carga ou repetições sempre que bater o topo da faixa.' : 'Mantenha a técnica e continue progredindo devagar.'} Semana ${C.sm} de 4.</p></div>
    <p class="note" style="margin-bottom:0">Os dias da semana estão no Calendário do Início.</p></div>`;
 }
+
+/** resultado do condicionamento digitado (mm:ss no "Por tempo"; número nos outros) */
+export function lerWodV(fmt: string, t0: unknown): number | null {
+  const t = String(t0 || '').trim();
+  if (!t) return null;
+  if (fmt === 'Por tempo') {
+    const m = t.match(/^(\d{1,3})(?::(\d{1,2}))?$/);
+    if (!m) return null;
+    const sg = m[2] != null ? Number(m[1]) * 60 + Number(m[2]) : Number(m[1]) * 60;
+    return sg > 0 && sg <= 7200 ? sg : null;
+  }
+  const n = Math.round(Number(t.replace(',', '.')));
+  return Number.isFinite(n) && n >= 0 && n <= 500 ? n : null;
+}
