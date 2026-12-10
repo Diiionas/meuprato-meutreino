@@ -18,7 +18,7 @@ const importados = () =>
 function todos(dir: string, pre = ''): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    if (f === '__tests__') return [];
+    if (f === '__tests__' || f === 'treino') return [];
     return statSync(p).isDirectory() ? todos(p, pre + f + '/') : f.endsWith('.css') && f !== 'index.css' ? [pre + f] : [];
   });
 }

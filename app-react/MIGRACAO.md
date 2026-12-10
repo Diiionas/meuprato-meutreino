@@ -139,10 +139,34 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
+## MeuTreino — etapa 1 (estrutura, dados e regras de escolha)
+- Estrutura decidida: o mesmo projeto `app-react`, com uma segunda entrada (`treino.html` + `src/apps/treino`) que
+  reaproveita o que é comum (login, moldura, assinaturas, privacidade, novidades, idioma). A entrada é criada junto com
+  o login e a moldura do treino, na próxima etapa.
+- `tools/oraculo-treino.mjs`: carrega o MeuTreino original no JSDOM e expõe **todos** os nomes de primeiro nível
+  (749, incluindo os de `const a=1,b=2` e `...;const c=3` na mesma linha) em `window.__O`.
+- CSS do treino separado em `src/styles/treino/` (37 arquivos), com teste de que a soma é igual ao original.
+- `tools/extrair-dados-treino.mjs` gera `src/domain/treino/dados/` a partir do original carregado (mesma regra do
+  MeuPrato: não editar à mão): `biblioteca.ts` (734 exercícios já com as marcas S/X/F aplicadas, ordem da lista,
+  reforços por região, locais, equipamentos, grupos), `ficha.ts` (fichas) e `regras.ts` (dores, modelos de treino,
+  estilos, notas extras, listas de exercícios simples/especiais, funcional e cross).
+- Regras portadas, com o estado global S trocado por um contexto (`CtxTreino`: cad, cfg, plano, hoje, gerando):
+  - `prescricao.ts`: nivelN, presc, ciclo; `perfil.ts`: temEsp, idoso, jovem;
+  - `dor.ts`: provAuto, provEf, exclDe, dorAlerta, dores, letrasDor, exclDor (com a mesma memória), dorBloqueia;
+  - `escolha.ts`: novoOk, eqDe, temEq, limLetras, limExcl, limOk, baseLista, candidatos;
+  - `nota.ts`: estiloT, ehCorpo, semElastico, bonusPref, bonusEq, bonusSimples, nota, notaBase, notaCiencia,
+    intercalarVf, autoEx, exsDoDia, zonaEx, mesmaZona, mesmoEquip.
+- Testes de equivalência (`src/domain/treino/__tests__`): dados iguais aos do original; presc em todos os padrões ×
+  P/A/R para 300 perfis; 400 dores; bloqueios da biblioteca inteira em 60 perfis; candidatos por padrão × local ×
+  opções em 40 perfis; nota da biblioteca inteira em 5 estilos; 3000 escolhas automáticas e 600 dias completos.
+  Conferido que o teste falha quando um peso da nota é alterado de propósito.
+
 ## Próximo
-1. MeuTreino (`docs/treino/index.html`) com a mesma base: extrair o módulo, oráculo próprio, telas por etapas
-   (Início/treino do dia, execução com cronômetro, trocar exercício com busca, aeróbio, histórico, progresso, perfil,
-   admin) e as partes compartilhadas que já existem (login, moldura, assinaturas, privacidade, novidades, idioma).
+1. MeuTreino etapa 2: montagem do plano (divisao, divisaoEstilo, estiloDia, adaptarModalidade, caberNoTempo,
+   conjugar/bisetar, aplicarEstiloT, repararBracos, fundirRepetidos, montarMotor/montarCirc, gerarPlano) com
+   equivalência; depois a entrada `treino.html`, login e moldura comparados com o original.
+2. Telas por etapas (Início/treino do dia, execução com cronômetro, trocar exercício com busca, aeróbio, histórico,
+   progresso, perfil, admin).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

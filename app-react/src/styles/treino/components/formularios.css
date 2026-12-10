@@ -1,0 +1,10 @@
+/* formulários */
+label.f{display:block;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:16px}
+label.f .req{color:var(--acc)}
+.help{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+.err{display:block;font-size:13px;color:var(--bad);margin-top:4px;min-height:0}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:16px Plus Jakarta Sans,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);min-height:46px}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--bad)}
+textarea{min-height:84px;resize:vertical}
+.grid2f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.grid2f .wide{grid-column:1/-1}
