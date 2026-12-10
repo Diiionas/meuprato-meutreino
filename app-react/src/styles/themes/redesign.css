@@ -1,0 +1,33 @@
+/* </ds> */
+
+.pagbts{display:flex;gap:6px;flex-wrap:wrap}.pixqr{display:flex;justify-content:center;margin:10px 0}.pixqr img{background:#fff;padding:8px;border-radius:12px;width:220px;height:220px;image-rendering:pixelated}.pixcod{display:flex;gap:6px;margin:8px 0}.pixcod input{flex:1;min-width:0;font-size:12px}.algbox{margin-top:12px}.algbox .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.algbox .chip[aria-pressed=true]{background:var(--acc,#2f7d4f);color:#fff;border-color:transparent}
+
+/* ---------- redesign: menos densidade ---------- */
+.card[data-dobra]>.chead{cursor:pointer;min-height:44px;flex-wrap:nowrap}
+.card[data-dobra]>.chead>h3{flex:1;min-width:0}
+.card[data-dobra]:not(.aberta)>.chead .note,.card[data-dobra]:not(.aberta)>.chead [role=group],.card[data-dobra]:not(.aberta)>.chead .segf{display:none}
+.card[data-dobra]:not(.aberta)>:not(.chead){display:none!important}
+.card[data-dobra]:not(.aberta){padding-top:12px;padding-bottom:12px}
+.card[data-dobra]:not(.aberta)>.chead h3{font-size:16px}
+.dobra-b{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;flex:none}
+.dobra-b .li{width:20px;height:20px}
+.btn.sm{min-height:44px}
+.ibtn{width:32px;height:32px}
+.card[data-dobra]+.card[data-dobra]{margin-top:-4px}
+
+/* ---------- redesign 2 MeuPrato ---------- */
+.rdmini .rdrow{display:flex;align-items:center;gap:8px}.rdmini .grow{flex:1;min-width:0}.rdmini h3{margin:0;font-size:16px}.rdmini .note{margin:2px 0 0}
+/* água na Dieta: só número, barra e botões (o copo ilustrado já aparece no Início) */
+#v-dieta .agua .ag-copo,#v-dieta .agua .ag-cups,#v-dieta .agua .ag-info>p{display:none}
+#v-dieta .agua .ag-wrap{display:block}
+/* alimento: macros numa linha só, menores */
+@media(max-width:700px){
+ .item{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm qty" "nm acts";gap:6px 10px;padding:12px 14px}
+ .item .qty{justify-content:flex-end}.item .qty input{width:72px}
+ .item .acts{justify-self:end;align-self:start;margin-left:0}
+}
+.item .mc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.item .mc .mp{padding:3px 7px 3px 5px;font-size:11.5px}
+/* ---------- redesign 3: cortes ---------- */
+#v-inicio .b-mac small{display:none}
+#v-dieta .vhead p,#v-dieta .vh p{display:none}

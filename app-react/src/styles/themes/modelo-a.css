@@ -1,0 +1,58 @@
+/* ===== Modelo A (MeuPrato): verde, fundo claro, cara nova ===== */
+:root[data-app=prato]{--brand:light-dark(#1F6E46,#72C69A);--brand2:light-dark(#255C40,#98D8B0);--brand-soft:light-dark(#E3F3E8,#203529)}
+:root[data-app=prato] body{background:light-dark(#F7F9F7,#111512)}
+:root[data-app=prato] .card{border:0;border-radius:20px;box-shadow:0 1px 3px rgba(16,24,20,.06)}
+.hj-top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.hj-data{margin:0;font-size:14px;color:var(--mut)}.hj-data::first-letter{text-transform:uppercase}
+.hj-top h1{margin:2px 0 0;font-size:26px;line-height:1.15}
+.hj-selo{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:0;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.hj-res .b-res{background:var(--surface);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 1px 3px rgba(16,24,20,.06);margin-bottom:12px}
+.hj-res .b-res *{color:inherit}
+.hj-res .b-res small{color:var(--mut)!important}
+.hj-res .anel .tr{stroke:light-dark(#E6EEE8,#26332b)}.hj-res .anel .vl{stroke:#2F8A5B}
+.hj-res .an-n{fill:var(--ink)}.hj-res .an-l{fill:var(--mut)}
+.hj-res .b-bar{background:light-dark(#EEF2EF,#26332b)}
+.hj-res .b-res .anel{width:120px;height:120px}
+.hj-ref{background:#1F6E46;color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.hj-rot{margin:0;font-size:13px;color:#BFE3CD;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+.hj-rot svg{width:16px;height:16px}
+.hj-rl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hj-ref h2{margin:0;font-size:26px;color:#fff}.hj-rl span{font-size:15px;color:#DDF1E4}
+.hj-itens,.hj-info{margin:0;font-size:15px;line-height:1.5;color:#E8F5EC}
+.hj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hj-ref .hj-go{flex:1;min-height:52px;border:0;border-radius:16px;background:#D8F26A;color:#18201B;font-weight:700;justify-content:center}
+.hj-ref .hj-ver{min-height:52px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;border:0;justify-content:center}
+.hj-ref .btn.sec{align-self:flex-start}
+.hj-sem{margin:0 0 10px;font-size:14px;color:var(--mut)}.hj-sem b{color:var(--ink)}
+#v-inicio .cal-leg{display:none}
+.hj-agua{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.hj-agua>svg{width:26px;height:26px;fill:none;stroke:#2D7FD0;stroke-width:2;flex:none}
+.hj-agua .grow{flex:1;min-width:0}.hj-agua b{font-size:15px}
+.hj-agua .ag-bar{height:6px;border-radius:99px;background:light-dark(#EAF2FA,#1d2a36);margin-top:6px;overflow:hidden}.hj-agua .ag-bar i{display:block;height:100%;background:#2D7FD0}
+.hj-agua .btn{min-height:44px;flex:none}
+:root[data-app] nav.bottom#navBottom{left:0;right:0;bottom:0;border-radius:0;background:var(--surface);box-shadow:none;border-top:1px solid var(--line);padding:8px 6px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+:root[data-app] nav.bottom#navBottom a{color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;min-height:52px;justify-content:center}
+:root[data-app] nav.bottom#navBottom a svg{width:22px;height:22px;padding:4px 16px;border-radius:99px;box-sizing:content-box;color:inherit}
+:root[data-app] nav.bottom#navBottom a[aria-current=page]{color:var(--brand);font-weight:700;background:none}
+:root[data-app] nav.bottom#navBottom a[aria-current=page] svg{background:var(--brand-soft);color:var(--brand)}
+:root[data-app] nav.bottom#navBottom a span{font-size:12px}
+.subrow{display:flex;align-items:center;gap:8px}.subrow .subtabs{flex:1;min-width:0}.subreg{flex:none;min-height:44px}
+@media(max-width:430px){.subreg span{display:none}.subreg{width:44px;padding:0;justify-content:center}}
+
+/* Trocar refeição no topo (mesmo layout do Trocar treino) */
+.pr-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:10px 12px;border-radius:16px;background:var(--surface,#fff);box-shadow:0 1px 3px rgba(16,24,20,.06)}
+.pr-topo span{font-size:13px;color:var(--mut);margin-right:4px}
+.pr-topo .hj-tk{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid light-dark(#E3E8E4,#2a352e);background:light-dark(#F1F4F2,#1b231e);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pr-topo .hj-tk.on{background:#1F6E46;border-color:#1F6E46;color:#fff}
+.pr-hero{padding:20px;display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.pr-big{margin:0;font-size:30px;line-height:1.1;color:var(--ink)}
+.pr-sub{margin:0;font-size:16px;font-weight:600;color:#1F6E46}
+.pr-mac,.pr-itens{margin:0;font-size:14px;color:var(--mut);line-height:1.5}
+.pr-hero .hj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pr-hero .hj-acts>*{flex:1 1 100%}
+.pr-go{flex:1;min-height:52px;white-space:nowrap;border-radius:16px;background:#1F6E46;color:#fff;border:0;font-weight:700;justify-content:center}
+.pr-ver{min-height:52px;border-radius:16px;justify-content:center}
+.pr-topo .hj-tvolta{min-height:44px;padding:0 6px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
+
+.rd-auto{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--mut,#5b6470);margin:4px 0}
+.rd-auto input{width:20px;height:20px;flex:none;accent-color:#E8551F}

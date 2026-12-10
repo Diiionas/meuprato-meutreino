@@ -1,0 +1,18 @@
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.login .art{background:#1f5c43;color:#fff;padding:48px clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login .art h1{font-size:clamp(30px,4.4vw,48px);max-width:14ch;margin:28px 0 14px}
+.login .art p{max-width:46ch;opacity:.92;font-size:17px}
+.login .art ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.login .art li{display:flex;gap:10px;align-items:flex-start}
+.login .art li svg{width:22px;height:22px;flex:none;margin-top:1px}
+.login .art .brand{color:#fff;padding:0}
+.login .art .brand small{color:rgba(255,255,255,.8)}
+.login .art .logo{background:rgba(255,255,255,.16)}
+.login .plate{position:absolute;right:-70px;bottom:-70px;width:340px;height:340px;opacity:.18}
+.login .formside{display:grid;place-items:center;padding:32px 20px}
+.login form{width:100%;max-width:420px}
+.login .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);border-radius:12px;padding:4px;margin:18px 0 20px}
+.login .seg button{border:0;background:transparent;font:600 15px Plus Jakarta Sans,sans-serif;color:var(--mut);padding:10px;border-radius:9px;cursor:pointer;min-height:42px}
+.login .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--sh)}
+.disc{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-app="prato">
+<head>
+<meta charset="utf-8">
+<!-- Idiomas: núcleo compartilhado com o MeuTreino (traduz a interface já desenhada). Mantido como script clássico, igual ao original. -->
+<script src="./i18n/core.js"></script>
+<script src="./i18n/i18n-dic.js?v=73942b1f5c"></script><script src="./i18n/i18n-plano.js?v=86c927d096"></script><script src="./i18n/i18n-pix.js?v=6c2b173068"></script><script src="./i18n/i18n-ux.js?v=3"></script>
+<!-- Tema antes da primeira pintura (evita piscar) -->
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tema_prato')||'auto'}catch(e){document.documentElement.dataset.theme='auto'}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f1ec">
+<meta name="description" content="MeuPrato: plano alimentar editável, metas e acompanhamento nutricional baseados em evidências científicas. Integrado ao MeuTreino.">
+<link rel="canonical" href="https://meuprato-app.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="MeuPrato">
+<meta property="og:title" content="MeuPrato">
+<meta property="og:description" content="MeuPrato: plano alimentar editável, metas e acompanhamento nutricional baseados em evidências científicas. Integrado ao MeuTreino.">
+<meta property="og:url" content="https://meuprato-app.netlify.app/">
+<meta property="og:image" content="https://meuprato-app.netlify.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>MeuPrato</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MeuPrato">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root"><div class="loading" role="status" aria-live="polite"><div class="esq esq-tela" aria-hidden="true"><i class="esq-titulo"></i><i class="esq-sub"></i><i class="esq-grafico"></i><div class="esq-grade"><i class="esq-mini"></i><i class="esq-mini"></i><i class="esq-mini"></i></div><i class="esq-bloco"></i></div><p class="sr">Carregando…</p></div></div>
+<script type="module" src="./src/main.tsx"></script>
+</body>
+</html>

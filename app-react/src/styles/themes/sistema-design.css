@@ -1,0 +1,123 @@
+/* <ds> */
+/* ==== Sistema de design comum — MeuPrato + MeuTreino ====================================
+   Camada final de estilos, igual nos dois apps (cada app mantém a própria cor de marca).
+   Princípios: menos moldura, mais hierarquia; uma cor de ação por app; ícones de traço
+   (Lucide) no lugar de emojis; números alinhados; estados (carregando, vazio, erro, sucesso)
+   com o mesmo desenho em todas as telas. Gerado à mão: edite aqui, não nos apps. */
+:root{
+  --r:14px;--r-sm:10px;--r-xs:8px;
+  --sh:none;--sh-pop:0 12px 40px rgba(0,0,0,.28);
+  --line-2:color-mix(in srgb,var(--line) 60%,transparent);
+  --fs-xs:12px;--fs-sm:13.5px;--fs-md:15px;--fs-lg:17px;
+}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1{letter-spacing:-.02em;font-weight:700}
+h2,h3{letter-spacing:-.01em;font-weight:600}
+h4{font-weight:600}
+.kpi .val,.kpis b,.big,.mcards b,td.n,th.n,.cd b,.val{font-variant-numeric:tabular-nums}
+
+/* Ícones */
+.li{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.emo{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:-.18em}
+.emo .li{vertical-align:0}
+.btn .emo,.chip .emo,.pill .emo,.opt .emo{vertical-align:0}
+
+/* Cabeçalho de página */
+.vhead{margin-bottom:18px}
+.vhead p{color:var(--mut);font-size:var(--fs-md);margin-top:4px}
+
+/* Cartões: uma moldura só; nada de cartão dentro de cartão */
+.card{border:1px solid var(--line);box-shadow:var(--sh);border-radius:var(--r)}
+.card h3,.chead h3{font-size:var(--fs-lg);font-weight:600}
+.chead{gap:10px}
+.card .card,.card .kpi,.kpis>div,.mcards div,.card .ap-ritmo{border:0;box-shadow:none;background:var(--surface2);border-radius:var(--r-sm)}
+.kpi{border-radius:var(--r)}
+.kpi .lab{font-size:var(--fs-sm);font-weight:500}
+
+/* Botões: uma cor de ação por app */
+.btn{border-radius:12px;font-weight:600;transition:background-color .15s,border-color .15s,transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.acc{background:var(--brand);color:var(--on-brand)}
+.btn.sec{border-color:var(--line)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Campos */
+input,select,textarea{border-radius:var(--r-sm);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+label.f{font-weight:500;font-size:var(--fs-md)}
+.help,.note{color:var(--mut)}
+
+/* Etiquetas */
+.pill{border-radius:999px;font-weight:600;letter-spacing:0}
+.tag{border-radius:999px;font-weight:600;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
+
+/* Avisos: fundo suave e borda inteira, sem faixa lateral */
+.alert{border-left:0;border:1px solid color-mix(in srgb,var(--bad) 32%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--surface));border-radius:var(--r-sm)}
+.alert.info{border-color:color-mix(in srgb,var(--brand) 28%,transparent);background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+.alert.ok{border-color:color-mix(in srgb,var(--ok) 32%,transparent);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
+.advice{border-left:0;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:var(--r-sm)}
+.coms .resp{border-left:0;border:1px solid var(--line)}
+
+/* Destaque sem degradê */
+.hero{background:var(--brand)!important}
+
+/* Diálogos e notificações */
+dialog{box-shadow:var(--sh-pop);border:1px solid var(--line)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg h3{font-size:20px}
+.toast{border-radius:12px;box-shadow:var(--sh-pop);font-weight:500;display:flex;align-items:center;gap:10px}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.toast.err::before{background:var(--bad)}
+
+/* Cartões recolhíveis */
+.card[data-dobra]:not(.aberta)>:not(.chead){display:none}
+.card[data-dobra]:not(.aberta)>.chead{margin-bottom:0}
+.card[data-dobra]>.chead{align-items:center}
+.dobra-b{margin-left:auto;gap:4px}
+.dobra-b .li{transition:transform .2s}.card.aberta .dobra-b .li{transform:rotate(180deg)}
+
+/* Esqueleto de carregamento */
+.esq{display:grid;gap:12px}
+.esq i{display:block;border-radius:var(--r);background:linear-gradient(90deg,var(--surface2) 25%,color-mix(in srgb,var(--surface2) 60%,var(--surface)) 50%,var(--surface2) 75%);background-size:200% 100%;animation:esq 1.2s ease-in-out infinite}
+@keyframes esq{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.esq i{animation:none}}
+
+/* Estados */
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:24px 16px;color:var(--mut);font-size:var(--fs-md)}
+.loading{color:var(--mut)}
+
+/* Barra de demonstração compacta */
+#demoBar{font-size:13.5px!important;padding:8px 8px 8px 14px!important;gap:8px!important;border-radius:12px!important}
+#demoBar{flex-wrap:nowrap!important;align-items:center!important}
+#demoBar b{flex:none}
+#demoBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#demoBar .btn{min-height:34px;flex:none}
+
+/* Navegação inferior: item ativo mais claro */
+@media(max-width:900px){
+  .bottom a[aria-current=page]{font-weight:600}
+  .vhead{margin-bottom:14px}
+}
+@media(max-width:600px){
+  .card{border-radius:var(--r)}
+  h1{font-size:26px}
+}
+/* seletor de idioma (MeuPrato e MeuTreino) */
+.langbtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px/1 inherit;cursor:pointer}
+.langbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.langbtn:hover{background:var(--surface2)}
+.langpop{position:absolute;z-index:1000;background:var(--surface,#16181c);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);min-width:190px}
+.langopts{display:flex;flex-direction:column;gap:2px}
+.langopts button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:500 14px inherit;text-align:left;cursor:pointer}
+.langopts button:hover{background:var(--surface2)}
+.langopts button[aria-checked="true"]{background:var(--surface2);font-weight:700}
+.langopts button[aria-checked="true"]::after{content:"✓";color:var(--brand,var(--acc))}
+.card .langopts{flex-direction:row;flex-wrap:wrap}.card .langopts button{border:1px solid var(--line);flex:1 1 160px}
+.langside{padding:10px 12px}
+.topbar .acts{display:flex;align-items:center;gap:8px}
+.art{position:relative}
+.langauth{position:absolute;top:18px;right:18px;z-index:2}
+.langauth .langbtn{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.12)}
+.langauth .langbtn:hover{background:rgba(255,255,255,.12)}
+@media(max-width:480px){.topbar .acts{gap:6px}.topbar .acts a.btn{font-size:0;gap:0;padding:0 11px}.topbar .acts a.btn svg{width:18px;height:18px;margin:0}.topbar .langbtn{padding:0 9px}}
