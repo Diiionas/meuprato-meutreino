@@ -22,7 +22,7 @@ const CAB = (o) => `/* Gerado por tools/extrair-dados-treino.mjs a partir do Meu
 
 function arquivo(nome, origem, tipos, itens) {
   const corpo = itens.map(([n, tipo, linhas, valor]) => `export const ${n}: ${tipo} = ${ts(valor ?? O[n], linhas)};`).join('\n\n');
-  writeFileSync('src/domain/treino/dados/' + nome, CAB(origem) + (tipos ? `import type { ${tipos} } from '../tipos';\n\n` : '\n') + corpo + '\n');
+  writeFileSync('src/domain/treino/dados/' + nome, CAB(origem) + (tipos ? `import type { ${tipos} } from '${tipos === 'DefAnimacao' ? '../animacao' : '../tipos'}';\n\n` : '\n') + corpo + '\n');
 }
 
 arquivo('biblioteca.ts', 'mude a biblioteca no original e gere de novo.', 'Exercicio, Local', [
@@ -79,6 +79,18 @@ arquivo('aerobio.ts', 'modalidades de aeróbio (ao ar livre e na academia) e int
   ['MODS', 'readonly (readonly string[])[]', true],
   ['AQ_MODS', 'readonly (readonly [string, string, string, number])[]', true],
   ['INTS', 'readonly (readonly [string, string, string, number])[]', true],
+]);
+arquivo('midia.ts', 'demonstrações dos exercícios (animações próprias, quadros de traço e imagens).', 'DefAnimacao', [
+  ['ANIMS', 'Readonly<Record<string, DefAnimacao>>', true],
+  ['FIG', 'Readonly<Record<string, readonly [number, number, string]>>', true],
+  ['IMG', 'ReadonlySet<string>', false],
+  ['IMG_SRC', 'Readonly<Record<string, string>>', true],
+  ['IMG_NOTA', 'Readonly<Record<string, string>>', true],
+  ['IMG_REPDB', 'ReadonlySet<string>', false],
+  ['IMG_IA', 'ReadonlySet<string>', false],
+  ['IMG_UNICA', 'ReadonlySet<string>', false],
+  ['IMG_AERO', 'ReadonlySet<string>', false],
+  ['DEMOS', 'Readonly<Record<string, { f: string; n: number; ms: number; seq: number[] }>>', true],
 ]);
 console.log('ok', Object.keys(O.EX).length, 'exercícios');
 process.exit(0);

@@ -225,9 +225,21 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Ainda sem ação: "Começar treino" só abre a aba Treino (a execução vem depois); "Registrar aeróbio" no dia e
   "Rever respostas" esperam as telas de Cardio e Perfil; o registro de uso (evento 'peso') e as medalhas também.
 
+## MeuTreino — etapa 6, parte 1 (demonstrações dos exercícios)
+- `src/domain/treino/animacao.ts`: o motor das animações próprias (boneco em SVG com SMIL: anEsq, anIK, anAplicaIK,
+  anFixa, anSeg, anMusc, anProp, anCena, anQuadros, anSvg) e figSvg (quadros de traço), em TypeScript.
+- `src/domain/treino/demonstracao.ts`: animEx (animação, quadros ou as 2 imagens de `ex/`), imgId, thumbEx e o laço
+  que alterna os 2 quadros (exAnimLoop). Dados extraídos em `dados/midia.ts` (ANIMS já com os apelidos e sem as que
+  viraram ilustração própria, FIG, IMG*, DEMOS).
+- Teste: o HTML/SVG da demonstração é idêntico ao do original para os 734 exercícios (com e sem classe) e as
+  animações paradas também.
+- Imagens dos exercícios: `public-treino/ex` é um link para `docs/treino/ex` (uma cópia só no repositório; o Vite
+  copia os 2195 arquivos de verdade para `dist-treino/ex` no build — conferido).
+
 ## Próximo
-1. Tela Treino (sem a execução): demonstrações (animEx: ANIMS/FIG/imagens de `docs/treino/ex`), alTreinoHtml,
-   metodoHtml, aquecHtml, passos7Html, dorExecHtml, tcHero, final de cardio/WOD, barraMontar; comparar em pixels.
+1. Tela Treino, parte 2: alTreinoHtml (alongamentos do treino), metodoHtml, aquecHtml, passos7Html, dorExecHtml,
+   bannerRd, wodHtml, barraMontar, subAbas/vhead, dorRespHtml/dorVoltaHtml/assimSugHtml e calHtml (cortado);
+   depois a tela (tcHero, dias, local, iniciar, ficha) com as regras de dobrar/cortar; comparar em pixels.
 2. Depois: execução com cronômetro, trocar exercício, Exercícios, Cardio, Progresso, Perfil, Montar, Alongamentos;
    assinaturas, novidades, consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
