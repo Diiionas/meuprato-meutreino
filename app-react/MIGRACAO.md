@@ -1,0 +1,30 @@
+# Diário da migração (para continuar de onde parou)
+
+Fonte original: `docs/prato/index.html` (módulo principal, ~2560 linhas). Para ler: extraia o `<script type="module">`
+para um arquivo e leia por seções (os comentários `/* ---- seção ---- */` marcam as partes).
+
+Regras de trabalho:
+1. Regra de negócio → `src/domain` (funções puras que recebem `Contexto`), com teste de equivalência contra o original
+   via `tools/oraculo.mjs` (adicione o nome da função original na lista `__O` do oráculo).
+2. Tela → `src/features/<tela>/`, mesmo HTML/classes do original; estilos inline viram classes em `src/styles`
+   (bloco "Antes em atributos style" no fim do arquivo do assunto).
+3. Emojis do texto → `<Emo e="…"/>` (o original trocava por ícones Lucide depois de desenhar).
+4. Comparar com o original: `python3 tools/comparar_visual.py` e `tools/comparar_moldura.py` (adicionar casos por tela).
+5. `npm test`, `npx tsc -b --noEmit`, `npx vite build`; commit e push na branch `migracao-react`.
+
+## Feito
+- Base, estilos, alimentos, cadastro, metas, plano, acompanhamento, situação, demo, login, moldura.
+- Domínio: água, calendário (ciclos e marcadores), prontidão, gasto real, revisões, REDs (testes de equivalência).
+- Serviços: uso (eventos, contas, erros). Sessão: integração, prontidão e treinos do MeuTreino.
+- Prontidão: formulário (FormProntidao).
+
+## Próximo
+1. Tela Início (`renderInicio`, linhas ~734-768 do módulo) e diálogos que ela abre: dia do calendário (`cal-dia`),
+   mês (`cal-mes`), registro de peso (`peso-modal`), água (`agua`), folha "O que você quer registrar?" (`b-reg`),
+   card de prontidão, revisões (`rev-treinos`), REDs (`reds-ok`), marcar refeição (`ref-feita`, `check`).
+2. Dieta (`renderDieta` ~769-954): refeições, troca de alimentos, código de barras, comparar, PDF.
+3. Avaliação (~955-985 + seção avaliação física), Progresso (~986-1016), Metas (~1017-1111), Perfil (~1112-1318).
+4. Admin (`renderBI`, ~1371-1575), assinaturas e Pix (~1576-1671), lembretes .ics (~1672-1701), LGPD (~1702-1775).
+5. Cartões recolhíveis e cortes automáticos (script `<icones>` no fim do HTML: `DOBRA_REGRAS`, `CORTES`).
+6. Novidades e instalação (PWA), avisos de plano/teste (~1951-2011).
+7. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
