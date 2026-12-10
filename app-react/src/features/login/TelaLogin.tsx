@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Logo } from '../../shared/ui/Icone';
+import { Logo, LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { codigoErro, emailValido, mensagemErro } from '../conta/autenticacao';
 
@@ -18,8 +18,45 @@ const Check = () => (
   </svg>
 );
 
+/** Textos e desenhos de cada app na tela de entrada (o resto é igual nos dois originais). */
+const MARCA = {
+  prato: {
+    logo: <Logo />,
+    nome: 'MeuPrato',
+    sub: 'nutrição baseada em evidências',
+    h1: 'Seu plano alimentar, com ciência e sem complicação.',
+    p: 'Responda um cadastro rápido e receba metas calculadas e um plano que você pode ajustar do seu jeito. Depois, acompanhe sua evolução semana a semana.',
+    itens: ['Cálculos com equações validadas e metodologia explicada', 'Plano editável: troque alimentos, porções e horários', 'Acompanhamento do peso com média semanal'],
+    prato: (
+      <svg className="plate" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="6">
+        <circle cx="100" cy="100" r="90" />
+        <circle cx="100" cy="100" r="62" />
+        <path d="M100 38v124M38 100h124" strokeWidth="3" />
+      </svg>
+    ),
+    nota: null,
+    disc: 'O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.',
+  },
+  treino: {
+    logo: <LogoTreino />,
+    nome: 'MeuTreino',
+    sub: 'treino baseado em evidências',
+    h1: 'Seu treino montado com ciência, em qualquer lugar.',
+    p: 'Academia, casa, praça ou quarto de hotel: diga onde vai treinar e o treino se adapta ao que tem lá. Registre cargas e veja sua evolução.',
+    itens: ['Séries, repetições e descanso pelas diretrizes do ACSM', '140 exercícios, com troca por equivalentes', 'Mesma conta do MeuPrato: treino e dieta conversam'],
+    prato: (
+      <svg className="plate" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round">
+        <path d="M50 55v90M150 55v90M22 80v40M178 80v40M50 100h100" />
+      </svg>
+    ),
+    nota: 'Já usa o MeuPrato? Entre com o mesmo e-mail e senha.',
+    disc: 'O MeuTreino é uma ferramenta educativa: sugere treinos a partir de diretrizes e estudos científicos. Não é avaliação nem prescrição e não substitui um profissional de Educação Física (CREF) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.',
+  },
+} as const;
+
 /** Tela de entrada: entrar, criar conta, recuperar senha e demonstração. Mesmo visual e mesmas regras do original. */
-export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
+export function TelaLogin({ acoes, app = 'prato' }: { acoes: AcoesLogin; app?: 'prato' | 'treino' }) {
+  const M = MARCA[app];
   const [criar, setCriar] = useState(false);
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -63,8 +100,9 @@ export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
       setSenha('');
     } catch (x) {
       const cd = codigoErro(x);
-      setMsg({ tipo: 'erro', texto: mensagemErro(x) + (/credential|wrong-password|user-not-found/.test(cd) && !criar ? ' Se esqueceu a senha, use "Esqueci minha senha".' : '') });
-      requestAnimationFrame(() => msgRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      setMsg({ tipo: 'erro', texto: mensagemErro(x, app) + (/credential|wrong-password|user-not-found/.test(cd) && !criar ? ' Se esqueceu a senha, use "Esqueci minha senha".' : '') });
+      // só o MeuPrato rola até a mensagem (o MeuTreino original não rola)
+      if (app === 'prato') requestAnimationFrame(() => msgRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
       if (/credential|wrong-password|missing-password/.test(cd)) {
         setSenhaInvalida(true);
         requestAnimationFrame(() => senhaRef.current?.select());
@@ -84,7 +122,7 @@ export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
       await acoes.recuperarSenha(em);
       setMsg({ tipo: 'ok', texto: 'Se o e-mail tiver conta, enviamos um link para criar uma nova senha.' });
     } catch (x) {
-      setMsg({ tipo: 'bad', texto: mensagemErro(x) });
+      setMsg({ tipo: 'bad', texto: mensagemErro(x, app) });
     }
   }
 
@@ -96,24 +134,18 @@ export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
         <SeletorIdioma id="langSlotAuth" className="langauth" />
         <div>
           <a className="brand" href="#">
-            <Logo />
+            {M.logo}
             <span>
-              MeuPrato<small>nutrição baseada em evidências</small>
+              {M.nome}<small>{M.sub}</small>
             </span>
           </a>
-          <h1>Seu plano alimentar, com ciência e sem complicação.</h1>
-          <p>Responda um cadastro rápido e receba metas calculadas e um plano que você pode ajustar do seu jeito. Depois, acompanhe sua evolução semana a semana.</p>
+          <h1>{M.h1}</h1>
+          <p>{M.p}</p>
           <ul>
-            <li><Check />Cálculos com equações validadas e metodologia explicada</li>
-            <li><Check />Plano editável: troque alimentos, porções e horários</li>
-            <li><Check />Acompanhamento do peso com média semanal</li>
+            {M.itens.map((t) => <li key={t}><Check />{t}</li>)}
           </ul>
         </div>
-        <svg className="plate" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="6">
-          <circle cx="100" cy="100" r="90" />
-          <circle cx="100" cy="100" r="62" />
-          <path d="M100 38v124M38 100h124" strokeWidth="3" />
-        </svg>
+        {M.prato}
       </section>
       <section className="formside">
         <form id="fLogin" noValidate onSubmit={enviar}>
@@ -122,6 +154,7 @@ export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
             <button type="button" id="segIn" aria-pressed={!criar} onClick={() => trocarModo(false)}>Entrar</button>
             <button type="button" id="segUp" aria-pressed={criar} onClick={() => trocarModo(true)}>Criar conta</button>
           </div>
+          {M.nota && <p className="note lnota">{M.nota}</p>}
           <label className="f" id="lNomeL" hidden={!criar}>
             Seu nome
             <input type="text" id="lNome" maxLength={60} autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} />
@@ -142,12 +175,12 @@ export function TelaLogin({ acoes }: { acoes: AcoesLogin }) {
           <p className="lcentro">
             <button type="button" className="btn ghost" id="lEsq" hidden={criar} onClick={esqueci}>Esqueci minha senha</button>
           </p>
-          <p className="disc">O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.</p>
+          <p className="disc">{M.disc}</p>
           <div className="ldemo">
             <p className="note">Quer conhecer antes de criar conta?</p>
             <button type="button" className="btn sec lcheio" id="bDemo" onClick={acoes.demonstracao}>Testar com um perfil de demonstração</button>
           </div>
-          <p className="note" id="lCfg" />
+          {app === 'prato' && <p className="note" id="lCfg" />}
         </form>
       </section>
     </div>

@@ -88,7 +88,7 @@ describe('escolha automática', () => {
     for (let i = 0; i < 600; i++) {
       const c = ctx(r); noOriginal(c);
       const dia: DiaPlano = { k: 'A', nome: 'x', slots: Array.from({ length: 4 + Math.floor(r() * 5) }, () => espaco(r)) };
-      if (r() < 0.2) dia.circ = { nb: 2 };
+      if (r() < 0.2) dia.circ = { nb: 2, voltas: 2, trans: 20, entreVoltas: 60, entreBlocos: 90 };
       for (const local of Object.keys(LOCAIS))
         expect(exsDoDia(c, dia, local).map(idOu), local).toEqual(O.exsDoDia(clone(dia), local).map(idOu));
     }

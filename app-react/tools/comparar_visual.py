@@ -1,18 +1,20 @@
 """Compara a versão React com a original, pixel a pixel, em telas equivalentes.
-Uso: python3 tools/comparar_visual.py  (precisa de `npx vite build` antes)"""
-import asyncio, sys, pathlib
+Uso: python3 tools/comparar_visual.py  (precisa de `npx vite build` antes)
+MeuTreino: APP=treino python3 tools/comparar_visual.py  (precisa de `npx vite build -c vite.treino.config.ts`)"""
+import asyncio, os, sys, pathlib
 from playwright.async_api import async_playwright
 from PIL import Image, ImageChops
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-ORIG = RAIZ / 'docs' / 'prato'
-NOVO = RAIZ / 'app-react' / 'dist'
+APP = os.environ.get('APP', 'prato')
+ORIG = RAIZ / 'docs' / APP
+NOVO = RAIZ / 'app-react' / ('dist' if APP == 'prato' else 'dist-treino')
 OUT = pathlib.Path('/tmp/cmp')
 STUBS = {'firebase-app.js': "export const initializeApp=()=>({});",
  'firebase-auth.js': "const f=async()=>{};export const getAuth=()=>({});export const onAuthStateChanged=(a,cb)=>{setTimeout(()=>cb(null),10);return()=>{}};export const signInWithEmailAndPassword=f,createUserWithEmailAndPassword=f,sendPasswordResetEmail=f,signOut=f,updateProfile=f,reauthenticateWithCredential=f,deleteUser=f;export const EmailAuthProvider={credential:()=>({})};",
  'firebase-firestore.js': "const f=()=>({});export const getFirestore=f,initializeFirestore=f,persistentLocalCache=f,persistentMultipleTabManager=f,doc=f,getDoc=async()=>({exists:()=>false,data:()=>({})}),setDoc=async()=>{},deleteDoc=async()=>{},addDoc=async()=>({id:1}),collection=f,onSnapshot=()=>()=>{},increment=f,query=f,where=f,getDocs=async()=>({docs:[]});"}
 
-async def abrir(pg, raiz, url, nome, w, h, acao=None):
+async def abrir(pg, raiz, url, nome, w, h, acao=None, partes=None):
     async def rota(r):
         u = r.request.url
         for k, v in STUBS.items():
@@ -30,7 +32,12 @@ async def abrir(pg, raiz, url, nome, w, h, acao=None):
     if acao: await acao(pg)
     await pg.evaluate("document.fonts.ready")
     await pg.wait_for_timeout(400)
-    await pg.screenshot(path=str(OUT / nome), full_page=True)
+    if partes:  # só partes da página (moldura), uma imagem por seletor
+        for i, sel in enumerate(partes):
+            arq = str(OUT / nome.replace('.png', f'_{i}.png'))
+            if isinstance(sel, tuple): await pg.screenshot(path=arq, clip=dict(zip(('x', 'y', 'width', 'height'), sel)))  # região da tela
+            else: await pg.locator(sel).first.screenshot(path=arq)
+    else: await pg.screenshot(path=str(OUT / nome), full_page=True)
 
 def diff(a, b, nome):
     A, B = Image.open(a).convert('RGB'), Image.open(b).convert('RGB')
@@ -51,14 +58,30 @@ async def main():
     async def criar(pg): await pg.click('#segUp')
     async def erro(pg): await pg.click('#lBtn')
     casos += [('login_criar.png', '?lang=pt-BR', 390, 844, criar), ('login_erros.png', '?lang=pt-BR', 390, 844, erro)]
+    casos = [c + (None,) for c in casos]
+    if APP == 'treino':
+        # moldura na demonstração: as telas ainda não foram migradas, então compara só menu, topo e barra inferior
+        # na demonstração o original abre a pergunta de prontidão ("Como você está hoje?"): fecha com Esc antes de comparar
+        async def demo(pg):
+            await pg.click('#bDemo'); await pg.wait_for_timeout(1500)
+            if await pg.evaluate("!!document.querySelector('dialog[open]')"): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+            await pg.mouse.move(0, 0)
+        # no celular a barra do topo estica quando o <main> está vazio: põe o mesmo bloco alto no fim do <main> nos dois
+        async def demo_alto(pg):
+            await demo(pg)
+            await pg.evaluate("document.getElementById('main').insertAdjacentHTML('beforeend','<div style=\"height:3000px\"></div>')")
+            await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(200)
+        casos += [('moldura_computador.png', '?lang=pt-BR', 1280, 800, demo, ['aside.side']),
+                  ('moldura_celular.png', '?lang=pt-BR', 390, 844, demo_alto, [(0, 0, 390, 66), 'nav.bottom'])]
     ok = True
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for nome, url, w, h, acao in casos:
+        for nome, url, w, h, acao, partes in casos:
             for raiz, pref in ((ORIG, 'orig_'), (NOVO, 'novo_')):
                 ctx = await b.new_context(color_scheme='light'); pg = await ctx.new_page()
-                await abrir(pg, raiz, url, pref + nome, w, h, acao); await ctx.close()
-            ok &= diff(OUT / ('orig_' + nome), OUT / ('novo_' + nome), nome)
+                await abrir(pg, raiz, url, pref + nome, w, h, acao, partes); await ctx.close()
+            for n2 in ([nome.replace('.png', f'_{i}.png') for i in range(len(partes))] if partes else [nome]):
+                ok &= diff(OUT / ('orig_' + n2), OUT / ('novo_' + n2), n2)
         await b.close()
     sys.exit(0 if ok else 1)
 if __name__=="__main__": asyncio.run(main())

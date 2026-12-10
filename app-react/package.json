@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build -c vite.treino.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:treino": "vite -c vite.treino.config.ts",
+    "build:treino": "tsc -b && vite build -c vite.treino.config.ts",
+    "preview:treino": "vite preview -c vite.treino.config.ts"
   },
   "dependencies": {
     "firebase": "10.12.2",

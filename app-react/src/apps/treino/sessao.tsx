@@ -1,0 +1,183 @@
+/**
+ * Sessão do MeuTreino: conta, modo demonstração e dados do usuário (cadastro compartilhado com o MeuPrato, configuração
+ * e plano do treino, sessões, aeróbios, histórico de treinos, dias e dieta). Substitui o objeto global S do original
+ * (iniciar() e ouvintes); as telas leem por hooks e gravam pelo banco.
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { autenticacao, type UsuarioSessao } from '../../features/conta/autenticacao';
+import { repararBracos, type PlanoGerado } from '../../domain/treino/montagem';
+import type { CadTreino, CfgTreino } from '../../domain/treino/tipos';
+import type { Banco } from '../../services/dados/banco';
+import { limpa } from '../../services/dados/banco';
+import { criarBancoFirestore } from '../../services/dados/firestore';
+import { criarBancoMemoria } from '../../services/dados/memoria';
+import { clienteFirebase } from '../../services/firebase/cliente';
+import { hoje } from '../../shared/lib/format';
+import { useToast } from '../../shared/ui/Toasts';
+import { semearDemoTreino, UID_DEMO_TREINO } from './demo';
+
+/** Caminhos no Firestore (iguais aos do MeuTreino original). */
+export const caminhosTreino = (uid: string) => ({
+  perfil: `users/${uid}`,
+  cfg: `users/${uid}/treino/config`,
+  plano: `users/${uid}/treino/plano`,
+  sess: `users/${uid}/sessoes`,
+  dias: `users/${uid}/dias`,
+  dieta: `users/${uid}/dados/plano`,
+  treinos: `users/${uid}/treinos`,
+  aero: `users/${uid}/aerobio`,
+});
+
+type Doc = Record<string, unknown> & { id: string };
+export interface DadosTreino {
+  cad: CadTreino;
+  cfg: CfgTreino;
+  plano: PlanoGerado | null;
+  sess: Record<string, Doc>;
+  aero: Record<string, Doc>;
+  treinos: Doc[];
+  dias: Record<string, Record<string, unknown>>;
+  dieta: Record<string, unknown> | null;
+  consent: unknown;
+  integra: Record<string, boolean>;
+  unid?: 'kg' | 'lb';
+  sessOk: boolean;
+  aeroOk: boolean;
+}
+export interface EstadoSessaoTreino {
+  modo: 'carregando' | 'fora' | 'app';
+  demo: boolean;
+  usuario: UsuarioSessao | null;
+  dados: DadosTreino;
+}
+const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, integra: {}, sessOk: false, aeroOk: false };
+
+type Acao =
+  | { t: 'carregando'; usuario: UsuarioSessao; demo: boolean }
+  | { t: 'fora' }
+  | { t: 'pronto'; parcial: Partial<DadosTreino> }
+  | { t: 'dados'; parcial: Partial<DadosTreino> }
+  | { t: 'nome'; nome: string };
+function redutor(s: EstadoSessaoTreino, a: Acao): EstadoSessaoTreino {
+  switch (a.t) {
+    case 'carregando': return { modo: 'carregando', demo: a.demo, usuario: a.usuario, dados: { ...VAZIO } };
+    case 'fora': return { modo: 'fora', demo: false, usuario: null, dados: { ...VAZIO } };
+    case 'pronto': return { ...s, modo: 'app', dados: { ...s.dados, ...a.parcial } };
+    case 'dados': return { ...s, dados: { ...s.dados, ...a.parcial } };
+    case 'nome': return s.usuario ? { ...s, usuario: { ...s.usuario, nome: a.nome } } : s;
+  }
+}
+
+interface Contexto {
+  estado: EstadoSessaoTreino;
+  banco: Banco | null;
+  mudar(parcial: Partial<DadosTreino>): void;
+  entrar(email: string, senha: string): Promise<void>;
+  criar(email: string, senha: string, nome: string): Promise<void>;
+  recuperarSenha(email: string): Promise<void>;
+  demonstracao(): void;
+  sair(): Promise<void>;
+}
+const Ctx = createContext<Contexto | null>(null);
+/** Só para testes de componentes. */
+export const SessaoTreinoCtxTeste = Ctx;
+
+/** Treino em andamento guardado no aparelho (lerAtivo do original). */
+const LS = 'mt_ativo_';
+export function lerAtivo(uid: string): { dia: string; ini: number; data?: string } | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(LS + uid) || 'null');
+    return x && x.dia && x.ini ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
+  const [estado, despachar] = useReducer(redutor, { modo: 'carregando', demo: false, usuario: null, dados: VAZIO });
+  const toast = useToast();
+  const banco = useRef<Banco | null>(null);
+  const parar = useRef<(() => void)[]>([]);
+  const demoRef = useRef(false);
+
+  const encerrar = () => { parar.current.forEach((f) => f()); parar.current = []; };
+
+  const iniciar = useCallback(async (u: UsuarioSessao | null, b: Banco | null) => {
+    encerrar();
+    if (!u || !b) { banco.current = null; despachar({ t: 'fora' }); return; }
+    banco.current = b;
+    despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
+    const c = caminhosTreino(u.uid), parcial: Partial<DadosTreino> = {};
+    try {
+      const [p, cf, pl, di] = await Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<CfgTreino>(c.cfg), b.ler<PlanoGerado>(c.plano), b.ler<Record<string, unknown>>(c.dieta)]);
+      if (p) {
+        try {
+          const I = window.I18N as unknown as { daConta?: (l: unknown, temCad: boolean, salvar: (l: string) => void) => void } | undefined;
+          const cadP = p.cad as Record<string, unknown> | undefined;
+          I?.daConta?.(p.idioma, !demoRef.current && !!(cadP && Object.keys(cadP).length), (l) => void b.gravar(c.perfil, { idioma: l }, { merge: true }).catch(() => {}));
+        } catch {
+          /* idioma: segue o do aparelho */
+        }
+      }
+      parcial.consent = p ? p.consent || null : null;
+      parcial.integra = p ? (p.integra as Record<string, boolean>) || {} : {};
+      if (p) parcial.cad = { ...((p.cad as CadTreino) || {}) };
+      if (cf) parcial.cfg = cf;
+      if (p && (p.unid === 'kg' || p.unid === 'lb')) {
+        parcial.unid = p.unid;
+        try { localStorage.setItem('unid_peso', p.unid); } catch { /* armazenamento indisponível */ }
+      }
+      if (pl) parcial.plano = pl;
+      if (di && (parcial.integra || {}).nutricao !== false) parcial.dieta = di;
+    } catch {
+      toast('Não consegui ler seus dados. Verifique a internet e recarregue a página.', true);
+    }
+    // dias de superiores sem tríceps (planos antigos): ajusta ao entrar, se não houver treino em andamento
+    const ativo = lerAtivo(u.uid);
+    const emAndamento = ativo && !(ativo.data !== hoje() && Date.now() - ativo.ini > 12 * 36e5);
+    if (!emAndamento && parcial.plano && repararBracos({ cad: parcial.cad || {}, cfg: parcial.cfg || {}, plano: parcial.plano, hoje: hoje() }, parcial.plano)) {
+      parcial.plano.alterado = hoje();
+      b.gravar(c.plano, limpa(parcial.plano)).catch(() => {});
+      setTimeout(() => toast('Seu treino foi ajustado: os dias de superiores agora incluem tríceps, dentro do tempo que você escolheu.'), 1600);
+    }
+    despachar({ t: 'pronto', parcial });
+    const ouvir = (col: string, f: (d: Doc[]) => Partial<DadosTreino>) => parar.current.push(b.observar<Record<string, unknown>>(col, (d) => despachar({ t: 'dados', parcial: f(d.map((x) => ({ id: x.id, ...x.data }))) })));
+    ouvir(c.sess, (d) => ({ sess: Object.fromEntries(d.map((x) => [x.id, x])), sessOk: true }));
+    ouvir(c.aero, (d) => ({ aero: Object.fromEntries(d.map((x) => [x.id, x])), aeroOk: true }));
+    ouvir(c.treinos, (d) => ({ treinos: d }));
+    ouvir(c.dias, (d) => ({ dias: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
+  }, [toast]);
+
+  useEffect(() => {
+    const real = criarBancoFirestore(clienteFirebase().db);
+    const sair = autenticacao.observar((u) => { if (!demoRef.current) void iniciar(u, u ? real : null); });
+    return () => { sair(); encerrar(); };
+  }, [iniciar]);
+
+  const valor = useMemo<Contexto>(() => ({
+    estado,
+    banco: banco.current,
+    mudar: (parcial) => despachar({ t: 'dados', parcial }),
+    entrar: (e, s) => autenticacao.entrar(e, s),
+    async criar(e, s, n) { const nome = await autenticacao.criar(e, s, n); if (nome) despachar({ t: 'nome', nome }); },
+    recuperarSenha: (e) => autenticacao.recuperarSenha(e),
+    demonstracao() {
+      demoRef.current = true;
+      location.hash = '#inicio';
+      void iniciar({ uid: UID_DEMO_TREINO, email: 'demonstracao@exemplo.com', nome: 'Visitante' }, criarBancoMemoria(semearDemoTreino()));
+      toast('Bem-vindo à demonstração! Explore à vontade.');
+    },
+    async sair() {
+      if (demoRef.current) { location.hash = ''; location.reload(); return; }
+      await autenticacao.sair();
+    },
+  }), [estado, iniciar, toast]);
+
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}
+
+export function useSessaoTreino(): Contexto {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useSessaoTreino fora do SessaoTreinoProvider');
+  return c;
+}

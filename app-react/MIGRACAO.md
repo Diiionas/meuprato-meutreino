@@ -161,12 +161,32 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   opções em 40 perfis; nota da biblioteca inteira em 5 estilos; 3000 escolhas automáticas e 600 dias completos.
   Conferido que o teste falha quando um peso da nota é alterado de propósito.
 
+## MeuTreino — etapa 2 (montagem do plano, entrada, login e moldura)
+- `src/domain/treino/montagem.ts`: divisao, divRecomendada, estiloAviso, divisaoEstilo, estiloDia, somaVol, volGrupos,
+  circuitoEx, tempoDia, cardioPlano, adaptarModalidade, conjugar, bisetar, tirarSlot, normalizarPares, caberNoTempo,
+  pairPA, conjugarMax, wodDe, aplicarEstiloT, blocosDe, tempoCirc, montarMotor, montarCirc, repararBracos,
+  fundirRepetidos e gerarPlano (com `gerando` no lugar de BIB_GERANDO). divRecomendada não mexe mais na configuração
+  (o original trocava `S.cfg.estilo` e desfazia em seguida; aqui usa uma cópia, mesmo resultado).
+- Teste: o plano inteiro gerado é igual ao do original em 800 perfis sorteados (estilos, dias, duração, foco,
+  modalidades, dores, situações especiais, locais, preferências); conferido que falha com um valor alterado de propósito.
+- Entrada própria do MeuTreino no mesmo projeto: `treino/index.html` + `vite.treino.config.ts` (arquivos públicos em
+  `public-treino/`: ícones, manifesto, service worker e dicionários do original; saída em `dist-treino/`).
+  Comandos: `npm run dev:treino`, `npm run build:treino`, `npm run preview:treino`; `npm run build` gera os dois.
+- `src/apps/treino/`: main, App (carregando / entrada / moldura), Shell (menu, topo, barra inferior), rotas, sessão
+  (mesmo iniciar() do original: perfil, configuração, plano, dieta com a integração ligada, ouvintes de sessões,
+  aeróbios, treinos e dias, reparo de tríceps ao entrar) e demonstração (`semearDemoTreino`, igual ao original — teste).
+- Tela de entrada compartilhada: `TelaLogin` recebe `app="treino"` (textos, logotipo e desenho do MeuTreino, aviso
+  "Já usa o MeuPrato?", mensagem de conta já existente citando o MeuPrato; o MeuTreino não rola até a mensagem de erro).
+- Comparação em pixels (`APP=treino python3 tools/comparar_visual.py`): entrada no celular, no computador, em inglês,
+  criar conta e erros: 0 pixels diferentes. Moldura na demonstração (menu lateral, barra inferior): 0 pixels; barra do
+  topo no celular: 41 pixels com diferença 1/255 (o mesmo desfoque da barra fixa já visto no MeuPrato). MeuPrato
+  conferido de novo depois da mudança na tela de entrada: 0 pixels.
+- Ainda não migrado: as telas dentro da moldura (aparecem vazias), meu plano, novidades e a pergunta de prontidão.
+
 ## Próximo
-1. MeuTreino etapa 2: montagem do plano (divisao, divisaoEstilo, estiloDia, adaptarModalidade, caberNoTempo,
-   conjugar/bisetar, aplicarEstiloT, repararBracos, fundirRepetidos, montarMotor/montarCirc, gerarPlano) com
-   equivalência; depois a entrada `treino.html`, login e moldura comparados com o original.
-2. Telas por etapas (Início/treino do dia, execução com cronômetro, trocar exercício com busca, aeróbio, histórico,
-   progresso, perfil, admin).
+1. MeuTreino: Início (treino do dia, prontidão, calendário) e Treino (dias, local, iniciar), depois execução com
+   cronômetro, trocar exercício com busca, Exercícios (biblioteca, fichas, animações), Cardio, Progresso, Perfil
+   (assistente de montagem), Montar e Alongamentos; assinaturas, novidades, consentimento e admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

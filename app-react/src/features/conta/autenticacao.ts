@@ -17,7 +17,10 @@ const ERR: Record<string, string> = {
 };
 
 export const codigoErro = (e: unknown): string => (e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '');
-export const mensagemErro = (e: unknown): string => ERR[codigoErro(e)] || 'Não deu certo. Tente de novo.';
+/** No MeuTreino, a conta já existente costuma ser a do MeuPrato (mesma conta para os dois apps). */
+const ERR_TREINO: Record<string, string> = { 'auth/email-already-in-use': 'Já existe uma conta com este e-mail (talvez do MeuPrato). Use "Entrar".' };
+export const mensagemErro = (e: unknown, app: 'prato' | 'treino' = 'prato'): string =>
+  (app === 'treino' ? ERR_TREINO[codigoErro(e)] : undefined) || ERR[codigoErro(e)] || 'Não deu certo. Tente de novo.';
 export const emailValido = (em: string): boolean => /^\S+@\S+\.\S+$/.test(em);
 
 export interface UsuarioSessao {

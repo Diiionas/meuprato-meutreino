@@ -1,0 +1,109 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { LogoTreino } from '../../shared/ui/Icone';
+import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
+import { Emo } from '../../shared/ui/Emo';
+import { SECOES_T, VIEWS_T, type ViewT } from './rotas';
+
+/** Ícones do menu do MeuTreino (mesmos desenhos do original). */
+const ICO: Record<string, ReactNode> = {
+  inicio: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  treino: <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />,
+  exercicios: <><path d="M4 5h11M4 12h11M4 19h11" /><circle cx="19" cy="5" r="1.2" /><circle cx="19" cy="12" r="1.2" /><circle cx="19" cy="19" r="1.2" /></>,
+  progresso: <path d="M3 20h18M5 16l4-5 4 3 6-8" />,
+  aerobio: <><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" /><path d="M5 12h3l2-3 3 6 2-3h4" /></>,
+  perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
+};
+const Ico = ({ k }: { k: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="">{ICO[k]}</svg>
+);
+
+/** Troca de produto (Prato / Treino), com o Treino ativo. data-i18n-off: os nomes não são traduzidos. */
+function TrocaProduto() {
+  return (
+    <nav className="prodsw" aria-label="Produto" data-i18n-off="">
+      <a href="../prato/#inicio" title="MeuPrato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z" /><path d="M5 19l7-7" /></svg>Prato
+      </a>
+      <a href="#inicio" aria-current="page" title="MeuTreino">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" /></svg>Treino
+      </a>
+    </nav>
+  );
+}
+
+export interface PropsShellTreino {
+  view: ViewT;
+  demo: boolean;
+  nome: string;
+  email: string;
+  onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
+  telas: Partial<Record<ViewT, ReactNode>>;
+}
+
+/** Moldura do MeuTreino: menu lateral (computador), barra do topo e barra inferior (celular). */
+export function ShellTreino({ view, demo, nome, email, onAcao, telas }: PropsShellTreino) {
+  const mainRef = useRef<HTMLElement>(null);
+  const anterior = useRef<ViewT | null>(null);
+  useEffect(() => {
+    if (anterior.current !== null && anterior.current !== view) {
+      window.scrollTo(0, 0);
+      mainRef.current?.focus({ preventScroll: true });
+    }
+    anterior.current = view;
+  }, [view]);
+
+  const inferior: [string, string, boolean][] = [
+    ['inicio', 'Hoje', view === 'inicio'],
+    ['treino', 'Treinos', ['treino', 'aerobio', 'exercicios', 'montar', 'alongamentos'].includes(view)],
+    ['progresso', 'Progresso', view === 'progresso'],
+    ['perfil', 'Perfil', view === 'perfil'],
+  ];
+
+  return (
+    <div className="shell" id="app">
+      <a className="skip" href="#main">Pular para o conteúdo</a>
+      <aside className="side" aria-label="Menu principal">
+        <a className="brand" href="#inicio"><LogoTreino /><span>MeuTreino<small>treino baseado em evidências</small></span></a>
+        <TrocaProduto />
+        <nav className="nav" id="navSide">
+          {VIEWS_T.map(([k, n]) => (
+            <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
+          ))}
+        </nav>
+        <SeletorIdioma id="langSlotSide" className="langside" />
+        <div className="me">
+          <b id="meNome">{nome || 'Minha conta'}</b>
+          <span id="meEmail">{email}</span>
+          <button className="btn ghost sm me-acao me-primeira" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span> Meu plano</button>
+          <button className="btn ghost sm me-acao" onClick={() => onAcao('novidades')}><Emo e="✨" /> Novidades</button>
+          <button className="btn ghost sm me-acao" onClick={() => onAcao('sair')}>Sair da conta</button>
+        </div>
+      </aside>
+      <header className="topbar">
+        <a className="brand" href="#inicio"><LogoTreino />MeuTreino</a>
+        <TrocaProduto />
+        <div className="acts">
+          <button type="button" className="btn ghost sm plchip" aria-label="Meu plano e pagamento" title="Meu plano e pagamento" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span></button>
+          <SeletorIdioma id="langSlot" as="span" />
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} ref={mainRef}>
+        <div id="demoBar" className="demobar" hidden={!demo}>
+          <b>Demonstração</b>
+          <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
+          <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
+        </div>
+        {SECOES_T.map((k) => (
+          <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
+            {k === view ? telas[k] : null}
+          </section>
+        ))}
+      </main>
+      <nav className="bottom" id="navBottom" aria-label="Menu principal">
+        {inferior.map(([k, n, ativo]) => (
+          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
+        ))}
+      </nav>
+    </div>
+  );
+}
