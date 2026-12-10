@@ -90,10 +90,8 @@ Regras de trabalho:
    botão "Meu plano"; depois disso, liberar PDF e novas avaliações só com acesso, como no original.
 2. Admin (`renderBI`, ~1371-1575).
 3. Assistente/chat, se existir no MeuPrato, e o que mais sobrar do módulo (conferir funções não usadas).
-4. MeuTreino (mesmo processo).
-   Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
-6. Novidades e instalação (PWA), avisos de plano/teste (~1951-2011).
-7. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+4. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)
 Texto com valores deve virar **um único nó de texto** (template string em JSX: {`Água: ${x} de ${y} L`}).
