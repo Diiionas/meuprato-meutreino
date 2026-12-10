@@ -87,6 +87,9 @@ export interface CfgTreino {
   duracao?: number | string;
   foco?: string;
   cardio?: string;
+  eqPref?: string;
+  locais?: string[];
+  assim?: { tipo?: string; reg?: string; [extra: string]: unknown };
   [extra: string]: unknown;
 }
 

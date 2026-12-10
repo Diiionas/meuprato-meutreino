@@ -21,9 +21,18 @@ export interface Espaco {
   rir?: number;
   rot?: number;
   st?: string;
-  fn?: boolean;
+  fn?: boolean | number;
   lim?: string;
   pot?: boolean | number;
+  /** habilidade (calistenia) */
+  skill?: number;
+  /** bloco do circuito e tempo de trabalho da estação (s) */
+  cb?: number;
+  w?: number;
+  seg?: string | null;
+  mod?: string;
+  ond?: number;
+  assim?: number;
   /** escolhas do usuário por local */
   esc?: Record<string, string>;
   esc2?: Record<string, string>;
@@ -31,13 +40,24 @@ export interface Espaco {
   bs?: number;
   [extra: string]: unknown;
 }
+/** Formato em blocos do circuito e do dia de motor. */
+export interface Circuito {
+  voltas: number;
+  trans: number;
+  entreVoltas: number;
+  entreBlocos: number;
+  nb: number;
+  work?: number;
+  motor?: number;
+}
 export interface DiaPlano {
   k: string;
   nome: string;
   slots: Espaco[];
   st?: string;
-  circ?: unknown;
+  circ?: Circuito;
   fin?: { min: number; tipo: string };
+  wod?: { fmt: string; min: number; rot: number };
   [extra: string]: unknown;
 }
 
@@ -77,11 +97,11 @@ export function bonusSimples(c: CtxTreino, ex: Exercicio, st?: string): number {
   return SIMPLES.has(ex.id) ? 1.5 * k : ESPECIAIS.has(ex.id) ? -1.6 * k : 0;
 }
 
-export function nota(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn?: boolean, st?: string): number {
+export function nota(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn?: boolean | number, st?: string): number {
   return notaBase(c, ex, t, eqs, fn, st) + bonusPref(c, ex, st) + bonusSimples(c, ex, st);
 }
 
-export function notaBase(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn?: boolean, st?: string): number {
+export function notaBase(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn?: boolean | number, st?: string): number {
   const n = nivelN(c), cal = (st || estiloT(c)) === 'calis';
   let v = ex.lv > n ? -3 * (ex.lv - n) : cal ? (ex.lv === n ? 1 : 0.6 - (n - ex.lv - 1) * 0.3) : 1 - (n - ex.lv) * 0.15;
   if (ex.eq) {
