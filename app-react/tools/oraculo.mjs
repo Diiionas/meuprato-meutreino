@@ -6,9 +6,12 @@
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 
-const ORIGINAL = fileURLToPath(new URL('../../docs/prato/index.html', import.meta.url));
-const PUB = fileURLToPath(new URL('../../docs/prato/', import.meta.url));
+// caminho a partir deste arquivo (sem new URL: no ambiente jsdom o URL global é outro e o fileURLToPath recusa)
+const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/prato') + '/';
+const ORIGINAL = base + 'index.html';
+const PUB = base;
 
 const STUB = `
 const initializeApp=()=>({});
@@ -18,7 +21,7 @@ const getFirestore=()=>({}),initializeFirestore=()=>({}),persistentLocalCache=()
 
 /** Expõe nomes do escopo do módulo original. */
 const EXPOE = `
-;window.__O={S,F,QS,PERFIS,metas,perf,situacaoPeso,bloqueioPlano,gerarPlano,tot,nf,n0,num,hm,fmtH,r10,vazio,br,iso,dt,sugestoes,substituto,equivalentes,acharAlimentos,migrarPlano,tagsTreino,conselho,tendencia,adesao,bloqueado,alergToggle,fatorAuto,zImc,eerAdo,mk,rot,porcaoOk,arred,aguaBase,aguaMeta,minTreino,inicioMacro,semanasMacro,ciclos,marcadores,fracDia,seqDias,rdScore,rdAnalise,rdBase,cargaApp,treinouApp,revisoes,gastoReal,riscoREDs,painelDados,rdMedias7,rdHist,exercicioDia,cargaSemanal,blocosPerfil,clsAdo,ajPrevHtml,indic,classInd,assimAv,itensLembrete,gerarICS,
+;window.__O={S,F,QS,PERFIS,metas,perf,situacaoPeso,bloqueioPlano,gerarPlano,tot,nf,n0,num,hm,fmtH,r10,vazio,br,iso,dt,sugestoes,substituto,equivalentes,acharAlimentos,migrarPlano,tagsTreino,conselho,tendencia,adesao,bloqueado,alergToggle,fatorAuto,zImc,eerAdo,mk,rot,porcaoOk,arred,aguaBase,aguaMeta,minTreino,inicioMacro,semanasMacro,ciclos,marcadores,fracDia,seqDias,rdScore,rdAnalise,rdBase,cargaApp,treinouApp,revisoes,gastoReal,riscoREDs,painelDados,rdMedias7,rdHist,exercicioDia,cargaSemanal,blocosPerfil,clsAdo,ajPrevHtml,indic,classInd,assimAv,itensLembrete,gerarICS,stAss,assAtiva,temAcesso,emTeste,fimTeste,diasRestantes,promoAtiva,assRecente,avisoPlanoInfo,diasAte,planosHtml,meuPlanoHtml,
  get refs(){return refs},set refs(v){refs=v},usarMemoria,semearDemo};
 `;
 

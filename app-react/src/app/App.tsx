@@ -13,12 +13,14 @@ import { TelaProgresso } from '../features/progresso/TelaProgresso';
 import { FolhaRegistro } from '../features/registro/FolhaRegistro';
 import { AoEntrar } from '../features/consentimento/Consentimento';
 import { useNovidades } from '../features/novidades/Novidades';
+import { AvisoPlano, AvisoTeste, Bloqueio, useAcoes } from '../features/assinaturas/Planos';
 
 export function App() {
   const s = useSessao();
   const { estado } = s;
   const view = useView(estado.dados.admin);
   const nov = useNovidades();
+  const ass = useAcoes();
   const emApp = estado.modo === 'app';
 
   // ao trocar entre entrada e app, volta ao topo (como mostra() no original)
@@ -39,8 +41,18 @@ export function App() {
       onAcao={(a) => {
         if (a === 'sair') void s.sair();
         else if (a === 'novidades') nov.mostraNovidades();
+        else if (a === 'meu-plano') ass.abrirMeuPlano();
       }}
-      telas={{ inicio: <TelaInicio />, dieta: <TelaDieta />, progresso: <TelaProgresso />, metas: <TelaMetas />, avaliacao: <TelaAvaliacao />, perfil: <TelaPerfil /> }}
+      bloqueio={<Bloqueio view={view} />}
+      telas={{
+        // avisos de plano e de teste ficam no começo da tela (o original os inseria depois de desenhar)
+        inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicio /></>,
+        dieta: <><AvisoPlano view="dieta" /><TelaDieta /></>,
+        progresso: <><AvisoPlano view="progresso" /><TelaProgresso /></>,
+        metas: <><AvisoPlano view="metas" /><TelaMetas /></>,
+        avaliacao: <><AvisoPlano view="avaliacao" /><TelaAvaliacao /></>,
+        perfil: <TelaPerfil />,
+      }}
     />
     <FolhaRegistro />
     <AoEntrar />

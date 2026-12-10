@@ -13,6 +13,7 @@ import { adesao } from '../../domain/metas/acompanhamento';
 import { metas } from '../../domain/metas/calculo';
 import { bloqueioPlano, situacaoPeso } from '../../domain/metas/situacao';
 import { gerarPlano } from '../../domain/plano/gerar';
+import { useAcoes } from '../assinaturas/Planos';
 import { DIAS_ADAPT } from '../../domain/rotina/calendario';
 import { limpa } from '../../services/dados/banco';
 import { registrarEvento } from '../../services/uso';
@@ -111,9 +112,13 @@ export function usePlano() {
   );
 
   /** Gera um plano novo (guardando o atual no histórico). `urg`: sem o aviso de mudança antecipada. */
+  const acoesAss = useAcoes();
+  const exigirRef = useRef(acoesAss.exigir);
+  exigirRef.current = acoesAss.exigir;
   const gerar = useCallback(
     async (urg?: boolean) => {
       const d0 = sRef.current.dadosAtuais();
+      if (d0.plano && !exigirRef.current('Gerar uma nova dieta')) return;
       const m = metas({ cad: d0.cad, aj: d0.aj, reg: d0.reg, avals: d0.avals });
       if (!m) return;
       const sp0 = situacaoPeso(m, d0.cad);

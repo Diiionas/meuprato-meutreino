@@ -14,6 +14,7 @@ import { Cabecalho } from '../progresso/Cabecalho';
 import { Foto } from './fotos';
 import { FormAvaliacao } from './FormAvaliacao';
 import { CardGuias } from './Guias';
+import { useAcoes } from '../assinaturas/Planos';
 
 const f2 = (v: number) => v.toFixed(2).replace('.', ',');
 
@@ -98,7 +99,8 @@ export function TelaAvaliacao() {
   const dbEvo = useDobra('Evolução das medidas');
   const dbCmp = useDobra('Comparar fotos');
   const A = c.avals as AvaliacaoFisica[];
-  const nova = () => dlg.abrir(<FormAvaliacao id={null} />);
+  const ass = useAcoes();
+  const nova = () => { if (A.length && !ass.exigir('Novas avaliações físicas')) return; dlg.abrir(<FormAvaliacao id={null} />); };
   const cab = <Cabecalho id="avaliacao" titulo="Avaliação física" sub="Medidas, composição corporal e fotos de progresso, para comparar a cada 4 a 8 semanas." acoes={<button className="btn" onClick={nova}><Icone nome="mais" />Nova avaliação</button>} />;
   if (!A.length) {
     return (

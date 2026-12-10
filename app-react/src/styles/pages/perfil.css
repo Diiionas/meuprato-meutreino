@@ -21,3 +21,6 @@ p.note.nv-n4{margin-top:4px}
 .segf.nv-seg[role=group]{margin:10px 0 4px}
 .alert.info.cs-alerta{margin:0 0 10px}
 label.chk.one.cs-chk{margin-top:12px}
+p.note.as-n10{margin-top:10px}
+p.note.as-n12{margin-top:12px}
+.as-btns{display:flex;gap:8px;flex-wrap:wrap}

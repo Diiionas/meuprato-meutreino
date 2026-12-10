@@ -37,5 +37,8 @@ export function criarBancoFirestore(db: Firestore): Banco {
         () => {},
       );
     },
+    observarDoc<T>(c: string, cb: (d: T | null) => void) {
+      return onSnapshot(ref(c), (s) => cb(s.exists() ? (s.data() as T) : null), () => {});
+    },
   };
 }

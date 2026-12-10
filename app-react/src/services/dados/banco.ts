@@ -27,6 +27,8 @@ export interface Banco {
   listar<T = Dados>(colecao: string, filtro?: Filtro): Promise<Instantaneo<T>[]>;
   /** Observa uma coleção; retorna a função para parar. */
   observar<T = Dados>(colecao: string, cb: (docs: Instantaneo<T>[]) => void, filtro?: Filtro): () => void;
+  /** Observa um documento (null quando não existe); retorna a função para parar. */
+  observarDoc<T = Dados>(caminho: string, cb: (d: T | null) => void): () => void;
 }
 
 /** Cópia profunda via JSON: tira undefined, como o original fazia antes de gravar. */

@@ -34,10 +34,12 @@ export interface PropsShell {
   email: string;
   onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
   telas: Partial<Record<View, ReactNode>>;
+  /** tela de bloqueio (sem acesso), primeiro filho do <main> como no original */
+  bloqueio?: ReactNode;
 }
 
 /** Moldura do app: menu lateral (computador), barra do topo e barra inferior (celular). */
-export function Shell({ view, admin, demo, nome, email, onAcao, telas }: PropsShell) {
+export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio }: PropsShell) {
   const mainRef = useRef<HTMLElement>(null);
   const anterior = useRef<View | null>(null);
   useEffect(() => {
@@ -85,6 +87,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas }: PropsSh
         </div>
       </header>
       <main id="main" tabIndex={-1} ref={mainRef}>
+        {bloqueio}
         <div id="demoBar" className="demobar" hidden={!demo}>
           <b>Demonstração</b>
           <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>

@@ -5,15 +5,18 @@ import { App } from './app/App';
 import { SessaoProvider } from './app/sessao';
 import { ToastsProvider } from './shared/ui/Toasts';
 import { DialogoProvider } from './shared/ui/Dialogo';
+import { VendasProvider } from './features/assinaturas/Vendas';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastsProvider>
       <SessaoProvider>
         {/* o diálogo fica dentro da sessão: o conteúdo dele usa os dados da conta */}
-        <DialogoProvider>
-          <App />
-        </DialogoProvider>
+        <VendasProvider>
+          <DialogoProvider>
+            <App />
+          </DialogoProvider>
+        </VendasProvider>
       </SessaoProvider>
     </ToastsProvider>
   </StrictMode>,

@@ -13,6 +13,7 @@ import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
 import { Cabecalho } from '../progresso/Cabecalho';
 import { useNovidades } from '../novidades/Novidades';
+import { CardSeuPlano } from '../assinaturas/Planos';
 import { AssistenteCadastro } from './Cadastro';
 import { CardPrivacidade } from './Privacidade';
 
@@ -145,19 +146,10 @@ function CardComentarios() {
   );
 }
 
-/** "Seu plano" (assinatura). Por enquanto só o caso da demonstração (vendas em teste, sem assinatura):
- * o restante (planos, Pix, Mercado Pago) entra com a etapa de assinaturas. */
-function CardSeuPlano() {
-  const s = useSessao();
+/** "Seu plano" (meuPlanoHtml), recolhível como os outros cartões do Perfil. */
+function CardPlano() {
   const db = useDobra('Seu plano');
-  if (!s.estado.demo) return null;
-  return (
-    <div {...db.card('card')}>
-      <div className="chead" onClick={db.onClickTitulo}><h3>Seu plano</h3>{db.botao}</div>
-      <p>Sem plano ativo.</p>
-      <button className="btn sec sm" data-act="ver-planos">Ver planos</button>
-    </div>
-  );
+  return <CardSeuPlano dobra={db} />;
 }
 
 function CardResumo({ i }: { i: number }) {
@@ -214,7 +206,7 @@ export function TelaPerfil() {
       <div className="grid gmain">
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>
         <div className="grid pg-col">
-          <CardSeuPlano />
+          <CardPlano />
           <div className="card" data-cortado="" data-dobra="">
             <div className="chead"><h3>Lembretes</h3></div>
             <p className="note mt-n0">Alarmes das refeições, da água e da pesagem no calendário do seu celular, mesmo com o app fechado.</p>

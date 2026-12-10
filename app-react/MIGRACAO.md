@@ -83,14 +83,25 @@ Regras de trabalho:
   abre "Antes de continuar"; o diálogo fica travado (Dialogo.travar: sem Esc, sem toque fora, sem outro conteúdo).
   Comparação: Novidades e Instalar iguais (PT e EN). O consentimento e o comentário periódico não aparecem na
   demonstração; foram conferidos pelo código e por teste (consentOk).
+- Assinaturas e Pix (`features/assinaturas`, `domain/assinaturas/regras.ts`, `services/pagamentos/funcoes.ts`):
+  VendasProvider (config/vendas, teste grátis em testes/{uid} com migração de contas/{uid}, assinaturas da conta com o
+  nome e os apps do plano, sincronizar acesso), lista de planos (cartão, Pix, modo de teste, oferta), "Seu plano" no
+  Perfil, "Meu plano e pagamento" (menu lateral e barra), Pix com QR Code que confere sozinho, cancelar com motivo,
+  consultar status (e consulta automática ao voltar do checkout), avisos de teste e de plano no topo das telas, tela de
+  bloqueio quando o teste acaba. `exigir()` ligado como no original: Baixar PDF, Gerar novo plano (com plano já
+  existente) e nova avaliação a partir da segunda. As chamadas vão às funções do Netlify que já existem
+  (mp-assinar, mp-pix, mp-consultar, mp-cancelar, acesso-sincronizar); nenhuma chave no código.
+  Banco: novo `observarDoc` (documento único), no Firestore e no banco da demonstração.
+  Testes contra o original: regras (1.500 situações: acesso, teste, oferta, avisos) e o texto da lista de planos e do
+  cartão "Seu plano" (336 combinações de vendas, assinatura, admin e teste). Na demonstração não há planos à venda:
+  Ver planos e Meu plano iguais ao original (PT e EN); o resto foi conferido pelos testes.
+  Não testado de verdade: pagamento no Mercado Pago e Pix (só em produção, com conta real).
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
 ## Próximo
-1. Assinaturas e Pix (`exigir`, `temAcesso`, `dlgPlanos`, meuPlanoHtml, avisos de teste/plano, ~1576-1671) e o
-   botão "Meu plano"; depois disso, liberar PDF e novas avaliações só com acesso, como no original.
-2. Admin (`renderBI`, ~1371-1575).
-3. Assistente/chat, se existir no MeuPrato, e o que mais sobrar do módulo (conferir funções não usadas).
-4. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
+1. Admin (`renderAdmin` ~2012 e `renderBI` ~1371-1575: comentários, planos e pagamentos, configuração de vendas).
+2. Conferir o que sobrou do módulo original (funções ainda não usadas, ex.: assistente) e um passe final de comparação.
+3. Depois: MeuTreino (`docs/treino/index.html`) com a mesma base.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

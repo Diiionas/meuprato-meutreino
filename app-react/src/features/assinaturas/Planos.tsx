@@ -1,0 +1,361 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useSessao } from '../../app/sessao';
+import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
+import { chamarFn } from '../../services/pagamentos/funcoes';
+import { registrarEvento } from '../../services/uso';
+import { br } from '../../shared/lib/format';
+import { ComEmojis } from '../../shared/ui/ComEmojis';
+import { useDialogo } from '../../shared/ui/Dialogo';
+import { useToast } from '../../shared/ui/Toasts';
+import { ST_ASS, useVendas, type PlanoPub } from './Vendas';
+
+const APP: App = 'prato';
+const MOTIVOS_CANC = ['Preço alto', 'Não estou usando', 'Não atendeu o que eu esperava', 'Encontrei outro app', 'Problemas técnicos', 'Vou dar um tempo', 'Outro'];
+const emIngles = () => (window.I18N as unknown as { lang?: string } | undefined)?.lang === 'en';
+const porPeriodo = (p: { periodo?: string }) => (p.periodo === 'anual' ? 'ano' : 'mês');
+
+/** Lista de planos com os botões de compra (planosHtml no original). */
+export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
+  const vd = useVendas();
+  const a = useAcoes();
+  const { E, hj } = vd;
+  const teste = E.vendas && E.vendas.teste, ja = assAtiva(E, app, hj), pr = promoAtiva(E, hj), pp = pr ? L.find((p) => p.id === pr.plano) : undefined;
+  const mp = gatewayMP(E), pix = mp && E.vendas!.pix !== false;
+  const pixOk = (id: string) => !ja || (ja.tipo === 'pix' && ja.plano === id);
+  const bt = (id: string, promo?: boolean): ReactNode =>
+    mp ? (
+      <div className="pagbts">
+        <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
+        {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo)}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
+      </div>
+    ) : teste ? (
+      <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
+    ) : <span className="note">Assinatura disponível em breve.</span>;
+  const f = fimTeste(E);
+  return (
+    <>
+      {pp && pr ? (
+        <div className="promo">
+          <span className="pill">oferta especial</span><h3>{pp.nome}</h3>
+          <div className="preco">{fmtRS(pr.preco)}<small>{`/${porPeriodo(pp)}`}</small></div>
+          <p className="note">{`Nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'}; depois, ${fmtRS(pp.preco)}/${porPeriodo(pp)}. ${f ? `Válida até ${br(diasDepois(f, +(pr.validade ?? 0) || 7))}.` : ''}`}</p>
+          {bt(pp.id, true)}
+        </div>
+      ) : null}
+      {L.length ? (
+        <div className="planos">
+          {L.map((p) => (
+            <div key={p.id} className="planoc">
+              <b>{p.nome}</b>
+              <div className="preco">{fmtRS(p.preco)}<small>{`/${porPeriodo(p)}`}</small></div>
+              <p className="note">{p.recursos || ''}</p>
+              <p className="note">{`Apps: ${(p.apps && p.apps.length ? p.apps : ['prato', 'treino'] as App[]).map((x) => NOME_APP[x]).join(' e ')}`}</p>
+              {bt(p.id)}
+            </div>
+          ))}
+        </div>
+      ) : <p className="note">Nenhum plano disponível ainda.</p>}
+      {mp ? <p className="note as-n10">Pagamento pelo Mercado Pago. <b>Cartão:</b>{` renova sozinho; cancele quando quiser no Perfil.${pix ? ' ' : ''}`}{pix ? <><b>Pix:</b> paga um período por vez (1 mês ou 1 ano), sem renovação automática; para continuar, pague de novo.</> : null}</p>
+        : teste ? <p className="note as-n10">Modo de testes: nenhum valor é cobrado e a assinatura fica marcada como teste.</p> : null}
+    </>
+  );
+}
+
+/** Carrega os planos e mostra; enquanto isso, mostra `carregando`. */
+function ComPlanos({ app, carregando, children }: { app: App | null; carregando?: ReactNode; children(L: PlanoPub[]): ReactNode }) {
+  const vd = useVendas();
+  const [L, setL] = useState<PlanoPub[] | null>(null);
+  useEffect(() => { let vivo = true; void vd.carregarPlanos().then((x) => { if (vivo) setL(x.filter((p) => !app || !p.apps || !p.apps.length || p.apps.includes(app))); }).catch(() => vivo && setL([])); return () => { vivo = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <>{L ? children(L) : carregando}</>;
+}
+
+function DlgPlanos({ recurso, app }: { recurso?: string; app?: App }) {
+  const dlg = useDialogo();
+  return (
+    <ComPlanos app={app || null} carregando={<p className="note">Carregando planos…</p>}>{(L) => (
+      <>
+        <h3 id="dlgTit">{recurso ? 'Recurso do plano pago' : 'Planos'}</h3>
+        {recurso ? <p><b>{recurso}</b>{` faz parte dos planos pagos${app ? ' do ' + NOME_APP[app] : ''}.`}</p> : null}
+        <Planos L={L} app={app || APP} />
+        <div className="dlgbtns"><button className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Fechar</button></div>
+      </>
+    )}</ComPlanos>
+  );
+}
+
+/** A assinatura mostrada em "Seu plano" (a mais recente, sem Pix vencido nem cancelada já sem acesso). */
+function assDoCartao(minhas: Assinatura[], hj: string) {
+  return minhas.filter((x) => !pixVelho(x, Date.now())).filter((x) => x.status !== 'cancelada' || (x.vencimento && x.vencimento >= hj)).sort((x, y) => ((x.criado || x.inicio || '') < (y.criado || y.inicio || '') ? 1 : -1))[0];
+}
+
+/** "Seu plano" (meuPlanoHtml no original). `semVerPlanos` tira o botão "Ver planos" (dentro de "Meu plano"). */
+export function CardSeuPlano({ semVerPlanos = false, dobra }: { semVerPlanos?: boolean; dobra?: { card(c: string): Record<string, unknown>; onClickTitulo(e: React.MouseEvent): void; botao: ReactNode } }) {
+  const vd = useVendas();
+  const ac = useAcoes();
+  const { E, hj } = vd;
+  const a = assDoCartao(E.minhas, hj);
+  const bloq = !!(E.vendas && E.vendas.bloquear);
+  const cardProps = dobra ? dobra.card('card') : { className: 'card' };
+  const cab = (extra?: ReactNode) => <div className="chead" onClick={dobra?.onClickTitulo}><h3>Seu plano</h3>{extra}{dobra?.botao}</div>;
+  if (!a) {
+    if (!(E.vendas && (E.vendas.teste || bloq || gatewayMP(E)))) return null;
+    const n = diasRestantes(E, hj);
+    return (
+      <div {...cardProps}>
+        {cab()}
+        <p>{bloq && !E.admin ? (emTeste(E, hj) ? <><b>Teste grátis</b>{` até ${br(fimTeste(E)!)} (${n <= 1 ? 'último dia' : 'faltam ' + n + ' dias'}).`}</> : 'Sem plano ativo: assine para continuar usando.') : 'Sem plano ativo.'}</p>
+        {semVerPlanos ? null : <button className="btn sec sm" data-act="ver-planos" onClick={() => ac.abrirPlanos()}>Ver planos</button>}
+      </div>
+    );
+  }
+  const st = stAss(a, hj), px = a.tipo === 'pix', mp = a.gateway === 'mercadopago' && !px, en = emIngles();
+  const det = st === 'ativa' ? `ativo até ${br(a.vencimento!)}${px ? (en ? ' · paid with Pix, no automatic renewal' : ' · pago com Pix, sem renovação automática') : ''}${a.proximaCobranca && mp ? ` · próxima cobrança em ${br(a.proximaCobranca)}` : ''}` : st === 'cancelada_acesso' ? `cancelada · acesso até ${br(a.vencimento!)}, sem novas cobranças` : ST_ASS[st] || st;
+  const aviso = st === 'pendente' && px ? 'Pix aguardando pagamento. Abra o QR Code e pague no app do seu banco; o acesso é liberado sozinho em poucos segundos.'
+    : st === 'ativa' && px && (Math.round((new Date(a.vencimento + 'T12:00').getTime() - new Date(hj + 'T12:00').getTime()) / 864e5)) <= 7 ? 'Para continuar depois dessa data, pague de novo com Pix (o novo período começa quando este terminar) ou assine com cartão quando ele terminar.'
+    : st === 'pendente' && mp ? 'O acesso é liberado quando o Mercado Pago confirmar o pagamento, o que costuma levar poucos minutos. Voltar do checkout não confirma o pagamento.'
+    : st === 'recusado' ? 'A cobrança não foi aprovada. O Mercado Pago tenta de novo nos próximos dias; confira o cartão na sua conta do Mercado Pago ou assine com outro cartão.'
+    : st === 'pausada' ? `A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada lá.${a.vencimento && a.vencimento >= hj ? ' O acesso continua até ' + br(a.vencimento) + '.' : ''}` : '';
+  const pill = ({ ativa: 'ativo', pendente: 'pendente', recusado: 'recusado', pausada: 'pausada', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' } as Record<string, string>)[st] || st;
+  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${a.periodo === 'anual' ? '1 year' : '1 month'}` : ` por ${a.periodo === 'anual' ? '1 ano' : '1 mês'}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : '';
+  return (
+    <div {...cardProps}>
+      {cab(<span className={`pill${st === 'ativa' ? ' ok' : ''}`}>{pill}</span>)}
+      <p><b>{a.planoNome || 'Plano'}</b>{` · ${det}${valor}${a.promo && a.promoAte ? ` (oferta até ${br(a.promoAte)})` : ''}`}</p>
+      {aviso ? <p className="note">{aviso}</p> : null}
+      <p className="note">{`Inclui: ${(a.apps || []).map((x) => NOME_APP[x]).join(' e ')}.${a.simulada ? ' Assinatura de teste, sem cobrança.' : ''}`}</p>
+      <div className="as-btns">
+        {px && st === 'pendente' ? <button className="btn sm" data-act="pix-ver" onClick={() => ac.verPix(a.id)}>Ver QR Code do Pix</button> : null}
+        {px && st === 'ativa' ? <button className="btn sm" data-act="pagar-pix" onClick={() => void ac.pagarPix(a.plano!, false)}>Renovar com Pix</button> : null}
+        {(mp || (px && st === 'pendente')) && st !== 'cancelada_acesso' && st !== 'expirada' ? <button className="btn sec sm" data-act="meu-consultar" onClick={() => void vd.consultar(a.id)}>Atualizar status</button> : null}
+        {px && st === 'ativa' ? null : px && st === 'pendente' ? <button className="btn ghost sm" data-act="meu-cancelar" onClick={() => ac.cancelar(a.id)}>Cancelar Pix</button>
+          : ['ativa', 'pendente', 'recusado', 'pausada'].includes(st) ? <button className="btn ghost sm" data-act="meu-cancelar" onClick={() => ac.cancelar(a.id)}>Cancelar assinatura</button>
+          : semVerPlanos ? null : <button className="btn sec sm" data-act="ver-planos" onClick={() => ac.abrirPlanos()}>Ver planos</button>}
+      </div>
+    </div>
+  );
+}
+
+function DlgMeuPlano() {
+  const vd = useVendas();
+  const dlg = useDialogo();
+  const { E, hj } = vd;
+  const a = assRecente(E, APP, Date.now());
+  const [L, setL] = useState<PlanoPub[] | null>(null);
+  useEffect(() => { void vd.carregarPlanos().then((x) => setL(x.filter((p) => !p.apps || !p.apps.length || p.apps.includes(APP)))).catch(() => setL([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!L) return <><h3 id="dlgTit">Meu plano e pagamento</h3><p className="note">Carregando planos…</p></>;
+  const temCartao = !!assDoCartao(E.minhas, hj) || !!(E.vendas && (E.vendas.teste || E.vendas.bloquear || gatewayMP(E)));
+  const forma = !a ? '' : a.tipo === 'pix' ? 'Pix pelo Mercado Pago: cada pagamento libera um período (1 mês ou 1 ano), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.' : a.gateway === 'mercadopago' ? 'Cartão pelo Mercado Pago, com renovação automática. Para trocar o cartão, use sua conta do Mercado Pago ou cancele e assine de novo com o cartão novo.' : a.simulada ? 'Assinatura de teste: nada é cobrado.' : '';
+  return (
+    <>
+      <h3 id="dlgTit">Meu plano e pagamento</h3>
+      {temCartao ? <CardSeuPlano semVerPlanos /> : <div className="card"><div className="chead"><h3>Seu plano</h3></div><p>{E.admin ? 'Você é administrador: acesso liberado.' : vd.temAcesso(APP) ? 'Acesso liberado.' : 'Sem plano ativo.'}</p></div>}
+      {forma ? <div className="card"><div className="chead"><h3>Forma de pagamento</h3></div><p className="note">{forma}</p></div> : null}
+      <div className="card"><div className="chead"><h3>Planos</h3></div><Planos L={L} app={APP} /></div>
+      <div className="dlgbtns"><button className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Fechar</button></div>
+    </>
+  );
+}
+
+interface PixResp { id: string; codigo?: string; img?: string; expira?: string; valor?: number; plano?: string }
+
+function DlgPix({ j, p }: { j: PixResp; p: PlanoPub | undefined }) {
+  const vd = useVendas();
+  const dlg = useDialogo();
+  const toast = useToast();
+  const [st, setSt] = useState('Aguardando o pagamento… esta tela confirma sozinha.');
+  const cod = useRef<HTMLInputElement>(null);
+  const en = emIngles();
+  const fim = new Date(j.expira || 0);
+  const hh = String(fim.getHours()).padStart(2, '0') + ':' + String(fim.getMinutes()).padStart(2, '0');
+  useEffect(() => {
+    let n = 0;
+    const t = setInterval(async () => {
+      if (!document.getElementById('pixSt')) { clearInterval(t); return; }
+      if (++n > 120) { clearInterval(t); return; }
+      if (n % 2) return;
+      try {
+        const r = await chamarFn<{ status: string; vencimento?: string }>('mp-consultar', { id: j.id });
+        if (r.status === 'ativa') {
+          clearInterval(t);
+          vd.mudarAss(j.id, { status: 'ativa', vencimento: r.vencimento });
+          void registrarEvento('pix_pago');
+          dlg.abrir(<><h3 id="dlgTit"><ComEmojis texto="Pagamento confirmado 🎉" /></h3><p>{en ? 'Your access is unlocked until' : 'Seu acesso está liberado até'} <b>{br(r.vencimento || '')}</b>.</p><div className="dlgbtns"><button className="btn" data-act="dlg-no" onClick={() => dlg.fechar()}>Continuar</button></div></>);
+        } else if (r.status === 'cancelada') { clearInterval(t); setSt('Este código Pix expirou. Feche e gere outro.'); }
+      } catch { /* tenta de novo */ }
+    }, 2500);
+    return () => clearInterval(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <h3 id="dlgTit">Pagar com Pix</h3>
+      <p><b>{p ? p.nome : 'Plano'}</b>{` · ${fmtRS(j.valor)} · ${en ? (p && p.periodo === 'anual' ? '1 year' : '1 month') + ' of access' : (p && p.periodo === 'anual' ? '1 ano' : '1 mês') + ' de acesso'}`}</p>
+      {j.img ? <div className="pixqr"><img src={`data:image/png;base64,${j.img}`} alt="QR Code do Pix" width={220} height={220} /></div> : null}
+      <p className="note">{en ? <>{'Open your bank app and choose '}<b>{'Pix → Scan QR code'}</b>{' or '}<b>Pix copy and paste</b>{`. The code is valid until ${hh}.`}</> : <>{'Abra o app do seu banco, escolha '}<b>{'Pix → Ler QR Code'}</b>{' ou '}<b>Pix copia e cola</b>{`. O código vale até ${hh}.`}</>}</p>
+      <div className="pixcod"><input id="pixCod" ref={cod} readOnly value={j.codigo || ''} aria-label="Código Pix copia e cola" /><button className="btn sm" data-act="pix-copiar" onClick={async () => { const i = cod.current!; try { await navigator.clipboard.writeText(i.value); } catch { i.select(); try { document.execCommand('copy'); } catch { /* sem cópia */ } } toast('Código Pix copiado.'); }}>Copiar código</button></div>
+      <p className="note" id="pixSt" role="status">{st}</p>
+      <div className="dlgbtns">
+        <button className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Fechar</button>
+        <button className="btn" data-act="pix-conferir" onClick={async () => { setSt('Conferindo com o Mercado Pago…'); try { const r = await chamarFn<{ status: string }>('mp-consultar', { id: j.id }); if (r.status !== 'ativa') setSt('Ainda não recebemos o pagamento. Pode levar alguns segundos depois de pagar; esta tela continua conferindo.'); } catch (x) { setSt((x as Error).message); } }}>Já paguei</button>
+      </div>
+    </>
+  );
+}
+
+function DlgCancelar({ id }: { id: string }) {
+  const s = useSessao();
+  const vd = useVendas();
+  const dlg = useDialogo();
+  const toast = useToast();
+  const [erro, setErro] = useState('');
+  const [off, setOff] = useState(false);
+  async function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const a = vd.E.minhas.find((x) => x.id === id);
+    if (!a || off) return;
+    const f = e.currentTarget;
+    const mt = (f.querySelector('#cnMot') as HTMLSelectElement).value, tx = (f.querySelector('#cnTxt') as HTMLInputElement).value.trim();
+    const motivo = (mt || 'Não informado') + (tx ? ': ' + tx.slice(0, 140) : '');
+    setOff(true);
+    try {
+      let ate: string | null = null;
+      if (a.gateway === 'mercadopago') { const j = await chamarFn<{ vencimento?: string }>('mp-cancelar', { id: a.id, motivo }, vd.E.admin); ate = j.vencimento || null; }
+      else { await s.banco!.gravar(`assinaturas/${a.id}`, { status: 'cancelada', canceladaEm: vd.hj, motivoCancel: motivo }, { merge: true }); ate = a.vencimento && a.vencimento >= vd.hj ? a.vencimento : null; }
+      vd.mudarAss(a.id, { status: 'cancelada', canceladaEm: vd.hj, motivoCancel: motivo });
+      void registrarEvento('assinatura_cancelada');
+      dlg.fechar();
+      toast(ate ? `Assinatura cancelada. Você continua com acesso até ${br(ate)}.` : 'Assinatura cancelada.');
+    } catch (x) { setOff(false); setErro(a.gateway === 'mercadopago' ? (x as Error).message : 'Não consegui cancelar. Tente de novo.'); }
+  }
+  return (
+    <>
+      <h3 id="dlgTit">Cancelar assinatura</h3>
+      <p className="note">Se quiser, conte o motivo. Isso nos ajuda a melhorar (é opcional).</p>
+      <form id="fCancelar" data-id={id} noValidate onSubmit={(e) => void enviar(e)}>
+        <label className="f">Motivo<select id="cnMot"><option value="">Prefiro não dizer</option>{MOTIVOS_CANC.map((m) => <option key={m}>{m}</option>)}</select></label>
+        <label className="f">Comentário (opcional)<input id="cnTxt" maxLength={140} /></label><span className="err" id="cnErr">{erro}</span>
+        <div className="dlgbtns"><button type="button" className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Voltar</button><button className="btn danger" type="submit" disabled={off}>Cancelar assinatura</button></div>
+      </form>
+    </>
+  );
+}
+
+/** Ações de assinatura: abrir planos, "Meu plano", exigir acesso, assinar, Pix e cancelar. */
+export function useAcoes() {
+  const s = useSessao();
+  const vd = useVendas();
+  const dlg = useDialogo();
+  const toast = useToast();
+  const { E, hj } = vd;
+  const abrirPlanos = (recurso?: string, app?: App) => dlg.abrir(<DlgPlanos recurso={recurso} app={app} />);
+  const abrirPix = async (j: PixResp) => {
+    const pid = (E.minhas.find((a) => a.id === j.id) || {} as Assinatura).plano || j.plano;
+    const p = pid ? (await vd.planoPub(pid)) || undefined : undefined;
+    dlg.abrir(<DlgPix key={j.id + Date.now()} j={j} p={p} />);
+  };
+  return {
+    abrirPlanos,
+    abrirMeuPlano: () => dlg.abrir(<DlgMeuPlano />),
+    /** true quando pode usar o recurso; senão abre os planos (exigir() no original) */
+    exigir(recurso: string, app: App = APP) { if (vd.temAcesso(app)) return true; abrirPlanos(recurso, app); return false; },
+    cancelar: (id: string) => dlg.abrir(<DlgCancelar id={id} />),
+    verPix(id: string) {
+      const a = E.minhas.find((x) => x.id === id);
+      if (!a || !a.pixCodigo) { toast('Este Pix não está mais disponível. Gere outro.', true); return; }
+      void abrirPix({ id, codigo: a.pixCodigo, img: a.pixImg, expira: a.pixExpira, valor: a.valor, plano: a.plano });
+    },
+    async pagarPix(id: string, comPromo: boolean) {
+      const p = await vd.planoPub(id);
+      if (!p) return;
+      dlg.abrir(<><h3 id="dlgTit">Pagar com Pix</h3><p className="note">Gerando o QR Code…</p></>);
+      try {
+        const pr = comPromo ? promoAtiva(E, hj) : null;
+        const j = await chamarFn<PixResp>('mp-pix', { plano: id, promo: !!(pr && pr.plano === id), app: APP }, E.admin);
+        j.plano = id;
+        void registrarEvento('pix_gerado', { plano: p.nome });
+        await abrirPix(j);
+      } catch (e) { dlg.abrir(<><h3 id="dlgTit">Pagar com Pix</h3><p>{(e as Error).message}</p><div className="dlgbtns"><button className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Fechar</button></div></>); }
+    },
+    async assinarMP(id: string, comPromo: boolean) {
+      dlg.fechar();
+      const p = await vd.planoPub(id);
+      if (!p) return;
+      const pr = comPromo ? promoAtiva(E, hj) : null, valor = pr && pr.plano === id ? +pr.preco : +(p.preco ?? 0) || 0;
+      if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar'))) return;
+      toast('Abrindo o Mercado Pago…');
+      try { const j = await chamarFn<{ url: string }>('mp-assinar', { plano: id, promo: !!pr, app: APP }, E.admin); void registrarEvento('checkout_iniciado', { plano: p.nome }); location.href = j.url; } catch (e) { toast((e as Error).message, true); }
+    },
+    async assinarTeste(id: string, comPromo: boolean) {
+      dlg.fechar();
+      const p = await vd.planoPub(id);
+      if (!p || !(E.vendas && E.vendas.teste)) return;
+      const pr = comPromo ? promoAtiva(E, hj) : null, valor = pr && pr.plano === id ? +pr.preco : +(p.preco ?? 0) || 0;
+      if (!(await dlg.confirmar('Assinar em modo de teste?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Nada será cobrado: é só para testar.`, 'Assinar'))) return;
+      const u = s.estado.usuario!;
+      const ini = hj, sid = 's' + u.uid.slice(0, 6) + Date.now().toString(36), agora = new Date().toISOString();
+      const a = { uid: u.uid, email: String(u.email || '').slice(0, 120), plano: p.id, status: 'ativa', inicio: ini, vencimento: diasDepois(ini, p.periodo === 'anual' ? 365 : 30), canceladaEm: null, motivoCancel: '', simulada: true, gateway: 'simulado', criado: agora, valor, promo: !!pr, promoAte: pr ? diasDepois(ini, 30 * (+(pr.meses ?? 0) || 1)) : null };
+      const g = { uid: u.uid, assinatura: sid, plano: p.id, valor, status: 'aprovado', data: ini, simulado: true, gateway: 'simulado', criado: agora };
+      try {
+        await s.banco!.gravar(`assinaturas/${sid}`, a);
+        await s.banco!.gravar(`pagamentos/g${u.uid.slice(0, 6)}${Date.now().toString(36)}`, g);
+        if (s.estado.demo) vd.incluirAss({ id: sid, ...a, planoNome: p.nome, apps: p.apps && p.apps.length ? p.apps : ['prato', 'treino'] } as Assinatura);
+        void registrarEvento('assinatura_teste', { plano: p.nome });
+        toast('Assinatura de teste ativada.');
+      } catch (e) { toast('Não consegui assinar (' + ((e as { code?: string }).code || 'erro') + '). Confira se as regras novas do Firebase foram publicadas.', true); }
+    },
+  };
+}
+
+/** Aviso do teste grátis no topo do Início (avisoTeste no original). */
+export function AvisoTeste() {
+  const vd = useVendas();
+  const ac = useAcoes();
+  const { E, hj } = vd;
+  if (!cobranca(E) || E.admin || assAtiva(E, APP, hj) || !emTeste(E, hj)) return null;
+  const n = diasRestantes(E, hj), pr = promoAtiva(E, hj);
+  return (
+    <div className="avteste">
+      <span><ComEmojis texto="🎁 " /><b>Teste grátis:</b>{` ${n <= 1 ? 'último dia' : 'faltam ' + n + ' dias'}.${pr ? ` Depois, oferta especial de ${fmtRS(pr.preco)} nos primeiros meses.` : ''}`}</span>
+      <button className="btn sm" data-act="ver-planos" onClick={() => ac.abrirPlanos()}>Ver planos</button>
+    </div>
+  );
+}
+
+/** Aviso do plano (vencendo, recusado, Pix pendente…) no topo das telas (avisoPlano no original). */
+export function AvisoPlano({ view }: { view: string }) {
+  const vd = useVendas();
+  const ac = useAcoes();
+  const [, setX] = useState(0);
+  if (['perfil', 'admin'].includes(view)) return null;
+  const i = avisoPlanoInfo(vd.E, APP, vd.hj, Date.now());
+  if (!i || (i.so && i.so !== view)) return null;
+  let dis = '';
+  try { dis = localStorage.getItem('avpl') || ''; } catch { /* armazenamento indisponível */ }
+  if (dis === i.k + '|' + vd.hj) return null;
+  return (
+    <div className={`avteste avplano ${i.cls || ''}`} role="status">
+      <span><ComEmojis texto="💳 " /><b>{i.t}</b>{i.dt ? <>{' '}<b>{br(i.dt)}</b>.</> : null}{i.s ? <>{' '}<span>{i.s}</span></> : null}</span>
+      <span className="avx">
+        <button className="btn sm" data-act="meu-plano" onClick={ac.abrirMeuPlano}>Meu plano</button>
+        <button className="btn ghost sm" data-act="avpl-x" data-k={i.k} aria-label="Dispensar aviso por hoje" title="Dispensar aviso por hoje" onClick={() => { try { localStorage.setItem('avpl', i.k + '|' + vd.hj); } catch { /* armazenamento indisponível */ } setX((x) => x + 1); }}>✕</button>
+      </span>
+    </div>
+  );
+}
+
+/** Tela de bloqueio quando o teste acabou e não há plano (telaBloqueio no original); Perfil e Admin ficam livres. */
+export function Bloqueio({ view }: { view: string }) {
+  const vd = useVendas();
+  const trav = !vd.temAcesso(APP) && !['perfil', 'admin'].includes(view);
+  useEffect(() => { document.body.classList.toggle('travado', trav); }, [trav]);
+  if (!trav) return null;
+  return (
+    <div id="bloqOv" className="bloqueio">
+      <div className="card">
+        <h2>{vd.E.testeIni ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
+        <p>Seus dados continuam guardados. Escolha um plano para voltar a usar o MeuPrato.</p>
+        <div id="blqPlanos"><ComPlanos app={APP} carregando={<p className="note">Carregando planos…</p>}>{(L) => <Planos L={L} app={APP} />}</ComPlanos></div>
+        <p className="note as-n12">O Perfil continua disponível para ver sua assinatura ou sair da conta.</p>
+      </div>
+    </div>
+  );
+}

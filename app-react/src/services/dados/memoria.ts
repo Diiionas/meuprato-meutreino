@@ -4,6 +4,7 @@ import { limpa, type Banco, type Dados, type Filtro, type Instantaneo } from './
 export function criarBancoMemoria(inicial: Record<string, Dados> = {}): Banco & { dump(): Record<string, Dados> } {
   const DB: Record<string, Dados> = limpa(inicial);
   const subs: { col: string; filtro: Filtro | undefined; cb: (d: Instantaneo[]) => void }[] = [];
+  const subsDoc: { c: string; cb: (d: Dados | null) => void }[] = [];
   const snap = (col: string, w?: Filtro): Instantaneo[] => {
     const pre = col + '/';
     return Object.keys(DB)
@@ -12,6 +13,7 @@ export function criarBancoMemoria(inicial: Record<string, Dados> = {}): Banco & 
   };
   const avisa = () => {
     for (const x of subs) x.cb(snap(x.col, x.filtro));
+    for (const x of subsDoc) x.cb(x.c in DB ? limpa(DB[x.c]!) : null);
   };
   return {
     async ler<T>(c: string) {
@@ -41,6 +43,15 @@ export function criarBancoMemoria(inicial: Record<string, Dados> = {}): Banco & 
       return () => {
         const i = subs.indexOf(x);
         if (i >= 0) subs.splice(i, 1);
+      };
+    },
+    observarDoc<T>(c: string, cb: (d: T | null) => void) {
+      const x = { c, cb: cb as (d: Dados | null) => void };
+      subsDoc.push(x);
+      setTimeout(() => cb(c in DB ? (limpa(DB[c]!) as T) : null), 0);
+      return () => {
+        const i = subsDoc.indexOf(x);
+        if (i >= 0) subsDoc.splice(i, 1);
       };
     },
     dump: () => limpa(DB),

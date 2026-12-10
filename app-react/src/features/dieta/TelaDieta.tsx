@@ -27,6 +27,7 @@ import { Comparar } from './Comparar';
 import { HistoricoDietas, useHistorico } from './HistoricoDietas';
 import { useMenuPdf } from './MenuPdf';
 import { PainelTroca } from './PainelTroca';
+import { useAcoes } from '../assinaturas/Planos';
 
 /** Refeições abertas: na primeira vez, a próxima pelo horário (como mealAb() no original). */
 function abertas(p: Plano | null): Set<number> {
@@ -64,6 +65,7 @@ export function TelaDieta() {
   const pl = usePlano();
   const hist = useHistorico();
   const menuPdf = useMenuPdf();
+  const ass = useAcoes();
   const { marcarRefeicao } = useAcoesDia();
   const focoTroca = useRef(false);
   const F = pl.F;
@@ -84,7 +86,7 @@ export function TelaDieta() {
   const cabecalho = (
     <div className="vhead">
       <div><h1 id="h-dieta">Seu plano</h1><p>Configure, gere e ajuste seu plano: troque alimentos, porções e horários.</p></div>
-      {p ? <button className="btn sec" onClick={menuPdf}><Icone nome="pdf" />Baixar PDF</button> : null}
+      {p ? <button className="btn sec" onClick={() => { if (ass.exigir('Baixar o plano em PDF')) menuPdf(); }}><Icone nome="pdf" />Baixar PDF</button> : null}
     </div>
   );
   if (!essOk(c.cad)) return <>{cabecalho}<CardCompletar cad={c.cad} /></>;

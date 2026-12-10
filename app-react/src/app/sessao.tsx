@@ -96,6 +96,8 @@ interface Contexto {
 }
 
 const Ctx = createContext<Contexto | null>(null);
+/** Só para testes de componentes: fornece uma sessão falsa. */
+export const SessaoCtxTeste = Ctx;
 
 
 /** Mais recente primeiro, pelo campo de data (texto ISO), como no original. */
