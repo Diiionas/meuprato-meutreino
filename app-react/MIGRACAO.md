@@ -325,9 +325,34 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   todos os treinos, adicionar, sugestão, apagar a lista) e o treino com o aquecimento adicionado.
 - `tools/comparar_visual.py`: `SO=prefixo1,prefixo2` roda só esses casos.
 
+## MeuTreino — etapa 9 (Cardio)
+- `domain/treino/cardio.ts`: prescrição por modalidade e nível (corrida, caminhada, aparelhos, atividades por blocos),
+  sugestão do dia (contexto, nota de cada atividade, intensidade, escolha e alternativas), plano de corrida (semanas,
+  zonas de FC), evolução na corrida e a marcação da tela e dos diálogos (registrar, preferências, plano de corrida,
+  treino de uma atividade). A validação dos formulários virou funções puras (lerRapido, lerAeroReg, lerCorrida).
+  As constantes do cardio (METODOS, CR_META, ZDESC, CD_FAM, CD_ICO, INT_T...) entraram no extrator de dados.
+- `domain/treino/dobra.ts`: dobrarAuto e cortarAuto genéricos com as regras do original (DOBRA_REGRAS e CORTES de
+  todas as telas). No Cardio, todos os cartões menos a sugestão do dia ficam recolhíveis e "Outras ideias" fica
+  escondido, como no original.
+- `apps/treino/telas/TelaCardio.tsx`: cliques e formulários (registro rápido sem redesenhar enquanto escolhe, salvar
+  com marcação do dia no MeuPrato, apagar com confirmação, preferências, plano de corrida). O local de hoje vem da tela
+  Treino (S.local no original).
+- Testes de igualdade: tela Cardio e 5 diálogos em 200 perfis (histórico aleatório de até 25 registros, dores,
+  gestação, preferências, modalidades, plano de corrida, nível escolhido, esteira, troca de sugestão); cartões
+  recolhíveis/escondidos depois de desenhar em 40 perfis; semanas do plano de corrida em todas as metas, níveis e dias.
+  Suíte: 31 arquivos, 62 testes.
+- Pixels (demonstração), todos 0: Cardio (celular, computador, inglês, cartões abertos, registro rápido, salvo,
+  erro, nível, trocar sugestão, esteira, plano de corrida criado) e os diálogos de registro (também com esforço e
+  sensação marcados), preferências e plano de corrida. Conferido também que salvar soma no histórico e na semana
+  igual ao original.
+- Comparação completa: 66 casos com 0 pixels. Dois casos variavam de uma rodada para outra por tempo (o aviso
+  "Aquecimento sugerido adicionado" sumindo no meio da foto, e 12 pixels de um campo do plano de corrida); o caso do
+  aviso agora espera ele sumir nos dois apps, e os dois repetidos deram 0.
+
 ## Próximo
-1. MeuTreino etapa 9: Cardio (aerobio: registro, sugestões, corrida por objetivo com zonas) e Progresso.
-2. Depois: Perfil, Montar; assinaturas (inclui o exigir do PDF), novidades, consentimento e admin compartilhados.
+1. MeuTreino etapa 10: Progresso (regras de dobra e cortes já prontas em dobra.ts).
+2. Depois: Perfil, Montar; assinaturas (inclui o exigir do PDF e do registro de aeróbio), novidades, consentimento e
+   admin compartilhados.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

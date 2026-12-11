@@ -58,7 +58,7 @@ function DlgParq({ fim }: { fim(v: 'lib' | 'leve' | null): void }) {
 
 /** estado que a tela Treino divide com Alongamentos (S.dia e S.alDia no original) */
 export interface CompartilhadoTreino { setAlDia(k: string): void }
-export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null } {
+export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null; local: string | null } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -263,5 +263,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, local, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
 }

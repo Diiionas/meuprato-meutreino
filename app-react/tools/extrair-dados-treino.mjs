@@ -79,6 +79,16 @@ arquivo('aerobio.ts', 'modalidades de aeróbio (ao ar livre e na academia) e int
   ['MODS', 'readonly (readonly string[])[]', true],
   ['AQ_MODS', 'readonly (readonly [string, string, string, number])[]', true],
   ['INTS', 'readonly (readonly [string, string, string, number])[]', true],
+  ['METODOS', 'Readonly<Record<string, readonly [string, string]>>', false],
+  ['CR_META', 'Readonly<Record<string, readonly [string, number, number]>>', false],
+  ['CR_NIV', 'readonly string[]', false],
+  ['ZDESC', 'readonly string[]', false],
+  ['CR_WR', 'readonly (readonly [number, number, number])[]', false],
+  ['MET_C', 'Readonly<Record<string, readonly [string, string]>>', false],
+  ['CD_DICA', 'Readonly<Record<string, string>>', false],
+  ['CD_FAM', 'Readonly<Record<string, string>>', false],
+  ['CD_ICO', 'Readonly<Record<string, string>>', false],
+  ['INT_T', 'Readonly<Record<string, readonly [string, string, readonly [number, number]]>>', false],
 ]);
 arquivo('textos.ts', 'textos dos exercícios (informações por padrão de movimento, passos, músculos e fases).', null, [
   ['PADI', 'Readonly<Record<string, readonly [string, readonly string[], string, readonly string[], readonly string[], string]>>', true],

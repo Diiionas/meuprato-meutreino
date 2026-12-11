@@ -166,7 +166,26 @@ async def main():
                   ('al_sug.png', '?lang=pt-BR', 1280, 800, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), q('#v-alongamentos [data-act=al-sug][data-t=pos]')), ['#v-alongamentos']),
                   ('al_limpar_dlg.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), q('#v-alongamentos [data-act=al-limpar]')), ['#dlgBody']),
                   ('dlg_como_al.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=como]')), ['#dlgBody']),
-                  ('treino_com_along.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), "location.hash='#treino'", "document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"), ['#v-treino'])]
+                  ('treino_com_along.png', '?lang=pt-BR', 390, 844, seqT('alongamentos', q('#v-alongamentos [data-act=al-sug][data-t=aq]'), "location.hash='#treino'", '0', '0', '0', "document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"), ['#v-treino'])]  # espera o aviso sumir nos dois
+        q2 = lambda sel: f"document.querySelector('{sel}').click()"
+        aq_preenche = "(()=>{const m=document.getElementById('aq_min');m.value='35';const k=document.getElementById('aq_km');if(k)k.value='5,2'})()"
+        cr_salvar = "setTimeout(()=>{document.getElementById('crMeta').value='10k';document.getElementById('crNiv').value='1';document.getElementById('crDias').value='4';document.getElementById('crFc').value='58';document.querySelector('#fCor button[type=submit]').click()},300)"
+        abre_hist = "[...document.querySelectorAll('#v-aerobio .card[data-dobra] .dobra-b')].forEach(b=>b.click())"
+        casos += [('ae_celular.png', '?lang=pt-BR', 390, 844, seqT('aerobio'), ['#v-aerobio']),
+                  ('ae_computador.png', '?lang=pt-BR', 1280, 800, seqT('aerobio'), ['#v-aerobio']),
+                  ('ae_en.png', '?lang=en', 390, 844, seqT('aerobio'), ['#v-aerobio']),
+                  ('ae_abertos.png', '?lang=pt-BR', 1280, 800, seqT('aerobio', abre_hist), ['#v-aerobio']),
+                  ('ae_rapido.png', '?lang=pt-BR', 390, 844, seqT('aerobio', aq_preenche, q2('#v-aerobio [data-act=aq-mod][data-v=esteira]'), q2('#v-aerobio [data-act=aq-int][data-v=intenso]')), ['#v-aerobio']),
+                  ('ae_salvo.png', '?lang=pt-BR', 1280, 800, seqT('aerobio', aq_preenche, q2('#v-aerobio [data-act=aq-salvar]'), abre_hist), ['#v-aerobio']),
+                  ('ae_erro.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=aq-salvar]')), ['#v-aerobio']),
+                  ('ae_nivel.png', '?lang=pt-BR', 390, 844, seqT('aerobio', "document.querySelectorAll('#v-aerobio [data-act=ae-nv]')[2].click()"), ['#v-aerobio']),
+                  ('ae_trocar.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=ae-outra]'), q2('#v-aerobio [data-act=ae-outra]')), ['#v-aerobio']),
+                  ('ae_esteira.png', '?lang=pt-BR', 390, 844, seqT('aerobio', "(b=>b&&b.click())(document.querySelector('#v-aerobio [data-act=cr-est][data-v=\"1\"]'))"), ['#v-aerobio']),
+                  ('dlg_ae_reg.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=ae-reg]')), ['#dlgBody']),
+                  ('dlg_ae_reg_sel.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=ae-reg]'), q2('#dlgBody [data-act=ae-int][data-v=leve]'), q2('#dlgBody [data-act=ae-sens][data-v=puxado]')), ['#dlgBody']),
+                  ('dlg_ae_pref.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=ae-pref]')), ['#dlgBody']),
+                  ('dlg_corrida.png', '?lang=pt-BR', 390, 844, seqT('aerobio', abre_hist, q2('#v-aerobio [data-act=cr-cfg]')), ['#dlgBody']),
+                  ('ae_corrida_plano.png', '?lang=pt-BR', 1280, 800, seqT('aerobio', abre_hist, q2('#v-aerobio [data-act=cr-cfg]'), cr_salvar, abre_hist), ['#v-aerobio'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),

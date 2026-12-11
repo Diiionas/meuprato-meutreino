@@ -55,3 +55,23 @@ export const INTS: readonly (readonly [string, string, string, number])[] = [
   ["moderado","Moderado","Frases curtas",5],
   ["intenso","Intenso","Poucas palavras",7],
 ];
+
+export const METODOS: Readonly<Record<string, readonly [string, string]>> = {"continuo":["Contínuo","Mesmo ritmo do começo ao fim."],"intervalado":["Intervalado","Tiros fortes alternados com recuperação."],"fartlek":["Fartlek","Mudanças de ritmo livres, à vontade, durante o treino."],"progressivo":["Progressivo","Começa leve e termina forte."],"longo":["Rodagem longa","Mais tempo em ritmo leve."],"subidas":["Subidas","Trechos com inclinação."]};
+
+export const CR_META: Readonly<Record<string, readonly [string, number, number]>> = {"base":["Começar a correr / base",8,30],"5k":["5 km",8,50],"10k":["10 km",10,75],"21k":["Meia maratona (21 km)",12,120],"42k":["Maratona (42 km)",16,150]};
+
+export const CR_NIV: readonly string[] = ["Ainda não corro 20 minutos seguidos","Corro de 20 a 30 minutos","Corro com frequência, 30 minutos ou mais"];
+
+export const ZDESC: readonly string[] = ["Muito leve: aquecimento e volta à calma","Leve (zona 2): dá para conversar com frases completas","Moderado: conversa só com frases curtas","Forte: perto do limite que dá para manter por 20 a 40 min","Muito forte: tiros curtos, não dá para falar"];
+
+export const CR_WR: readonly (readonly [number, number, number])[] = [[8,1,2],[6,2,2],[5,3,2],[5,2,2],[4,5,2],[3,8,2],[2,12,2],[1,25,0]];
+
+export const MET_C: Readonly<Record<string, readonly [string, string]>> = {"continuo":["Contínuo","Ritmo constante do começo ao fim: constrói a base aeróbia."],"intervalado":["Intervalado","Tiros fortes com recuperação: melhora o condicionamento máximo."],"fartlek":["Fartlek","Mudanças de ritmo ao longo da corrida: trabalha velocidade sem a rigidez dos tiros."],"progressivo":["Progressivo","Começa leve e termina forte: ensina a controlar o ritmo."],"longo":["Rodagem longa","Mais tempo em ritmo leve: aumenta a resistência."],"subidas":["Subidas","Trechos inclinados: força de pernas e potência com menos impacto."]};
+
+export const CD_DICA: Readonly<Record<string, string>> = {"caminhada":"Ótima para começar, recuperar entre treinos fortes e somar minutos na semana sem impacto.","bike":"Sem impacto nas articulações; boa para quem tem dor no joelho ao correr ou está acima do peso.","ciclismo":"Na rua, mantenha a cadência e use marchas leves nas subidas.","eliptico":"Movimento de corrida sem impacto, trabalhando braços e pernas juntos.","remo":"Trabalha costas, pernas e braços; a força vem das pernas, não dos braços.","escada_erg":"Intensa para pernas e glúteos com pouco impacto; comece com blocos curtos."};
+
+export const CD_FAM: Readonly<Record<string, string>> = {"corrida":"corrida","esteira":"corrida","caminhada":"caminhada","trilha":"caminhada","bike":"bike","bike_h":"bike","ciclismo":"bike","eliptico":"eliptico","remo":"remo","escada_erg":"escada","escadas":"escada","natacao":"agua","hidro":"agua","corda":"corda","danca":"danca","aula":"danca","boxe":"luta","capoeira":"luta","circuito":"circuito","esportes":"esporte"};
+
+export const CD_ICO: Readonly<Record<string, string>> = {"corrida":"🏃","caminhada":"🚶","ciclismo":"🚴","bike":"🚴","bike_h":"🚴","eliptico":"⚙️","remo":"🚣","escada_erg":"🪜","escadas":"🪜","natacao":"🏊","hidro":"🏊","corda":"🪢","danca":"💃","aula":"💃","boxe":"🥊","capoeira":"🥋","circuito":"🔁","trilha":"🥾","esportes":"⚽"};
+
+export const INT_T: Readonly<Record<string, readonly [string, string, readonly [number, number]]>> = {"leve":["Leve","conversa fácil",[0.6,0.7]],"mod":["Moderado","dá para falar frases curtas",[0.7,0.8]],"forte":["Forte","só poucas palavras",[0.8,0.9]],"max":["Muito forte","não dá para falar",[0.9,0.95]]};
