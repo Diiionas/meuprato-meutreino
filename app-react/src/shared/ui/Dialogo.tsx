@@ -72,8 +72,8 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
               <h3 id="dlgTit">{titulo}</h3>
               <p>{texto}</p>
               <div className="dlgbtns">
-                <button className="btn sec" onClick={() => fechar(false)}>Cancelar</button>
-                <button className={'btn' + (perigo ? ' danger' : '')} data-autofocus="" onClick={() => fechar(true)}>{ok}</button>
+                <button className="btn sec" data-act="dlg-no" onClick={() => fechar(false)}>Cancelar</button>
+                <button className={'btn' + (perigo ? ' danger' : '')} data-act="dlg-ok" data-autofocus="" onClick={() => fechar(true)}>{ok}</button>
               </div>
             </>,
           );

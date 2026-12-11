@@ -349,10 +349,28 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   "Aquecimento sugerido adicionado" sumindo no meio da foto, e 12 pixels de um campo do plano de corrida); o caso do
   aviso agora espera ele sumir nos dois apps, e os dois repetidos deram 0.
 
+## MeuTreino — etapa 10 (Progresso)
+- `domain/treino/telaProgresso.ts`: visão integrada (painelDadosT, cardIntegrado), prontidão em 7 ou 30 dias
+  (rdHistHtml, com os dias de treino e aeróbio), treinos por semana, séries por músculo (cardVolume, esta semana ou a
+  passada), cargas paradas, condicionamento (WOD com gráfico), recordes, histórico e os diálogos: treino feito
+  (dlgSessHtml, com apagar), conquistas e recordes por exercício (dlgConquistasHtml) e o relatório de 30 dias.
+  Mantém os detalhes do original, como "semana passada" do volume sem converter para lb.
+- `apps/treino/telas/TelaProgresso.tsx`: cliques (conquistas, relatório com imprimir, ver e apagar treino com
+  confirmação e desmarcação do dia no MeuPrato, semana do volume, período da prontidão, explicações).
+- `shared/ui/Dialogo.tsx`: o diálogo de confirmação ganhou data-act="dlg-no"/"dlg-ok" nos botões, como no original
+  (sem mudança visual; as telas do MeuPrato não usam esses atributos e o login dele segue com 0 pixels).
+- Testes de igualdade: tela, treino feito, conquistas e relatório em 200 perfis (até 30 treinos com séries extras,
+  WOD, aeróbios, prontidão com e sem integração, pesagens, dieta e refeições do MeuPrato, kg e lb); transformações
+  depois de desenhar em 50 perfis. Observação: o original tem tarefas assíncronas no oráculo que zeram parte do estado
+  depois de desenhar, então o teste coloca o estado de novo antes dos diálogos. Suíte: 32 arquivos, 63 testes.
+- Pixels (demonstração), todos 0: Progresso (celular, computador, inglês, cartões abertos, 30 dias, semana passada,
+  depois de apagar um treino) e os diálogos de conquistas, relatório, treino feito, confirmação de apagar e séries.
+  Comparação completa do MeuTreino: 86 casos, todos com 0 pixels.
+
 ## Próximo
-1. MeuTreino etapa 10: Progresso (regras de dobra e cortes já prontas em dobra.ts).
-2. Depois: Perfil, Montar; assinaturas (inclui o exigir do PDF e do registro de aeróbio), novidades, consentimento e
-   admin compartilhados.
+1. MeuTreino etapa 11: Perfil (regras de dobra e cortes já prontas em dobra.ts).
+2. Depois: Montar; assinaturas (inclui o exigir do PDF e do registro de aeróbio), novidades, consentimento e admin
+   compartilhados; revisão final dos dois apps.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

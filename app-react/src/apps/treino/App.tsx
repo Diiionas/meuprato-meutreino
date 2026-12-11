@@ -7,6 +7,7 @@ import { useSessaoTreino, type DadosTreino } from './sessao';
 import { TelaInicioT } from './telas/TelaInicio';
 import { useTelaTreino } from './telas/TelaTreino';
 import { useTelaCardio } from './telas/TelaCardio';
+import { useTelaProgresso } from './telas/TelaProgresso';
 import { useEstadoExAl, useTelaAlongamentos, useTelaExercicios } from './telas/TelaExercicios';
 import { resolverUnidade } from '../../shared/lib/unidades';
 import { hoje } from '../../shared/lib/format';
@@ -35,6 +36,7 @@ function Telas({ d }: { d: DadosTreino }) {
   const exercicios = useTelaExercicios(c, u, exal);
   const alongamentos = useTelaAlongamentos(c, exal, treino.dia);
   const aerobio = useTelaCardio(c, treino.local);
+  const progresso = useTelaProgresso(c, u, d.pront as never);
   return (
     <ShellTreino
       view={view}
@@ -43,7 +45,7 @@ function Telas({ d }: { d: DadosTreino }) {
       email={estado.usuario?.email ?? ''}
       onAcao={(a) => { if (a === 'sair') void s.sair(); }}
       telas={{ inicio: <TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /> }}
-      telasHtml={{ treino, exercicios, alongamentos, aerobio }}
+      telasHtml={{ treino, exercicios, alongamentos, aerobio, progresso }}
     />
   );
 }

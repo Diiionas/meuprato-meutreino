@@ -186,6 +186,20 @@ async def main():
                   ('dlg_ae_pref.png', '?lang=pt-BR', 390, 844, seqT('aerobio', q2('#v-aerobio [data-act=ae-pref]')), ['#dlgBody']),
                   ('dlg_corrida.png', '?lang=pt-BR', 390, 844, seqT('aerobio', abre_hist, q2('#v-aerobio [data-act=cr-cfg]')), ['#dlgBody']),
                   ('ae_corrida_plano.png', '?lang=pt-BR', 1280, 800, seqT('aerobio', abre_hist, q2('#v-aerobio [data-act=cr-cfg]'), cr_salvar, abre_hist), ['#v-aerobio'])]
+        abre_pg = "[...document.querySelectorAll('#v-progresso .card[data-dobra] .dobra-b')].forEach(b=>b.click())"
+        casos += [('pg_celular.png', '?lang=pt-BR', 390, 844, seqT('progresso'), ['#v-progresso']),
+                  ('pg_computador.png', '?lang=pt-BR', 1280, 800, seqT('progresso'), ['#v-progresso']),
+                  ('pg_en.png', '?lang=en', 390, 844, seqT('progresso'), ['#v-progresso']),
+                  ('pg_abertos.png', '?lang=pt-BR', 1280, 800, seqT('progresso', abre_pg), ['#v-progresso']),
+                  ('pg_abertos_cel.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg), ['#v-progresso']),
+                  ('pg_30dias.png', '?lang=pt-BR', 1280, 800, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=rd-per][data-n=\"30\"]'))"), ['#v-progresso']),
+                  ('pg_semana_passada.png', '?lang=pt-BR', 1280, 800, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=vol-sem][data-o=\"1\"]'))"), ['#v-progresso']),
+                  ('dlg_conquistas.png', '?lang=pt-BR', 390, 844, seqT('progresso', q2('#v-progresso [data-act=conq-ver]')), ['#dlgBody']),
+                  ('dlg_relatorio.png', '?lang=pt-BR', 390, 844, seqT('progresso', q2('#v-progresso [data-act=relat]')), ['#dlgBody']),
+                  ('dlg_sess.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, q2('#v-progresso [data-act=ver-sess]')), ['#dlgBody']),
+                  ('dlg_sess_apagar.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, q2('#v-progresso [data-act=ver-sess]'), q2('#dlgBody [data-act=del-sess]')), ['#dlgBody']),
+                  ('pg_apagado.png', '?lang=pt-BR', 1280, 800, seqT('progresso', abre_pg, q2('#v-progresso [data-act=ver-sess]'), q2('#dlgBody [data-act=del-sess]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', '0', abre_pg), ['#v-progresso']),
+                  ('dlg_vol_info.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=vol-info]'))"), ['#dlgBody'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),
