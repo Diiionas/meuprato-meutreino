@@ -200,6 +200,27 @@ async def main():
                   ('dlg_sess_apagar.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, q2('#v-progresso [data-act=ver-sess]'), q2('#dlgBody [data-act=del-sess]')), ['#dlgBody']),
                   ('pg_apagado.png', '?lang=pt-BR', 1280, 800, seqT('progresso', abre_pg, q2('#v-progresso [data-act=ver-sess]'), q2('#dlgBody [data-act=del-sess]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', '0', abre_pg), ['#v-progresso']),
                   ('dlg_vol_info.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=vol-info]'))"), ['#dlgBody'])]
+        abre_pf = "[...document.querySelectorAll('#v-perfil .card[data-dobra] .dobra-b')].forEach(b=>b.click())"
+        wiz_cont = "document.querySelector('#fWiz button[type=submit]').click()"
+        casos += [('pf_celular.png', '?lang=pt-BR', 390, 844, seqT('perfil'), ['#v-perfil']),
+                  ('pf_computador.png', '?lang=pt-BR', 1280, 800, seqT('perfil'), ['#v-perfil']),
+                  ('pf_en.png', '?lang=en', 390, 844, seqT('perfil'), ['#v-perfil']),
+                  ('pf_abertos.png', '?lang=pt-BR', 1280, 800, seqT('perfil', abre_pf), ['#v-perfil']),
+                  ('pf_escuro.png', '?lang=pt-BR', 1280, 800, seqT('perfil', q2('#v-perfil [data-act=tema][data-v=dark]')), ['#v-perfil']),
+                  ('pf_lb.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=unid][data-v=lb]')), ['#v-perfil']),
+                  ('pf_som.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=som]')), ['#v-perfil']),
+                  ('pf_mods.png', '?lang=pt-BR', 390, 844, seqT('perfil', "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[1].click()", "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[3].click()"), ['#v-perfil']),
+                  ('pf_integra.png', '?lang=pt-BR', 1280, 800, seqT('perfil', "(x=>{x.checked=!x.checked;x.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('#v-perfil input[data-ch=integra]'))"), ['#v-perfil']),
+                  ('wiz_0.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]')), ['#v-perfil']),
+                  ('wiz_0_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]')), ['#v-perfil']),
+                  ('wiz_1.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]'), wiz_cont), ['#v-perfil']),
+                  ('wiz_2.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]'), wiz_cont, wiz_cont), ['#v-perfil']),
+                  ('wiz_erro.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]'), "document.getElementById('w_idade').value='5'", wiz_cont), ['#v-perfil']),
+                  ('wiz_volta.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]'), wiz_cont, q2('#v-perfil [data-act=wiz-volta]')), ['#v-perfil']),
+                  ('wiz_fim.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=ir-wiz]'), wiz_cont, wiz_cont, wiz_cont, '0', '0', '0', "document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"), ['#v-perfil']),
+                  ('dlg_tr_ver.png', '?lang=pt-BR', 390, 844, seqT('perfil', "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[1].click()", q2('#v-perfil [data-act=mods-refazer]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', "(b=>b&&b.click())(document.querySelector('#v-perfil [data-act=tr-ver]'))"), ['#dlgBody']),
+                  ('pf_refeito.png', '?lang=pt-BR', 1280, 800, seqT('perfil', "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[1].click()", q2('#v-perfil [data-act=mods-refazer]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', '0'), ['#v-perfil']),
+                  ('dlg_conq_pf.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=conq-ver]')), ['#dlgBody'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),

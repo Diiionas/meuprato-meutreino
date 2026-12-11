@@ -108,6 +108,18 @@ arquivo('mobilidade.ts', 'alongamentos e mobilidade (sugestões por treino, cuid
   ['MOB_NOTA', 'Readonly<Record<string, string>>', true],
 ]);
 
+arquivo('perfil.ts', 'opções do perfil e do assistente (modalidades, conjugados, lados diferentes, integração, motivos de troca).', null, [
+  ['CONJ_OPC', 'readonly (readonly [string, string])[]', false],
+  ['ASSIM_T', 'readonly (readonly [string, string])[]', false],
+  ['ASSIM_R', 'readonly (readonly [string, string])[]', false],
+  ['MODALIDADES', 'readonly (readonly [string, string])[]', false],
+  ['MOD_DICA', 'Readonly<Record<string, string>>', false],
+  ['MOD_ICO', 'Readonly<Record<string, string>>', false],
+  ['INTEGRA_ITENS', 'readonly (readonly [string, string, string])[]', false],
+  ['MOTIVOS', 'readonly (readonly [string, string])[]', false],
+  ['ETAPAS', 'readonly string[]', false],
+  ['DSEML', 'readonly string[]', false],
+]);
 arquivo('midia.ts', 'demonstrações dos exercícios (animações próprias, quadros de traço e imagens).', 'DefAnimacao', [
   ['ANIMS', 'Readonly<Record<string, DefAnimacao>>', true],
   ['FIG', 'Readonly<Record<string, readonly [number, number, string]>>', true],

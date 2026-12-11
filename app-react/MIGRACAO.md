@@ -367,10 +367,37 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   depois de apagar um treino) e os diálogos de conquistas, relatório, treino feito, confirmação de apagar e séries.
   Comparação completa do MeuTreino: 86 casos, todos com 0 pixels.
 
+## MeuTreino — etapa 11 (Perfil e assistente "Montar meu treino")
+- `domain/treino/telaPerfil.ts`: tela Perfil inteira (dores, modalidades, dicas para complementar, conquistas, seu
+  treino, idioma, seu plano, comentários, lembretes, aparência, unidade, treinos anteriores, integração, privacidade,
+  ligação com o MeuPrato e metodologia), o assistente de 3 etapas (etapaHtml, wizHtml) e a leitura do formulário
+  (coletaEtapa, função pura que devolve o erro ou o que muda no cadastro e nas preferências). Detalhe do original
+  mantido: o peso digitado em lb vira kg sem o arredondamento intermediário do MeuPrato.
+- `apps/treino/telas/TelaPerfil.tsx`: cliques (conquistas, ficha em PDF, tema, unidade, apito, modalidades e
+  "refazer com os ajustes", treinos anteriores ver/usar, remover dor, sair), integração com o MeuPrato (liga/desliga e
+  passa a ler ou deixa de ler dieta, pesagens e avaliações: `salvarIntegra` na sessão do MeuTreino) e o assistente
+  (etapas, voltar, cancelar, erros e, no fim, salvar cadastro e preferências e montar o treino). `useAcoesPlano`
+  guarda o treino anterior (arquivarPlano), cria o novo mantendo as escolhas de exercícios (novoPlano) e volta a um
+  antigo (usarAntigo).
+- `features/assinaturas/Vendas.tsx`: `VendasProviderBase` recebe a conta, o modo e o banco (MeuPrato ou MeuTreino);
+  o MeuPrato continua usando `VendasProvider` como antes. O MeuTreino já mostra "Seu plano" com o mesmo estado do
+  original (na demonstração: teste grátis).
+- Ainda não ligados nesta etapa (botões aparecem iguais ao original, a ação vem nas próximas): adicionar/editar dor
+  (questionário com o mapa do corpo), comentários, lembretes no calendário, novidades, instalar app, ciência e
+  metodologia, termos, baixar meus dados, apagar conta e as ações de assinatura (ver planos, Pix, cancelar).
+- Testes de igualdade: tela, transformações, treinos anteriores e as 3 etapas do assistente com formulário
+  preenchido ao acaso (comparando o erro ou o cadastro e as preferências resultantes) em 120 perfis; "Seu plano" em
+  400 situações de assinatura. Suíte: 33 arquivos, 65 testes.
+- Pixels (demonstração), todos 0: Perfil (celular, computador, inglês, cartões abertos, tema escuro, lb, apito,
+  modalidades, integração, treino refeito), assistente (3 etapas, erro, voltar, fim) e diálogos (treino anterior,
+  conquistas). No MeuPrato, a tela Perfil no celular tem 38 pixels com diferença máxima de 1/255 no topo, igual no
+  commit anterior (já existia; não vem desta etapa). Comparação completa do MeuTreino: 105 casos com 0 pixels.
+
 ## Próximo
-1. MeuTreino etapa 11: Perfil (regras de dobra e cortes já prontas em dobra.ts).
-2. Depois: Montar; assinaturas (inclui o exigir do PDF e do registro de aeróbio), novidades, consentimento e admin
-   compartilhados; revisão final dos dois apps.
+1. MeuTreino etapa 12: questionário de dor (adicionar/editar com o mapa do corpo), comentários, lembretes, Montar
+   (renderMontar: trocar treino com motivo e prévia).
+2. Depois: assinaturas (planos, Pix, cancelar, exigir do PDF e do aeróbio), novidades, instalar app, consentimento,
+   termos/privacidade/baixar dados/apagar conta e admin; revisão final dos dois apps.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

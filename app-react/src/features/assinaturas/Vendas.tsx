@@ -5,6 +5,7 @@ import { chamarFn } from '../../services/pagamentos/funcoes';
 import { registrarEvento } from '../../services/uso';
 import { hoje } from '../../shared/lib/format';
 import { useToast } from '../../shared/ui/Toasts';
+import type { Banco } from '../../services/dados/banco';
 
 export interface PlanoPub { id: string; nome?: string; preco?: number; periodo?: string; apps?: App[]; recursos?: string; ativo?: boolean }
 export const ST_ASS: Record<string, string> = { ativa: 'ativo', pendente: 'aguardando a confirmação do pagamento', recusado: 'pagamento recusado', pausada: 'pausada no Mercado Pago', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' };
@@ -32,16 +33,22 @@ export type CtxVendas = Ctx;
 /** Estado de vendas da conta (iniciarVendas no original): config/vendas, teste grátis e assinaturas. */
 export function VendasProvider({ children }: { children: ReactNode }) {
   const s = useSessao();
+  const fonte: FonteVendas = { usuario: s.estado.modo === 'app' ? s.estado.usuario : null, demo: s.estado.demo, admin: s.estado.dados.admin, banco: s.banco };
+  return <VendasProviderBase fonte={fonte}>{children}</VendasProviderBase>;
+}
+/** de onde vêm a conta, o modo e o banco (MeuPrato ou MeuTreino) */
+export interface FonteVendas { usuario: { uid: string } | null; demo: boolean; admin: boolean; banco: Banco | null }
+export function VendasProviderBase({ fonte, children }: { fonte: FonteVendas; children: ReactNode }) {
   const toast = useToast();
   const [vendas, setVendas] = useState<Vendas | null>(null);
   const [minhas, setMinhas] = useState<Assinatura[]>([]);
   const [testeIni, setTesteIni] = useState<string | null>(null);
   const planos = useRef<PlanoPub[]>([]);
   const sinc = useRef(false);
-  const u = s.estado.modo === 'app' ? s.estado.usuario : null;
-  const demo = s.estado.demo;
-  const admin = s.estado.dados.admin;
-  const b = s.banco;
+  const u = fonte.usuario;
+  const demo = fonte.demo;
+  const admin = fonte.admin;
+  const b = fonte.banco;
 
   async function planoPub(id: string): Promise<PlanoPub | null> {
     let p = planos.current.find((x) => x.id === id);

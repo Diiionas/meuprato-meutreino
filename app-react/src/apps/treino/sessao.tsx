@@ -91,6 +91,8 @@ interface Contexto {
    * cobrança está desligada; a verificação da assinatura entra quando as assinaturas do MeuTreino forem migradas.
    */
   exigir(recurso: string): boolean;
+  /** liga ou desliga um compartilhamento com o MeuPrato (salvarIntegra e aoMudarIntegra do original) */
+  salvarIntegra(k: string, v: boolean): Promise<void>;
 }
 const Ctx = createContext<Contexto | null>(null);
 /** Só para testes de componentes. */
@@ -123,7 +125,15 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
   const parar = useRef<(() => void)[]>([]);
   const demoRef = useRef(false);
 
-  const encerrar = () => { parar.current.forEach((f) => f()); parar.current = []; };
+  const pararRegT = useRef<(() => void)[]>([]);
+  const encerrar = () => { parar.current.forEach((f) => f()); parar.current = []; pararRegT.current.forEach((f) => f()); pararRegT.current = []; };
+  const ouvirRegT = (uid: string, b: Banco) => {
+    pararRegT.current.forEach((f) => f());
+    pararRegT.current = [
+      b.observar<Record<string, unknown>>(`users/${uid}/registros`, (d) => despachar({ t: 'dados', parcial: { regT: Object.fromEntries(d.map((x) => [x.id, x.data])) } })),
+      b.observar<Record<string, unknown>>(`users/${uid}/avaliacoes`, (d) => despachar({ t: 'dados', parcial: { avalT: d.map((x) => ({ id: x.id, ...x.data })) } })),
+    ];
+  };
 
   const iniciar = useCallback(async (u: UsuarioSessao | null, b: Banco | null) => {
     encerrar();
@@ -171,10 +181,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     ouvir(c.dias, (d) => ({ dias: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
     ouvir(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map(({ id, ...x }) => [id, x as RespostaProntidao])) }));
     // pesagens e avaliações do MeuPrato (ouvirRegT do original), só com "Alimentação e peso" compartilhado
-    if ((parcial.integra || {}).nutricao !== false) {
-      ouvir(`users/${u.uid}/registros`, (d) => ({ regT: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
-      ouvir(`users/${u.uid}/avaliacoes`, (d) => ({ avalT: d }));
-    }
+    if ((parcial.integra || {}).nutricao !== false) ouvirRegT(u.uid, b);
   }, [toast]);
 
   useEffect(() => {
@@ -202,6 +209,16 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     },
     gravar: (caminho, dados, merge) => put(banco.current, caminho, dados, merge),
     exigir: () => true,
+    async salvarIntegra(k, v) {
+      const u = estado.usuario, b = banco.current;
+      if (!u || !b) return;
+      const integra = { ...estado.dados.integra, [k]: v };
+      despachar({ t: 'dados', parcial: { integra } });
+      try { await b.gravar(`users/${u.uid}`, { integra }, { merge: true }); } catch { toast('Não consegui salvar. Verifique a internet.', true); }
+      if (k !== 'nutricao') return;
+      if (v) { let dieta: Record<string, unknown> | null = null; try { dieta = await b.ler<Record<string, unknown>>(caminhosTreino(u.uid).dieta); } catch { /* sem dieta */ } despachar({ t: 'dados', parcial: { dieta } }); ouvirRegT(u.uid, b); }
+      else { pararRegT.current.forEach((f) => f()); pararRegT.current = []; despachar({ t: 'dados', parcial: { dieta: null, regT: {}, avalT: [] } }); }
+    },
     salvarCfg: (cfg) => (estado.usuario ? put(banco.current, caminhosTreino(estado.usuario.uid).cfg, limpa(cfg as Record<string, unknown>)) : Promise.resolve(false)),
   }), [estado, iniciar, toast]);
 

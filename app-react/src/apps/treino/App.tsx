@@ -8,6 +8,8 @@ import { TelaInicioT } from './telas/TelaInicio';
 import { useTelaTreino } from './telas/TelaTreino';
 import { useTelaCardio } from './telas/TelaCardio';
 import { useTelaProgresso } from './telas/TelaProgresso';
+import { useTelaPerfil } from './telas/TelaPerfil';
+import { useVendas, VendasProviderBase } from '../../features/assinaturas/Vendas';
 import { useEstadoExAl, useTelaAlongamentos, useTelaExercicios } from './telas/TelaExercicios';
 import { resolverUnidade } from '../../shared/lib/unidades';
 import { hoje } from '../../shared/lib/format';
@@ -21,7 +23,11 @@ export function AppTreino() {
   useEffect(() => { window.scrollTo(0, 0); }, [emApp]);
   if (estado.modo === 'carregando') return <Carregando />;
   if (estado.modo === 'fora') return <TelaLogin acoes={s} app="treino" />;
-  return <Telas d={estado.dados} />;
+  return (
+    <VendasProviderBase fonte={{ usuario: estado.usuario, demo: estado.demo, admin: false, banco: s.banco }}>
+      <Telas d={estado.dados} />
+    </VendasProviderBase>
+  );
 }
 
 function Telas({ d }: { d: DadosTreino }) {
@@ -37,6 +43,8 @@ function Telas({ d }: { d: DadosTreino }) {
   const alongamentos = useTelaAlongamentos(c, exal, treino.dia);
   const aerobio = useTelaCardio(c, treino.local);
   const progresso = useTelaProgresso(c, u, d.pront as never);
+  const vendas = useVendas();
+  const perfil = useTelaPerfil(c, u, treino.local, vendas.E);
   return (
     <ShellTreino
       view={view}
@@ -45,7 +53,7 @@ function Telas({ d }: { d: DadosTreino }) {
       email={estado.usuario?.email ?? ''}
       onAcao={(a) => { if (a === 'sair') void s.sair(); }}
       telas={{ inicio: <TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /> }}
-      telasHtml={{ treino, exercicios, alongamentos, aerobio, progresso }}
+      telasHtml={{ treino, exercicios, alongamentos, aerobio, progresso, perfil }}
     />
   );
 }
