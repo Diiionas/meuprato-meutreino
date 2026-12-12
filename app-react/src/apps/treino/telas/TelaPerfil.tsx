@@ -13,6 +13,10 @@ import { coletaEtapa, modalidadeTxt, perfilHtml, prepararNovo, verTreinoHtml, wi
 import { pronto, type CtxHist } from '../../../domain/treino/sessoes';
 import { dorTitulo } from '../../../domain/treino/blocos';
 import type { Dor } from '../../../domain/treino/tipos';
+import { REG } from '../../../domain/treino/dados/regras';
+import { dorColeta, dorEtapaHtml, dorNova, type DorQ } from '../../../domain/treino/questionarioDor';
+import { dlgLembretesHtml, itensLembreteT, LEMB_KEY_T } from '../../../domain/treino/lembretes';
+import { gerarICS } from '../../../domain/conta/lembretes';
 import { baixarFichaPdf } from '../../../services/pdf/fichaTreinoPdf';
 import { limpa } from '../../../services/dados/banco';
 import type { UnidadePeso } from '../../../shared/lib/unidades';
@@ -128,6 +132,65 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     location.hash = novo ? '#treino' : '#perfil';
   }
 
+  /** questionário de dor (abrirDor, dorEtapa, dorColeta e dorSalvar do original) */
+  function abrirDor(idx: number | null) {
+    const lista = (migrarLims(cW) || ((cW.cfg.dores as Dor[]) || [])) as DorQ[];
+    const Q = { d: (idx != null ? structuredClone(lista[idx]!) : dorNova()) as DorQ, idx, et: 0 };
+    const leitor = () => {
+      const F = document.getElementById('fDor') as HTMLFormElement;
+      return { val: (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? '', rv: (n: string) => F.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '', cv: (n: string) => [...F.querySelectorAll<HTMLInputElement>(`input[name="${n}"]:checked`)].map((x) => x.value) };
+    };
+    const etapa = () => {
+      dlg.abrirHtml(dorEtapaHtml(Q.d, Q.et, Q.idx != null), (ev) => void clique(ev));
+      requestAnimationFrame(() => {
+        const b = document.getElementById('dlgBody'); if (b) b.scrollTop = 0;
+        const r = document.getElementById('dq_int') as HTMLInputElement | null;
+        if (r) r.addEventListener('input', () => { const v = document.getElementById('dq_intv'); if (v) v.textContent = r.value; });
+        const rg = document.getElementById('dq_reg') as HTMLSelectElement | null;
+        if (rg) rg.addEventListener('change', () => { Q.d.reg = rg.value; if (!REG[rg.value]?.lado) Q.d.lado = ''; etapa(); });
+      });
+    };
+    async function clique(ev: MouseEvent) {
+      const b = (ev.target as Element).closest<HTMLElement>('[data-act]');
+      if (!b) return;
+      const a = b.dataset.act;
+      const erro = (t: string) => { const e = document.getElementById('dqErr'); if (e) e.textContent = t; };
+      if (a === 'dor-reg') { Q.d.reg = b.dataset.r!; Q.d.lado = b.dataset.l || ''; etapa(); }
+      else if (a === 'dq-prox') { const er = dorColeta(Q.d, Q.et, leitor()); if (er) { erro(er); return; } Q.et++; etapa(); }
+      else if (a === 'dq-volta') { if (!Q.et) { dlg.fechar(); return; } dorColeta(Q.d, Q.et, leitor()); Q.et--; etapa(); }
+      else if (a === 'dq-salvar') {
+        const d = Q.d;
+        d.atualizado = c.hoje; if (!d.criado) d.criado = c.hoje;
+        const L = [...lista];
+        if (Q.idx != null) L[Q.idx] = d; else L.push(d);
+        dlg.fechar();
+        await dorAplicar(L, 'Dor registrada');
+      }
+    }
+    etapa();
+  }
+  function abrirLembretes() {
+    const I = itensLembreteT(c);
+    if (!I.length) { toast('Complete seu plano para criar lembretes.', true); return; }
+    let cfg: Record<string, { on?: boolean; h?: string }> = {};
+    try { cfg = JSON.parse(localStorage.getItem(LEMB_KEY_T) || '{}'); } catch { /* sem armazenamento */ }
+    dlg.abrirHtml(dlgLembretesHtml(I, cfg));
+    requestAnimationFrame(() => {
+      const f = document.getElementById('fLemb') as HTMLFormElement | null;
+      f?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const on = new Set([...f.querySelectorAll<HTMLInputElement>('input[name=lb]:checked')].map((x) => x.value)), nc: Record<string, { on: boolean; h: string }> = {};
+        const evs = I.map((x) => { const h = f.querySelector<HTMLInputElement>(`input[data-lb="${x.id}"]`)?.value || x.h; nc[x.id] = { on: on.has(x.id), h }; return { ...x, h }; }).filter((x) => on.has(x.id) && /^\d{2}:\d{2}$/.test(x.h));
+        if (!evs.length) { const e = document.getElementById('lbErr'); if (e) e.textContent = 'Escolha pelo menos um lembrete.'; return; }
+        try { localStorage.setItem(LEMB_KEY_T, JSON.stringify(nc)); } catch { /* sem armazenamento */ }
+        const url = URL.createObjectURL(new Blob([gerarICS(evs, 'MeuTreino', 'treino')], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
+        a.href = url; a.download = 'lembretes-meutreino.ics'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        dlg.fechar();
+        toast(`${evs.length} lembrete(s) no arquivo. Abra-o para adicionar ao calendário.`);
+      });
+    });
+  }
   const envRef = useRef(enviarWiz);
   envRef.current = enviarWiz;
   async function onClick(e: Event) {
@@ -166,6 +229,9 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     else if (a === 'ir-wiz') { rascunho.current = null; setWiz(0); }
     else if (a === 'wiz-volta') setWiz((wiz || 1) - 1);
     else if (a === 'wiz-sair') { rascunho.current = null; setWiz(null); }
+    else if (a === 'dor-add') abrirDor(null);
+    else if (a === 'dor-edit') abrirDor(Number(b.dataset.i));
+    else if (a === 'lembretes') { e.preventDefault(); abrirLembretes(); }
     else if (a === 'dor-del') {
       const L = [...(migrarLims(cW) || ((cW.cfg.dores as Dor[]) || []))], i = Number(b.dataset.i), d = L[i];
       if (!d || !(await dlg.confirmar('Remover esta dor ou limitação?', dorTitulo(d) + ' deixa de ser considerada no treino.', 'Remover'))) return;

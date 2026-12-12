@@ -221,6 +221,17 @@ async def main():
                   ('dlg_tr_ver.png', '?lang=pt-BR', 390, 844, seqT('perfil', "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[1].click()", q2('#v-perfil [data-act=mods-refazer]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', "(b=>b&&b.click())(document.querySelector('#v-perfil [data-act=tr-ver]'))"), ['#dlgBody']),
                   ('pf_refeito.png', '?lang=pt-BR', 1280, 800, seqT('perfil', "document.querySelectorAll('#v-perfil [data-act=mod-tg]')[1].click()", q2('#v-perfil [data-act=mods-refazer]'), q2('#dlgBody [data-act=dlg-ok]'), '0', '0', '0'), ['#v-perfil']),
                   ('dlg_conq_pf.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=conq-ver]')), ['#dlgBody'])]
+        dq = lambda *js: seqT('perfil', q2('#v-perfil [data-act=dor-add]'), *js)
+        dq_prox = "document.querySelector('#dlgBody [data-act=dq-prox]').click()"
+        casos += [('dq_0.png', '?lang=pt-BR', 390, 844, dq(), ['#dlgBody']),
+                  ('dq_0_pc.png', '?lang=pt-BR', 1280, 800, dq(), ['#dlgBody']),
+                  ('dq_mapa.png', '?lang=pt-BR', 390, 844, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=joelho][data-l=dir]').dispatchEvent(new MouseEvent('click',{bubbles:true}))"), ['#dlgBody']),
+                  ('dq_erro.png', '?lang=pt-BR', 390, 844, dq(dq_prox), ['#dlgBody']),
+                  ('dq_1.png', '?lang=pt-BR', 390, 844, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox), ['#dlgBody']),
+                  ('dq_2.png', '?lang=pt-BR', 390, 844, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox, "document.querySelector('#dlgBody input[name=dq_ponto]').click()", dq_prox), ['#dlgBody']),
+                  ('dq_5.png', '?lang=pt-BR', 390, 844, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox, "document.querySelector('#dlgBody input[name=dq_ponto]').click()", dq_prox, "document.querySelector('#dlgBody input[name=dq_inicio]').click();document.querySelector('#dlgBody input[name=dq_padrao]').click()", dq_prox, "document.querySelectorAll('#dlgBody input[name=dq_prov]')[0].click();document.querySelector('#dlgBody input[name=dq_carga]').click()", dq_prox, dq_prox), ['#dlgBody']),
+                  ('pf_dor_salva.png', '?lang=pt-BR', 1280, 800, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox, "document.querySelector('#dlgBody input[name=dq_ponto]').click()", dq_prox, "document.querySelector('#dlgBody input[name=dq_inicio]').click();document.querySelector('#dlgBody input[name=dq_padrao]').click()", dq_prox, "document.querySelectorAll('#dlgBody input[name=dq_prov]')[0].click();document.querySelector('#dlgBody input[name=dq_carga]').click()", dq_prox, dq_prox, "document.querySelector('#dlgBody [data-act=dq-salvar]').click()", '0', '0', '0'), ['#v-perfil']),
+                  ('dlg_lembretes.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=lembretes]')), ['#dlgBody'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),
