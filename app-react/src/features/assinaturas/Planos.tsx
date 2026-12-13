@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { registrarEvento } from '../../services/uso';
@@ -60,9 +60,10 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
 }
 
 /** Carrega os planos e mostra; enquanto isso, mostra `carregando`. */
-function ComPlanos({ app, carregando, children }: { app: App | null; carregando?: ReactNode; children(L: PlanoPub[]): ReactNode }) {
+function ComPlanos({ app, carregando, children, aoCarregar }: { app: App | null; carregando?: ReactNode; children(L: PlanoPub[]): ReactNode; aoCarregar?: () => void }) {
   const vd = useVendas();
   const [L, setL] = useState<PlanoPub[] | null>(null);
+  useLayoutEffect(() => { if (L) aoCarregar?.(); }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { let vivo = true; void vd.carregarPlanos().then((x) => { if (vivo) setL(x.filter((p) => !app || !p.apps || !p.apps.length || p.apps.includes(app))); }).catch(() => vivo && setL([])); return () => { vivo = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{L ? children(L) : carregando}</>;
 }
@@ -71,7 +72,7 @@ function DlgPlanos({ recurso, app }: { recurso?: string; app?: App }) {
   const dlg = useDialogo();
   const APP = useVendas().app;
   return (
-    <ComPlanos app={app || null} carregando={<p className="note">Carregando planos…</p>}>{(L) => (
+    <ComPlanos app={app || null} carregando={<p className="note">Carregando planos…</p>} aoCarregar={dlg.refocar}>{(L) => (
       <>
         <h3 id="dlgTit">{recurso ? 'Recurso do plano pago' : 'Planos'}</h3>
         {recurso ? <p><b>{recurso}</b>{` faz parte dos planos pagos${app ? ' do ' + NOME_APP[app] : ''}.`}</p> : null}
@@ -142,6 +143,8 @@ function DlgMeuPlano() {
   const a = assRecente(E, APP, Date.now());
   const [L, setL] = useState<PlanoPub[] | null>(null);
   useEffect(() => { void vd.carregarPlanos().then((x) => setL(x.filter((p) => !p.apps || !p.apps.length || p.apps.includes(APP)))).catch(() => setL([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // planos carregados: foca o "Fechar" de novo, como o segundo abrir() do original
+  useLayoutEffect(() => { if (L) dlg.refocar(); }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!L) return <><h3 id="dlgTit">Meu plano e pagamento</h3><p className="note">Carregando planos…</p></>;
   const temCartao = !!assDoCartao(E.minhas, hj) || !!(E.vendas && (E.vendas.teste || E.vendas.bloquear || gatewayMP(E)));
   const forma = !a ? '' : a.tipo === 'pix' ? 'Pix pelo Mercado Pago: cada pagamento libera um período (1 mês ou 1 ano), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.' : a.gateway === 'mercadopago' ? 'Cartão pelo Mercado Pago, com renovação automática. Para trocar o cartão, use sua conta do Mercado Pago ou cancele e assine de novo com o cartão novo.' : a.simulada ? 'Assinatura de teste: nada é cobrado.' : '';

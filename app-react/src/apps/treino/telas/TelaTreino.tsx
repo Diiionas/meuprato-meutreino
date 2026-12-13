@@ -4,12 +4,14 @@
  * numa série só guarda o valor (não redesenha a tela). Concluir, Trocar, Anilhas, ficha em PDF e o "como fazer" dos
  * alongamentos entram com os diálogos que abrem (próximas etapas).
  */
+import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
 import { rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
+import { respostaDor } from '../../../domain/treino/perguntasDor';
 import { depoisTreino, montarSessao, tecDe, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
 import { dlgResumoHtml, resumoTreino } from '../../../domain/treino/conquistas';
 import { abrirComo as abrirComoFazer } from '../comoFazer';
@@ -57,8 +59,12 @@ function DlgParq({ fim }: { fim(v: 'lib' | 'leve' | null): void }) {
 }
 
 /** estado que a tela Treino divide com Alongamentos (S.dia e S.alDia no original) */
-export interface CompartilhadoTreino { setAlDia(k: string): void }
-export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null; local: string | null } {
+export interface CompartilhadoTreino {
+  setAlDia(k: string): void;
+  /** dorAplicar do original (vem do Perfil): volta gradual e lado mais fraco mudam as limitações e refazem o treino */
+  dorAplicar?(mudou: Record<string, unknown>, msg: string): Promise<void>;
+}
+export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null; local: string | null; comecar(k: string): void; ativoDia(): string | null } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -85,7 +91,8 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   const diaAtivo = (): DiaPlano | undefined => ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === ativo.current?.dia);
 
-  async function iniciar() {
+  /** iniciarSessao(rolar) do original; `diaK` é o dia escolhido no Início (S.dia), antes de o estado mudar */
+  async function iniciar(rolar = false, diaK?: string) {
     if (ativo.current) return;
     if (cautela(c) && !c.cfg.parqOk) {
       const r = await new Promise<'lib' | 'leve' | null>((ok) => dlg.abrir(<DlgParq fim={(v) => { ok(v); dlg.fechar(); }} />, () => ok(null)));
@@ -93,11 +100,24 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       mudarCfg(r === 'lib' ? { ...c.cfg, parqLib: c.hoje } : { ...c.cfg, parqOk: true });
     }
     const l = local || ((c.cfg.locais as string[] | undefined) || [])[0]!;
-    const k = treinoHtml(c, { dia, local, u }).dia!;
+    const k = treinoHtml(c, { dia: diaK ?? dia, local, u }).dia!;
     ativo.current = { dia: k, local: l, ini: Date.now(), data: c.hoje, itens: [] };
     guardaAtivo();
+    void registrarEvento('treino_iniciado', { dia: k, local: l });
     redesenhar();
-    window.scrollTo(0, 0);
+    if (!rolar) { window.scrollTo(0, 0); return; }
+    // "Começar treino" no Início: rola até o primeiro exercício e foca o primeiro campo/botão dele
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const e = document.querySelector('#v-treino .exc');
+    if (e) { const y = e.getBoundingClientRect().top + window.scrollY - 80; window.scrollTo({ top: Math.max(0, y) }); e.querySelector<HTMLElement>('input,button')?.focus({ preventScroll: true }); }
+  }
+  /** "Começar treino" do Início (data-act="comecar" do original) */
+  async function comecar(k: string) {
+    setDia(k);
+    location.hash = '#treino';
+    if (ativo.current) return;
+    await new Promise((r) => setTimeout(r, 0));
+    await iniciar(true, k);
   }
   function unidade(v: UnidadePeso) {
     if (u === v) return;
@@ -158,6 +178,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     s.mudar({ sess: { ...s.estado.dados.sess, [sess.id]: sess } as never });
     const ok = await s.gravar(`users/${uid}/sessoes/${sess.id}`, limpa(sess as unknown as Record<string, unknown>));
     if (integ(c, 'treino')) await s.gravar(`users/${uid}/dias/${sess.data}`, { treino: true, treinoMin: sess.min, treinoNome: 'Treino ' + sess.dia }, true);
+    void registrarEvento('sessao_concluida', { recordes: res.prs.length });
     // vai para o Início e só abre o resumo depois que a tela trocou (a troca de tela leva o foco para o conteúdo;
     // no original o desenho era imediato e o resumo, aberto em seguida, ficava com o foco)
     const trocou = new Promise<void>((ok2) => { if (location.hash === '#inicio') ok2(); else addEventListener('hashchange', () => ok2(), { once: true }); });
@@ -169,11 +190,22 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     dlg.abrirHtml(dlgResumoHtml(sess, res, u));
   }
 
+  /** cartões "Como está a dor hoje?", volta gradual, dor que piorou e diferença entre os lados (como o original) */
+  async function perguntasDor(a: string, b: HTMLElement) {
+    const r = respostaDor(c, a, { v: b.dataset.v, i: b.dataset.i, k: b.dataset.k });
+    if (!r) return;
+    if ('aplicar' in r) { await comp?.dorAplicar?.(r.aplicar, r.msg); return; }
+    s.mudar({ cfg: r.salvar as typeof c.cfg });
+    await s.salvarCfg(r.salvar as typeof c.cfg);
+    if (r.toast) toast(r.toast);
+  }
+
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
     const a = b.dataset.act, A = ativo.current;
     if (a === 'dia') setDia(b.dataset.k!);
+    else if (['dor-resp', 'dor-volta', 'dor-volta-nao', 'dor-desvolta', 'dor-desvolta-nao', 'assim-on', 'assim-nao'].includes(a!)) await perguntasDor(a!, b);
     else if (a === 'al-ir') comp?.setAlDia(b.dataset.k!); // o link segue para #alongamentos
     else if (a === 'folga-info') dlg.abrir(<DlgFolga fechar={() => dlg.fechar()} />);
     else if (a === 'leve-on') { const ate = addD(c.hoje, 6); mudarCfg({ ...c.cfg, leveIni: c.hoje, leveAte: ate }, 'Semana leve ativada até ' + br(ate) + '.'); }
@@ -262,5 +294,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, local, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
 }

@@ -4,6 +4,7 @@
  * Mesma marcação do original; os botões de ação (começar, semana leve, pesagem, calendário) entram junto com as telas
  * que eles abrem.
  */
+import { registrarEvento } from '../../../services/uso';
 import { useEffect, useState, type ReactNode } from 'react';
 import { FormProntidaoBase } from '../../../features/prontidao/FormProntidao';
 import { podeAbrirSozinha } from '../../../features/prontidao/preferencias';
@@ -35,6 +36,12 @@ const kgf = (n: number, u: UnidadePeso) => f1(u === 'lb' ? Math.round(paraTela(n
 
 export interface PropsInicioT {
   c: CtxHist;
+  /** "Começar treino": escolhe o dia, abre a aba Treino e inicia a sessão */
+  comecar?(k: string): void;
+  /** "Registrar aeróbio" no dia do calendário */
+  aqAbrir?(d: string): void;
+  /** "Rever respostas": abre o questionário de saúde (etapa 3 do cadastro) no Perfil */
+  verSaude?(): void;
   nome: string;
   unid?: string;
   pront: Record<string, import('../../../domain/contexto').RespostaProntidao>;
@@ -100,7 +107,7 @@ function CardPesagem({ c, u, salvar, depois }: { c: CtxHist; u: UnidadePeso; sal
   return (
     <div className="card pescard">
       <div className="chead"><h3><ComEmojis texto="⚖️ Pesagem da semana" /></h3></div>
-      <p className="mt0">Faz <b>{`${x.n} dias`}</b> <span>desde a última pesagem</span>{x.kg ? ` (${kgf(Number(x.kg), u)} ${u})` : ''}. <span>Uma por semana já mostra a tendência. Pese-se de manhã, em jejum e depois de ir ao banheiro.</span></p>
+      <p className="mt0">Faz <b>{`${x.n} dias`}</b> <span>desde a última pesagem</span>{`${x.kg ? ` (${kgf(Number(x.kg), u)} ${u})` : ''}. `}<span>Uma por semana já mostra a tendência. Pese-se de manhã, em jejum e depois de ir ao banheiro.</span></p>
       <div className="pesrow"><label><span className="sr">{`Peso de hoje em ${u}`}</span><input id="pesKg" type="text" inputMode="decimal" placeholder={u} /></label><button className="btn" data-act="pes-salvar" onClick={salvar}>Salvar</button><button className="btn ghost" data-act="pes-depois" onClick={depois}>Mais tarde</button></div>
       <p className="note mb0">Vai direto para o seu histórico no MeuPrato.</p>
     </div>
@@ -117,7 +124,7 @@ function CardEstagCurto({ c }: { c: CtxHist }) {
   if (ciclo(c).leve) return null;
   const L = estagnados(c);
   if (!L.length) return null;
-  return <div className="alert info"><b>{L.length === 1 ? '1 exercício está' : L.length + ' exercícios estão'} com a carga parada.</b> <a href="#progresso">Ver dicas</a></div>;
+  return <div className="alert info"><b>{`${L.length === 1 ? '1 exercício está' : L.length + ' exercícios estão'} com a carga parada.`}</b> <a href="#progresso">Ver dicas</a></div>;
 }
 
 function NotasEsp({ c }: { c: CtxHist }) {
@@ -178,7 +185,25 @@ export const LEGENDA_CAL = (
   </div>
 );
 
-export function TelaInicioT({ c, nome, unid, pront }: PropsInicioT) {
+/** Peso de hoje (salvarPesoT do original): lê o campo `id` (Início: pesKg; folha Registrar: pesKgB), valida e grava
+ *  em registros/ (aparece no MeuPrato). `aoValidar` roda só com o peso válido, antes de gravar (fecha a folha). */
+export function useSalvarPesoT(c: CtxHist, u: UnidadePeso) {
+  const s = useSessaoTreino();
+  const toast = useToast();
+  const uid = s.estado.usuario?.uid ?? '';
+  return async (id: string, aoValidar?: () => void) => {
+    const v = dcv(num((document.getElementById(id) as HTMLInputElement | null)?.value), u);
+    if (v == null || v < 30 || v > 300) { toast(u === 'lb' ? 'Digite um peso entre 66 e 661 lb.' : 'Digite um peso entre 30 e 300 kg.', true); return; }
+    aoValidar?.();
+    const h = c.hoje, r = { ...(c.regT[h] || {}), data: h, peso: Math.round(v * 10) / 10 };
+    s.mudar({ regT: { ...c.regT, [h]: r } });
+    const ok = await s.gravar(`users/${uid}/registros/${h}`, r);
+    toast(ok ? 'Peso salvo. Já aparece no MeuPrato.' : 'Não consegui salvar. Verifique a internet.', !ok);
+    if (ok) void registrarEvento('peso');
+  };
+}
+
+export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }: PropsInicioT) {
   const u = resolverUnidade(unid ?? (c.cfg.unid as string | undefined));
   const s = useSessaoTreino();
   const dlg = useDialogo();
@@ -195,20 +220,14 @@ export function TelaInicioT({ c, nome, unid, pront }: PropsInicioT) {
     mes: (off) => dlg.abrir(<DlgMesT c={c} off={off} u={u} acoes={cal} />),
     dia: (d) => dlg.abrir(<DlgDiaI c={c} d={d} u={u} acoes={cal} />),
     fechar: () => dlg.fechar(),
+    aq: (d) => aqAbrir?.(d),
   };
   const mudarCfg = (cfg: typeof c.cfg, msg: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); toast(msg); };
   const semanaLeve = (v: boolean) => {
     if (v) { const ate = addD(c.hoje, 6); mudarCfg({ ...c.cfg, leveIni: c.hoje, leveAte: ate }, 'Semana leve ativada até ' + br(ate) + '.'); }
     else mudarCfg({ ...c.cfg, leveAte: null }, 'Semana leve encerrada.');
   };
-  async function salvarPeso() {
-    const v = dcv(num((document.getElementById('pesKg') as HTMLInputElement | null)?.value), u);
-    if (v == null || v < 30 || v > 300) { toast(u === 'lb' ? 'Digite um peso entre 66 e 661 lb.' : 'Digite um peso entre 30 e 300 kg.', true); return; }
-    const h = c.hoje, r = { ...(c.regT[h] || {}), data: h, peso: Math.round(v * 10) / 10 };
-    s.mudar({ regT: { ...c.regT, [h]: r } });
-    const ok = await s.gravar(`users/${uid}/registros/${h}`, r);
-    toast(ok ? 'Peso salvo. Já aparece no MeuPrato.' : 'Não consegui salvar. Verifique a internet.', !ok);
-  }
+  const salvarPeso = useSalvarPesoT(c, u);
   const pesoDepois = () => { try { localStorage.setItem('pes_adiar', c.hoje); } catch { /* sem armazenamento */ } redesenhar((x) => x + 1); };
   async function liberacao() {
     if (!(await dlg.confirmar('Liberação médica', 'Confirme só se um médico avaliou sua saúde e liberou o exercício. O treino volta à intensidade normal.', 'Tenho liberação'))) return;
@@ -268,7 +287,7 @@ export function TelaInicioT({ c, nome, unid, pront }: PropsInicioT) {
       <h2>{`Treino ${px.k}`}</h2>
       <p className="hj-nome">{px.nome}</p>
       <p className="hj-info">{`${exs.length} exercícios · cerca de ${tempoDia(px)} min${px.fin ? ` · + ${px.fin.min} min de cardio` : ''}`}</p>
-      <button type="button" className="btn hj-go" data-act="comecar" data-k={px.k} onClick={() => { location.hash = '#treino'; }}><IcoT k="play" />{ehDia ? 'Começar treino' : 'Treinar mesmo assim'}</button>
+      <button type="button" className="btn hj-go" data-act="comecar" data-k={px.k} onClick={() => { if (comecar) comecar(px.k); else location.hash = '#treino'; }}><IcoT k="play" />{ehDia ? 'Começar treino' : 'Treinar mesmo assim'}</button>
       {ehDia ? null : <p className="hj-info">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
     </div>
   );
@@ -280,10 +299,10 @@ export function TelaInicioT({ c, nome, unid, pront }: PropsInicioT) {
       {cautela(c) ? (
         <div className="alert">
           {'Você marcou "sim" em alguma pergunta de saúde, então seu treino está mais leve (1 série a menos, mais folga nas repetições). Converse com um médico antes de aumentar a intensidade.'}
-          <div className="alert-acoes"><button className="btn sec sm" data-act="parq-lib-home" onClick={() => void liberacao()}>Já tenho liberação médica</button><a className="btn ghost sm" href="#perfil" data-act="ver-saude">Rever respostas</a></div>
+          <div className="alert-acoes"><button className="btn sec sm" data-act="parq-lib-home" onClick={() => void liberacao()}>Já tenho liberação médica</button><a className="btn ghost sm" href="#perfil" data-act="ver-saude" onClick={(e) => { if (verSaude) { e.preventDefault(); verSaude(); } }}>Rever respostas</a></div>
         </div>
       ) : null}
-      <CardPesagem c={c} u={u} salvar={() => void salvarPeso()} depois={pesoDepois} />
+      <CardPesagem c={c} u={u} salvar={() => void salvarPeso('pesKg')} depois={pesoDepois} />
       <CardLeve c={c} ligar={semanaLeve} />
       <CardEstagCurto c={c} />
       <NotasEsp c={c} />

@@ -2,6 +2,7 @@
  * Tela "Trocar ou criar treino" do MeuTreino (renderMontar do original) com os mesmos cliques: estilo, equipamentos e
  * divisão, aviso de troca cedo demais, motivo da troca, prévia, outra opção e usar o novo treino (usarNovo).
  */
+import { registrarEvento } from '../../../services/uso';
 import { useRef, useState } from 'react';
 import { depoisTela } from '../../../domain/treino/dobra';
 import { avalTroca, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, montInfo, nvExtra, prevNovoHtml, type EstadoMontar, type NovoTreino } from '../../../domain/treino/telaMontar';
@@ -102,6 +103,7 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
     s.mudar({ plano: cand as never, cfg: cfg as typeof c.cfg });
     if (cfg.foco !== undefined || mudouEst) await s.salvarCfg(cfg as typeof c.cfg);
     const ok = await s.gravar(`users/${uid}/treino/plano`, limpa(cand as unknown as Record<string, unknown>));
+    void registrarEvento('treino_novo', { motivo: m });
     toast(ok ? 'Novo treino salvo. O anterior ficou no histórico.' : 'Não consegui salvar. Tente de novo.', !ok);
   }
   function abrirNovo() {

@@ -14,6 +14,9 @@ interface Api {
   /** Roda depois que o último conteúdo aberto está na página e com o foco (a ordem do abrir() do original:
    *  mostrar, focar e só então o que vem depois, como voltar a rolagem ao topo ou ligar os campos). */
   aposAbrir(f: () => void): void;
+  /** Conteúdo que terminou de carregar (ex.: "Carregando planos…" → lista): foca de novo o primeiro campo/botão,
+   *  como o segundo abrir() do original fazia ao trocar o "Carregando…" pelo conteúdo. */
+  refocar(): void;
   /** Pergunta de confirmação (Cancelar / OK). */
   confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
 }
@@ -80,6 +83,13 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
       fechar: () => fechar(false),
       aposAbrir: (f) => { if (versaoFocada.current >= versao.current) requestAnimationFrame(f); else depois.current.push(f); },
       travar: (v) => { travado.current = v; },
+      refocar: () => {
+        // ainda não focou a abertura atual: o foco inicial (focar) já vai achar o conteúdo novo
+        const d = ref.current;
+        if (!d || !d.open || versaoFocada.current < versao.current) return;
+        corpo.current?.querySelectorAll('[data-autofocus]').forEach((e) => e.setAttribute('autofocus', ''));
+        corpo.current?.querySelector<HTMLElement>('[autofocus],input,select,button')?.focus({ preventScroll: true });
+      },
       confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
         new Promise<boolean>((r) => {
           resolver.current = r;

@@ -1,3 +1,55 @@
+# Resumo final para o Johnny (revisão final, 13/12/2026)
+
+**Estado:** os dois apps (MeuPrato e MeuTreino) estão migrados para React + TypeScript em `app-react/`, no branch
+`migracao-react`. Os arquivos originais (`docs/`, `sites/`) não foram tocados: são idênticos ao `main`.
+Nada foi publicado no GitHub Pages nem no Netlify.
+
+**Como foi conferido:**
+- Testes automáticos que comparam a versão nova com o código original rodando de verdade (mesmos textos, cálculos,
+  planos, dados gravados), em centenas a milhares de situações sorteadas: 41 arquivos, 78 testes, todos passando.
+- Comparação de imagens, pixel a pixel, das telas e diálogos nos dois apps (celular, computador, inglês):
+  MeuTreino: 157 comparações, 154 idênticas (as 3 restantes: dq_1, invisível, e duas que deram 0 ao repetir — a ilustração
+  de 2 quadros e o cursor piscando num campo); MeuPrato: telas de login idênticas e Perfil com 38 pixels a 1/255 (invisível).
+- Datas simuladas (sábado, segunda, quarta, outro sábado, janeiro), porque algumas telas mudam com o dia.
+
+**Corrigido na revisão final (faltava na migração):**
+1. *MeuTreino, "Começar treino" no Início* só trocava de aba; agora, como o original, inicia o treino e rola até o
+   primeiro exercício.
+2. *MeuTreino, botão "Registrar"* (Treino, Cardio, Exercícios, Alongamentos) não fazia nada; agora abre a folha
+   "O que você quer registrar?" (começar treino, cardio, peso de hoje, dor), igual ao original.
+3. *MeuTreino, cartões da tela Treino sobre a dor* ("Como está a dor hoje?", volta gradual, dor que piorou) e sobre a
+   *diferença entre os lados*: os botões não faziam nada. Agora gravam a resposta e, quando o original faz isso, refazem
+   o treino (ex.: "pior" reduz cerca de 20% da carga da região no próximo treino). Importante para a segurança.
+4. *MeuTreino, "Registrar aeróbio"* no dia do calendário e *"Rever respostas"* (perguntas de saúde) estavam sem ação.
+5. *MeuTreino, registro de uso:* faltavam 9 tipos de evento (treino iniciado/concluído, treino gerado/novo, cardio
+   visto/registrado, peso, exercício visto).
+6. *MeuTreino, texto em inglês:* o aviso "N exercícios estão com a carga parada" aparecia meio traduzido (só nos dias
+   em que ele aparece; era a "diferença do Início que dependia da data"). O mesmo cuidado na frase da pesagem.
+7. *Os dois apps, diálogos de planos:* quando os planos demoravam a carregar, o foco ficava no diálogo e não no botão
+   (diferença rara nas imagens). Agora volta ao botão, como o original.
+- Nas etapas anteriores também foram corrigidos: monitoramento de erros desligado nos dois apps, registro de uso com o
+  app errado no MeuTreino, administrador não reconhecido no MeuTreino e várias telas/diálogos (ver as etapas abaixo).
+
+**Diferenças que ficaram (invisíveis):** Perfil do MeuPrato no celular (38 pixels a 1/255); dq_1 do questionário de dor
+(até 21 pixels a 1–2/255, varia de rodada para rodada); em janeiro, a borda arredondada de um dia da semana no Início
+do MeuTreino (15 pixels a até 11/255, mesma forma e posição).
+
+**O que não deu para testar sem uma conta real (testar antes da troca, com a sua conta):**
+- Pagamentos de verdade: cartão (Mercado Pago) e Pix. **Pix precisa da função `mp-pix` no Netlify, que não existe**
+  (ver o passo 2 abaixo). Os sites oficiais de hoje não têm Pix; ele veio das versões de teste.
+- Apagar a conta e baixar os dados (usam o Firebase de verdade).
+- Consentimento da LGPD numa conta nova (não aparece na demonstração).
+- Registro de uso e minutos de uso no painel do Admin, e o próprio painel com dados reais.
+- Integração entre os apps (peso e refeições do MeuPrato no MeuTreino e vice-versa) numa conta real.
+- "Rever respostas" do MeuTreino (só aparece para quem respondeu "sim" a alguma pergunta de saúde).
+- Funcionar sem internet (o service worker só roda no endereço publicado).
+
+**Atenção:** a versão nova é a das *versões de teste* (`docs/`), que já tinham recursos que os sites oficiais
+(`sites/`) ainda não têm (ex.: Pix). Trocar os sites oficiais leva também esses recursos.
+
+**Para trocar os sites oficiais:** seção "Como trocar o site oficial pela versão nova" abaixo (MeuPrato) e
+"Como trocar o MeuTreino" logo depois dela. Só com a sua aprovação.
+
 # Diário da migração (para continuar de onde parou)
 
 Fonte original: `docs/prato/index.html` (módulo principal, ~2560 linhas). Para ler: extraia o `<script type="module">`
@@ -136,6 +188,20 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 6. Se algo der errado: no Netlify, em Deploys, publicar de novo o deploy anterior ("Publish deploy"); no repositório,
    reverter o commit da troca.
 7. Depois de uns dias sem problemas, apagar o `index.html` antigo e as cópias que não forem mais usadas.
+
+## Como trocar o MeuTreino (só com a aprovação do Johnny)
+1. Testar antes com a conta real: `cd app-react && npm ci && npm test && npm run build` e
+   `npm run preview:treino`; conferir entrar, consentimento, montar treino, começar e concluir
+   um treino, cardio, peso, dor e uma assinatura de teste.
+2. Ambiente de teste (GitHub Pages): copiar `app-react/dist-treino/*` para `docs/treino/` (guardando o `index.html`
+   antigo como `docs/treino/index-antigo.html`), enviar e testar lá.
+3. Oficial (Netlify): copiar `app-react/dist-treino/*` para `sites/meutreino/`, **mantendo** `_headers`. A pasta `ex/`
+   (2195 imagens) é a mesma. Os `i18n-*.js` da raiz deixam de ser usados (agora ficam em `i18n/`): no `_headers`,
+   trocar as regras deles por `/assets/*` → `Cache-Control: public, max-age=31536000, immutable` e
+   `/i18n/*` → `Cache-Control: public, max-age=604800`. O `sw.js` novo já tem outro nome de cache.
+4. As funções de pagamento ficam no site do MeuPrato (o MeuTreino chama `meuprato-app.netlify.app`): fazer a troca do
+   MeuPrato junto ou antes, e criar a `mp-pix` se o Pix for ficar ligado.
+5. Se algo der errado: no Netlify, publicar de novo o deploy anterior; no repositório, reverter o commit da troca.
 
 - Ferramenta: `python3 tools/comparar_telas.py inicio "inicio:.hj-selo"` (tela e tela:clique1|clique2), `LANG_APP=en` para inglês.
 
@@ -504,11 +570,32 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   (864 px a 233/255, região do topo), que deu 0 nas 3 rodadas seguintes. É a mesma assinatura do dlg_meu_plano da
   etapa 15: nos diálogos de assinatura, às vezes a foto sai antes de os dados chegarem num dos lados. Investigar na revisão final.
 
+## Revisão final (13/12)
+- Diferenças que variavam com o tempo: `dlg_meu_plano`/`dlg_planos_pf` eram o foco. Quando os planos demoravam a
+  carregar, o diálogo ficava com o foco (o original faz um segundo abrir() que foca o botão). Novo
+  `dlg.refocar()` em `shared/ui/Dialogo.tsx`, chamado quando os planos chegam (`DlgMeuPlano`, `DlgPlanos`).
+  Teste `features/assinaturas/__tests__/focoPlanos.test.tsx` (falha sem a correção nos 4 casos). `dq_1`: no máximo
+  2/255 numa faixa fina, dentro do limite de antisserrilhado da ferramenta.
+- Início que dependia da data: era texto dividido em vários nós (regra do topo deste arquivo) no aviso de carga parada
+  (`CardEstagCurto`), que só aparece em alguns dias; em inglês ficava meio traduzido. Mesmo ajuste na frase da
+  pesagem. Ferramenta: `DATA=2026-12-12T15:00:00` simula a data. Conferido em 12/12, 13/12, 14/12, 16/12, 19/12 e
+  15/01: só sobra em 15/01 o antisserrilhado da borda de um dia (15 px a até 11/255).
+- Ações sem tratamento, achadas comparando os `data-act` desenhados com os tratados:
+  - "Começar treino" (`comecar`): `useTelaTreino().comecar(k)` = `iniciar(rolar, dia)` como `iniciarSessao(true)`;
+  - folha Registrar (`b-reg`): `domain/treino/folhaRegistro.ts` (teste em 16 situações) + `apps/treino/FolhaRegistro.tsx`;
+    peso compartilhado em `useSalvarPesoT` (Início e folha);
+  - cartões de dor e lado mais fraco: `domain/treino/perguntasDor.ts`; `dorAplicarCfg` do Perfil (generaliza o
+    `dorAplicar`). Teste `perguntasDor.test.ts`: 504 cliques no original comparados (config gravada, mensagem e aviso);
+  - "Registrar aeróbio" do dia (`aq-abrir`): `useTelaCardio().abrirAqRapido(d)`; "Rever respostas" (`ver-saude`):
+    `abrirWiz(2)`.
+- Registro de uso: o original do MeuTreino também registra por `evento(...)`; faltavam treino_iniciado,
+  sessao_concluida, treino_gerado, treino_novo (2 lugares), aerobio_visto, aerobio_registrado e peso.
+- Pixels novos, todos 0: inicio_comecar (celular/computador), dlg_dia_aq (3 estados), folha_reg (9 casos).
+- Conferido: `docs/` e `sites/` idênticos ao `main`; `sw.js` dos dois apps só guarda arquivos que existem e já tem
+  nome de cache novo; as 2195 imagens de `ex/` iguais.
+
 ## Próximo
-1. Revisão final dos dois apps: pixels do Início que dependem da data; dq_1, dlg_meu_plano e dlg_planos_pf, que variam
-   com o tempo (ver qual lado demora);
-   reler MIGRACAO.md inteiro procurando pendências; conferir o build final e os arquivos originais intactos.
-2. Troca dos sites oficiais (Netlify) só com a aprovação do Johnny.
+1. Troca dos sites oficiais (Netlify) só com a aprovação do Johnny (passos acima).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

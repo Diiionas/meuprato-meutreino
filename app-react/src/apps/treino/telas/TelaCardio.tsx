@@ -2,6 +2,7 @@
  * Tela Cardio do MeuTreino (renderAerobio do original) montada com a mesma marcação e os mesmos cliques:
  * registro rápido, sugestão do dia, outras ideias, plano de corrida, evolução, semana e histórico, e os diálogos.
  */
+import { registrarEvento } from '../../../services/uso';
 import { useRef, useState } from 'react';
 import { aerobioHtml, aqForm, dlgAeroPrefHtml, dlgAeroRegHtml, dlgCardioHtml, dlgCorridaHtml, ESTADO_CARDIO0, intDoMetodo, lerAeroReg, lerCorrida, lerRapido, nomeMod, type EstadoCardio } from '../../../domain/treino/cardio';
 import { aeroL, integ, type Aerobio, type CtxHist } from '../../../domain/treino/sessoes';
@@ -15,7 +16,7 @@ import { useSessaoTreino } from '../sessao';
 
 const val = (id: string): string => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value ?? '';
 
-export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
+export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml & { abrirAqRapido(d: string): void; abrirReg(mod: string, met: string, min: string, km: string): void } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -36,6 +37,7 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
     const ok = await s.gravar(`users/${uid}/aerobio/${x.id}`, x as Record<string, unknown>);
     const doDia = aeroL({ aero }).filter((y) => y.data === x.data).reduce((t, y) => t + (+(y.min ?? 0) || 0), 0);
     try { if (integ(c, 'treino')) await s.gravar(`users/${uid}/dias/${x.data}`, { aerobio: true, aerobioMin: doDia }, true); } catch { /* segue */ }
+    void registrarEvento('aerobio_registrado', { mod: x.mod, met: x.met });
     return ok;
   }
   async function aqSalvar(box: Element) {
@@ -139,5 +141,9 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
       await s.banco?.apagar(`users/${uid}/aerobio/${x.id}`);
     }
   }
-  return { html, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e) };
+  /** "Registrar aeróbio" do dia no calendário (dlgAqRapido do original): o mesmo formulário rápido, num diálogo */
+  function abrirAqRapido(d: string) {
+    dlg.abrirHtml(`<h3 id="dlgTit">Registrar aeróbio</h3><p class="note">${br(d || c.hoje)}</p><div id="aqBox">${aqForm(aq.current, d || c.hoje)}</div><div class="dlgbtns"><button type="button" class="btn sec" data-act="dlg-no">Cancelar</button><button type="button" class="btn" data-act="aq-salvar">Salvar</button></div>`, (e) => void onClick(e));
+  }
+  return { html, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e), abrirAqRapido, abrirReg };
 }

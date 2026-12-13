@@ -46,8 +46,9 @@ export function useAcoesPlano() {
   /** c: o contexto já com o cadastro e as preferências novas */
   async function novoPlano(c: CtxHist, msg: string, motivo = '') {
     const velho = c.plano as Plano | null;
-    if (velho) await arquivar(velho, motivo);
+    if (velho) await arquivar(velho, motivo); else void registrarEvento('treino_gerado');
     const P = prepararNovo(gerarPlano(c) as unknown as Plano, velho, motivo, c.hoje);
+    if (velho) void registrarEvento('treino_novo', { motivo });
     s.mudar({ plano: P as never });
     const ok = await s.gravar(`users/${uid}/treino/plano`, limpa(P as unknown as Record<string, unknown>));
     toast(ok ? msg : 'Não consegui salvar. Tente de novo.', !ok);
@@ -64,7 +65,7 @@ export function useAcoesPlano() {
   return { novoPlano, arquivar, usarAntigo };
 }
 
-export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }, priv?: { termos(): void; exportar(): Promise<void>; apagar(): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
+export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }, priv?: { termos(): void; exportar(): Promise<void>; apagar(): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void; dorAplicarCfg(mudou: Record<string, unknown>, msg: string): Promise<void> } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -105,10 +106,13 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     toast(r.msg, r.erro);
   }
   /** aplica uma lista de dores nova (dorAplicar do original) */
-  async function dorAplicar(dores: unknown[], msg: string) {
-    const cfg = { ...cW.cfg, dores } as typeof c.cfg;
+  const dorAplicar = (dores: unknown[], msg: string) => dorAplicarCfg({ dores }, msg);
+  /** dorAplicar do original para qualquer mudança da configuração ligada às dores (volta gradual, lado mais fraco):
+   *  refaz as letras de limitação, grava e, havendo treino, cria o treino novo ajustado */
+  async function dorAplicarCfg(mudou: Record<string, unknown>, msg: string) {
+    const cfg = { ...cW.cfg, ...mudou } as typeof c.cfg;
     cfg.lims = letrasDor({ ...cW, cfg });
-    if (wiz != null) { rascunho.current = { cad: rascunho.current?.cad || {}, cfg: { ...(rascunho.current?.cfg || {}), dores, lims: cfg.lims } }; const b = document.getElementById('dorBox'); if (b) b.innerHTML = dorListaHtml({ ...cW, cfg }, true); return; }
+    if (wiz != null) { rascunho.current = { cad: rascunho.current?.cad || {}, cfg: { ...(rascunho.current?.cfg || {}), ...mudou, lims: cfg.lims } }; const b = document.getElementById('dorBox'); if (b) b.innerHTML = dorListaHtml({ ...cW, cfg }, true); return; }
     s.mudar({ cfg });
     const ok = await s.salvarCfg(cfg);
     if (c.plano) { await ap.novoPlano({ ...c, cfg }, msg + '. O treino foi ajustado. O anterior ficou no histórico.', motivoWiz.current || 'dor'); motivoWiz.current = ''; }
@@ -279,6 +283,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   }
   return {
     html,
+    dorAplicarCfg,
     abrirDor: (i, motivo) => { if (motivo) motivoWiz.current = motivo; abrirDor(i); },
     abrirWiz: (k, motivo) => { rascunho.current = null; motivoWiz.current = motivo || ''; setWiz(k); location.hash = '#perfil'; },
     depois: (el) => {

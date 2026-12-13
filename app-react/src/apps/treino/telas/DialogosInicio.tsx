@@ -19,6 +19,8 @@ export interface AcoesCal {
   mes(off: number): void;
   dia(d: string): void;
   fechar(): void;
+  /** "Registrar aeróbio" deste dia */
+  aq?(d: string): void;
 }
 
 /** Calendário do mês (os botões de dia abrem os detalhes; ‹ › trocam o mês). */
@@ -66,7 +68,7 @@ export function DlgDiaI({ c, d, u, acoes }: { c: CtxHist; d: string; u: UnidadeP
           : integ(c, 'nutricao') && nRefPlano(c) && d <= h ? <li><Emo e="🍽️" />{' '}<span>Nenhuma refeição marcada no MeuPrato.</span></li> : null}
       </ul>
       <div className="dlgbtns">
-        {d <= h ? <button type="button" className="btn sec" data-act="aq-abrir" data-d={d}>Registrar aeróbio</button> : null}
+        {d <= h ? <button type="button" className="btn sec" data-act="aq-abrir" data-d={d} onClick={() => acoes.aq?.(d)}>Registrar aeróbio</button> : null}
         <a className="btn sec" href={PRATO_URL} target="_blank" rel="noopener">Abrir no MeuPrato <IcoT k="ext" /></a>
         <button type="button" className="btn" data-act="dlg-no" onClick={acoes.fechar}>Fechar</button>
       </div>

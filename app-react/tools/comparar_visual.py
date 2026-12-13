@@ -27,6 +27,8 @@ async def abrir(pg, raiz, url, nome, w, h, acao=None, partes=None):
             return await r.fulfill(status=404)
         await r.abort()
     await pg.route('**/*', rota)
+    # DATA=2026-12-12T15:00 simula outra data (o relógio anda normalmente a partir dela), para telas que dependem do dia
+    if os.environ.get('DATA'): await pg.clock.install(time=os.environ['DATA'])
     await pg.set_viewport_size({'width': w, 'height': h})
     await pg.goto('http://app.test/index.html' + url)
     await pg.wait_for_timeout(1800)
@@ -120,6 +122,43 @@ async def main():
                   ('treino_iniciado_en.png', '?lang=en', 390, 844, treino_acao(iniciar), ['#v-treino']),
                   ('treino_serie.png', '?lang=pt-BR', 390, 844, depois_de_iniciar(serie), ['#v-treino']),
                   ('treino_foco.png', '?lang=pt-BR', 390, 844, depois_de_iniciar("document.querySelectorAll('#v-treino [data-act=ex-foco]')[2].click()"), ['#v-treino'])]
+        # revisão final: "Começar treino" do Início (abre a aba Treino, inicia a sessão e rola até o 1º exercício)
+        # e "Registrar aeróbio" no dia do calendário
+        async def comecar_inicio(pg):
+            await demo(pg); await pg.evaluate("document.querySelector('#v-inicio [data-act=comecar]').click()"); await pg.wait_for_timeout(1500)
+            await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"); await pg.mouse.move(0, 0)
+            await pg.wait_for_timeout(1200)  # espera o esmaecer entre os 2 quadros da demonstração terminar
+        def dia_aq(*js):
+            async def f(pg):
+                await demo(pg); await pg.click('#v-inicio .semana [data-act="cal-dia"]'); await pg.wait_for_timeout(500)
+                await pg.evaluate("document.querySelector('#dlgBody [data-act=aq-abrir]').click()"); await pg.wait_for_timeout(600)
+                for j in js: await pg.evaluate(j); await pg.wait_for_timeout(500)
+                await pg.mouse.move(0, 0)
+            return f
+        casos += [('inicio_comecar.png', '?lang=pt-BR', 390, 844, comecar_inicio, [(0, 0, 390, 844)]),
+                  ('inicio_comecar_pc.png', '?lang=pt-BR', 1280, 800, comecar_inicio, [(0, 0, 1280, 800)]),
+                  ('dlg_dia_aq.png', '?lang=pt-BR', 390, 844, dia_aq(), ['#dlgBody']),
+                  ('dlg_dia_aq_mod.png', '?lang=pt-BR', 390, 844, dia_aq("document.querySelectorAll('#dlgBody [data-act=aq-mod]')[2].click()", "document.querySelectorAll('#dlgBody [data-act=aq-int]')[2].click()"), ['#dlgBody']),
+                  ('dlg_dia_aq_erro.png', '?lang=pt-BR', 390, 844, dia_aq("document.querySelector('#dlgBody [data-act=aq-salvar]').click()"), ['#dlgBody'])]
+        # revisão final: folha "O que você quer registrar?" (botão Registrar das sub-abas)
+        def folha(tela, *js):
+            async def f(pg):
+                await ir(tela)(pg); await pg.evaluate("document.querySelector('#v-%s [data-act=b-reg]').click()" % tela); await pg.wait_for_timeout(600)
+                for j in js: await pg.evaluate(j); await pg.wait_for_timeout(700)
+                # demonstrações de 2 quadros: mesmo quadro nos dois, depois de terminar o esmaecer
+                await pg.evaluate("document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))"); await pg.wait_for_timeout(1200)
+                await pg.mouse.move(0, 0)
+            return f
+        esc_folha = "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))"
+        casos += [('folha_reg.png', '?lang=pt-BR', 390, 844, folha('treino'), [(0, 0, 390, 844)]),
+                  ('folha_reg_pc.png', '?lang=pt-BR', 1280, 800, folha('aerobio'), [(0, 0, 1280, 800)]),
+                  ('folha_reg_en.png', '?lang=en', 390, 844, folha('exercicios'), [(0, 0, 390, 844)]),
+                  ('folha_reg_cardio.png', '?lang=pt-BR', 390, 844, folha('treino', "document.querySelector('#rsSheet [data-act=ae-reg]').click()"), [(0, 0, 390, 844)]),
+                  ('folha_reg_dor.png', '?lang=pt-BR', 390, 844, folha('alongamentos', "document.querySelector('#rsSheet [data-act=dor-add]').click()"), [(0, 0, 390, 844)]),
+                  ('folha_reg_peso_erro.png', '?lang=pt-BR', 390, 844, folha('treino', "document.querySelector('#rsSheet [data-act=pes-salvar]').click()"), [(0, 0, 390, 844)]),
+                  ('folha_reg_esc.png', '?lang=pt-BR', 390, 844, folha('treino', esc_folha), [(0, 0, 390, 844)]),
+                  ('folha_reg_comecar.png', '?lang=pt-BR', 390, 844, folha('aerobio', "document.querySelector('#rsSheet [data-act=comecar]').click()", '0', "document.querySelectorAll('.exanim.on').forEach(e=>e.classList.remove('on'))", '0', '0'), [(0, 0, 390, 844)]),
+                  ('folha_reg_peso.png', '?lang=pt-BR', 390, 844, folha('treino', "(i=>{i.value='72,4';i.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('pesKgB'))", "document.querySelector('#rsSheet [data-act=pes-salvar]').click()"), [(0, 0, 390, 844)])]
         trocar = "document.querySelector('#v-treino [data-act=trocar]').click()"
         busca = "setTimeout(()=>{const q=document.getElementById('swBusca');q.value='supino';q.dispatchEvent(new Event('input',{bubbles:true}))},200)"
         marcar = ("(()=>{const q=s=>document.querySelector('#v-treino '+s);const kg=q('input[data-set=kg]'),r=q('input[data-set=r]');"
