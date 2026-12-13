@@ -21,6 +21,8 @@ import { baixarFichaPdf } from '../../../services/pdf/fichaTreinoPdf';
 import { limpa } from '../../../services/dados/banco';
 import type { UnidadePeso } from '../../../shared/lib/unidades';
 import type { EstadoVendas } from '../../../domain/assinaturas/regras';
+import { useAcoes } from '../../../features/assinaturas/Planos';
+import { useVendas } from '../../../features/assinaturas/Vendas';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
 import { somMudou } from '../descanso';
@@ -66,6 +68,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   const dlg = useDialogo();
   const toast = useToast();
   const ap = useAcoesPlano();
+  const assin = useAcoes();
+  const vd = useVendas();
   const uid = s.estado.usuario?.uid ?? '';
   const { treinos, consent } = s.estado.dados as unknown as { treinos: TreinoArq[]; consent: { em?: string } | null };
   // o assistente abre sozinho para quem ainda não montou o treino (S.wiz no original)
@@ -201,6 +205,12 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     if (!b) return;
     const a = b.dataset.act;
     if (a === 'conq-ver') dlg.abrirHtml(dlgConquistasHtml(c, u));
+    // assinatura ("Seu plano"): mesmas ações do original
+    else if (a === 'ver-planos') { e.preventDefault(); assin.abrirPlanos(); }
+    else if (a === 'pagar-pix') { e.preventDefault(); await assin.pagarPix(b.dataset.id!, !!b.dataset.promo); }
+    else if (a === 'pix-ver') { e.preventDefault(); assin.verPix(b.dataset.id!); }
+    else if (a === 'meu-consultar') { e.preventDefault(); await vd.consultar(b.dataset.id!); }
+    else if (a === 'meu-cancelar') { e.preventDefault(); assin.cancelar(b.dataset.id!); }
     else if (a === 'pdf') await baixarPDF();
     else if (a === 'tema') {
       e.preventDefault();

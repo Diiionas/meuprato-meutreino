@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../styles/treino/index.css';
-import { AppTreino } from './App';
+import { AppTreino, VendasTreino } from './App';
 import { SessaoTreinoProvider } from './sessao';
 import { ToastsProvider } from '../../shared/ui/Toasts';
 import { SemInternet } from '../../shared/ui/SemInternet';
@@ -13,9 +13,11 @@ createRoot(document.getElementById('root')!).render(
     <ToastsProvider>
       <SemInternet />
       <SessaoTreinoProvider>
-        <DialogoProvider>
-          <AppTreino />
-        </DialogoProvider>
+        <VendasTreino>
+          <DialogoProvider>
+            <AppTreino />
+          </DialogoProvider>
+        </VendasTreino>
       </SessaoTreinoProvider>
     </ToastsProvider>
   </StrictMode>,

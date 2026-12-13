@@ -253,6 +253,10 @@ async def main():
                   ('dlg_novo_estilo.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('estilo')), ['#dlgBody']),
                   ('dlg_novo_previa.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('repetitivo'), q2('#dlgBody [data-act=novo-cont]')), ['#dlgBody']),
                   ('pf_novo_objetivo.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('freq'), q2('#dlgBody [data-act=novo-cont]')), ['#v-perfil'])]
+        casos += [('dlg_planos_pf.png', '?lang=pt-BR', 390, 844, seqT('perfil', "(b=>b&&b.click())(document.querySelector('#v-perfil [data-act=ver-planos]'))", '0'), ['#dlgBody']),
+                  ('dlg_planos_pf_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', "(b=>b&&b.click())(document.querySelector('#v-perfil [data-act=ver-planos]'))", '0'), ['#dlgBody']),
+                  ('dlg_meu_plano.png', '?lang=pt-BR', 390, 844, seqT('perfil', "document.querySelector('.topbar .plchip').click()", '0'), ['#dlgBody']),
+                  ('dlg_meu_plano_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', "[...document.querySelectorAll('.side button')].find(b=>/Meu plano/.test(b.textContent)).click()", '0'), ['#dlgBody'])]  # a demonstração não tem planos à venda: comprar não dá para comparar aqui
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),

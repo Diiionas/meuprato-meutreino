@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { TelaLogin } from '../../features/login/TelaLogin';
 import { Carregando } from '../../shared/ui/Carregando';
 import { ShellTreino } from './Shell';
@@ -11,6 +11,8 @@ import { useTelaProgresso } from './telas/TelaProgresso';
 import { useTelaPerfil } from './telas/TelaPerfil';
 import { useTelaMontar } from './telas/TelaMontar';
 import { useVendas, VendasProviderBase } from '../../features/assinaturas/Vendas';
+import { AvisoPlano, AvisoTeste, Bloqueio, useAcoes } from '../../features/assinaturas/Planos';
+import { avisoPlanoHtml } from './avisoPlano';
 import { useEstadoExAl, useTelaAlongamentos, useTelaExercicios } from './telas/TelaExercicios';
 import { resolverUnidade } from '../../shared/lib/unidades';
 import { hoje } from '../../shared/lib/format';
@@ -24,11 +26,14 @@ export function AppTreino() {
   useEffect(() => { window.scrollTo(0, 0); }, [emApp]);
   if (estado.modo === 'carregando') return <Carregando />;
   if (estado.modo === 'fora') return <TelaLogin acoes={s} app="treino" />;
-  return (
-    <VendasProviderBase fonte={{ usuario: estado.usuario, demo: estado.demo, admin: false, banco: s.banco }}>
-      <Telas d={estado.dados} />
-    </VendasProviderBase>
-  );
+  return <Telas d={estado.dados} />;
+}
+
+/** assinaturas do MeuTreino (como no MeuPrato, por fora do diálogo, para os planos abrirem nele) */
+export function VendasTreino({ children }: { children: ReactNode }) {
+  const s = useSessaoTreino();
+  const { estado } = s;
+  return <VendasProviderBase app="treino" fonte={{ usuario: estado.modo === 'app' ? estado.usuario : null, demo: estado.demo, admin: false, banco: s.banco }}>{children}</VendasProviderBase>;
 }
 
 function Telas({ d }: { d: DadosTreino }) {
@@ -45,16 +50,32 @@ function Telas({ d }: { d: DadosTreino }) {
   const aerobio = useTelaCardio(c, treino.local);
   const progresso = useTelaProgresso(c, u, d.pront as never);
   const vendas = useVendas();
+  const ac = useAcoes();
+  // o exigir da sessão passa a verificar a assinatura (abre os planos quando não há acesso)
+  s.definirExigir((r) => ac.exigir(r, 'treino'));
   const perfil = useTelaPerfil(c, u, treino.local, vendas.E);
   const montar = useTelaMontar(c, perfil);
+  useEffect(() => {
+    const h = (e: MouseEvent) => {
+      const b = (e.target as Element).closest<HTMLElement>('section[id^="v-"] [data-act]');
+      if (!b || !b.closest('.avplano') || b.closest('#v-inicio')) return;
+      e.preventDefault();
+      if (b.dataset.act === 'meu-plano') { ac.abrirMeuPlano(); return; }
+      if (b.dataset.act === 'avpl-x') { try { localStorage.setItem('avpl', b.dataset.k + '|' + vendas.hj); } catch { /* sem armazenamento */ } b.closest('.avplano')?.remove(); }
+    };
+    document.addEventListener('click', h, true);
+    return () => document.removeEventListener('click', h, true);
+  });
   return (
     <ShellTreino
       view={view}
       demo={estado.demo}
       nome={estado.usuario?.nome ?? ''}
       email={estado.usuario?.email ?? ''}
-      onAcao={(a) => { if (a === 'sair') void s.sair(); }}
-      telas={{ inicio: <TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /> }}
+      onAcao={(a) => { if (a === 'sair') void s.sair(); else if (a === 'meu-plano') ac.abrirMeuPlano(); }}
+      bloqueio={<Bloqueio view={view} />}
+      avisoHtml={(k) => avisoPlanoHtml(vendas.E, 'treino', vendas.hj, k)}
+      telas={{ inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /></> }}
       telasHtml={{ treino, exercicios, alongamentos, aerobio, progresso, perfil, montar }}
     />
   );

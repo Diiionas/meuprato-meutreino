@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useSessao } from '../../app/sessao';
 import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { registrarEvento } from '../../services/uso';
@@ -9,7 +8,6 @@ import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
 import { ST_ASS, useVendas, type PlanoPub } from './Vendas';
 
-const APP: App = 'prato';
 const MOTIVOS_CANC = ['Preço alto', 'Não estou usando', 'Não atendeu o que eu esperava', 'Encontrei outro app', 'Problemas técnicos', 'Vou dar um tempo', 'Outro'];
 const emIngles = () => (window.I18N as unknown as { lang?: string } | undefined)?.lang === 'en';
 const porPeriodo = (p: { periodo?: string }) => (p.periodo === 'anual' ? 'ano' : 'mês');
@@ -71,6 +69,7 @@ function ComPlanos({ app, carregando, children }: { app: App | null; carregando?
 
 function DlgPlanos({ recurso, app }: { recurso?: string; app?: App }) {
   const dlg = useDialogo();
+  const APP = useVendas().app;
   return (
     <ComPlanos app={app || null} carregando={<p className="note">Carregando planos…</p>}>{(L) => (
       <>
@@ -137,6 +136,7 @@ export function CardSeuPlano({ semVerPlanos = false, dobra }: { semVerPlanos?: b
 
 function DlgMeuPlano() {
   const vd = useVendas();
+  const APP = vd.app;
   const dlg = useDialogo();
   const { E, hj } = vd;
   const a = assRecente(E, APP, Date.now());
@@ -202,8 +202,8 @@ function DlgPix({ j, p }: { j: PixResp; p: PlanoPub | undefined }) {
 }
 
 function DlgCancelar({ id }: { id: string }) {
-  const s = useSessao();
   const vd = useVendas();
+  const banco = vd.fonte.banco;
   const dlg = useDialogo();
   const toast = useToast();
   const [erro, setErro] = useState('');
@@ -219,7 +219,7 @@ function DlgCancelar({ id }: { id: string }) {
     try {
       let ate: string | null = null;
       if (a.gateway === 'mercadopago') { const j = await chamarFn<{ vencimento?: string }>('mp-cancelar', { id: a.id, motivo }, vd.E.admin); ate = j.vencimento || null; }
-      else { await s.banco!.gravar(`assinaturas/${a.id}`, { status: 'cancelada', canceladaEm: vd.hj, motivoCancel: motivo }, { merge: true }); ate = a.vencimento && a.vencimento >= vd.hj ? a.vencimento : null; }
+      else { await banco!.gravar(`assinaturas/${a.id}`, { status: 'cancelada', canceladaEm: vd.hj, motivoCancel: motivo }, { merge: true }); ate = a.vencimento && a.vencimento >= vd.hj ? a.vencimento : null; }
       vd.mudarAss(a.id, { status: 'cancelada', canceladaEm: vd.hj, motivoCancel: motivo });
       void registrarEvento('assinatura_cancelada');
       dlg.fechar();
@@ -241,8 +241,8 @@ function DlgCancelar({ id }: { id: string }) {
 
 /** Ações de assinatura: abrir planos, "Meu plano", exigir acesso, assinar, Pix e cancelar. */
 export function useAcoes() {
-  const s = useSessao();
   const vd = useVendas();
+  const APP = vd.app;
   const dlg = useDialogo();
   const toast = useToast();
   const { E, hj } = vd;
@@ -290,14 +290,14 @@ export function useAcoes() {
       if (!p || !(E.vendas && E.vendas.teste)) return;
       const pr = comPromo ? promoAtiva(E, hj) : null, valor = pr && pr.plano === id ? +pr.preco : +(p.preco ?? 0) || 0;
       if (!(await dlg.confirmar('Assinar em modo de teste?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Nada será cobrado: é só para testar.`, 'Assinar'))) return;
-      const u = s.estado.usuario!;
+      const u = vd.fonte.usuario!;
       const ini = hj, sid = 's' + u.uid.slice(0, 6) + Date.now().toString(36), agora = new Date().toISOString();
       const a = { uid: u.uid, email: String(u.email || '').slice(0, 120), plano: p.id, status: 'ativa', inicio: ini, vencimento: diasDepois(ini, p.periodo === 'anual' ? 365 : 30), canceladaEm: null, motivoCancel: '', simulada: true, gateway: 'simulado', criado: agora, valor, promo: !!pr, promoAte: pr ? diasDepois(ini, 30 * (+(pr.meses ?? 0) || 1)) : null };
       const g = { uid: u.uid, assinatura: sid, plano: p.id, valor, status: 'aprovado', data: ini, simulado: true, gateway: 'simulado', criado: agora };
       try {
-        await s.banco!.gravar(`assinaturas/${sid}`, a);
-        await s.banco!.gravar(`pagamentos/g${u.uid.slice(0, 6)}${Date.now().toString(36)}`, g);
-        if (s.estado.demo) vd.incluirAss({ id: sid, ...a, planoNome: p.nome, apps: p.apps && p.apps.length ? p.apps : ['prato', 'treino'] } as Assinatura);
+        await vd.fonte.banco!.gravar(`assinaturas/${sid}`, a);
+        await vd.fonte.banco!.gravar(`pagamentos/g${u.uid.slice(0, 6)}${Date.now().toString(36)}`, g);
+        if (vd.fonte.demo) vd.incluirAss({ id: sid, ...a, planoNome: p.nome, apps: p.apps && p.apps.length ? p.apps : ['prato', 'treino'] } as Assinatura);
         void registrarEvento('assinatura_teste', { plano: p.nome });
         toast('Assinatura de teste ativada.');
       } catch (e) { toast('Não consegui assinar (' + ((e as { code?: string }).code || 'erro') + '). Confira se as regras novas do Firebase foram publicadas.', true); }
@@ -308,6 +308,7 @@ export function useAcoes() {
 /** Aviso do teste grátis no topo do Início (avisoTeste no original). */
 export function AvisoTeste() {
   const vd = useVendas();
+  const APP = vd.app;
   const ac = useAcoes();
   const { E, hj } = vd;
   if (!cobranca(E) || E.admin || assAtiva(E, APP, hj) || !emTeste(E, hj)) return null;
@@ -323,6 +324,7 @@ export function AvisoTeste() {
 /** Aviso do plano (vencendo, recusado, Pix pendente…) no topo das telas (avisoPlano no original). */
 export function AvisoPlano({ view }: { view: string }) {
   const vd = useVendas();
+  const APP = vd.app;
   const ac = useAcoes();
   const [, setX] = useState(0);
   if (['perfil', 'admin'].includes(view)) return null;
@@ -345,6 +347,7 @@ export function AvisoPlano({ view }: { view: string }) {
 /** Tela de bloqueio quando o teste acabou e não há plano (telaBloqueio no original); Perfil e Admin ficam livres. */
 export function Bloqueio({ view }: { view: string }) {
   const vd = useVendas();
+  const APP = vd.app;
   const trav = !vd.temAcesso(APP) && !['perfil', 'admin'].includes(view);
   useEffect(() => { document.body.classList.toggle('travado', trav); }, [trav]);
   if (!trav) return null;
@@ -352,7 +355,7 @@ export function Bloqueio({ view }: { view: string }) {
     <div id="bloqOv" className="bloqueio">
       <div className="card">
         <h2>{vd.E.testeIni ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
-        <p>Seus dados continuam guardados. Escolha um plano para voltar a usar o MeuPrato.</p>
+        <p>{`Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.`}</p>
         <div id="blqPlanos"><ComPlanos app={APP} carregando={<p className="note">Carregando planos…</p>}>{(L) => <Planos L={L} app={APP} />}</ComPlanos></div>
         <p className="note as-n12">O Perfil continua disponível para ver sua assinatura ou sair da conta.</p>
       </div>

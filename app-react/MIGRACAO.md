@@ -424,11 +424,35 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   da data, não desta etapa. Investigar na revisão final.
 - Comentários e novidades ficaram para a etapa de novidades (o módulo é o mesmo nos dois apps).
 
+## MeuTreino — etapa 13 (assinaturas)
+- `features/assinaturas`: `VendasProviderBase` recebe o app (`'prato'` ou `'treino'`, o APP_ID do original) e expõe
+  `app` e `fonte`; `Planos.tsx` deixou de depender da sessão do MeuPrato (usa a conta e o banco da fonte) e usa o app
+  do provedor em planos, "Meu plano", Pix, cancelar, aviso de teste, aviso do plano e tela de bloqueio ("voltar a usar
+  o MeuTreino"). O MeuPrato continua com `VendasProvider` como antes.
+- MeuTreino: `VendasTreino` fica por fora do diálogo (como no MeuPrato), para os planos abrirem nele. A sessão do
+  MeuTreino ganhou `definirExigir`: as telas registram o exigir das assinaturas, e o que era provisório (liberar
+  sempre) acabou. Pedem assinatura, como no original: baixar a ficha em PDF, registrar treinos aeróbios e criar ou
+  trocar de treino.
+- Ligados: "Meu plano" no menu lateral e no topo, "Seu plano" no Perfil (ver planos, Pix, ver QR Code, atualizar
+  status, cancelar), aviso do teste grátis e do plano no Início, aviso do plano no topo das telas em texto (mesmo
+  texto, com "Meu plano" e dispensar por hoje) e a tela de bloqueio quando não há acesso (Perfil continua livre).
+- Estilos: as classes das telas compartilhadas (as-n10, nv-seg, cs-alerta...) entraram também no CSS do MeuTreino;
+  sem elas o diálogo de planos ficava 4 px mais baixo.
+- Testes: além do teste do MeuPrato, a lista de planos e "Seu plano" com app 'treino' comparados ao texto do original
+  do MeuTreino em 24 situações, e o exigir (com acesso segue; sem acesso abre "Recurso do plano pago" com o texto e os
+  planos do original). Suíte: 35 arquivos, 69 testes.
+- Pixels (demonstração), todos 0: Perfil, diálogo de planos (celular e computador) e "Meu plano" (topo no celular e
+  menu lateral no computador). A demonstração não tem planos à venda, então assinar, Pix e cancelar não dá para
+  comparar em pixels aqui; o texto desses passos está coberto pelos testes. O MeuPrato segue igual (login 0 pixels,
+  Perfil com os mesmos 38 pixels de 1/255 de antes). Comparação completa do MeuTreino: 127 casos com 0 pixels; os
+  outros são o caso do questionário que varia por tempo e o Início (computador, celular e, agora, em inglês com 23 px
+  a mais de altura), iguais com o build do commit anterior: dependem da data. Ficam para a revisão final.
+
 ## Próximo
-1. MeuTreino etapa 13: assinaturas (ver planos, Pix, cancelar, atualizar status; exigir do PDF, do aeróbio e da
-   troca de treino), usando o VendasProviderBase e as telas de planos do MeuPrato.
-2. Depois: novidades/comentários/instalar app (generalizar features/novidades), consentimento, termos/privacidade/
-   baixar dados/apagar conta, registro de uso e admin; revisão final dos dois apps.
+1. MeuTreino etapa 14: novidades, comentários e instalar app (generalizar features/novidades com o app e os textos
+   de novidades do MeuTreino; botões do Perfil e do menu).
+2. Depois: consentimento, termos/privacidade/baixar dados/apagar conta, registro de uso (APP_ID do MeuTreino) e
+   admin; revisão final dos dois apps (incluindo os 73 pixels do Início que dependem da data).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

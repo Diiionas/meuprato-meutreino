@@ -87,10 +87,11 @@ interface Contexto {
   /** grava um documento com 2 tentativas (put do original); false se não deu certo */
   gravar(caminho: string, dados: Record<string, unknown>, merge?: boolean): Promise<boolean>;
   /**
-   * Recurso pago (exigir('treino', recurso) do original). PROVISÓRIO: libera sempre, como o original faz quando a
-   * cobrança está desligada; a verificação da assinatura entra quando as assinaturas do MeuTreino forem migradas.
+   * Recurso pago (exigir('treino', recurso) do original): verifica a assinatura e, sem acesso, abre os planos.
    */
   exigir(recurso: string): boolean;
+  /** quem verifica a assinatura (as telas registram o exigir das assinaturas; antes disso, libera) */
+  definirExigir(f: ((recurso: string) => boolean) | null): void;
   /** liga ou desliga um compartilhamento com o MeuPrato (salvarIntegra e aoMudarIntegra do original) */
   salvarIntegra(k: string, v: boolean): Promise<void>;
 }
@@ -126,6 +127,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
   const demoRef = useRef(false);
 
   const pararRegT = useRef<(() => void)[]>([]);
+  const exigirRef = useRef<((recurso: string) => boolean) | null>(null);
   const encerrar = () => { parar.current.forEach((f) => f()); parar.current = []; pararRegT.current.forEach((f) => f()); pararRegT.current = []; };
   const ouvirRegT = (uid: string, b: Banco) => {
     pararRegT.current.forEach((f) => f());
@@ -208,7 +210,8 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
       await autenticacao.sair();
     },
     gravar: (caminho, dados, merge) => put(banco.current, caminho, dados, merge),
-    exigir: () => true,
+    exigir: (r) => (exigirRef.current ? exigirRef.current(r) : true),
+    definirExigir: (f) => { exigirRef.current = f; },
     async salvarIntegra(k, v) {
       const u = estado.usuario, b = banco.current;
       if (!u || !b) return;

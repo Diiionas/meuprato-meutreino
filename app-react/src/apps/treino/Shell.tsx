@@ -66,10 +66,14 @@ export interface PropsShellTreino {
   telas: Partial<Record<ViewT, ReactNode>>;
   /** telas montadas a partir de marcação em texto */
   telasHtml?: Partial<Record<ViewT, TelaHtml>>;
+  /** tela de bloqueio (sem acesso), primeiro filho do <main> como no original */
+  bloqueio?: ReactNode;
+  /** aviso do plano no topo das telas em texto (avisoPlano do original, inserido no começo da tela) */
+  avisoHtml?(view: ViewT): string;
 }
 
 /** Moldura do MeuTreino: menu lateral (computador), barra do topo e barra inferior (celular). */
-export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml = {} }: PropsShellTreino) {
+export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml = {}, bloqueio, avisoHtml }: PropsShellTreino) {
   const mainRef = useRef<HTMLElement>(null);
   const anterior = useRef<ViewT | null>(null);
   useEffect(() => {
@@ -116,12 +120,13 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
         </div>
       </header>
       <main id="main" tabIndex={-1} ref={mainRef}>
+        {bloqueio}
         <div id="demoBar" className="demobar" hidden={!demo}>
           <b>Demonstração</b>
           <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
           <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
         </div>
-        {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={telasHtml[k]} /> : (
+        {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={avisoHtml ? { ...telasHtml[k], html: avisoHtml(k) + telasHtml[k].html } : telasHtml[k]} /> : (
           <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
             {k === view ? telas[k] : null}
           </section>

@@ -24,6 +24,9 @@ interface Ctx {
   consultar(id: string, silencioso?: boolean): Promise<void>;
   /** muda a configuração de vendas na tela (painel do admin; na conta real o Firestore também avisa) */
   definirVendas(v: Vendas): void;
+  /** app desta tela (MeuPrato ou MeuTreino: APP_ID no original) e de onde vêm a conta e o banco */
+  app: App;
+  fonte: FonteVendas;
 }
 const C = createContext<Ctx | null>(null);
 /** Só para testes de componentes. */
@@ -37,8 +40,8 @@ export function VendasProvider({ children }: { children: ReactNode }) {
   return <VendasProviderBase fonte={fonte}>{children}</VendasProviderBase>;
 }
 /** de onde vêm a conta, o modo e o banco (MeuPrato ou MeuTreino) */
-export interface FonteVendas { usuario: { uid: string } | null; demo: boolean; admin: boolean; banco: Banco | null }
-export function VendasProviderBase({ fonte, children }: { fonte: FonteVendas; children: ReactNode }) {
+export interface FonteVendas { usuario: { uid: string; email?: string } | null; demo: boolean; admin: boolean; banco: Banco | null }
+export function VendasProviderBase({ fonte, app = 'prato', children }: { fonte: FonteVendas; app?: App; children: ReactNode }) {
   const toast = useToast();
   const [vendas, setVendas] = useState<Vendas | null>(null);
   const [minhas, setMinhas] = useState<Assinatura[]>([]);
@@ -103,12 +106,12 @@ export function VendasProviderBase({ fonte, children }: { fonte: FonteVendas; ch
   const hj = hoje();
   const mudarAss = (id: string, mud: Partial<Assinatura>) => setMinhas((L) => L.map((a) => (a.id === id ? { ...a, ...mud } : a)));
   const v: Ctx = {
-    E, hj, planoPub,
+    E, hj, planoPub, app, fonte,
     async carregarPlanos() {
       try { planos.current = (await b!.listar<PlanoPub>('planos')).map((d) => ({ ...d.data, id: d.id })); } catch { /* sem permissão */ }
       return planos.current.filter((p) => p.ativo !== false);
     },
-    temAcesso: (app = 'prato') => temAcesso(E, app, hj),
+    temAcesso: (ap = app) => temAcesso(E, ap, hj),
     mudarAss,
     incluirAss: (a) => setMinhas((L) => [...L.filter((x) => x.id !== a.id), a]),
     definirVendas: (x) => setVendas(x),

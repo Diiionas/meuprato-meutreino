@@ -123,7 +123,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }
   async function baixarPDF() {
     if (!c.plano) return;
-    // TODO(assinaturas do MeuTreino): o original pede exigir('treino','Baixar a ficha em PDF') antes de gerar
     if (!s.exigir('Baixar a ficha em PDF')) return;
     const loc = local || ((c.cfg.locais as string[] | undefined) || [])[0]!;
     toast('Gerando o PDF…');
