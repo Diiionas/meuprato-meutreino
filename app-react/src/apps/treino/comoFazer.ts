@@ -4,5 +4,5 @@ import type { useDialogo } from '../../shared/ui/Dialogo';
 
 export function abrirComo(dlg: ReturnType<typeof useDialogo>, id: string): void {
   dlg.abrirHtml(dlgComoHtml(id), (ev) => { const b = (ev.target as Element).closest<HTMLElement>('[data-act="como"]'); if (b) abrirComo(dlg, b.dataset.id!); });
-  requestAnimationFrame(() => { const d = document.getElementById('dlgBody'); if (d) d.scrollTop = 0; });
+  dlg.aposAbrir(() => { const d = document.getElementById('dlgBody'); if (d) d.scrollTop = 0; });
 }

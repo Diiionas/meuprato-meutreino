@@ -114,7 +114,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   const abrirComo = (id: string) => abrirComoFazer(dlg, id);
   function abrirAnilhas(id: string, kg: number | null) {
     dlg.abrirHtml(dlgAnilhasHtml(id, kg, u));
-    requestAnimationFrame(() => {
+    dlg.aposAbrir(() => {
       const k = document.getElementById('anKg') as HTMLInputElement | null, br2 = document.getElementById('anBar') as HTMLSelectElement | null;
       const up = () => { const o = document.getElementById('anOut'); if (o && k && br2) o.innerHTML = anilhasHtml(num(k.value), +br2.value, u); };
       k?.addEventListener('input', up);
@@ -145,7 +145,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       s.mudar({ plano: plano as never });
       void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? 'Exercício trocado. Vale para os próximos treinos neste local.' : 'Não consegui salvar a troca.', !ok));
     });
-    requestAnimationFrame(() => {
+    dlg.aposAbrir(() => {
       const q = document.getElementById('swBusca') as HTMLInputElement | null;
       q?.addEventListener('input', () => { t.SW.q = q.value; const r = document.getElementById('swRes'); if (r) { r.innerHTML = swLista(c, t.SW); const l = r.querySelector('.sw-list'); if (l) l.scrollTop = 0; } });
     });

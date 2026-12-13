@@ -61,7 +61,7 @@ export function useAcoesPlano() {
   return { novoPlano, arquivar, usarAntigo };
 }
 
-export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null): TelaHtml {
+export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -72,6 +72,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   const [wiz0, setWiz] = useState<number | null>(null);
   const wiz = wiz0 == null && !pronto(c) ? 0 : wiz0;
   const [modsMudou, setModsMudou] = useState(false);
+  // motivo da troca quando o assistente foi aberto pela tela Trocar treino (S.novoMotivo no original)
+  const motivoWiz = useRef('');
   const [tema, setTema] = useState(() => document.documentElement.dataset.theme || 'light');
   // o que o assistente já leu das etapas anteriores (o original mexia direto em S.cad e S.cfg)
   const rascunho = useRef<{ cad: Record<string, unknown>; cfg: Record<string, unknown> } | null>(null);
@@ -104,7 +106,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     if (wiz != null) { rascunho.current = { cad: rascunho.current?.cad || {}, cfg: { ...(rascunho.current?.cfg || {}), dores, lims: cfg.lims } }; const b = document.getElementById('dorBox'); if (b) b.innerHTML = dorListaHtml({ ...cW, cfg }, true); return; }
     s.mudar({ cfg });
     const ok = await s.salvarCfg(cfg);
-    if (c.plano) await ap.novoPlano({ ...c, cfg }, msg + '. O treino foi ajustado. O anterior ficou no histórico.', 'dor');
+    if (c.plano) { await ap.novoPlano({ ...c, cfg }, msg + '. O treino foi ajustado. O anterior ficou no histórico.', motivoWiz.current || 'dor'); motivoWiz.current = ''; }
     else toast(ok ? msg + '.' : 'Não consegui salvar.', !ok);
   }
   async function enviarWiz(f: HTMLFormElement) {
@@ -127,7 +129,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     s.mudar({ cfg: cfgF, cad: cadF });
     const okC = await s.salvarCfg(cfgF);
     await s.gravar(`users/${uid}`, { cad: limpa(cc as Record<string, unknown>) }, true);
-    await ap.novoPlano({ ...c, cad: cadF, cfg: cfgF }, novo ? 'Seu treino está pronto!' : 'Treino atualizado.');
+    await ap.novoPlano({ ...c, cad: cadF, cfg: cfgF }, novo ? 'Seu treino está pronto!' : 'Treino atualizado.', motivoWiz.current);
+    motivoWiz.current = '';
     if (!okC) toast('Não consegui salvar suas preferências.', true);
     location.hash = novo ? '#treino' : '#perfil';
   }
@@ -142,7 +145,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     };
     const etapa = () => {
       dlg.abrirHtml(dorEtapaHtml(Q.d, Q.et, Q.idx != null), (ev) => void clique(ev));
-      requestAnimationFrame(() => {
+      dlg.aposAbrir(() => {
         const b = document.getElementById('dlgBody'); if (b) b.scrollTop = 0;
         const r = document.getElementById('dq_int') as HTMLInputElement | null;
         if (r) r.addEventListener('input', () => { const v = document.getElementById('dq_intv'); if (v) v.textContent = r.value; });
@@ -175,7 +178,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     let cfg: Record<string, { on?: boolean; h?: string }> = {};
     try { cfg = JSON.parse(localStorage.getItem(LEMB_KEY_T) || '{}'); } catch { /* sem armazenamento */ }
     dlg.abrirHtml(dlgLembretesHtml(I, cfg));
-    requestAnimationFrame(() => {
+    dlg.aposAbrir(() => {
       const f = document.getElementById('fLemb') as HTMLFormElement | null;
       f?.addEventListener('submit', (ev) => {
         ev.preventDefault();
@@ -251,6 +254,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   }
   return {
     html,
+    abrirDor: (i, motivo) => { if (motivo) motivoWiz.current = motivo; abrirDor(i); },
+    abrirWiz: (k, motivo) => { rascunho.current = null; motivoWiz.current = motivo || ''; setWiz(k); location.hash = '#perfil'; },
     depois: (el) => {
       depoisTela(el);
       const f = el.querySelector<HTMLFormElement>('#fWiz');

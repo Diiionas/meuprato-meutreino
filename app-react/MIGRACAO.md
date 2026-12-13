@@ -393,11 +393,42 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   conquistas). No MeuPrato, a tela Perfil no celular tem 38 pixels com diferença máxima de 1/255 no topo, igual no
   commit anterior (já existia; não vem desta etapa). Comparação completa do MeuTreino: 105 casos com 0 pixels.
 
+## MeuTreino — etapa 12 (dor, lembretes e Trocar treino)
+- `domain/treino/questionarioDor.ts`: questionário de dor em 6 etapas com o mapa do corpo (frente e costas), leitura
+  de cada etapa (dorColeta, mesmos erros do original) e o resumo do que muda no treino com o "por que". Ligado no
+  Perfil e no assistente (adicionar, editar, voltar, salvar e refazer o treino com o motivo certo).
+- `domain/treino/lembretes.ts`: itens (treino nos dias marcados e cardio nos dias livres) e o diálogo; o arquivo .ics
+  usa o mesmo gerador do MeuPrato (`domain/conta/lembretes.ts`).
+- `domain/treino/telaMontar.ts` + `apps/treino/telas/TelaMontar.tsx`: tela "Trocar ou criar treino" (estilo,
+  equipamentos, divisão com o aviso de rodízio), aviso de troca cedo demais (menos de 4 semanas ou 2 trocas em 30 dias,
+  com a avaliação de cada motivo e os atalhos: deixar mais intenso, semana leve, registrar dor, refazer o
+  questionário), motivo da troca, prévia (outra opção, usar este treino) e os caminhos que levam ao assistente ou ao
+  questionário de dor.
+- Corrigido: o aviso de divisão (estiloAviso) tinha só a primeira regra no Perfil; agora vem do mesmo código testado da
+  montagem.
+- `shared/ui/Dialogo.tsx`: o foco do diálogo espera o conteúdo novo entrar na página, e `aposAbrir(f)` roda depois
+  de mostrar e focar (a ordem do abrir() do original). Antes, ao abrir um diálogo logo depois de fechar outro (o aviso
+  de troca e em seguida o motivo ou a prévia), o foco se perdia, a rolagem mudava e campos podiam ficar sem resposta.
+  Os diálogos do MeuTreino que voltam a rolagem ao topo ou ligam campos (como fazer, prévia, motivo, questionário de
+  dor, lembretes, cardio, anilhas, trocar exercício) passaram a usar `aposAbrir`. MeuPrato conferido: casos de login
+  com 0 pixels e testes passando.
+- Testes de igualdade: 150 dores (6 etapas e a leitura com formulário preenchido ao acaso), lembretes em 60 perfis e a
+  tela Trocar treino em 120 perfis (tela, transformações, aviso, avaliação dos 7 motivos, extras dos 9 motivos, ids
+  atuais, prévia e o treino candidato). Suíte: 35 arquivos, 68 testes.
+- Pixels (demonstração), todos 0: questionário (etapas, mapa, erro, resumo, salvo no Perfil), lembretes, Trocar treino
+  (celular, computador, inglês, estilo, equipamentos e divisão), aviso (com motivos), prévia, outra opção, treino
+  usado, motivo (com extra de estilo), prévia pelo motivo e ida ao assistente. Um caso do questionário varia de 0 a 21
+  pixels (diferença de 1 a 2/255) entre rodadas, por tempo. Comparação completa: 117 casos com 0 pixels.
+- Para a revisão final: hoje (sábado, 12/12) o Início tem 73 pixels diferentes no computador (máximo 59/255) e 2 no
+  celular, na faixa da semana. Visualmente igual, e a mesma diferença aparece com o build do commit anterior: depende
+  da data, não desta etapa. Investigar na revisão final.
+- Comentários e novidades ficaram para a etapa de novidades (o módulo é o mesmo nos dois apps).
+
 ## Próximo
-1. MeuTreino etapa 12: questionário de dor (adicionar/editar com o mapa do corpo), comentários, lembretes, Montar
-   (renderMontar: trocar treino com motivo e prévia).
-2. Depois: assinaturas (planos, Pix, cancelar, exigir do PDF e do aeróbio), novidades, instalar app, consentimento,
-   termos/privacidade/baixar dados/apagar conta e admin; revisão final dos dois apps.
+1. MeuTreino etapa 13: assinaturas (ver planos, Pix, cancelar, atualizar status; exigir do PDF, do aeróbio e da
+   troca de treino), usando o VendasProviderBase e as telas de planos do MeuPrato.
+2. Depois: novidades/comentários/instalar app (generalizar features/novidades), consentimento, termos/privacidade/
+   baixar dados/apagar conta, registro de uso e admin; revisão final dos dois apps.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

@@ -14,7 +14,6 @@ import type { TelaHtml } from '../Shell';
 import { useSessaoTreino } from '../sessao';
 
 const val = (id: string): string => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value ?? '';
-const depoisDeAbrir = (f: () => void) => requestAnimationFrame(() => requestAnimationFrame(f));
 
 export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
   const s = useSessaoTreino();
@@ -61,7 +60,7 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
       if (b.dataset.act === 'ae-int') { aeInt = b.dataset.v!; b.parentElement!.querySelectorAll('.aq-i').forEach((x) => x.setAttribute('aria-checked', String(x === b))); }
       else { const on = b.getAttribute('aria-pressed') !== 'true'; b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); sens = on ? b.dataset.v! : null; }
     });
-    depoisDeAbrir(() => document.getElementById('fAero')?.addEventListener('submit', async (e) => {
+    dlg.aposAbrir(() => document.getElementById('fAero')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const r = lerAeroReg({ min: val('ae_min'), km: val('ae_km'), data: val('ae_data'), fc: val('ae_fc'), mod: val('ae_mod'), met: val('ae_met') }, aeInt, sens);
       if (typeof r === 'string') { const er = document.getElementById('aeErr'); if (er) er.textContent = r; return; }
@@ -81,7 +80,7 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
   }
   function abrirPref() {
     dlg.abrirHtml(dlgAeroPrefHtml(c));
-    depoisDeAbrir(() => {
+    dlg.aposAbrir(() => {
       const f = document.getElementById('fAeroPref') as HTMLFormElement | null;
       f?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -105,7 +104,7 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml {
       void s.salvarCfg(cfg);
       dlg.fechar();
     });
-    depoisDeAbrir(() => document.getElementById('fCor')?.addEventListener('submit', (e) => {
+    dlg.aposAbrir(() => document.getElementById('fCor')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const r = lerCorrida({ meta: val('crMeta'), nivel: val('crNiv'), dias: val('crDias'), fc: val('crFc'), ini: val('crIni') }, c.hoje);
       if (typeof r === 'string') { const er = document.getElementById('crErr'); if (er) er.textContent = r; return; }

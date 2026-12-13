@@ -11,6 +11,9 @@ interface Api {
   /** Abre o diálogo com marcação em texto (telas do MeuTreino geradas como no original). Os cliques dentro dele
    *  chegam a `aoClicar` (o botão com data-act="dlg-no" fecha sozinho). */
   abrirHtml(html: string, aoClicar?: (e: MouseEvent) => void, aoFechar?: () => void): void;
+  /** Roda depois que o último conteúdo aberto está na página e com o foco (a ordem do abrir() do original:
+   *  mostrar, focar e só então o que vem depois, como voltar a rolagem ao topo ou ligar os campos). */
+  aposAbrir(f: () => void): void;
   /** Pergunta de confirmação (Cancelar / OK). */
   confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
 }
@@ -20,6 +23,11 @@ const Ctx = createContext<Api | null>(null);
 export function DialogoProvider({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
+  // abrir() conta as aberturas; o efeito marca qual delas já está na página (o foco espera por ela)
+  const versao = useRef(0);
+  const versaoNaPagina = useRef(0);
+  const versaoFocada = useRef(0);
+  const depois = useRef<(() => void)[]>([]);
   const [conteudo, setConteudo] = useState<ReactNode | { html: string }>(null);
   const cliqueHtml = useRef<((e: MouseEvent) => void) | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
@@ -44,14 +52,21 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     if (f && f !== aoFechar) f();
     setConteudo(c as ReactNode);
     cliqueHtml.current = null;
-    requestAnimationFrame(() => {
+    const v = ++versao.current;
+    const focar = () => {
+      // o conteúdo novo ainda não entrou na página (por exemplo, aberto logo depois de fechar outro): espera mais um quadro
+      if (versaoNaPagina.current < v) { if (v === versao.current) requestAnimationFrame(focar); return; }
       const d = ref.current;
       // como no HTML original: o atributo autofocus de verdade, para o showModal() focar (e rolar até) o elemento
       corpo.current?.querySelectorAll('[data-autofocus]').forEach((e) => e.setAttribute('autofocus', ''));
       if (d && !d.open) d.showModal();
       const f = corpo.current?.querySelector<HTMLElement>('[autofocus],input,select,button');
       f?.focus({ preventScroll: true });
-    });
+      versaoFocada.current = v;
+      const fila = depois.current; depois.current = [];
+      fila.forEach((g) => g());
+    };
+    requestAnimationFrame(focar);
   }, []);
 
   const api = useMemo<Api>(
@@ -63,6 +78,7 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
         cliqueHtml.current = aoClicar ?? null;
       },
       fechar: () => fechar(false),
+      aposAbrir: (f) => { if (versaoFocada.current >= versao.current) requestAnimationFrame(f); else depois.current.push(f); },
       travar: (v) => { travado.current = v; },
       confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
         new Promise<boolean>((r) => {
@@ -101,6 +117,8 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
     };
   }, [fechar]);
 
+  // conteúdo já na página: libera o foco pedido em abrir()
+  useLayoutEffect(() => { versaoNaPagina.current = versao.current; }, [conteudo]);
   // marcação em texto: troca os emojis por ícones, como a varredura do original fazia depois de desenhar
   useLayoutEffect(() => { if (conteudo && typeof conteudo === 'object' && 'html' in conteudo) trocarEmojis(corpo.current); }, [conteudo]);
 

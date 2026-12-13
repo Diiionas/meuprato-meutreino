@@ -26,12 +26,7 @@ export const PRATO_URL = '../prato/#inicio';
 export const somLigado = (c: CtxHist): boolean => c.cfg.som !== false;
 export const botaoSom = (c: CtxHist): string => `<button type="button" class="btn ghost sm tsom" data-act="som" aria-pressed="${somLigado(c)}" aria-label="${somLigado(c) ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado(c) ? '🔔' : '🔕'}</button>`;
 export const estiloNome = (k: string): string => (ESTILOS.find((x) => x[0] === k) || ESTILOS[0]!)[1];
-function estiloAviso(k: string, n: number): string {
-  if (!n) return '';
-  if ((k === 'abcd' && n < 4) || (k === 'abcde' && n < 5)) return `Com ${n} dia${n > 1 ? 's' : ''} por semana os treinos entram em rodízio: você faz sempre o próximo da sequência, e cada músculo é treinado menos de 1 vez por semana. Para ganhar massa, o ideal é treinar cada músculo pelo menos 2 vezes; com poucos dias, corpo inteiro ou superior/inferior rendem mais.`;
-  return '';
-}
-export { estiloAviso };
+export { estiloAviso } from './montagem';
 export const motivoTxt = (k: string | undefined): string => (k === 'restaurado' ? 'Voltou a um treino anterior' : k === 'dor' ? 'Dor ou limitação registrada' : (MOTIVOS.find((m) => m[0] === k) || [, k || ''])[1]!);
 
 /* ----- dores ----- */

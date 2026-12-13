@@ -232,6 +232,27 @@ async def main():
                   ('dq_5.png', '?lang=pt-BR', 390, 844, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox, "document.querySelector('#dlgBody input[name=dq_ponto]').click()", dq_prox, "document.querySelector('#dlgBody input[name=dq_inicio]').click();document.querySelector('#dlgBody input[name=dq_padrao]').click()", dq_prox, "document.querySelectorAll('#dlgBody input[name=dq_prov]')[0].click();document.querySelector('#dlgBody input[name=dq_carga]').click()", dq_prox, dq_prox), ['#dlgBody']),
                   ('pf_dor_salva.png', '?lang=pt-BR', 1280, 800, dq("document.querySelector('#dlgBody [data-act=dor-reg][data-r=lombar]').dispatchEvent(new MouseEvent('click',{bubbles:true}))", dq_prox, "document.querySelector('#dlgBody input[name=dq_ponto]').click()", dq_prox, "document.querySelector('#dlgBody input[name=dq_inicio]').click();document.querySelector('#dlgBody input[name=dq_padrao]').click()", dq_prox, "document.querySelectorAll('#dlgBody input[name=dq_prov]')[0].click();document.querySelector('#dlgBody input[name=dq_carga]').click()", dq_prox, dq_prox, "document.querySelector('#dlgBody [data-act=dq-salvar]').click()", '0', '0', '0'), ['#v-perfil']),
                   ('dlg_lembretes.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=lembretes]')), ['#dlgBody'])]
+        mt = lambda *js: seqT('montar', *js)
+        gt_m = lambda v: f"(x=>{{x.checked=true;x.dispatchEvent(new Event('change',{{bubbles:true}}))}})(document.querySelector('#dlgBody input[name=gt_m][value={v}]'))"
+        nv_m = lambda v: f"(x=>{{x.checked=true;x.dispatchEvent(new Event('change',{{bubbles:true}}))}})(document.querySelector('#dlgBody input[name=nv_m][value={v}]'))"
+        gt_passa = "(b=>b&&b.click())(document.querySelector('#dlgBody #gtOk'))"
+        pre = (q2('#v-montar [data-act=mont-prev]'), q2('#dlgBody [data-act=novo-usar]'), '0', '0')  # treino novo hoje: a próxima troca mostra o aviso
+        casos += [('mt_celular.png', '?lang=pt-BR', 390, 844, mt(), ['#v-montar']),
+                  ('mt_computador.png', '?lang=pt-BR', 1280, 800, mt(), ['#v-montar']),
+                  ('mt_en.png', '?lang=en', 390, 844, mt(), ['#v-montar']),
+                  ('mt_estilo.png', '?lang=pt-BR', 390, 844, mt("document.querySelectorAll('#v-montar [data-act=mont-est]')[2].click()"), ['#v-montar']),
+                  ('mt_eq_div.png', '?lang=pt-BR', 1280, 800, mt("document.querySelectorAll('#v-montar details.mdiv').forEach(d=>d.open=true)", "document.querySelectorAll('#v-montar [data-act=mont-eq]')[1].click()", "document.querySelectorAll('#v-montar [data-act=mont-tipo]')[3].click()"), ['#v-montar']),
+                  ('dlg_guarda.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]')), ['#dlgBody']),
+                  ('dlg_guarda_facil.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]'), gt_m('facil')), ['#dlgBody']),
+                  ('dlg_guarda_outro.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]'), gt_m('outro')), ['#dlgBody']),
+                  ('dlg_previa.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]'), gt_m('equip'), gt_passa), ['#dlgBody']),
+                  ('dlg_previa_pc.png', '?lang=pt-BR', 1280, 800, mt(*pre, "document.querySelectorAll('#v-montar [data-act=mont-est]')[1].click()", q2('#v-montar [data-act=mont-prev]'), gt_m('equip'), gt_passa), ['#dlgBody']),
+                  ('dlg_previa_outra.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]'), gt_m('equip'), gt_passa, q2('#dlgBody [data-act=novo-outra]')), ['#dlgBody']),
+                  ('mt_usado.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=mont-prev]'), gt_m('equip'), gt_passa, q2('#dlgBody [data-act=novo-usar]'), '0', '0', '0'), ['#v-montar']),
+                  ('dlg_novo.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa), ['#dlgBody']),
+                  ('dlg_novo_estilo.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('estilo')), ['#dlgBody']),
+                  ('dlg_novo_previa.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('repetitivo'), q2('#dlgBody [data-act=novo-cont]')), ['#dlgBody']),
+                  ('pf_novo_objetivo.png', '?lang=pt-BR', 390, 844, mt(*pre, q2('#v-montar [data-act=refazer]'), gt_m('equip'), gt_passa, nv_m('freq'), q2('#dlgBody [data-act=novo-cont]')), ['#v-perfil'])]
         casos += [('dlg_anilhas.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil), ['#dlgBody']),
                   ('dlg_anilhas_kg.png', '?lang=pt-BR', 390, 844, seq(iniciar, anil, anilKg), ['#dlgBody'])]
         casos += [('dlg_trocar.png', '?lang=pt-BR', 390, 844, seq(trocar), ['#dlgBody']),
