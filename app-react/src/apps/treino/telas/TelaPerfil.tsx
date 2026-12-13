@@ -17,6 +17,7 @@ import { REG } from '../../../domain/treino/dados/regras';
 import { dorColeta, dorEtapaHtml, dorNova, type DorQ } from '../../../domain/treino/questionarioDor';
 import { dlgLembretesHtml, itensLembreteT, LEMB_KEY_T } from '../../../domain/treino/lembretes';
 import { gerarICS } from '../../../domain/conta/lembretes';
+import { registrarEvento } from '../../../services/uso';
 import { baixarFichaPdf } from '../../../services/pdf/fichaTreinoPdf';
 import { limpa } from '../../../services/dados/banco';
 import type { UnidadePeso } from '../../../shared/lib/unidades';
@@ -193,6 +194,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
         const url = URL.createObjectURL(new Blob([gerarICS(evs, 'MeuTreino', 'treino')], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
         a.href = url; a.download = 'lembretes-meutreino.ics'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
+        void registrarEvento('lembretes_baixados', { n: evs.length });
         dlg.fechar();
         toast(`${evs.length} lembrete(s) no arquivo. Abra-o para adicionar ao calendário.`);
       });

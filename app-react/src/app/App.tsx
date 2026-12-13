@@ -3,6 +3,7 @@ import { TelaLogin } from '../features/login/TelaLogin';
 import { Carregando } from '../shared/ui/Carregando';
 import { useSessao } from './sessao';
 import { useView } from './rotas';
+import { configurarUso } from '../services/uso';
 import { Shell } from './shell/Shell';
 import { TelaInicio } from '../features/inicio/TelaInicio';
 import { TelaDieta } from '../features/dieta/TelaDieta';
@@ -20,6 +21,7 @@ export function App() {
   const s = useSessao();
   const { estado } = s;
   const view = useView(estado.dados.admin);
+  useEffect(() => { configurarUso({ view }); }, [view]);
   const nov = useNovidades();
   const ass = useAcoes();
   const emApp = estado.modo === 'app';

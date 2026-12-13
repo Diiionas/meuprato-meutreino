@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { configurarUso } from '../../services/uso';
 import { useNovidadesBase } from '../../features/novidades/Novidades';
 import { consentOk, usePedirConsentimento } from '../../features/consentimento/Consentimento';
 import { usePrivacidade } from '../../features/perfil/Privacidade';
@@ -36,13 +37,14 @@ export function AppTreino() {
 export function VendasTreino({ children }: { children: ReactNode }) {
   const s = useSessaoTreino();
   const { estado } = s;
-  return <VendasProviderBase app="treino" fonte={{ usuario: estado.modo === 'app' ? estado.usuario : null, demo: estado.demo, admin: false, banco: s.banco }}>{children}</VendasProviderBase>;
+  return <VendasProviderBase app="treino" fonte={{ usuario: estado.modo === 'app' ? estado.usuario : null, demo: estado.demo, admin: estado.dados.admin, banco: s.banco }}>{children}</VendasProviderBase>;
 }
 
 function Telas({ d }: { d: DadosTreino }) {
   const s = useSessaoTreino();
   const { estado } = s;
   const view = useViewT();
+  useEffect(() => { configurarUso({ view }); }, [view]);
   // contexto das regras (o original lia tudo de S)
   const c = useMemo<CtxHist>(() => ({ cad: d.cad, cfg: d.cfg, plano: d.plano, hoje: hoje(), sess: d.sess as unknown as CtxHist['sess'], aero: d.aero as unknown as CtxHist['aero'], dias: d.dias, regT: d.regT, avalT: d.avalT, integra: d.integra, dieta: d.dieta }), [d]);
   const u = resolverUnidade(d.unid ?? (d.cfg.unid as string | undefined));

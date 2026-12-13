@@ -8,8 +8,9 @@ import { APP_ID } from './firebase/config';
 
 const EV_DIA = new Set(['acesso', 'biblioteca', 'aerobio_visto', 'registro_dia', 'dieta_editada']);
 
-interface Alvo { db: Firestore | null; uid: string | null; demo: boolean; view: string; nome: string }
-const alvo: Alvo = { db: null, uid: null, demo: false, view: '', nome: '' };
+interface Alvo { db: Firestore | null; uid: string | null; demo: boolean; view: string; nome: string; app: 'prato' | 'treino' }
+/** app: de qual dos dois apps vem o registro (APP_ID do original); o MeuTreino informa 'treino' ao entrar */
+const alvo: Alvo = { db: null, uid: null, demo: false, view: '', nome: '', app: APP_ID };
 let tAtivo: ReturnType<typeof setInterval> | undefined;
 
 /** A sessão informa quem está usando (null/demonstração: nada é registrado). */
@@ -21,7 +22,7 @@ export async function registrarEvento(tipo: string, dados?: Record<string, unkno
   if (alvo.demo || !alvo.uid || !alvo.db) return;
   const d = hoje();
   if (EV_DIA.has(tipo)) {
-    const k = 'ev_' + alvo.uid + '_' + APP_ID + '_' + tipo;
+    const k = 'ev_' + alvo.uid + '_' + alvo.app + '_' + tipo;
     try {
       if (localStorage.getItem(k) === d) return;
       localStorage.setItem(k, d);
@@ -29,7 +30,7 @@ export async function registrarEvento(tipo: string, dados?: Record<string, unkno
       /* sem armazenamento: registra assim mesmo */
     }
   }
-  const o: Record<string, unknown> = { uid: alvo.uid, app: APP_ID, tipo: String(tipo).slice(0, 40), em: new Date().toISOString(), dia: d };
+  const o: Record<string, unknown> = { uid: alvo.uid, app: alvo.app, tipo: String(tipo).slice(0, 40), em: new Date().toISOString(), dia: d };
   if (dados && typeof dados === 'object') {
     const x: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(dados).slice(0, 4)) if (['string', 'number', 'boolean'].includes(typeof v)) x[k] = typeof v === 'string' ? v.slice(0, 60) : v;
@@ -72,11 +73,11 @@ export async function registrarConta(u: { uid: string; email: string; nome: stri
   const agora = new Date().toISOString();
   try {
     const s = await getDoc(ref);
-    const o: Record<string, unknown> = { uid: u.uid, email: String(u.email || '').slice(0, 120), nome: String(u.nome || alvo.nome || '').slice(0, 60), ultimo: agora, ['ult_' + APP_ID]: agora };
+    const o: Record<string, unknown> = { uid: u.uid, email: String(u.email || '').slice(0, 120), nome: String(u.nome || alvo.nome || '').slice(0, 60), ultimo: agora, ['ult_' + alvo.app]: agora };
     if (!s.exists()) {
       o.criado = agora;
       o.minutos = 0;
-      o.app_origem = APP_ID;
+      o.app_origem = alvo.app;
     }
     await setDoc(ref, o, { merge: true });
     if (!s.exists() || novo) void registrarEvento('conta_criada');

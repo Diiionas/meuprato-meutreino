@@ -3,6 +3,8 @@
  * e plano do treino, sessões, aeróbios, histórico de treinos, dias e dieta). Substitui o objeto global S do original
  * (iniciar() e ouvintes); as telas leem por hooks e gravam pelo banco.
  */
+import { ADMIN_UID } from '../../services/firebase/config';
+import { configurarUso, registrarConta } from '../../services/uso';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { autenticacao, type UsuarioSessao } from '../../features/conta/autenticacao';
 import { repararBracos, type PlanoGerado } from '../../domain/treino/montagem';
@@ -42,6 +44,8 @@ export interface DadosTreino {
   consent: unknown;
   /** o perfil foi lido (S.consentLido do original): só então pede o consentimento */
   consentLido: boolean;
+  /** administrador (S.admin do original: o UID do dono ou admins/{uid}; nunca na demonstração) */
+  admin: boolean;
   integra: Record<string, boolean>;
   unid?: 'kg' | 'lb';
   sessOk: boolean;
@@ -57,7 +61,7 @@ export interface EstadoSessaoTreino {
   usuario: UsuarioSessao | null;
   dados: DadosTreino;
 }
-const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, consentLido: false, integra: {}, sessOk: false, aeroOk: false, pront: {}, regT: {}, avalT: [] };
+const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, consentLido: false, admin: false, integra: {}, sessOk: false, aeroOk: false, pront: {}, regT: {}, avalT: [] };
 
 type Acao =
   | { t: 'carregando'; usuario: UsuarioSessao; demo: boolean }
@@ -141,7 +145,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
 
   const iniciar = useCallback(async (u: UsuarioSessao | null, b: Banco | null) => {
     encerrar();
-    if (!u || !b) { banco.current = null; despachar({ t: 'fora' }); return; }
+    if (!u || !b) { banco.current = null; configurarUso({ uid: null, db: null }); despachar({ t: 'fora' }); return; }
     banco.current = b;
     despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
     const c = caminhosTreino(u.uid), parcial: Partial<DadosTreino> = {};
@@ -179,6 +183,14 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
       setTimeout(() => toast('Seu treino foi ajustado: os dias de superiores agora incluem tríceps, dentro do tempo que você escolheu.'), 1600);
     }
     despachar({ t: 'pronto', parcial });
+    // registro de uso (para o painel do administrador), como o registrarConta do original
+    configurarUso({ app: 'treino', uid: u.uid, demo: demoRef.current, db: demoRef.current ? null : clienteFirebase().db, nome: u.nome });
+    void registrarConta(u);
+    // administrador: acesso liberado e detalhes de erro nos pagamentos (iniciarVendas do original)
+    if (!demoRef.current) {
+      if (u.uid === ADMIN_UID) despachar({ t: 'dados', parcial: { admin: true } });
+      else b.ler(`admins/${u.uid}`).then((d) => { if (d) despachar({ t: 'dados', parcial: { admin: true } }); }).catch(() => {});
+    }
     const ouvir = (col: string, f: (d: Doc[]) => Partial<DadosTreino>) => parar.current.push(b.observar<Record<string, unknown>>(col, (d) => despachar({ t: 'dados', parcial: f(d.map((x) => ({ id: x.id, ...x.data }))) })));
     ouvir(c.sess, (d) => ({ sess: Object.fromEntries(d.map((x) => [x.id, x])), sessOk: true }));
     ouvir(c.aero, (d) => ({ aero: Object.fromEntries(d.map((x) => [x.id, x])), aeroOk: true }));

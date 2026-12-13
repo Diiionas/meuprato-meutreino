@@ -480,9 +480,35 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Comparação completa: 143 linhas, 138 com 0 px. Fora as do Início (data) e dq_1 (tempo), `dlg_meu_plano` deu
   diferença 1 vez em 8 rodadas (a foto às vezes sai antes de os dados da assinatura chegarem); ver na revisão final.
 
+## MeuTreino etapa 16 — registro de uso e administrador
+- `services/uso.ts`: o registro sabe de qual app vem (`configurarUso({ app })`, padrão 'prato'). Assim eventos/,
+  `ult_treino`, `app_origem` e as chaves "uma vez por dia" saem com 'treino' no MeuTreino — inclusive os eventos das
+  partes compartilhadas (planos, Pix, assinatura de teste, cancelamento).
+- MeuTreino, como no original:
+  - ao entrar: `registrarConta` (contas/{uid}, minutos de uso a cada 2 min com a tela visível, conta_criada, acesso);
+  - Como fazer: evento `biblioteca` (o `exercicio_visto` do original), uma vez por dia;
+  - lembretes baixados: `lembretes_baixados` com o número de lembretes;
+  - ao sair: para de registrar (o original zera S.uid).
+- **Corrigido nos dois apps** (faltava na migração): o monitoramento de erros (`monitorarErros`, até 3 erros diferentes
+  por sessão como evento `erro_js`) não era ligado em nenhum dos dois, e a tela atual não era informada ao registro.
+  Agora os dois `main.tsx` ligam o monitoramento e os dois App informam a tela. O MeuPrato também para de registrar ao sair.
+- Administrador: o MeuTreino original **não tem tela de admin** (só o MeuPrato tem). O que existe é o S.admin, que
+  libera o acesso e mostra detalhes dos erros de pagamento. Antes o MeuTreino em React passava sempre `admin: false`;
+  agora a sessão marca `admin` como o original (UID do dono ou admins/{uid}; nunca na demonstração, ao contrário do
+  MeuPrato, que trata a demonstração como admin).
+- Teste `services/__tests__/usoTreino.test.ts`: os documentos gravados (caminho e campos) iguais aos do original para
+  eventos comuns, eventos por dia repetidos, dados cortados, erros repetidos e registrarConta; nada na demonstração
+  nem sem conta.
+- Sem mudança visual nesta etapa. Comparação completa (13/12): 143 linhas, 141 com 0 px — as do Início deram 0 com a
+  data de hoje, o que confirma que aquela diferença depende da data. Diferiram só dq_1 (5 px a 2/255) e dlg_planos_pf
+  (864 px a 233/255, região do topo), que deu 0 nas 3 rodadas seguintes. É a mesma assinatura do dlg_meu_plano da
+  etapa 15: nos diálogos de assinatura, às vezes a foto sai antes de os dados chegarem num dos lados. Investigar na revisão final.
+
 ## Próximo
-1. MeuTreino etapa 16: registro de uso com o APP_ID do MeuTreino (`services/uso.ts` hoje usa o do MeuPrato) e admin.
-2. Depois: revisão final dos dois apps (incluindo os pixels do Início que dependem da data).
+1. Revisão final dos dois apps: pixels do Início que dependem da data; dq_1, dlg_meu_plano e dlg_planos_pf, que variam
+   com o tempo (ver qual lado demora);
+   reler MIGRACAO.md inteiro procurando pendências; conferir o build final e os arquivos originais intactos.
+2. Troca dos sites oficiais (Netlify) só com a aprovação do Johnny.
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

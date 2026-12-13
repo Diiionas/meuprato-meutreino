@@ -131,6 +131,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       encerrarOuvintes();
       if (!u || !b) {
         banco.current = null;
+        configurarUso({ uid: null, db: null });
         despachar({ t: 'fora' });
         return;
       }
