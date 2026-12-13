@@ -461,11 +461,28 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
 - Pixels: 5 casos novos (dlg_novidades, dlg_novidades_pc pelo menu lateral, dlg_promo, dlg_feedback, dlg_feedback_tipo), todos 0.
   Comparação completa: 139 linhas, 136 com 0 px; as outras 3 são as do Início que dependem da data (já conhecidas).
 
+## MeuTreino etapa 15 — consentimento, termos, baixar dados, apagar conta e metodologia
+- `features/consentimento/Consentimento.tsx`: `usePedirConsentimento()` abre o pedido da LGPD para qualquer app
+  (`FonteConsentimento`: app, banco, uid, aoGravar). O texto usa o nome do app e o consentimento grava `app` certo.
+  O `AoEntrar` do MeuPrato usa o mesmo pedido.
+- `features/perfil/Privacidade.tsx`: `usePrivacidade(fonte)` → termos(), exportar(), apagar() para qualquer app
+  (`FontePrivacidade`: app, banco, usuário, demo). O `CardPrivacidade` do MeuPrato usa o mesmo.
+- MeuTreino:
+  - a sessão agora marca `consentLido` (S.consentLido do original): o pedido só abre se o perfil foi lido;
+  - ao entrar: novidades (etapa 14) e, 400 ms depois, o consentimento se faltar (trava o diálogo; "Sair da conta" sai);
+  - Perfil: termos, exportar-dados, apagar-conta e metodo-ver (diálogo "Ciência e metodologia" com as
+    referências do cartão "Como seu treino foi montado", como no original).
+- Teste `features/consentimento/__tests__/consentTreino.test.tsx`: texto, botões (e se estão desligados), campos,
+  links e details dos diálogos de consentimento, termos e apagar conta iguais ao original do MeuTreino.
+- Pixels: 4 casos novos (dlg_termos, dlg_termos_pc, dlg_metodo, dlg_metodo_pc), todos 0. O consentimento não abre
+  na demonstração (nem no original), então fica coberto pelo teste de igualdade e pelas classes cs-alerta/cs-chk,
+  que têm os mesmos valores dos estilos do original.
+- Comparação completa: 143 linhas, 138 com 0 px. Fora as do Início (data) e dq_1 (tempo), `dlg_meu_plano` deu
+  diferença 1 vez em 8 rodadas (a foto às vezes sai antes de os dados da assinatura chegarem); ver na revisão final.
+
 ## Próximo
-1. MeuTreino etapa 15: consentimento e termos/privacidade/baixar dados/apagar conta (botões metodo-ver, termos,
-   exportar-dados, apagar-conta do Perfil).
-2. Depois: registro de uso (APP_ID do MeuTreino) e admin; revisão final dos dois apps (incluindo os pixels do
-   Início que dependem da data).
+1. MeuTreino etapa 16: registro de uso com o APP_ID do MeuTreino (`services/uso.ts` hoje usa o do MeuPrato) e admin.
+2. Depois: revisão final dos dois apps (incluindo os pixels do Início que dependem da data).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

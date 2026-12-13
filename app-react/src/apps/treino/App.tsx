@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useNovidadesBase } from '../../features/novidades/Novidades';
+import { consentOk, usePedirConsentimento } from '../../features/consentimento/Consentimento';
+import { usePrivacidade } from '../../features/perfil/Privacidade';
 import { TelaLogin } from '../../features/login/TelaLogin';
 import { Carregando } from '../../shared/ui/Carregando';
 import { ShellTreino } from './Shell';
@@ -55,10 +57,18 @@ function Telas({ d }: { d: DadosTreino }) {
   const nov = useNovidadesBase({ app: 'treino', usuario: estado.usuario, demo: estado.demo, banco: s.banco, temDados: () => !!s.estado.dados.plano });
   // ao entrar na conta, como no original: novidades da versão, comentário periódico ou convite para instalar
   const novFeito = useRef(false);
-  useEffect(() => { if (novFeito.current || estado.demo) return; novFeito.current = true; nov.talvezNovidades(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const pedirConsent = usePedirConsentimento();
+  useEffect(() => {
+    if (novFeito.current || estado.demo) return;
+    novFeito.current = true;
+    nov.talvezNovidades();
+    const uid = estado.usuario?.uid;
+    if (uid && estado.dados.consentLido && !consentOk(estado.dados.consent)) setTimeout(() => pedirConsent({ app: 'treino', banco: s.banco, uid, aoGravar: (c) => s.mudar({ consent: c }) }, () => void s.sair()), 400);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // o exigir da sessão passa a verificar a assinatura (abre os planos quando não há acesso)
   s.definirExigir((r) => ac.exigir(r, 'treino'));
-  const perfil = useTelaPerfil(c, u, treino.local, vendas.E, nov);
+  const priv = usePrivacidade({ app: 'treino', banco: s.banco, usuario: estado.usuario, demo: estado.demo });
+  const perfil = useTelaPerfil(c, u, treino.local, vendas.E, nov, priv);
   const montar = useTelaMontar(c, perfil);
   useEffect(() => {
     const h = (e: MouseEvent) => {

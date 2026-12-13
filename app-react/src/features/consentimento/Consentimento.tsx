@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
+import { NOME_APP } from '../../domain/assinaturas/regras';
 import { TERMOS_HTML } from '../../domain/conta/termos';
+import type { Banco } from '../../services/dados/banco';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
 import { useNovidades } from '../novidades/Novidades';
@@ -8,17 +10,24 @@ import { useNovidades } from '../novidades/Novidades';
 export const CONSENT_V = 2;
 export const consentOk = (c: unknown): boolean => !!(c && +((c as { v?: unknown }).v as number) >= CONSENT_V);
 
-function PedidoConsentimento({ onSair }: { onSair(): void }) {
-  const s = useSessao();
+/** Onde gravar o consentimento e como avisar o app (MeuPrato ou MeuTreino). */
+export interface FonteConsentimento {
+  app: 'prato' | 'treino';
+  banco: Banco | null;
+  uid: string;
+  aoGravar(c: Record<string, unknown>): void;
+}
+
+function PedidoConsentimento({ onSair, fonte }: { onSair(): void; fonte: FonteConsentimento }) {
   const dlg = useDialogo();
   const toast = useToast();
   const [ok, setOk] = useState(false);
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (!ok) return;
-    const c = { v: CONSENT_V, em: new Date().toISOString(), app: 'prato' };
-    try { await s.banco!.gravar(`users/${s.estado.usuario!.uid}`, { consent: c }, { merge: true }); } catch { toast('Não consegui salvar. Verifique a internet.', true); return; }
-    s.mudar({ consent: c });
+    const c = { v: CONSENT_V, em: new Date().toISOString(), app: fonte.app };
+    try { await fonte.banco!.gravar(`users/${fonte.uid}`, { consent: c }, { merge: true }); } catch { toast('Não consegui salvar. Verifique a internet.', true); return; }
+    fonte.aoGravar(c);
     dlg.travar(false);
     dlg.fechar();
     toast('Tudo certo. Obrigado!');
@@ -26,7 +35,7 @@ function PedidoConsentimento({ onSair }: { onSair(): void }) {
   return (
     <>
       <h3 id="dlgTit">Antes de continuar</h3>
-      <p>Para montar seus planos, o MeuPrato guarda dados sobre seu corpo, sua saúde, sua alimentação e seus treinos. Pela LGPD, dados de saúde precisam do seu consentimento específico.</p>
+      <p>{`Para montar seus planos, o ${NOME_APP[fonte.app]} guarda dados sobre seu corpo, sua saúde, sua alimentação e seus treinos. Pela LGPD, dados de saúde precisam do seu consentimento específico.`}</p>
       <div className="alert info cs-alerta">Os apps são <b>educativos</b> e não substituem nutricionista, profissional de Educação Física ou médico.</div>
       <details className="termosd"><summary>Ler os termos e a política de privacidade</summary><div className="termos" dangerouslySetInnerHTML={{ __html: TERMOS_HTML.replace(/^<div class="termos">/, '').replace(/<\/div>$/, '') }} /></details>
       <form id="fConsent" noValidate onSubmit={(e) => void enviar(e)}>
@@ -37,10 +46,19 @@ function PedidoConsentimento({ onSair }: { onSair(): void }) {
   );
 }
 
+/** Abre o pedido de consentimento da LGPD, travando o diálogo até a pessoa concordar ou sair da conta. */
+export function usePedirConsentimento() {
+  const dlg = useDialogo();
+  return (fonte: FonteConsentimento, sair: () => void) => {
+    dlg.travar(true);
+    dlg.abrir(<PedidoConsentimento fonte={fonte} onSair={() => { dlg.travar(false); dlg.fechar(); sair(); }} />, undefined, { forcar: true });
+  };
+}
+
 /** Ao entrar numa conta de verdade: novidades/instalar e, se faltar, o consentimento da LGPD (trava o diálogo). */
 export function AoEntrar() {
   const s = useSessao();
-  const dlg = useDialogo();
+  const pedir = usePedirConsentimento();
   const nov = useNovidades();
   const feito = useRef<string | null>(null);
   const uid = s.estado.modo === 'app' ? s.estado.usuario?.uid : undefined;
@@ -49,10 +67,7 @@ export function AoEntrar() {
     feito.current = uid;
     nov.talvezNovidades();
     if (!consentOk(s.dadosAtuais().consent)) {
-      setTimeout(() => {
-        dlg.travar(true);
-        dlg.abrir(<PedidoConsentimento onSair={() => { dlg.travar(false); dlg.fechar(); void s.sair(); }} />, undefined, { forcar: true });
-      }, 400);
+      setTimeout(() => pedir({ app: 'prato', banco: s.banco, uid, aoGravar: (c) => s.mudar({ consent: c }) }, () => void s.sair()), 400);
     }
   });
   return null;

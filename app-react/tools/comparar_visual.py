@@ -202,6 +202,11 @@ async def main():
                   ('dlg_vol_info.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=vol-info]'))"), ['#dlgBody'])]
         abre_pf = "[...document.querySelectorAll('#v-perfil .card[data-dobra] .dobra-b')].forEach(b=>b.click())"
         wiz_cont = "document.querySelector('#fWiz button[type=submit]').click()"
+        # etapa 15: termos e privacidade, ciência e metodologia (Perfil)
+        casos += [('dlg_termos.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=termos]')), ['#dlgBody']),
+                  ('dlg_termos_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', q2('#v-perfil [data-act=termos]')), ['#dlgBody']),
+                  ('dlg_metodo.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=metodo-ver]')), ['#dlgBody']),
+                  ('dlg_metodo_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', q2('#v-perfil [data-act=metodo-ver]')), ['#dlgBody'])]
         # etapa 14: novidades, instalar app e comentário (Perfil e menu lateral)
         side_nov = "[...document.querySelectorAll('.side button')].find(b=>b.textContent.includes('Novidades')).click()"
         casos += [('dlg_novidades.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=novidades]')), ['#dlgBody']),

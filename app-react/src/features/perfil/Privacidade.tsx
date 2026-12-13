@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { TERMOS_HTML } from '../../domain/conta/termos';
 import { apagarUsuario, codigoErro, mensagemErro, reautenticar } from '../conta/autenticacao';
+import type { Banco } from '../../services/dados/banco';
 import { br, hoje } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
@@ -20,16 +21,23 @@ export function Termos() {
   );
 }
 
-function useDados() {
-  const s = useSessao();
+/** De qual app e de qual conta: MeuPrato ou MeuTreino. */
+export interface FontePrivacidade {
+  app: 'prato' | 'treino';
+  banco: Banco | null;
+  usuario: { uid: string; email?: string; nome?: string } | null;
+  demo: boolean;
+}
+
+function useDados(fonte: FontePrivacidade) {
   const toast = useToast();
   async function coletar() {
-    const b = s.banco!, u = s.estado.usuario!, uid = u.uid;
+    const b = fonte.banco!, u = fonte.usuario!, uid = u.uid;
     const o: Record<string, unknown> & { documentos: Record<string, unknown>; colecoes: Record<string, unknown> } = { exportado: new Date().toISOString(), conta: { uid, email: u.email, nome: u.nome }, perfil: null, documentos: {}, colecoes: {}, assinaturas: [], resumo_conta: null };
     o.perfil = await b.ler(`users/${uid}`);
     for (const [a, c] of PRIV_DOCS) { const d = await b.ler(`users/${uid}/${a}/${c}`); if (d) o.documentos[a + '/' + c] = d; }
     for (const c of PRIV_COLS) { const L = await b.listar(`users/${uid}/${c}`); if (L.length) o.colecoes[c] = Object.fromEntries(L.map((d) => [d.id, d.data])); }
-    if (!s.estado.demo) {
+    if (!fonte.demo) {
       try { o.assinaturas = (await b.listar('assinaturas', { campo: 'uid', valor: uid })).map((d) => ({ id: d.id, ...d.data })); } catch { /* sem permissão */ }
       try { const r = await b.ler(`contas/${uid}`); if (r) o.resumo_conta = r; } catch { /* sem permissão */ }
     }
@@ -51,7 +59,7 @@ function useDados() {
     }
   }
   async function apagarTudo() {
-    const b = s.banco!, uid = s.estado.usuario!.uid;
+    const b = fonte.banco!, uid = fonte.usuario!.uid;
     for (const c of PRIV_COLS) for (const d of await b.listar(`users/${uid}/${c}`)) await b.apagar(`users/${uid}/${c}/${d.id}`);
     for (const [a, c] of PRIV_DOCS) await b.apagar(`users/${uid}/${a}/${c}`);
     try { await b.apagar(`contas/${uid}`); } catch { /* sem permissão */ }
@@ -60,10 +68,10 @@ function useDados() {
   return { exportar, apagarTudo };
 }
 
-function ApagarConta() {
+function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
   const dlg = useDialogo();
   const toast = useToast();
-  const { exportar, apagarTudo } = useDados();
+  const { exportar, apagarTudo } = useDados(fonte);
   const [erro, setErro] = useState('');
   const [bt, setBt] = useState<{ t: string; off: boolean }>({ t: 'Apagar tudo', off: false });
   async function enviar(e: FormEvent<HTMLFormElement>) {
@@ -79,7 +87,7 @@ function ApagarConta() {
     try { u = await reautenticar(senha); } catch (x) {
       setBt({ t: 'Apagar tudo', off: false });
       const c = codigoErro(x);
-      setErro(c === 'sem-usuario' ? 'Entre na sua conta de novo e tente outra vez.' : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Senha incorreta.' : mensagemErro(x));
+      setErro(c === 'sem-usuario' ? 'Entre na sua conta de novo e tente outra vez.' : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Senha incorreta.' : mensagemErro(x, fonte.app));
       return;
     }
     try { await apagarTudo(); await apagarUsuario(u); } catch {
@@ -107,12 +115,22 @@ function ApagarConta() {
   );
 }
 
+/** Ações de "Privacidade e dados" para qualquer um dos apps: termos, baixar meus dados, apagar a conta. */
+export function usePrivacidade(fonte: FontePrivacidade) {
+  const dlg = useDialogo();
+  const toast = useToast();
+  const { exportar } = useDados(fonte);
+  return {
+    termos: () => dlg.abrir(<Termos />),
+    exportar,
+    apagar: () => { if (fonte.demo) { toast('Indisponível na demonstração.', true); return; } dlg.abrir(<ApagarConta fonte={fonte} />); },
+  };
+}
+
 /** "Privacidade e dados": termos, baixar meus dados, apagar a conta. */
 export function CardPrivacidade() {
   const s = useSessao();
-  const dlg = useDialogo();
-  const toast = useToast();
-  const { exportar } = useDados();
+  const pv = usePrivacidade({ app: 'prato', banco: s.banco, usuario: s.estado.usuario, demo: s.estado.demo });
   const cs = s.estado.dados.consent as { em?: string } | null;
   return (
     <div className="card">
@@ -120,9 +138,9 @@ export function CardPrivacidade() {
       <p className="note mt-n0">O MeuPrato é uma ferramenta educativa e não substitui o acompanhamento de um profissional. Seus dados são seus: veja os termos, baixe uma cópia ou apague sua conta.</p>
       {cs && cs.em ? <p className="note">{`Consentimento dado em ${br(cs.em.slice(0, 10))}.`}</p> : null}
       <div className="pf-btns">
-        <button className="btn ghost sm" onClick={() => dlg.abrir(<Termos />)}>Termos e privacidade</button>
-        <button className="btn sec sm" onClick={() => void exportar()}>Baixar meus dados</button>
-        <button className="btn danger sec sm" data-act="apagar-conta" onClick={() => { if (s.estado.demo) { toast('Indisponível na demonstração.', true); return; } dlg.abrir(<ApagarConta />); }}>Apagar minha conta</button>
+        <button className="btn ghost sm" onClick={pv.termos}>Termos e privacidade</button>
+        <button className="btn sec sm" onClick={() => void pv.exportar()}>Baixar meus dados</button>
+        <button className="btn danger sec sm" data-act="apagar-conta" onClick={pv.apagar}>Apagar minha conta</button>
       </div>
     </div>
   );

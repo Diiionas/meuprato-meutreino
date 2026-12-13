@@ -63,7 +63,7 @@ export function useAcoesPlano() {
   return { novoPlano, arquivar, usarAntigo };
 }
 
-export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
+export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }, priv?: { termos(): void; exportar(): Promise<void>; apagar(): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -207,6 +207,16 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     if (a === 'conq-ver') dlg.abrirHtml(dlgConquistasHtml(c, u));
     // assinatura ("Seu plano"): mesmas ações do original
     else if (a === 'novidades') { e.preventDefault(); nov?.mostraNovidades(); }
+    else if (a === 'termos') { e.preventDefault(); priv?.termos(); }
+    else if (a === 'exportar-dados') { e.preventDefault(); void priv?.exportar(); }
+    else if (a === 'apagar-conta') { e.preventDefault(); priv?.apagar(); }
+    else if (a === 'metodo-ver') {
+      // como o original: as referências do cartão "Como seu treino foi montado" vão para o diálogo
+      e.preventDefault();
+      const cartao = [...document.querySelectorAll('#v-perfil .card')].find((x) => x.querySelector('.refs') && /montado|built/i.test((x.querySelector('h3') || {}).textContent || ''));
+      const refs = cartao ? cartao.querySelector('.refs')!.outerHTML : '';
+      dlg.abrirHtml(`<h3 id="dlgTit">Ciência e metodologia</h3><p class="note">Como o MeuTreino monta e ajusta seu treino, e de onde vem cada regra. As sugestões são estimativas automáticas baseadas nessas referências: não substituem a avaliação de um profissional de Educação Física, e o app não é certificado pelas entidades citadas.</p><div class="metodo">${refs}</div><div class="dlgbtns"><button type="button" class="btn" data-act="dlg-no">Fechar</button></div>`);
+    }
     else if (a === 'promo') { e.preventDefault(); nov?.mostraPromo(); }
     else if (a === 'fb-abrir') { e.preventDefault(); nov?.feedback(true); }
     else if (a === 'ver-planos') { e.preventDefault(); assin.abrirPlanos(); }

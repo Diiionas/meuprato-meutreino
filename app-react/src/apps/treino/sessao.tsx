@@ -40,6 +40,8 @@ export interface DadosTreino {
   dias: Record<string, Record<string, unknown>>;
   dieta: Record<string, unknown> | null;
   consent: unknown;
+  /** o perfil foi lido (S.consentLido do original): só então pede o consentimento */
+  consentLido: boolean;
   integra: Record<string, boolean>;
   unid?: 'kg' | 'lb';
   sessOk: boolean;
@@ -55,7 +57,7 @@ export interface EstadoSessaoTreino {
   usuario: UsuarioSessao | null;
   dados: DadosTreino;
 }
-const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, integra: {}, sessOk: false, aeroOk: false, pront: {}, regT: {}, avalT: [] };
+const VAZIO: DadosTreino = { cad: {}, cfg: {}, plano: null, sess: {}, aero: {}, treinos: [], dias: {}, dieta: null, consent: null, consentLido: false, integra: {}, sessOk: false, aeroOk: false, pront: {}, regT: {}, avalT: [] };
 
 type Acao =
   | { t: 'carregando'; usuario: UsuarioSessao; demo: boolean }
@@ -155,6 +157,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
         }
       }
       parcial.consent = p ? p.consent || null : null;
+      parcial.consentLido = true;
       parcial.integra = p ? (p.integra as Record<string, boolean>) || {} : {};
       if (p) parcial.cad = { ...((p.cad as CadTreino) || {}) };
       if (cf) parcial.cfg = cf;
