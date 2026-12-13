@@ -1,4 +1,5 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useNovidadesBase } from '../../features/novidades/Novidades';
 import { TelaLogin } from '../../features/login/TelaLogin';
 import { Carregando } from '../../shared/ui/Carregando';
 import { ShellTreino } from './Shell';
@@ -51,9 +52,13 @@ function Telas({ d }: { d: DadosTreino }) {
   const progresso = useTelaProgresso(c, u, d.pront as never);
   const vendas = useVendas();
   const ac = useAcoes();
+  const nov = useNovidadesBase({ app: 'treino', usuario: estado.usuario, demo: estado.demo, banco: s.banco, temDados: () => !!s.estado.dados.plano });
+  // ao entrar na conta, como no original: novidades da versão, comentário periódico ou convite para instalar
+  const novFeito = useRef(false);
+  useEffect(() => { if (novFeito.current || estado.demo) return; novFeito.current = true; nov.talvezNovidades(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // o exigir da sessão passa a verificar a assinatura (abre os planos quando não há acesso)
   s.definirExigir((r) => ac.exigir(r, 'treino'));
-  const perfil = useTelaPerfil(c, u, treino.local, vendas.E);
+  const perfil = useTelaPerfil(c, u, treino.local, vendas.E, nov);
   const montar = useTelaMontar(c, perfil);
   useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -72,7 +77,7 @@ function Telas({ d }: { d: DadosTreino }) {
       demo={estado.demo}
       nome={estado.usuario?.nome ?? ''}
       email={estado.usuario?.email ?? ''}
-      onAcao={(a) => { if (a === 'sair') void s.sair(); else if (a === 'meu-plano') ac.abrirMeuPlano(); }}
+      onAcao={(a) => { if (a === 'sair') void s.sair(); else if (a === 'meu-plano') ac.abrirMeuPlano(); else if (a === 'novidades') nov.mostraNovidades(); }}
       bloqueio={<Bloqueio view={view} />}
       avisoHtml={(k) => avisoPlanoHtml(vendas.E, 'treino', vendas.hj, k)}
       telas={{ inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} /></> }}

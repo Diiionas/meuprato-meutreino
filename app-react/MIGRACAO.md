@@ -448,11 +448,24 @@ oficial publica também tudo o que ainda só existe no teste (por exemplo, o Pix
   outros são o caso do questionário que varia por tempo e o Início (computador, celular e, agora, em inglês com 23 px
   a mais de altura), iguais com o build do commit anterior: dependem da data. Ficam para a revisão final.
 
+## MeuTreino etapa 14 — novidades, comentários e instalar app
+- `features/novidades/Novidades.tsx` ficou genérico: `useNovidadesBase(fonte)` recebe o app ('prato' | 'treino'),
+  a conta, se é demonstração, o banco e `temDados()` (MeuPrato: peso no cadastro; MeuTreino: treino montado,
+  como `S.plano` no original). `useNovidades()` do MeuPrato continua igual por cima dele.
+- `features/novidades/dadosTreino.ts`: VERSAO_T '2026-11f', NOV_KEY_T 'nov_treino' e as 39 novidades, copiadas do original.
+- Os textos com o nome do app ("Novidades do …", "Tenha o … na tela inicial", "Você já está usando o … como app",
+  o comentário e o tipo de reserva "… · Tipo") usam o nome do app; o comentário grava `app: 'treino'`.
+- Ligado no MeuTreino: botão Novidades do menu lateral, botões Novidades / Instalar app / Enviar comentário do
+  Perfil e o aviso automático ao entrar (novidades da versão → comentário periódico → convite para instalar).
+- Teste `features/novidades/__tests__/novidadesTreino.test.tsx`: texto, botões e campos dos 3 diálogos iguais ao original.
+- Pixels: 5 casos novos (dlg_novidades, dlg_novidades_pc pelo menu lateral, dlg_promo, dlg_feedback, dlg_feedback_tipo), todos 0.
+  Comparação completa: 139 linhas, 136 com 0 px; as outras 3 são as do Início que dependem da data (já conhecidas).
+
 ## Próximo
-1. MeuTreino etapa 14: novidades, comentários e instalar app (generalizar features/novidades com o app e os textos
-   de novidades do MeuTreino; botões do Perfil e do menu).
-2. Depois: consentimento, termos/privacidade/baixar dados/apagar conta, registro de uso (APP_ID do MeuTreino) e
-   admin; revisão final dos dois apps (incluindo os 73 pixels do Início que dependem da data).
+1. MeuTreino etapa 15: consentimento e termos/privacidade/baixar dados/apagar conta (botões metodo-ver, termos,
+   exportar-dados, apagar-conta do Perfil).
+2. Depois: registro de uso (APP_ID do MeuTreino) e admin; revisão final dos dois apps (incluindo os pixels do
+   Início que dependem da data).
 Lembrete: dobrarAuto também embrulha em `.chead` o h2/h3 que abre qualquer cartão (mesmo os que ficam abertos).
 
 ## Regra importante aprendida (Início)

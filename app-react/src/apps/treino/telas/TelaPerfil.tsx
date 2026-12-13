@@ -63,7 +63,7 @@ export function useAcoesPlano() {
   return { novoPlano, arquivar, usarAntigo };
 }
 
-export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
+export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -206,6 +206,9 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     const a = b.dataset.act;
     if (a === 'conq-ver') dlg.abrirHtml(dlgConquistasHtml(c, u));
     // assinatura ("Seu plano"): mesmas ações do original
+    else if (a === 'novidades') { e.preventDefault(); nov?.mostraNovidades(); }
+    else if (a === 'promo') { e.preventDefault(); nov?.mostraPromo(); }
+    else if (a === 'fb-abrir') { e.preventDefault(); nov?.feedback(true); }
     else if (a === 'ver-planos') { e.preventDefault(); assin.abrirPlanos(); }
     else if (a === 'pagar-pix') { e.preventDefault(); await assin.pagarPix(b.dataset.id!, !!b.dataset.promo); }
     else if (a === 'pix-ver') { e.preventDefault(); assin.verPix(b.dataset.id!); }

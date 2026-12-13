@@ -202,6 +202,13 @@ async def main():
                   ('dlg_vol_info.png', '?lang=pt-BR', 390, 844, seqT('progresso', abre_pg, "(b=>b&&b.click())(document.querySelector('#v-progresso [data-act=vol-info]'))"), ['#dlgBody'])]
         abre_pf = "[...document.querySelectorAll('#v-perfil .card[data-dobra] .dobra-b')].forEach(b=>b.click())"
         wiz_cont = "document.querySelector('#fWiz button[type=submit]').click()"
+        # etapa 14: novidades, instalar app e comentário (Perfil e menu lateral)
+        side_nov = "[...document.querySelectorAll('.side button')].find(b=>b.textContent.includes('Novidades')).click()"
+        casos += [('dlg_novidades.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=novidades]')), ['#dlgBody']),
+                  ('dlg_novidades_pc.png', '?lang=pt-BR', 1280, 800, seqT('perfil', side_nov), ['#dlgBody']),
+                  ('dlg_promo.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=promo]')), ['#dlgBody']),
+                  ('dlg_feedback.png', '?lang=pt-BR', 390, 844, seqT('perfil', q2('#v-perfil [data-act=fb-abrir]')), ['#dlgBody']),
+                  ('dlg_feedback_tipo.png', '?lang=pt-BR', 1280, 800, seqT('perfil', q2('#v-perfil [data-act=fb-abrir]'), "document.querySelectorAll('#dlgBody [data-act=fb-tipo]')[1].click()"), ['#dlgBody'])]
         casos += [('pf_celular.png', '?lang=pt-BR', 390, 844, seqT('perfil'), ['#v-perfil']),
                   ('pf_computador.png', '?lang=pt-BR', 1280, 800, seqT('perfil'), ['#v-perfil']),
                   ('pf_en.png', '?lang=en', 390, 844, seqT('perfil'), ['#v-perfil']),
