@@ -41,6 +41,7 @@ function useDados(fonte: FontePrivacidade) {
     if (!fonte.demo) {
       try { o.assinaturas = (await b.listar('assinaturas', { campo: 'uid', valor: uid })).map((d) => ({ id: d.id, ...d.data })); } catch { /* sem permissão */ }
       try { const r = await b.ler(`contas/${uid}`); if (r) o.resumo_conta = r; } catch { /* sem permissão */ }
+      try { const r = await b.ler(`privado/${uid}`); if (r) o.dados_pagamento = r; } catch { /* sem dados de pagamento */ }
     }
     return o;
   }
@@ -64,6 +65,7 @@ function useDados(fonte: FontePrivacidade) {
     for (const c of PRIV_COLS) for (const d of await b.listar(`users/${uid}/${c}`)) await b.apagar(`users/${uid}/${c}/${d.id}`);
     for (const [a, c] of PRIV_DOCS) await b.apagar(`users/${uid}/${a}/${c}`);
     try { await b.apagar(`contas/${uid}`); } catch { /* sem permissão */ }
+    try { await b.apagar(`privado/${uid}`); } catch { /* sem CPF */ }
     await b.apagar(`users/${uid}`);
   }
   return { exportar, apagarTudo };

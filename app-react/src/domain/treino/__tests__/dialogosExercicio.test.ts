@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: "como fazer" e trocar exercício (lista e busca) iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { hoje } from '../../../shared/lib/format';
@@ -19,6 +20,10 @@ function rng(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
 beforeAll(() => { O = carregarOriginal().__O; O.evento = () => {}; });
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('diálogos de exercício', () => {
   it('"como fazer" de toda a biblioteca', () => {

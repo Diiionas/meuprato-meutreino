@@ -8,7 +8,10 @@
 import { ico } from '../../domain/treino/icones';
 import { trocarEmojis } from '../../shared/lib/emojisDom';
 
-interface Timer { fim: number; tot: number }
+/** descanso em andamento: fim (ms), total (s), rótulo ("Descanso", "Troca para A2") e restante quando pausado */
+interface Timer { fim: number; tot: number; rot: string; resta?: number }
+/** pausa do treino inteiro: total pausado (ms) e início da pausa atual */
+export interface PausaTreino { tot: number; em: number | null }
 let timer: Timer | null = null, tInt: ReturnType<typeof setInterval> | undefined, apTO: ReturnType<typeof setTimeout> | undefined, apUlt = 0;
 let AC: AudioContext | null = null, AU: HTMLAudioElement | null = null, AUok = false, AUpr = false;
 let apAg: { fim: number; nos: OscillatorNode[] } | null = null;
@@ -16,7 +19,17 @@ let apAg: { fim: number; nos: OscillatorNode[] } | null = null;
 let somLigado = () => true;
 let avisar: (t: string) => void = () => {};
 let temAtivo = () => false;
-export function configurarDescanso(o: { som(): boolean; toast(t: string): void; ativo(): boolean }): void { somLigado = o.som; avisar = o.toast; temAtivo = o.ativo; }
+/** treino em andamento: início e pausas (guardados junto com o treino, no aparelho) */
+let sessao: () => { ini: number; pausa?: PausaTreino } | null = () => null;
+let salvarPausa: (p: PausaTreino) => void = () => {};
+let fimAviso: () => void = () => {};
+export function configurarDescanso(o: { som(): boolean; toast(t: string): void; ativo(): boolean; sessao?(): { ini: number; pausa?: PausaTreino } | null; salvarPausa?(p: PausaTreino): void; fimDescanso?(): void }): void {
+  somLigado = o.som; avisar = o.toast; temAtivo = o.ativo;
+  if (o.sessao) sessao = o.sessao;
+  if (o.salvarPausa) salvarPausa = o.salvarPausa;
+  if (o.fimDescanso) fimAviso = o.fimDescanso;
+  restaurar();
+}
 export const descansoAtivo = (): boolean => !!timer;
 
 function wav(n: number, sr: number, amostra?: (i: number) => number): string {
@@ -82,29 +95,100 @@ function fimDescanso(fim: number): void {
 function agendarApito(): void {
   clearTimeout(apTO);
   cancelarApitoAg();
-  if (!timer) return;
+  if (!timer || timer.resta != null) return;
   const fim = timer.fim, ms = fim - Date.now();
   if (ms <= 0) return;
   if (somLigado() && AC && AC.state === 'running') { const nos = apito(false, ms / 1000); if (nos) apAg = { fim, nos }; }
   apTO = setTimeout(() => { if (timer && timer.fim === fim) fimDescanso(fim); }, ms);
 }
-export const botaoSom = (): string => `<button type="button" class="btn ghost sm tsom" data-act="som" aria-pressed="${somLigado()}" aria-label="${somLigado() ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
+export const botaoSom = (): string => `<button type="button" class="tb-b tsom" data-act="som" aria-pressed="${somLigado()}" aria-label="${somLigado() ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
 
+/* ----- tempo do treino (com pausas) ----- */
+const pausaDe = (): PausaTreino => (sessao() && sessao()!.pausa) || { tot: 0, em: null };
+export const pausado = (): boolean => !!pausaDe().em;
+/** tempo de treino decorrido (ms), sem as pausas */
+export function decorrido(agora = Date.now()): number {
+  const S = sessao();
+  if (!S) return 0;
+  const p = S.pausa || { tot: 0, em: null };
+  return Math.max(0, agora - S.ini - p.tot - (p.em ? agora - p.em : 0));
+}
+const mmss = (ms: number) => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); };
+
+/* o descanso fica guardado no aparelho para sobreviver a recarregar a página ou o app ser fechado pelo sistema */
+const LS_D = 'mt_descanso';
+function guardar(): void { try { const S = sessao(); if (timer && S) localStorage.setItem(LS_D, JSON.stringify({ ...timer, ini: S.ini })); else localStorage.removeItem(LS_D); } catch { /* sem armazenamento */ } }
+function restaurar(): void {
+  if (timer) return;
+  try {
+    const x = JSON.parse(localStorage.getItem(LS_D) || 'null'), S = sessao();
+    if (x && S && x.ini === S.ini && x.fim && x.tot) { timer = { fim: x.fim, tot: x.tot, rot: x.rot || 'Descanso', ...(x.resta != null ? { resta: x.resta } : {}) }; agendarApito(); clearInterval(tInt); tInt = setInterval(tickTimer, 500); }
+  } catch { /* sem armazenamento */ }
+}
+
+/** Barra de tempo do treino (#timerBox): tempo total, descanso com barra de progresso e controles. */
+export function barraHtml(agora = Date.now()): string {
+  const S = sessao();
+  if (!S) return '';
+  const p = pausado(), tot = mmss(decorrido(agora));
+  let desc = '';
+  if (timer) {
+    const r = timer.resta != null ? timer.resta : Math.max(0, timer.fim - agora), pct = Math.min(100, Math.max(0, 100 - (r / (timer.tot * 1000)) * 100));
+    desc = `<div class="tb-desc"><div class="tb-dl"><span>${timer.rot}</span><b>${mmss(r)}</b></div><div class="tb-track" role="progressbar" aria-label="${timer.rot}" aria-valuemin="0" aria-valuemax="${timer.tot}" aria-valuenow="${Math.round(timer.tot - r / 1000)}"><i style="width:${pct.toFixed(1)}%"></i></div></div><div class="tb-aj"><button type="button" class="tb-b" data-act="timer-menos" aria-label="Diminuir 15 segundos">−15</button><button type="button" class="tb-b" data-act="timer-mais" aria-label="Aumentar 15 segundos">+15</button><button type="button" class="tb-b tb-pular" data-act="timer-x">Pular</button></div>`;
+  }
+  return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button>${botaoSom()}</div>`;
+}
 export function tickTimer(): void {
   const b = document.getElementById('timerBox');
-  if (!timer) { if (b) b.hidden = true; clearInterval(tInt); return; }
-  const r = Math.ceil((timer.fim - Date.now()) / 1000);
-  if (r <= 0) { const fim = timer.fim; timer = null; clearInterval(tInt); if (b) b.hidden = true; fimDescanso(fim); avisar('Descanso terminado: próxima série!'); return; }
-  if (b) { b.hidden = false; b.innerHTML = `${ico('timer')}<b>${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}</b><span>descanso</span>${botaoSom()}<button class="btn ghost sm" data-act="timer-x">Pular</button>`; trocarEmojis(b); }
+  const S = sessao();
+  if (!S) { if (b) b.hidden = true; if (!timer) clearInterval(tInt); return; }
+  if (timer && timer.resta == null) {
+    const r = Math.ceil((timer.fim - Date.now()) / 1000);
+    if (r <= 0) { const fim = timer.fim; timer = null; guardar(); fimDescanso(fim); avisar('Descanso terminado: próxima série!'); fimAviso(); }
+  }
+  if (b) { b.hidden = false; b.classList.toggle('desc', !!timer); b.innerHTML = barraHtml(); trocarEmojis(b); }
 }
-export function iniciaTimer(seg: number): void {
-  timer = { fim: Date.now() + seg * 1000, tot: seg };
+/** liga o relógio da barra (o treino começa a contar sozinho) */
+export function ligarRelogio(): void { clearInterval(tInt); tInt = setInterval(tickTimer, 500); tickTimer(); }
+export function iniciaTimer(seg: number, rot = 'Descanso'): void {
+  if (pausado()) retomar();
+  timer = { fim: Date.now() + seg * 1000, tot: seg, rot };
+  guardar();
   agendarApito();
-  clearInterval(tInt);
-  tInt = setInterval(tickTimer, 500);
+  ligarRelogio();
+}
+/** ±segundos no descanso em andamento (nunca abaixo de 0; o total da barra acompanha) */
+export function ajustarDescanso(delta: number): void {
+  if (!timer) return;
+  if (timer.resta != null) timer.resta = Math.max(0, timer.resta + delta * 1000);
+  else timer.fim = Math.max(Date.now(), timer.fim + delta * 1000);
+  timer.tot = Math.max(5, timer.tot + delta);
+  guardar();
+  agendarApito();
   tickTimer();
 }
-export function pularDescanso(): void { timer = null; clearTimeout(apTO); cancelarApitoAg(); tickTimer(); }
+export function pularDescanso(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); tickTimer(); }
+/** pausa o treino inteiro (o tempo total e o descanso param) */
+export function pausar(): void {
+  const S = sessao();
+  if (!S || pausado()) return;
+  const agora = Date.now();
+  salvarPausa({ tot: pausaDe().tot, em: agora });
+  if (timer && timer.resta == null) { timer.resta = Math.max(0, timer.fim - agora); clearTimeout(apTO); cancelarApitoAg(); }
+  guardar();
+  tickTimer();
+}
+export function retomar(): void {
+  const S = sessao(), p = pausaDe();
+  if (!S || !p.em) return;
+  const agora = Date.now();
+  salvarPausa({ tot: p.tot + (agora - p.em), em: null });
+  if (timer && timer.resta != null) { timer.fim = agora + timer.resta; delete timer.resta; agendarApito(); }
+  guardar();
+  tickTimer();
+}
+/** o treino terminou ou foi cancelado */
+export function encerrarRelogio(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); clearInterval(tInt); tickTimer(); }
 /** o som mudou: refaz o agendamento e a caixa */
 export function somMudou(ligado: boolean): void {
   if (ligado) apito(true);
@@ -112,6 +196,8 @@ export function somMudou(ligado: boolean): void {
   document.querySelectorAll('.tsom').forEach((x) => { x.outerHTML = botaoSom(); });
   document.querySelectorAll('.tbox').forEach((x) => trocarEmojis(x));
 }
+/** só para testes */
+export const _estadoDescanso = (): Timer | null => (timer ? { ...timer } : null);
 
 /* mantém a tela ligada enquanto há treino em andamento ou descanso contando */
 let WL: WakeLockSentinel | null = null;
@@ -130,6 +216,6 @@ export function ligarDescanso(): void {
   addEventListener('pointerdown', audioOn, { passive: true });
   addEventListener('keydown', audioOn);
   setInterval(() => void wlSync(), 4000);
-  document.addEventListener('visibilitychange', () => void wlSync());
+  document.addEventListener('visibilitychange', () => { void wlSync(); if (document.visibilityState === 'visible') tickTimer(); });
   addEventListener('pointerdown', () => setTimeout(() => void wlSync(), 300), { passive: true });
 }

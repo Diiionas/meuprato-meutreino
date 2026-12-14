@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: equivalência com o original da nota dos exercícios e da escolha automática de cada espaço do treino. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { hoje, iso } from '../../../shared/lib/format';
@@ -53,6 +54,10 @@ function noOriginal(c: CtxTreino) {
 const idOu = (x: any) => (x ? x.id : x ?? null);
 
 beforeAll(() => { O = carregarOriginal().__O; });
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('nota dos exercícios', () => {
   it('estiloT, bonusPref, nota e notaCiencia para toda a biblioteca em 30 perfis', () => {

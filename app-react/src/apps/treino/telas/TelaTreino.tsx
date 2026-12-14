@@ -6,13 +6,15 @@
  */
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
+import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
 import { rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
+import { ciclo } from '../../../domain/treino/prescricao';
 import { respostaDor } from '../../../domain/treino/perguntasDor';
-import { depoisTreino, montarSessao, tecDe, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
+import { depoisTreino, montarSessao, tecDe, tecPresc, treinoHtml, unEx, type TreinoAtivo } from '../../../domain/treino/telaTreino';
+import { descansoApos, grupoDe, rotuloGrupo, tecInfoHtml, TECNICAS, type TecK } from '../../../domain/treino/tecnicas';
 import { dlgResumoHtml, resumoTreino } from '../../../domain/treino/conquistas';
 import { abrirComo as abrirComoFazer } from '../comoFazer';
 import { dlgTrocar, swLista } from '../../../domain/treino/dialogosExercicio';
@@ -25,7 +27,7 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { configurarDescanso, iniciaTimer, ligarDescanso, pularDescanso, somMudou, tickTimer } from '../descanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somMudou, tickTimer, type PausaTreino } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -83,8 +85,13 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   cfgRef.current = c.cfg;
   useEffect(() => {
     ligarDescanso();
-    configurarDescanso({ som: () => cfgRef.current.som !== false, toast: (t) => toast(t), ativo: () => !!ativo.current });
-  }, [toast]);
+    configurarDescanso({
+      som: () => cfgRef.current.som !== false, toast: (t) => toast(t), ativo: () => !!ativo.current,
+      sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
+      salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
+    });
+    if (ativo.current) ligarRelogio();
+  }, [toast]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const html = useMemo(() => treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html, [c, dia, local, u, exFoco, alFeito, versao]);
@@ -103,6 +110,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     const k = treinoHtml(c, { dia: diaK ?? dia, local, u }).dia!;
     ativo.current = { dia: k, local: l, ini: Date.now(), data: c.hoje, itens: [] };
     guardaAtivo();
+    ligarRelogio(); // o tempo do treino começa a contar sozinho
     void registrarEvento('treino_iniciado', { dia: k, local: l });
     redesenhar();
     if (!rolar) { window.scrollTo(0, 0); return; }
@@ -130,6 +138,17 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     })();
   }
 
+  /** unidade de um exercício só (kg ⇄ lb): a carga guardada continua em kg; muda só a forma de mostrar e digitar.
+      Se ficar igual à unidade geral, a preferência do exercício é apagada e ele volta a seguir a geral. */
+  function unidadeEx(id: string, atual: UnidadePeso) {
+    const v: UnidadePeso = atual === 'lb' ? 'kg' : 'lb', m = { ...((c.cfg.unidEx as Record<string, UnidadePeso> | undefined) || {}) };
+    if (v === u) delete m[id]; else m[id] = v;
+    const cfg = { ...c.cfg, unidEx: m };
+    if (!Object.keys(m).length) delete (cfg as Record<string, unknown>).unidEx;
+    cfgRef.current = cfg;
+    s.mudar({ cfg });
+    void s.salvarCfg(cfg).then((ok) => toast(ok ? `${EX[id]?.n || 'Exercício'}: cargas em ${v}.` : 'Não consegui salvar a unidade.', !ok));
+  }
   /** "como fazer" (também pelas substituições dentro do próprio diálogo) */
   const abrirComo = (id: string) => abrirComoFazer(dlg, id);
   function abrirAnilhas(id: string, kg: number | null) {
@@ -172,7 +191,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   async function concluir(rpe: string) {
     const A = ativo.current!, sess = montarSessao(c, A, rpe), res = resumoTreino(c, sess);
     ativo.current = null;
-    pularDescanso();
+    encerrarRelogio();
     guardaAtivo();
     dlg.fechar();
     s.mudar({ sess: { ...s.estado.dados.sess, [sess.id]: sess } as never });
@@ -200,6 +219,17 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     if (r.toast) toast(r.toast);
   }
 
+  const diaDe = (): DiaPlano | undefined => ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === (ativo.current ? ativo.current.dia : treinoHtml(c, { dia, local, u }).dia));
+  /** troca a técnica do exercício hoje: '' = séries normais; null = volta à sugerida */
+  function mudaTec(i: number, v: '' | null) {
+    const A = ativo.current;
+    if (!A) return;
+    A.itens[i] = A.itens[i] || { ser: [] };
+    if (v === null) delete A.itens[i]!.tec; else A.itens[i]!.tec = v;
+    guardaAtivo();
+    redesenhar();
+  }
+  const rolarPara = (i: number) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
@@ -220,18 +250,54 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); });
     }
     else if (a === 'timer-x') pularDescanso();
+    else if (a === 'timer-mais') ajustarDescanso(15);
+    else if (a === 'timer-menos') ajustarDescanso(-15);
+    else if (a === 'treino-pausa') { if (pausado()) retomar(); else pausar(); }
+    else if (a === 'unid-ex') { e.preventDefault(); unidadeEx(b.dataset.id!, b.dataset.u as UnidadePeso); }
+    else if (a === 'tec-info') {
+      const i = Number(b.dataset.i), k = b.dataset.k as TecK, d = diaDe(), ex = d && exsDoDia(c, d, A ? A.local : (local || ((c.cfg.locais as string[] | undefined) || [])[0]!))[i];
+      const auto = d && ex ? tecPresc(c, A, i, ex, d.slots[i]!, d.k) : '';
+      dlg.abrirHtml(tecInfoHtml(k, i, A ? auto : ''), (ev) => {
+        const x = (ev.target as Element).closest<HTMLElement>('[data-act="tec-normal"],[data-act="tec-auto"]');
+        if (!x || !ativo.current) return;
+        mudaTec(i, x.dataset.act === 'tec-normal' ? '' : null);
+        dlg.fechar();
+      });
+    }
+    else if (a === 'tec-auto' && A) mudaTec(Number(b.dataset.i), null);
     else if (a === 'som') { const lig = c.cfg.som === false; const cfg = { ...c.cfg, som: lig }; cfgRef.current = cfg; somMudou(lig); mudarCfg(cfg, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
       const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
       r.ok = !r.ok;
-      if (b.dataset.x) { r.x = 1; if (r.ok) iniciaTimer(15); guardaAtivo(); redesenhar(); return; }
+      const d = diaAtivo()!, sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
+      if (b.dataset.x) {
+        // minissérie da técnica: guarda o rótulo; com a mesma carga, copia a carga da última série
+        const tc = ex ? tecDe(c, A, i, ex, sl, d.k) : '', E = tc ? TECNICAS[tc as Exclude<TecK, ''>].extras : [], k = Number(b.dataset.k || 0), et = E[k];
+        r.x = 1; if (et) r.lab = et.lab;
+        if (r.ok && et && et.mesmaCarga && (r.kg == null || r.kg === '')) { const base = ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== ''); if (base) r.kg = base.kg; }
+        const prox = E[k + 1];
+        if (r.ok && prox && prox.pausa) iniciaTimer(prox.pausa, 'Pausa');
+        guardaAtivo(); redesenhar(); return;
+      }
       if (r.ok) {
-        const d = diaAtivo()!, sl = d.slots[i]!, ex = exsDoDia(c, d, A.local)[i], sg = ex && sugestao(c, ex, sl, u, A.data);
+        const sg = ex && sugestao(c, ex, sl, unEx(c, ex.id, u), A.data);
         if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
         if (r.r == null || r.r === '') r.r = String(ISO.has(ex?.id ?? '') ? 30 : sl.hi);
-        const tc = ex && i < d.slots.length - 1 ? tecDe(c, A, i, ex, sl) : '';
-        iniciaTimer(tc === 'biset' ? 15 : tc === 'super' ? 30 : sl.d + (rdAj(c) ? 30 : 0));
+        const g = grupoDe(d, i), base = sl.d + (rdAj(c) ? 30 : 0);
+        if (g) {
+          // grupo: depois de A1 vem A2 (só a troca); depois do último, o descanso e de volta ao A1
+          const okDe = (x: number) => (((A.itens[x] || {}).ser) || []).filter((z) => z && z.ok && !z.x).length;
+          const L = Array.from({ length: g.n }, (_, k2) => (exs[g.ini + k2] ? okDe(g.ini + k2) : 99)), m = Math.min(...L), prox = g.ini + L.indexOf(m);
+          const fimRodada = L.every((v) => v === L[0]);
+          if (fimRodada) { const dr = descansoApos(d, g.ini + g.n - 1, d.slots[g.ini + g.n - 1]!.d + (rdAj(c) ? 30 : 0)).seg; iniciaTimer(dr, 'Descanso'); setExFoco(g.ini); }
+          else { iniciaTimer(descansoApos(d, i, base).seg, 'Troca para ' + rotuloGrupo(grupoDe(d, prox)!)); setExFoco(prox); rolarPara(prox); }
+        } else {
+          const tc = ex ? tecDe(c, A, i, ex, sl, d.k) : '', E = tc ? TECNICAS[tc as Exclude<TecK, ''>].extras : [];
+          const ultima = (((A.itens[i] || {}).ser) || []).filter((z) => z && z.ok && !z.x).length >= Math.max(1, sl.s - (ciclo(c).leve || cautela(c) ? 1 : 0));
+          if (ultima && E.length) { const p0 = E[0]!.pausa; if (p0) iniciaTimer(p0, 'Pausa'); else pularDescanso(); } // drop-set: sem pausa
+          else iniciaTimer(base, 'Descanso');
+        }
       }
       guardaAtivo();
       redesenhar();
@@ -249,7 +315,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'cancelar' && A) {
       if (!(await dlg.confirmar('Cancelar o treino?', 'As séries marcadas não serão salvas.', 'Cancelar treino', true))) return;
       ativo.current = null;
-      pularDescanso();
+      encerrarRelogio();
       guardaAtivo();
       redesenhar();
     }
@@ -260,7 +326,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     const i = Number(t.dataset.i), j = Number(t.dataset.j);
     const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
     const vv = t.value.replace(/[^\d.,]/g, '').slice(0, 6);
-    if (t.dataset.set === 'kg') { const x = num(vv); r.kg = x == null ? vv : String(Math.round(dcv(x, u)! * 1000) / 1000); r.u = u; r.uv = vv; }
+    if (t.dataset.set === 'kg') { const ue = (t.dataset.u === 'lb' || t.dataset.u === 'kg' ? t.dataset.u : u) as UnidadePeso, x = num(vv); r.kg = x == null ? vv : String(Math.round(dcv(x, ue)! * 1000) / 1000); r.u = ue; r.uv = vv; }
     else r[t.dataset.set] = vv;
     if (t.dataset.x) r.x = 1;
     guardaAtivo();
@@ -280,12 +346,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       A.wod = v == null ? null : { fmt: w.fmt, min: w.min, v };
       guardaAtivo();
       if (v != null) toast('Resultado anotado: ' + wodTxt(A.wod!));
-    } else if (t.dataset.ch === 'tec' && A) {
-      const i = Number(t.dataset.i);
-      A.itens[i] = A.itens[i] || { ser: [] };
-      A.itens[i]!.tec = t.value;
-      guardaAtivo();
-      redesenhar();
     } else if (t.dataset.dor != null && A) {
       const i = Number(t.dataset.dor), v = t.value;
       A.itens[i] = A.itens[i] || { ser: [] };

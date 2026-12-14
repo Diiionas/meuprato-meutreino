@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: tela Perfil, assistente (telas e leitura do formulário) e diálogos iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -40,6 +41,10 @@ function perfil(r: () => number, DB: Record<string, any>) {
   const treinos = r() < 0.5 ? [] : Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => ({ id: 't' + i, nome: 'Treino ' + i, criado: addD(HJ, -60), ate: addD(HJ, -10 * i), motivo: pick(r, ['rotina', 'grupos', '']), arquivado: '2026-0' + (i + 1) + '-01', plano: clone(plano || gerarPlano(base)) }));
   return { c: { ...base, plano } as CtxHist, treinos };
 }
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('Perfil', () => {
   it('tela, assistente, treinos anteriores e leitura do formulário em 120 perfis', async () => {

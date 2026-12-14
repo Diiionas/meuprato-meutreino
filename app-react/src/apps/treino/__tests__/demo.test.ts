@@ -1,10 +1,15 @@
 // @vitest-environment node
 /** MeuTreino: a demonstração grava os mesmos documentos que o original (conta, configuração, plano, sessões e aeróbios). */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterAll, beforeAll } from 'vitest';
+import { COMPAT } from '../../../domain/treino/compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { mensagemErro } from '../../../features/conta/autenticacao';
 import { semearDemoTreino } from '../demo';
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('demonstração do MeuTreino', () => {
   it('mesmos documentos do semearDemo original', () => {

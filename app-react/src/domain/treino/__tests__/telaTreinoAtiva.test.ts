@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: a tela Treino com o treino em andamento gera a mesma marcação do original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -19,6 +20,20 @@ function rng(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
 beforeAll(() => { W = carregarOriginal(); O = W.__O; (globalThis as any).document = W.document; });
+
+/* a lista de exercícios e a barra de tempo mudaram de propósito em dez/2026 (técnicas, conjugados agrupados,
+   unidade por exercício, barra de tempo): ficam fora desta comparação e têm testes próprios (treinoSessao.test.ts) */
+function semLista(W: any, html: string): string {
+  const d = W.document.createElement('section');
+  d.innerHTML = html;
+  d.querySelectorAll('.exl').forEach((x: any) => x.remove());
+  d.querySelectorAll('#timerBox').forEach((x: any) => { x.innerHTML = ''; x.removeAttribute('class'); });
+  return d.innerHTML;
+}
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('tela Treino em andamento', () => {
   it('mesma marcação do original em 150 treinos em andamento', () => {
@@ -52,7 +67,7 @@ describe('tela Treino em andamento', () => {
       const meu = W.document.createElement('section');
       meu.innerHTML = treinoHtml(c, { u: u as 'kg' | 'lb', ativo: A, exFoco, alFeito }).html;
       tcHero(meu);
-      if (meu.innerHTML !== orig) { const a = meu.innerHTML, b = orig; let k = 0; while (a[k] === b[k]) k++; throw new Error(`treino ${i}: ...${a.slice(k - 200, k + 300)}\n---ORIG---\n...${b.slice(k - 200, k + 300)}`); }
+      if (semLista(W, meu.innerHTML) !== semLista(W, orig)) { const a = semLista(W, meu.innerHTML), b = semLista(W, orig); let k = 0; while (a[k] === b[k]) k++; throw new Error(`treino ${i}: ...${a.slice(k - 200, k + 300)}\n---ORIG---\n...${b.slice(k - 200, k + 300)}`); }
     }
     expect(true).toBe(true);
   });

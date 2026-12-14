@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: a tela Treino (antes de começar) gera a mesma marcação do original, antes e depois das transformações. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -19,6 +20,20 @@ function rng(seed: number) {
 }
 const espera = () => new Promise((r) => setTimeout(r, 40));
 beforeAll(() => { W = carregarOriginal(); O = W.__O; (globalThis as any).document = W.document; });
+
+/* a lista de exercícios e a barra de tempo mudaram de propósito em dez/2026 (técnicas, conjugados agrupados,
+   unidade por exercício, barra de tempo): ficam fora desta comparação e têm testes próprios (treinoSessao.test.ts) */
+function semLista(W: any, html: string): string {
+  const d = W.document.createElement('section');
+  d.innerHTML = html;
+  d.querySelectorAll('.exl').forEach((x: any) => x.remove());
+  d.querySelectorAll('#timerBox').forEach((x: any) => { x.innerHTML = ''; x.removeAttribute('class'); });
+  return d.innerHTML;
+}
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('tela Treino', () => {
   it('mesma marcação do original em 120 perfis (com e sem as transformações)', async () => {
@@ -52,9 +67,9 @@ describe('tela Treino', () => {
       meu.innerHTML = res.html;
       const { tcHero } = await import('../telaTreino');
       tcHero(meu);
-      expect(meu.innerHTML, `perfil ${i}`).toBe(orig1);
+      expect(semLista(W, meu.innerHTML), `perfil ${i}`).toBe(semLista(W, orig1));
       depoisTreino(meu);
-      if (meu.innerHTML !== orig2) { const a = meu.innerHTML, b = orig2; let k = 0; while (a[k] === b[k]) k++; throw new Error(`perfil ${i}: ...${a.slice(k - 200, k + 300)}\n---ORIG---\n...${b.slice(k - 200, k + 300)}`); }
+      if (semLista(W, meu.innerHTML) !== semLista(W, orig2)) { const a = semLista(W, meu.innerHTML), b = semLista(W, orig2); let k = 0; while (a[k] === b[k]) k++; throw new Error(`perfil ${i}: ...${a.slice(k - 200, k + 300)}\n---ORIG---\n...${b.slice(k - 200, k + 300)}`); }
     }
   });
 });

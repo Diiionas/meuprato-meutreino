@@ -9,6 +9,7 @@ import { dorBloqueia } from './dor';
 import { candidatos, eqDe, temEq } from './escolha';
 import { ciclo, nivelN } from './prescricao';
 import type { CtxTreino, Exercicio } from './tipos';
+import { COMPAT } from './compat';
 
 /** Espaço de um dia do plano (um exercício). Os campos seguem o original. */
 export interface Espaco {
@@ -161,10 +162,18 @@ export function autoEx(c: CtxTreino, slot: Espaco, local: string, usados: Set<st
   const eqs = eqDe(c, local);
   const L: Nota[] = L0.map((x): Nota => [x, nota(c, x, slot.t, eqs, slot.fn, slot.st) + notaCiencia(c, x, slot) - (semElastico(x) ? 0 : 0.6)]).sort((a, b) => b[1] - a[1]);
   const braco = slot.pd === 'bi' || slot.pd === 'tr' || slot.pd === 'co', top = L[0]![1];
-  let bons = intercalarVf(L.filter((x) => x[1] >= top - (braco ? 2.6 : 1) && !usados.has(x[0].id)));
+  /* variedade com critério: entram só opções equivalentes (mesmo padrão de movimento, nota perto da melhor) */
+  const gira = !COMPAT.original && !slot.pot && !slot.skill && !['rf', 'iso', 'eq', 'mo', 'ca'].includes(slot.pd);
+  let bons = intercalarVf(L.filter((x) => x[1] >= top - (braco ? 2.6 : gira && slot.t === 'A' ? 1.4 : 1) && !usados.has(x[0].id)));
   /* braços e core: alterna entre os clássicos (no core: prancha, dead bug, pallof, abdominal na polia...) e troca a cada bloco de 4 semanas (variação sistemática, Kassiano et al., 2022) */
   if (braco) { const cl = bons.filter((x) => SIMPLES.has(x[0].id)); if (cl.length >= 2) bons = cl; }
-  const giro = braco && c.plano ? ciclo(c).meso - 1 : 0;
+  /* rotação por bloco de 4 semanas (mesociclo), nunca no meio de um bloco, para não atrapalhar a progressão:
+     - braços e core: a cada bloco (como antes);
+     - acessórios: a cada bloco a partir do intermediário; a cada 2 blocos para iniciantes (aprender o movimento);
+     - principais: mantidos 3 blocos (12 semanas) para intermediários e avançados, e fixos para iniciantes,
+       porque a progressão de carga depende de repetir o mesmo exercício (Kassiano et al., 2022). */
+  const meso = c.plano ? ciclo(c).meso - 1 : 0, nv = nivelN(c);
+  const giro = !c.plano ? 0 : braco ? meso : !gira ? 0 : slot.t === 'A' ? Math.floor(meso / (nv <= 1 ? 2 : 1)) : slot.t === 'P' && nv >= 2 ? Math.floor(meso / 3) : 0;
   const ev = new Set(c.plano?.evitar || []), bons2 = bons.filter((x) => !ev.has(x[0].id)),
     pool = bons2.length ? bons2 : bons.length ? bons : L.filter((x) => !usados.has(x[0].id));
   if (!pool.length) {

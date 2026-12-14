@@ -249,3 +249,19 @@ test('Cartão e Pix não se misturam: com cartão ativo não gera Pix, com Pix a
   assert.equal((await criar(pedido({ idToken: tk(), plano: 'mensal' }), F)).status, 409);
   assert.equal((await pix('prato')).s, 409, 'Pix de outro plano também espera o atual terminar');
 });
+
+test('Pix: com CPF cadastrado (privado/{uid}), envia a identificação ao Mercado Pago e nunca devolve o CPF', async () => {
+  db.set('privado/' + UID, { cpf: '52998224725', atualizado: new Date().toISOString() });
+  const { s, j } = await pix();
+  assert.equal(s, 200);
+  const env = mpFalso.pedidos.find(p => p.caminho === '/v1/orders');
+  assert.deepEqual(env.corpo.payer.identification, { type: 'CPF', number: '52998224725' });
+  assert.ok(!JSON.stringify(j).includes('52998224725'), 'o CPF não volta para o navegador');
+  assert.ok(!JSON.stringify(db.get('assinaturas/' + j.id)).includes('52998224725'), 'o CPF não é copiado para a assinatura');
+});
+
+test('Pix: sem CPF, o pagamento segue normalmente (o CPF é opcional)', async () => {
+  const { s } = await pix();
+  assert.equal(s, 200);
+  assert.equal(mpFalso.pedidos.find(p => p.caminho === '/v1/orders').corpo.payer.identification, undefined);
+});

@@ -58,6 +58,17 @@ service cloud.firestore {
       }
     }
 
+    // Dados para pagamento (CPF): só a própria pessoa lê, grava e apaga. Nem administradores leem pelo app;
+    // as funções de pagamento leem com a conta de serviço (que não passa por estas regras).
+    // O documento aceita só o CPF (11 dígitos) e a data de atualização, nada além disso.
+    match /privado/{uid} {
+      allow read, delete: if logado() && request.auth.uid == uid;
+      allow create, update: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cpf', 'atualizado'])
+        && request.resource.data.cpf is string && request.resource.data.cpf.matches('^[0-9]{11}$')
+        && request.resource.data.atualizado is string && request.resource.data.atualizado.size() <= 40;
+    }
+
     // Início do teste grátis: a pessoa grava uma vez (com a data de hoje ou anterior); ninguém altera nem apaga pelo navegador.
     // Fica guardado mesmo depois de apagar a conta (só o código da conta e a data), para o teste não recomeçar.
     match /testes/{uid} {

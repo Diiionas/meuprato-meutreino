@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: tela Trocar ou criar treino, aviso de troca, motivo e prévia iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -24,6 +25,10 @@ const sub = <T,>(r: () => number, L: readonly T[], p: number): T[] => L.filter((
 beforeAll(() => { W = carregarOriginal(); O = W.__O; (globalThis as any).document = W.document; O.evento = () => {}; });
 const ser = (h: string) => { const d = W.document.createElement('section'); d.innerHTML = h; return d.innerHTML; };
 const HJ = hoje();
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('Trocar ou criar treino', () => {
   it('tela, aviso, motivo e prévia em 120 perfis', async () => {

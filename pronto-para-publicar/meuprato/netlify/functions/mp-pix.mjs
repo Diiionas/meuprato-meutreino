@@ -36,6 +36,9 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     valor = Math.round(valor * 100) / 100;
     const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36), anual = plano.periodo === 'anual';
     const pagador = { email: u.email };
+    // CPF, se a pessoa cadastrou (privado/{uid}): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
+    const priv = await fsGet('privado/' + u.uid, f).catch(() => null);
+    if (priv && /^\d{11}$/.test(String(priv.cpf || ''))) pagador.identification = { type: 'CPF', number: String(priv.cpf) };
     if (env('MP_TESTE_NOME')) pagador.first_name = env('MP_TESTE_NOME'); // só nos testes (APRO aprova o Pix de teste); nunca no Netlify
     const ord = await mp('/v1/orders', 'POST', {
       type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),
@@ -54,8 +57,9 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     return json({ id: sid, codigo: pm.qr_code, img: pm.qr_code_base64 || '', expira, valor }, 200, h);
   } catch (e) {
     const m = String(e.message || e);
-    console.error('mp-pix', m);
-    return json({ detalhe: m.replace(/Bearer\s+\S+/g, '').slice(0, 200), erro: /token|assinatura inválida|projeto|expirado|chave/.test(m) ? 'Entre de novo na sua conta e tente outra vez.' : 'Não foi possível gerar o Pix. Tente de novo em instantes.' }, /indisponível|Mercado Pago 5/.test(m) ? 503 : 400, h);
+    const seguro = m.replace(/Bearer\s+\S+/g, '').replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, '[cpf]');
+    console.error('mp-pix', seguro);
+    return json({ detalhe: seguro.slice(0, 200), erro: /token|assinatura inválida|projeto|expirado|chave/.test(m) ? 'Entre de novo na sua conta e tente outra vez.' : 'Não foi possível gerar o Pix. Tente de novo em instantes.' }, /indisponível|Mercado Pago 5/.test(m) ? 503 : 400, h);
   }
 }
 export default req => gerarPix(req);

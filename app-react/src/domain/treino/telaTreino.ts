@@ -23,6 +23,8 @@ import { ciclo, nivelN } from './prescricao';
 import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao } from './progressao';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
+import { COMPAT } from './compat';
+import { descansoApos, grupoDe, rotuloGrupo, tecAuto, tecPode, tecResumoHtml, TECNICAS, alvoPiramide, type TecK } from './tecnicas';
 
 /* ----- cartões compartilhados com o Início (versão em texto, como no original) ----- */
 export function cardMontarHtml(c: CtxHist): string {
@@ -104,17 +106,20 @@ export function kgVal(r: SerieAtiva | undefined, u: UnidadePeso): string {
   return isFinite(v) ? String(Math.round(v * LB * 10) / 10).replace('.', ',') : '';
 }
 
-/* ----- técnicas dentro da série ----- */
-export const TEC: [string, string, number][] = [['', 'Séries normais', 1], ['super', 'Conjugado com o próximo (músculo oposto)', 1], ['biset', 'Bi-set com o próximo (mesmo músculo)', 2], ['drop', 'Drop set na última série', 2], ['rp', 'Rest-pause na última série', 2], ['myo', 'Myo-reps na última série', 2], ['cluster', 'Cluster (pausas curtas)', 2]];
-const TEC_DICA: Record<string, string> = { super: 'Faça este e logo o próximo (músculo oposto). Entre os dois, só o tempo de trocar de aparelho (cerca de 30 s); o descanso normal vem depois do segundo.', biset: 'Faça este e logo o próximo, para o mesmo músculo, sem descanso entre eles. O segundo rende menos: tudo bem usar um pouco menos de carga. Descanse depois do segundo.', drop: 'Na última série, ao chegar perto da falha, tire 20% a 30% da carga e continue. Anote a minissérie extra.', rp: 'Na última série, descanse 15 a 20 s e faça mais repetições com a mesma carga. Anote a minissérie extra.', myo: 'Depois da última série, faça minisséries de 3 a 5 repetições com 10 a 15 s de pausa. Anote o total extra.', cluster: 'Divida cada série em blocos (por exemplo, 2 + 2 + 2) com 15 a 30 s de pausa entre eles.' };
-export const tecPode = (c: CtxHist, ex: Exercicio, sl: Espaco): boolean => !jovem(c) && !ISO.has(ex.id) && !['rf', 'eq', 'iso', 'ca'].includes(sl.pd) && !sl.pot && !cautela(c) && !['reduzido', 'recup'].includes(rdAj(c) ?? '');
-/* técnica prescrita pelo treinador: nada para iniciantes, na fase de base, na semana 4 do mesociclo (alívio) ou em semana leve;
-   intermediário: última série do último acessório; avançado: também no penúltimo acessório. Exercícios principais nunca.
-   Bi-set montado pelo app para caber no tempo (sl.bs) vale para todos os níveis, inclusive nos principais. */
-export function tecPresc(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco): string {
+/* ----- técnicas avançadas (catálogo e seleção em tecnicas.ts) ----- */
+export { tecPode };
+/** técnica prescrita automaticamente para o espaço i do dia do treino (em andamento ou escolhido) */
+export function tecPresc(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco, diaK?: string): TecK {
+  if (COMPAT.original) return tecPrescOriginal(c, A, i, ex, sl) as TecK;
+  const dia = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === (A ? A.dia : diaK));
+  return dia ? tecAuto(c, dia, i, ex, sl) : '';
+}
+/* regra anterior (só no modo de comparação com o original, ver compat.ts) */
+function tecPrescOriginal(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco): string {
   const dias = (c.plano?.dias || []) as DiaPlano[];
-  if (A && sl.bs && tecPode(c, ex, sl)) { const dia = dias.find((d) => d.k === A.dia); if (dia && dia.slots[i + 1]) return sl.bs === 2 ? 'biset' : 'super'; }
-  if (!A || !tecPode(c, ex, sl) || sl.t !== 'A' || ['co', 'pa'].includes(sl.pd)) return '';
+  const pode = !jovem(c) && !ISO.has(ex.id) && !['rf', 'eq', 'iso', 'ca'].includes(sl.pd) && !sl.pot && !cautela(c) && !['reduzido', 'recup'].includes(rdAj(c) ?? '');
+  if (A && sl.bs && pode) { const dia = dias.find((d) => d.k === A.dia); if (dia && dia.slots[i + 1]) return sl.bs === 2 ? 'biset' : 'super'; }
+  if (!A || !pode || sl.t !== 'A' || ['co', 'pa'].includes(sl.pd)) return '';
   const nv = nivelN(c), C = ciclo(c);
   if (nv <= 1 || C.leve || C.meso === 1 || C.sm === 4) return '';
   const dia = dias.find((d) => d.k === A.dia);
@@ -125,15 +130,25 @@ export function tecPresc(c: CtxHist, A: TreinoAtivo | null | undefined, i: numbe
   if (pos === 1 && nv >= 3) return 'myo';
   return '';
 }
-export function tecDe(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco): string {
+/** técnica em uso: a prescrita, ou "séries normais" se a pessoa preferiu hoje (it.tec = '') */
+export function tecDe(c: CtxHist, A: TreinoAtivo | null | undefined, i: number, ex: Exercicio, sl: Espaco, diaK?: string): TecK {
   const it = (A && A.itens[i]) || {};
-  return it.tec != null ? it.tec : tecPresc(c, A, i, ex, sl);
+  if (COMPAT.original) return (it.tec != null ? it.tec : tecPresc(c, A, i, ex, sl, diaK)) as TecK;
+  const auto = tecPresc(c, A, i, ex, sl, diaK);
+  if (it.tec != null && auto && !TECNICAS[auto].grupo) return (it.tec === auto || it.tec === '' ? it.tec : auto) as TecK;
+  return auto;
 }
-export function tecHtml(c: CtxHist, A: TreinoAtivo, i: number, ex: Exercicio, sl: Espaco, s: number, reg: SerieAtiva[], u: UnidadePeso): string {
-  if (!tecPode(c, ex, sl)) return '';
-  const pr = tecPresc(c, A, i, ex, sl), tc = tecDe(c, A, i, ex, sl), ops = TEC.filter((x) => x[2] <= Math.max(1, nivelN(c)) || x[0] === pr);
-  const extra = ['drop', 'rp', 'myo'].includes(tc) ? (() => { const r = reg[s] || {}; return `<div class="set comrir xset${r.ok ? ' on' : ''}"><span class="sn">+</span><label><input type="text" inputmode="decimal" value="${kgVal(r, u)}" placeholder="${u}" data-set="kg" data-x="1" data-i="${i}" data-j="${s}" aria-label="Carga da minissérie extra"><small>${u}</small></label><label><input type="text" inputmode="numeric" value="${r.r ?? ''}" placeholder="reps" data-set="r" data-x="1" data-i="${i}" data-j="${s}" aria-label="Repetições da minissérie extra"><small>reps</small></label><span></span><button class="tk" data-act="set-ok" data-x="1" data-i="${i}" data-j="${s}" aria-pressed="${!!r.ok}" aria-label="Concluir minissérie extra">${ico('ok')}</button></div>`; })() : '';
-  return `<div class="tecf">${pr ? `<p class="tecpr"><b>Técnica sugerida:</b> ${esc((TEC.find((x) => x[0] === pr) || [, ''])[1])}${tc !== pr ? ' (você trocou)' : ''}</p>` : ''}<label class="f" style="margin:8px 0 0">${pr ? 'Mudar técnica (opcional)' : 'Técnica (opcional)'}<select data-ch="tec" data-i="${i}">${ops.map(([k, n]) => `<option value="${k}" ${tc === k ? 'selected' : ''}>${n}${pr && k === pr ? ' · sugerida' : ''}</option>`).join('')}</select></label>${tc ? `<p class="note" style="margin:4px 0 0">${TEC_DICA[tc]}</p>` : ''}</div>${extra}`;
+/** unidade de carga de um exercício: a escolhida para ele, senão a unidade geral */
+export const unEx = (c: { cfg: Record<string, unknown> }, id: string, u: UnidadePeso): UnidadePeso => {
+  const m = c.cfg.unidEx as Record<string, string> | undefined;
+  return m && (m[id] === 'kg' || m[id] === 'lb') ? (m[id] as UnidadePeso) : u;
+};
+/** minisséries da técnica, registradas depois da última série (índices s, s+1...) */
+function extrasHtml(tc: TecK, i: number, s: number, reg: SerieAtiva[], u: UnidadePeso): string {
+  if (!tc) return '';
+  const E = TECNICAS[tc].extras;
+  if (!E.length) return '';
+  return `<div class="xsets" aria-label="Minisséries de ${esc(TECNICAS[tc].nome)}">${E.map((e, k) => { const j = s + k, r = reg[j] || {}; return `<div class="set comrir xset${r.ok ? ' on' : ''}"><span class="sn xl">${esc(e.lab)}</span>${e.mesmaCarga ? '<span class="xmc">mesma carga</span>' : `<label><input type="text" inputmode="decimal" value="${kgVal(r, u)}" placeholder="${u}" data-set="kg" data-x="1" data-u="${u}" data-i="${i}" data-j="${j}" aria-label="Carga ${esc(e.lab)}"><small>${u}</small></label>`}<label><input type="text" inputmode="numeric" value="${r.r ?? ''}" placeholder="reps" data-set="r" data-x="1" data-i="${i}" data-j="${j}" aria-label="Repetições ${esc(e.lab)}"><small>reps</small></label><button class="tk" data-act="set-ok" data-x="1" data-k="${k}" data-i="${i}" data-j="${j}" aria-pressed="${!!r.ok}" aria-label="Concluir ${esc(e.lab)}">${ico('ok')}</button></div>`; }).join('')}</div>`;
 }
 /** dor anotada em cada exercício (para quem tem limitação) */
 export function dorHtml(A: TreinoAtivo, i: number): string {
@@ -167,26 +182,46 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
   if (!A) h += cardLeveHtml(c);
   h += bannerRd(c) + notasEspHtml(c);
   h += alTreinoHtml(c, dia, 'aq', !!A, (o.alFeito || {})[dia.k + 'aq']);
-  const _fe = dia.slots.map((sl, i) => { if (!A || !exs[i]) return true; const s = menos ? Math.max(1, sl.s - 1) : sl.s; return ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).length >= s; });
+  const nSer = (sl: Espaco) => (menos ? Math.max(1, sl.s - 1) : sl.s);
+  const okN = (i: number) => ((A && (A.itens[i] || {}).ser) || []).filter((x, j) => x && x.ok && j < nSer(dia.slots[i]!)).length;
+  const _fe = dia.slots.map((sl, i) => (!A || !exs[i] ? true : okN(i) >= nSer(sl)));
   const FOCO = A && !dia.circ ? (o.exFoco != null && _fe[o.exFoco] === false ? o.exFoco : _fe.indexOf(false)) : -1;
-  const ehFoco = (i: number) => FOCO < 0 || i === FOCO || (!!dia.slots[FOCO] && !!dia.slots[FOCO]!.bs && i === FOCO + 1) || (FOCO > 0 && !!dia.slots[FOCO - 1]!.bs && i === FOCO - 1);
-  h += '<div class="exl' + (A ? ' ativa' : '') + '">' + dia.slots.map((sl, i) => {
+  const gF = FOCO >= 0 ? grupoDe(dia, FOCO) : null;
+  const ehFoco = (i: number) => FOCO < 0 || i === FOCO || (!!gF && i >= gF.ini && i < gF.ini + gF.n);
+  /* no grupo, o próximo exercício é o primeiro com menos séries feitas (A1 → A2 → A1...) */
+  const proxGrupo = (g: { ini: number; n: number }) => { const L = Array.from({ length: g.n }, (_, k) => (exs[g.ini + k] ? okN(g.ini + k) : 99)), m = Math.min(...L); return g.ini + L.indexOf(m); };
+  const cartao = (sl: Espaco, i: number): string => {
     const ex = exs[i];
-    const cbH = dia.circ && dia.circ.nb && sl.cb != null && (i === 0 || dia.slots[i - 1]!.cb !== sl.cb) ? `<div class="cbloco"><b>Bloco ${blocoLetra(sl.cb)}</b><span>${dia.slots.filter((x) => x.cb === sl.cb).length} exercícios em sequência${dia.circ.motor ? '' : dia.circ.work ? ` · ${dia.circ.work} s em cada um, ${dia.circ.trans} s para trocar` : ''} · ${dia.circ.voltas} voltas · ${fmtDesc(dia.circ.entreVoltas)} entre voltas</span></div>` : '';
-    return cbH + (() => {
-      if (!ex) return `<div class="card exc"><p class="note">${baseLista(sl.pd, sl.lim).filter((x): x is Exercicio => !!x).every((x) => dorBloqueia(c, x)) ? `Exercícios de ${esc(PAD[sl.pd]![0].toLowerCase())} estão pausados por causa da dor que você registrou. Faça os exercícios de reforço do treino e reavalie a dor em Perfil.` : `Nenhum exercício de ${esc(PAD[sl.pd]![0].toLowerCase())} disponível neste local. Pule ou troque o local.`}</p></div>`;
-      const s = menos ? Math.max(1, sl.s - 1) : sl.s, sg = sugestao(c, ex, sl, u, A ? A.data : null),
-        dd = sl.bs && dia.slots[i + 1] ? (sl.bs === 2 ? 15 : 30) : sl.d + (AJ ? 30 : 0), reg: SerieAtiva[] = A ? (A.itens[i] || {}).ser || [] : [];
-      let corpo = '';
-      if (A) {
-        const iso = ISO.has(ex.id);
-        corpo = `<div class="sets">${iso ? '' : '<div class="set comrir sethd"><span></span><span class="chd">carga<button type="button" class="unbtn" data-act="unid-tg" aria-label="Carga em ' + u + '. Toque para trocar para ' + (u === 'lb' ? 'kg' : 'lb') + '">' + u + ' ⇄</button></span><span>reps</span><span class="fhd">folga<button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">' + ico('info') + '</button></span><span></span></div>'}${Array.from({ length: s }, (_, j) => { const r = reg[j] || {}; return `<div class="set${r.ok ? ' on' : ''}${iso ? '' : ' comrir'}"><span class="sn">${j + 1}</span><label><input type="text" inputmode="decimal" placeholder="${sg && sg.kg ? kgf(sg.kg, u) : u}" value="${kgVal(r, u)}" data-set="kg" data-i="${i}" data-j="${j}" aria-label="Carga da série ${j + 1} em ${u}"><small>${u}</small></label><label><input type="text" inputmode="numeric" placeholder="${iso ? 'seg' : sl.hi}" value="${r.r ?? ''}" data-set="r" data-i="${i}" data-j="${j}" aria-label="${iso ? 'Segundos' : 'Repetições'} da série ${j + 1}"><small>${iso ? 'seg' : 'reps'}</small></label>${iso ? '' : `<label class="rirf"><select data-set="rir" data-i="${i}" data-j="${j}" aria-label="Folga da série ${j + 1}: repetições que ainda faria"><option value="">–</option>${[0, 1, 2, 3, 4].map((n) => `<option value="${n}" ${r.rir != null && r.rir !== '' && Number(r.rir) === n ? 'selected' : ''}>${n === 4 ? '4+' : n}</option>`).join('')}</select></label>`}<button class="tk" data-act="set-ok" data-i="${i}" data-j="${j}" aria-pressed="${!!r.ok}" aria-label="Concluir série ${j + 1}">${ico('ok')}</button></div>`; }).join('')}</div>`;
-      }
-      const _ft = !!A && reg.filter((x) => x.ok).length >= s, _mini = !!A && !_ft && !ehFoco(i), _fc = !!A && !_ft && !_mini;
-      return `<div class="card exc${_ft ? ' feito' : ''}${_mini ? ' mini' : ''}${A && !_ft && !_mini && FOCO >= 0 ? ' foco' : ''}"><div class="exh"><span class="exn">${_ft ? ico('ok') : i + 1}</span><div class="grow"${A ? ` data-act="ex-foco" data-i="${i}" role="button" tabindex="0" aria-label="Abrir ${esc(ex.n)}"` : ''}><b>${esc(ex.n)}</b><div class="exm"><span class="pill">${esc(String(grupoEx(ex)))}</span><span>${s} × ${fmtR(ex, sl)}${ladosEx(ex.id) ? ' cada lado' : ''}</span>${limOk(c, ex) || sl.t === 'R' ? '' : '<span class="warn">⚠ pode forçar sua limitação: vá devagar ou troque</span>'}${sl.t === 'R' ? '<span class="pill ok">reforço</span>' : ''}${sl.pot ? '<span class="pill">potência</span>' : ''}${sl.bs && dia.slots[i + 1] ? `<span class="pill">${sl.bs === 2 ? 'bi-set' : 'conjugado'} · 1º</span>` : ''}${i > 0 && dia.slots[i - 1]!.bs ? `<span class="pill">${dia.slots[i - 1]!.bs === 2 ? 'bi-set' : 'conjugado'} · 2º</span>` : ''}${sl.mod && !sl.pot && !['motor', 'calis', 'cross'].includes(sl.st ?? '') ? '<span class="pill ok">modalidade</span>' : ''}<span>${ico('timer')}${dd >= 120 ? nf(dd / 60, 1).replace(',0', '') + ' min' : dd + ' s'}</span></div></div>
+    if (!ex) return `<div class="card exc"><p class="note">${baseLista(sl.pd, sl.lim).filter((x): x is Exercicio => !!x).every((x) => dorBloqueia(c, x)) ? `Exercícios de ${esc(PAD[sl.pd]![0].toLowerCase())} estão pausados por causa da dor que você registrou. Faça os exercícios de reforço do treino e reavalie a dor em Perfil.` : `Nenhum exercício de ${esc(PAD[sl.pd]![0].toLowerCase())} disponível neste local. Pule ou troque o local.`}</p></div>`;
+    const ue = unEx(c, ex.id, u), g = grupoDe(dia, i), s = nSer(sl), sg = sugestao(c, ex, sl, ue, A ? A.data : null),
+      rest = descansoApos(dia, i, sl.d + (AJ ? 30 : 0)), dd = rest.seg, reg: SerieAtiva[] = A ? (A.itens[i] || {}).ser || [] : [];
+    const tc = tecDe(c, A, i, ex, sl, dia.k), auto = tecPresc(c, A, i, ex, sl, dia.k), tcSolo = tc && !TECNICAS[tc].grupo ? tc : '';
+    const pir = tcSolo === 'piramide' ? alvoPiramide(s, sl.lo ?? Math.max(1, (sl.hi ?? 10) - 4), sl.hi ?? 10) : null;
+    let corpo = '';
+    if (A) {
+      const iso = ISO.has(ex.id);
+      corpo = `<div class="sets">${iso ? '' : `<div class="set comrir sethd"><span></span><span class="chd">carga<button type="button" class="unbtn" data-act="unid-ex" data-id="${ex.id}" data-u="${ue}" aria-label="Carga deste exercício em ${ue}. Toque para trocar para ${ue === 'lb' ? 'kg' : 'lb'}">${ue} ⇄</button></span><span>reps</span><span class="fhd">folga<button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button></span><span></span></div>`}${Array.from({ length: s }, (_, j) => { const r = reg[j] || {}, ult = j === s - 1 && !!tcSolo && TECNICAS[tcSolo as Exclude<TecK, ''>].extras.length > 0; return `<div class="set${r.ok ? ' on' : ''}${iso ? '' : ' comrir'}${ult ? ' tecult' : ''}"><span class="sn">${j + 1}</span><label><input type="text" inputmode="decimal" placeholder="${sg && sg.kg ? kgf(sg.kg, ue) : ue}" value="${kgVal(r, ue)}" data-set="kg" data-u="${ue}" data-i="${i}" data-j="${j}" aria-label="Carga da série ${j + 1} em ${ue}"><small>${ue}</small></label><label><input type="text" inputmode="numeric" placeholder="${iso ? 'seg' : pir ? pir[j] : sl.hi}" value="${r.r ?? ''}" data-set="r" data-i="${i}" data-j="${j}" aria-label="${iso ? 'Segundos' : 'Repetições'} da série ${j + 1}"><small>${iso ? 'seg' : 'reps'}</small></label>${iso ? '' : `<label class="rirf"><select data-set="rir" data-i="${i}" data-j="${j}" aria-label="Folga da série ${j + 1}: repetições que ainda faria"><option value="">–</option>${[0, 1, 2, 3, 4].map((n) => `<option value="${n}" ${r.rir != null && r.rir !== '' && Number(r.rir) === n ? 'selected' : ''}>${n === 4 ? '4+' : n}</option>`).join('')}</select></label>`}<button class="tk" data-act="set-ok" data-i="${i}" data-j="${j}" aria-pressed="${!!r.ok}" aria-label="Concluir série ${j + 1}">${ico('ok')}</button></div>`; }).join('')}${extrasHtml(tcSolo as TecK, i, s, reg, ue)}</div>`;
+    }
+    const _ft = !!A && okN(i) >= s, _mini = !!A && !_ft && !ehFoco(i), _fc = !!A && !_ft && !_mini;
+    const agora = !!A && !!g && !_ft && proxGrupo(g) === i && ehFoco(i);
+    const rot = g ? rotuloGrupo(g) : String(i + 1);
+    const descTxt = rest.troca ? `troca ${dd} s` : (dd >= 120 ? nf(dd / 60, 1).replace(',0', '') + ' min' : dd + ' s');
+    return `<div class="card exc${_ft ? ' feito' : ''}${_mini ? ' mini' : ''}${A && !_ft && !_mini && FOCO >= 0 && (!g || agora) ? ' foco' : ''}${g ? ' emgrupo' : ''}${agora ? ' agora' : ''}"${g ? ` data-g="${g.ini}"` : ''}><div class="exh"><span class="exn${g ? ' gl' : ''}">${_ft ? ico('ok') : rot}</span><div class="grow"${A ? ` data-act="ex-foco" data-i="${i}" role="button" tabindex="0" aria-label="Abrir ${esc(ex.n)}"` : ''}><b>${esc(ex.n)}</b>${agora ? '<span class="agr">agora</span>' : ''}<div class="exm"><span class="pill">${esc(String(grupoEx(ex)))}</span><span>${s} × ${pir ? pir.join('-') : fmtR(ex, sl)}${ladosEx(ex.id) ? ' cada lado' : ''}</span>${limOk(c, ex) || sl.t === 'R' ? '' : '<span class="warn">⚠ pode forçar sua limitação: vá devagar ou troque</span>'}${sl.t === 'R' ? '<span class="pill ok">reforço</span>' : ''}${sl.pot ? '<span class="pill">potência</span>' : ''}${sl.mod && !sl.pot && !['motor', 'calis', 'cross'].includes(sl.st ?? '') ? '<span class="pill ok">modalidade</span>' : ''}<span>${ico('timer')}${descTxt}</span></div></div>
       <div class="exa"><button class="btn ghost sm" data-act="trocar" data-i="${i}" aria-label="Trocar ${esc(ex.n)}">${ico('troca')}<span class="hide-s">Trocar</span></button>${ehBarra(ex) ? `<button class="btn ghost sm" data-act="anilhas" data-id="${ex.id}" data-kg="${sg && sg.kg ? sg.kg : ''}" aria-label="Anilhas e aquecimento de ${esc(ex.n)}">${ico('anilha')}<span class="hide-s">Anilhas</span></button>` : ''}</div></div>
-      ${_fc ? `<div class="exdemo exfoto">${animEx(ex.id, 'mini')}</div>` : ''}${sg ? `<p class="sug sug1"><span>Última vez: ${esc(sg.ult)}</span> ${esc(sg.txt)}${EST.has(ex.id) ? ' <b>Carga parada há algumas semanas:</b> se continuar assim, troque por uma variação.' : ''}</p>` : ''}${dorExecHtml(c, ex, sl)}${A ? metodoHtml(c, i, ex, sl, dia) + aquecHtml(c, i, ex, sl, dia, sg, AJ, u) : ''}${corpo}<details class="exmais exd"><summary>${ico('info')}Como fazer, aquecimento e detalhes</summary>${_fc ? '' : `<div class="exdemo">${animEx(ex.id, 'mini')}</div>`}${assimHtml(c, ex, sl)}${A ? '' : metodoHtml(c, i, ex, sl, dia) + aquecHtml(c, i, ex, sl, dia, sg, AJ, u)}${passos7Html(ex.id)}<a class="btn sec sm exvid" href="${ytEx(ex.id)}" target="_blank" rel="noopener">${ico('video')}Ver vídeo no YouTube</a>${A ? tecHtml(c, A, i, ex, sl, s, reg, u) : ''}</details>${A && c.cfg.lims ? dorHtml(A, i) : ''}</div>`;
-    })();
+      ${_fc ? `<div class="exdemo exfoto">${animEx(ex.id, 'mini')}</div>` : ''}${tcSolo && !_ft ? tecResumoHtml(tcSolo as TecK, i, !!A && tc !== auto) : !tc && auto && A && !TECNICAS[auto].grupo && !_ft ? `<p class="tecv">Séries normais hoje <button type="button" class="lnk" data-act="tec-auto" data-i="${i}">usar ${esc(TECNICAS[auto].nome)}</button></p>` : ''}${sg ? `<p class="sug sug1"><span>Última vez: ${esc(sg.ult)}</span> ${esc(sg.txt)}${EST.has(ex.id) ? ' <b>Carga parada há algumas semanas:</b> se continuar assim, troque por uma variação.' : ''}</p>` : ''}${dorExecHtml(c, ex, sl)}${A ? (g ? '' : metodoHtml(c, i, ex, sl, dia)) + aquecHtml(c, i, ex, sl, dia, sg, AJ, ue) : ''}${corpo}<details class="exmais exd"><summary>${ico('info')}Como fazer, aquecimento e detalhes</summary>${_fc ? '' : `<div class="exdemo">${animEx(ex.id, 'mini')}</div>`}${assimHtml(c, ex, sl)}${A ? '' : (g ? '' : metodoHtml(c, i, ex, sl, dia)) + aquecHtml(c, i, ex, sl, dia, sg, AJ, ue)}${passos7Html(ex.id)}<a class="btn sec sm exvid" href="${ytEx(ex.id)}" target="_blank" rel="noopener">${ico('video')}Ver vídeo no YouTube</a></details>${A && c.cfg.lims ? dorHtml(A, i) : ''}</div>`;
+  };
+  /* cabeçalho do grupo (conjugado, bi-set, tri-set): ordem, rodadas e quando descansar */
+  const cabGrupo = (i: number): string => {
+    const g = grupoDe(dia, i)!, t = TECNICAS[g.tipo], ult = String.fromCharCode(64 + g.num) + g.n, sF = nSer(dia.slots[g.ini]!);
+    const rod = A ? Math.min(...Array.from({ length: g.n }, (_, k) => (exs[g.ini + k] ? okN(g.ini + k) : sF))) : 0;
+    const d = descansoApos(dia, g.ini + g.n - 1, dia.slots[g.ini + g.n - 1]!.d + (AJ ? 30 : 0)).seg;
+    return `<div class="cjg-h"><div><b>${esc(t.nome)} ${g.num}</b><span>${Array.from({ length: g.n }, (_, k) => String.fromCharCode(64 + g.num) + (k + 1)).join(' → ')} · descanso ${d >= 120 ? nf(d / 60, 1).replace(',0', '') + ' min' : d + ' s'} depois do ${ult}</span></div>${A ? `<span class="cjg-r" aria-label="Rodadas concluídas">${Math.min(rod, sF)}/${sF}</span>` : ''}<button type="button" class="ibtn" data-act="tec-info" data-k="${g.tipo}" data-i="${i}" aria-label="Como fazer ${esc(t.nome)}">i</button></div>`;
+  };
+  h += '<div class="exl' + (A ? ' ativa' : '') + '">' + dia.slots.map((sl, i) => {
+    const cbH = dia.circ && dia.circ.nb && sl.cb != null && (i === 0 || dia.slots[i - 1]!.cb !== sl.cb) ? `<div class="cbloco"><b>Bloco ${blocoLetra(sl.cb)}</b><span>${dia.slots.filter((x) => x.cb === sl.cb).length} exercícios em sequência${dia.circ.motor ? '' : dia.circ.work ? ` · ${dia.circ.work} s em cada um, ${dia.circ.trans} s para trocar` : ''} · ${dia.circ.voltas} voltas · ${fmtDesc(dia.circ.entreVoltas)} entre voltas</span></div>` : '';
+    const g = grupoDe(dia, i);
+    const abre = g && g.pos === 0 ? `<div class="cjg" role="group" aria-label="${esc(TECNICAS[g.tipo].nome)} ${g.num}">${cabGrupo(i)}` : '', fecha = g && g.pos === g.n - 1 ? '</div>' : '';
+    return cbH + abre + cartao(sl, i) + fecha;
   }).join('') + '</div>';
   h += alTreinoHtml(c, dia, 'pos', !!A, (o.alFeito || {})[dia.k + 'pos']);
   const fin = dia.fin as ({ min: number; tipo: string; cross?: boolean }) | undefined;
@@ -267,11 +302,12 @@ export function montarSessao(c: CtxHist, A: TreinoAtivo, rpe: string, agora = Da
   const num0 = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
   const itens = dia.slots.map((sl, i) => ({
     ex: exs[i]?.id, pd: sl.pd,
-    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ISO.has(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}) })),
+    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ISO.has(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}), ...(x.x && x.lab ? { lab: String(x.lab) } : {}) })),
     ...(exs[i] && tecDe(c, A, i, exs[i]!, sl) ? { tec: tecDe(c, A, i, exs[i]!, sl) } : {}),
     ...((A.itens[i] || {}).dor != null ? { dor: A.itens[i]!.dor } : {}),
   })).filter((x) => x.ex && x.ser.length);
-  const min = Math.max(1, Math.round((agora - A.ini) / 6e4));
+  const pz = (A.pausa as { tot?: number; em?: number | null } | undefined) || {}, pausado = (pz.tot || 0) + (pz.em ? agora - pz.em : 0);
+  const min = Math.max(1, Math.round((agora - A.ini - pausado) / 6e4));
   return {
     id: A.data + '_' + A.dia + '_' + String(A.ini).slice(-5), data: A.data, dia: A.dia, nome: dia.nome, local: A.local, ini: A.ini, fim: agora, min: Math.min(min, 240), rpe: rpe || '', itens,
     ...(A.wod && A.wod.v != null && dia.wod && A.wod.fmt === dia.wod.fmt ? { wod: { fmt: A.wod.fmt, min: A.wod.min, v: A.wod.v } } : {}),

@@ -3,13 +3,14 @@
  * mesmos cliques. Criar o treino (novoPlano), guardar o anterior (arquivarPlano) e voltar a um antigo (usarAntigo)
  * ficam aqui porque o assistente, as modalidades e os treinos anteriores usam as mesmas ações.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { caminhoPrivado, cpfOculto, cpfValido, mascaraCpf, soDigitos } from '../../../shared/lib/cpf';
 import { dlgConquistasHtml } from '../../../domain/treino/telaProgresso';
 import { depoisTela } from '../../../domain/treino/dobra';
 import { pdfHtml } from '../../../domain/treino/fichaPdf';
 import { gerarPlano, cardioPlano } from '../../../domain/treino/montagem';
 import { letrasDor } from '../../../domain/treino/dor';
-import { coletaEtapa, modalidadeTxt, perfilHtml, prepararNovo, verTreinoHtml, wizHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
+import { coletaEtapa, modalidadeTxt, perfilHtml, dlgCpfHtml, prepararNovo, verTreinoHtml, wizHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
 import { pronto, type CtxHist } from '../../../domain/treino/sessoes';
 import { dorTitulo } from '../../../domain/treino/blocos';
 import type { Dor } from '../../../domain/treino/tipos';
@@ -84,7 +85,35 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   // o que o assistente já leu das etapas anteriores (o original mexia direto em S.cad e S.cfg)
   const rascunho = useRef<{ cad: Record<string, unknown>; cfg: Record<string, unknown> } | null>(null);
   const cW: CtxHist = rascunho.current ? { ...c, cad: { ...c.cad, ...rascunho.current.cad }, cfg: { ...c.cfg, ...rascunho.current.cfg } } : c;
-  const html = wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now() });
+  // CPF (privado/{uid}): lido só aqui, mostrado só mascarado; na demonstração não aparece
+  const [cpf, setCpf] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!uid || s.estado.demo || !s.banco) return;
+    let vivo = true;
+    s.banco.ler<{ cpf?: string }>(caminhoPrivado(uid)).then((d) => { if (vivo) setCpf(cpfOculto(d && d.cpf)); }).catch(() => { if (vivo) setCpf(''); });
+    return () => { vivo = false; };
+  }, [uid, s.estado.demo, s.banco]);
+  const html = wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf });
+  function editarCpf() {
+    dlg.abrirHtml(dlgCpfHtml());
+    dlg.aposAbrir(() => {
+      const f = document.getElementById('fCpf') as HTMLFormElement | null, i = document.getElementById('cpfIn') as HTMLInputElement | null, er = document.getElementById('cpfErr');
+      if (!f || !i) return;
+      i.focus();
+      i.addEventListener('input', () => { const p = i.selectionStart === i.value.length; i.value = mascaraCpf(i.value); if (p) i.setSelectionRange(i.value.length, i.value.length); if (er) er.textContent = ''; });
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!cpfValido(i.value)) { if (er) er.textContent = soDigitos(i.value).length < 11 ? 'Digite os 11 números do CPF.' : 'CPF inválido. Confira os números.'; i.focus(); return; }
+        const d = soDigitos(i.value);
+        try { await s.banco!.gravar(caminhoPrivado(uid), { cpf: d, atualizado: new Date().toISOString() }); setCpf(cpfOculto(d)); dlg.fechar(); toast('CPF salvo.'); }
+        catch { if (er) er.textContent = 'Não consegui salvar. Verifique a internet e tente de novo.'; }
+      });
+    });
+  }
+  async function apagarCpf() {
+    if (!(await dlg.confirmar('Apagar o CPF?', 'Ele deixa de ser usado nos próximos pagamentos com Pix.', 'Apagar', true))) return;
+    try { await s.banco!.apagar(caminhoPrivado(uid)); setCpf(''); toast('CPF apagado.'); } catch { toast('Não consegui apagar. Tente de novo.', true); }
+  }
 
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   function unidade(v: UnidadePeso) {
@@ -216,6 +245,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     else if (a === 'termos') { e.preventDefault(); priv?.termos(); }
     else if (a === 'exportar-dados') { e.preventDefault(); void priv?.exportar(); }
     else if (a === 'apagar-conta') { e.preventDefault(); priv?.apagar(); }
+    else if (a === 'cpf-editar') { e.preventDefault(); editarCpf(); }
+    else if (a === 'cpf-apagar') { e.preventDefault(); await apagarCpf(); }
     else if (a === 'metodo-ver') {
       // como o original: as referências do cartão "Como seu treino foi montado" vão para o diálogo
       e.preventDefault();
