@@ -4,13 +4,13 @@
  * Os testes comparam a versão React/TypeScript com o resultado do original.
  */
 import { JSDOM } from 'jsdom';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 // caminho a partir deste arquivo (sem new URL: no ambiente jsdom o URL global é outro e o fileURLToPath recusa)
 const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/prato') + '/';
-const ORIGINAL = base + 'index.html';
+const ORIGINAL = base + (existsSync(base + 'index-antigo.html') ? 'index-antigo.html' : 'index.html'); // depois da troca no GitHub Pages o original ficou em index-antigo.html
 const PUB = base;
 
 const STUB = `

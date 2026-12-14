@@ -23,6 +23,7 @@ async def abrir(pg, raiz, url, nome, w, h, acao=None, partes=None):
         if u.startswith('http://app.test/'):
             p = u[len('http://app.test/'):].split('?')[0].split('#')[0] or 'index.html'
             f = raiz / p
+            if p == 'index.html' and (raiz / 'index-antigo.html').exists(): f = raiz / 'index-antigo.html'  # original guardado depois da troca no GitHub Pages
             if f.exists() and f.is_file(): return await r.fulfill(path=str(f))
             return await r.fulfill(status=404)
         await r.abort()

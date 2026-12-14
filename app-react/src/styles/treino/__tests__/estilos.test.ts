@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const RAIZ = join(__dirname, '..');
-const ORIGINAL = join(__dirname, '../../../../../docs/treino/index.html');
+const ORIGINAL = join(__dirname, '../../../../../docs/treino/index-antigo.html');
 const semEspaco = (s: string) => s.replace(/\s/g, '');
 const tiraNovos = (s: string) => s.replace(/\/\* Antes em atributos style[\s\S]*$/, '');
 const importados = () => [...readFileSync(join(RAIZ, 'index.css'), 'utf8').matchAll(/@import '\.\/([^']+)';/g)].map((m) => m[1]!);

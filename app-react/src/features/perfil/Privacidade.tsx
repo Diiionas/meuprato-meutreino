@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
+import { limparCopiaLocal } from '../../services/firebase/cliente';
 import { TERMOS_HTML } from '../../domain/conta/termos';
 import { apagarUsuario, codigoErro, mensagemErro, reautenticar } from '../conta/autenticacao';
 import type { Banco } from '../../services/dados/banco';
@@ -96,6 +97,7 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
       return;
     }
     try { localStorage.clear(); } catch { /* armazenamento indisponível */ }
+    void limparCopiaLocal(); // apaga também a cópia offline guardada no navegador
     dlg.fechar();
     toast('Sua conta foi apagada.');
     setTimeout(() => location.reload(), 1500);

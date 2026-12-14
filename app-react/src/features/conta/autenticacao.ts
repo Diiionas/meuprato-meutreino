@@ -1,5 +1,5 @@
 import { createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
-import { clienteFirebase } from '../../services/firebase/cliente';
+import { clienteFirebase, limparCopiaLocal } from '../../services/firebase/cliente';
 
 /** Mensagens de erro do Firebase Auth (mesmas do original). */
 const ERR: Record<string, string> = {
@@ -53,7 +53,12 @@ export const autenticacao = {
     return '';
   },
   recuperarSenha: (email: string) => sendPasswordResetEmail(clienteFirebase().auth, email),
-  sair: () => signOut(clienteFirebase().auth),
+  /** Sai da conta e apaga a cópia local dos dados (segurança em aparelho compartilhado); recarrega a página. */
+  async sair() {
+    await signOut(clienteFirebase().auth);
+    await limparCopiaLocal();
+    try { location.reload(); } catch { /* fora do navegador (testes) */ }
+  },
 };
 
 /** Confirma a senha de novo e apaga o usuário do login (os dados são apagados antes, por quem chama). */

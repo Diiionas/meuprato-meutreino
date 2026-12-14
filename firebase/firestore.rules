@@ -1,0 +1,170 @@
+rules_version = '2';
+// Regras do Firestore do MeuPrato e do MeuTreino (projeto nutricao-johnny).
+// Cópia guardada no GitHub para revisão. A versão que vale é a publicada no console do Firebase (Firestore › Regras).
+// 14/12/2026: base = versão publicada em 25/11/2026, mais:
+//   1. testes/{uid}: o início do teste grátis passa a ser gravado de verdade (antes a gravação era recusada)
+//      e não pode ser alterado nem apagado pelo navegador.
+//   2. acesso/{uid}: o resultado do pagamento (gravado só pelas funções do Netlify) pode ser lido pela própria pessoa.
+//   3. Com a cobrança ligada (config/vendas.bloquear), o servidor também barra novos registros de quem
+//      não tem teste grátis em andamento nem plano pago. Apagar dados (LGPD) continua sempre liberado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function doc_(caminho) { return path('/databases/' + database + '/documents/' + caminho); }
+    function vendas() {
+      return exists(doc_('config/vendas')) ? get(doc_('config/vendas')).data : {};
+    }
+    function vendasTeste() { return vendas().get('teste', false) == true; }
+    // Administrador: a conta principal ou quem estiver na coleção "admins" (cadastrada só pelo console do Firebase)
+    function isAdmin() {
+      return logado() && (request.auth.uid == 'vKN2AAP0SSRzk229jxy9hc3d6273'
+        || exists(doc_('admins/' + request.auth.uid)));
+    }
+
+    // ---------- datas no formato AAAA-MM-DD (as mesmas que o app grava) ----------
+    function ehData(s) { return s is string && s.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+    // meia-noite do dia em Brasília (03:00 UTC)
+    function inicioDia(s) {
+      return timestamp.date(int(s[0:4]), int(s[5:7]), int(s[8:10])) + duration.value(3, 'h');
+    }
+
+    // ---------- pode usar os apps agora? (mesma regra da tela: temAcesso) ----------
+    function cobrancaLigada() { return vendas().get('bloquear', false) == true; }
+    function emTeste(uid) {
+      return exists(doc_('testes/' + uid)) && fimTesteOk(get(doc_('testes/' + uid)).data.get('ini', ''), int(vendas().get('diasTeste', 7)));
+    }
+    function fimTesteOk(ini, dias) {
+      return ehData(ini) && request.time < inicioDia(ini) + duration.value(dias * 24, 'h');
+    }
+    // acesso pago vale até o fim do dia "ate" (inclusive)
+    function pagou(uid) {
+      return exists(doc_('acesso/' + uid)) && fimAcessoOk(get(doc_('acesso/' + uid)).data.get('ate', ''));
+    }
+    function fimAcessoOk(ate) {
+      return ehData(ate) && request.time < inicioDia(ate) + duration.value(24, 'h');
+    }
+    function podeUsar(uid) {
+      return !cobrancaLigada() || isAdmin() || emTeste(uid) || pagou(uid);
+    }
+
+    // Dados pessoais (dieta, peso, fotos, treinos): só a própria pessoa. Nem o administrador lê.
+    match /users/{uid} {
+      // documento principal (perfil, consentimento): ler, gravar e apagar sempre liberados para a própria pessoa
+      allow read, write: if logado() && request.auth.uid == uid;
+      match /{document=**} {
+        allow read, delete: if logado() && request.auth.uid == uid;
+        // registros novos (refeições, treinos, avaliações...): só com teste grátis ou plano em dia, se a cobrança estiver ligada
+        allow create, update: if logado() && request.auth.uid == uid && podeUsar(uid);
+      }
+    }
+
+    // Início do teste grátis: a pessoa grava uma vez (com a data de hoje ou anterior); ninguém altera nem apaga pelo navegador.
+    // Fica guardado mesmo depois de apagar a conta (só o código da conta e a data), para o teste não recomeçar.
+    match /testes/{uid} {
+      allow read: if isAdmin() || (logado() && request.auth.uid == uid);
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'ini'])
+        && request.resource.data.uid == uid
+        && ehData(request.resource.data.ini)
+        && inicioDia(request.resource.data.ini) <= request.time + duration.value(24, 'h');
+      allow update, delete: if isAdmin();
+    }
+
+    // Acesso pago: calculado e gravado só pelas funções do Netlify (conta de serviço, que não passa por estas regras)
+    match /acesso/{uid} {
+      allow read: if isAdmin() || (logado() && request.auth.uid == uid);
+      allow write: if false;
+    }
+
+    // Comentários: qualquer pessoa logada envia; só ela e o administrador leem
+    match /comentarios/{id} {
+      allow create: if logado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 1000
+        && request.resource.data.lido == false
+        && request.resource.data.resposta == ''
+        && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        && request.resource.data.keys().hasOnly(['uid','nome','email','tipo','texto','criado','lido','resposta']);
+      allow read: if isAdmin() || (logado() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Lista de administradores: só leitura da própria entrada; gravação só pelo console
+    match /admins/{uid} {
+      allow read: if logado() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Resumo da conta (para o painel): a pessoa grava a própria; o administrador lê todas
+    match /contas/{uid} {
+      allow read: if isAdmin() || (logado() && request.auth.uid == uid);
+      allow create, update: if logado() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','email','nome','criado','ultimo','ult_prato','ult_treino','minutos','app_origem','testeIni'])
+        // a data de início do teste grátis não pode ser trocada depois de gravada
+        && (resource == null || !('testeIni' in resource.data) || request.resource.data.testeIni == resource.data.testeIni);
+      // a própria pessoa pode apagar o resumo ao apagar a conta (LGPD)
+      allow delete: if isAdmin() || (logado() && request.auth.uid == uid);
+    }
+
+    // Eventos de uso: a pessoa só cria os próprios, sem poder editar; só o administrador lê
+    match /eventos/{id} {
+      allow create: if logado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tipo is string && request.resource.data.tipo.size() <= 40
+        && request.resource.data.app in ['prato','treino']
+        && request.resource.data.keys().hasOnly(['uid','app','tipo','em','dia','dados']);
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Planos: qualquer pessoa logada vê; só o administrador cria e edita
+    match /planos/{id} {
+      allow read: if logado();
+      allow write: if isAdmin();
+    }
+
+    // Assinaturas: a pessoa vê as suas e só pode cancelar (com motivo opcional); o administrador gerencia.
+    // As assinaturas reais (Mercado Pago) são gravadas pelas funções do Netlify.
+    match /assinaturas/{id} {
+      allow read: if isAdmin() || (logado() && resource.data.uid == request.auth.uid);
+      // Modo de testes: com "Vendas de teste" ligado, a pessoa pode criar a própria assinatura simulada.
+      // ATENÇÃO: desligar config/vendas.teste antes de começar a cobrar de verdade.
+      allow create: if isAdmin() || (logado() && vendasTeste()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.simulada == true
+        && request.resource.data.gateway == 'simulado'
+        && request.resource.data.status == 'ativa'
+        && request.resource.data.keys().hasOnly(['uid','email','plano','status','inicio','vencimento','canceladaEm','motivoCancel','simulada','gateway','criado','valor','promo','promoAte']));
+      allow delete: if isAdmin();
+      allow update: if isAdmin() || (logado() && resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'cancelada'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','canceladaEm','motivoCancel']));
+    }
+
+    // Pagamentos: a pessoa vê os seus; os reais são gravados pelas funções do Netlify
+    match /pagamentos/{id} {
+      allow read: if isAdmin() || (logado() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (logado() && vendasTeste()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.simulado == true
+        && request.resource.data.gateway == 'simulado'
+        && request.resource.data.keys().hasOnly(['uid','assinatura','plano','valor','status','data','simulado','gateway','criado']));
+      allow update, delete: if isAdmin();
+    }
+
+    // Registro de ações administrativas: só o administrador cria e lê; ninguém edita ou apaga
+    match /adminlog/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Configurações gerais
+    match /config/{id} {
+      allow read: if logado();
+      allow write: if isAdmin();
+    }
+  }
+}
