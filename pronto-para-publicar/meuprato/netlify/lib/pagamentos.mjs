@@ -221,3 +221,49 @@ export function assinaturaValida(xSig, xReq, dataId, segredo) {
 export async function logAdmin(acao, det, f = fetch) {
   try { await fsSet('adminlog/l' + Date.now() + Math.random().toString(36).slice(2, 6), { acao, det: String(det).slice(0, 300), por: 'Mercado Pago (automático)', uid: 'sistema', em: new Date().toISOString() }, false, f); } catch (_) {}
 }
+
+/* ---------- 4. Pix (API de Orders do Mercado Pago) ---------- */
+// Cada Pix paga um período (1 mês ou 1 ano), sem renovação automática. A order do Mercado Pago tem
+// external_reference = id da assinatura no app; o estado oficial é sempre lido da API antes de liberar acesso.
+export const PIX_MIN = 30; // validade do QR Code em minutos (mínimo aceito pelo Mercado Pago)
+const PIX_FALHA = { canceled: 'Pix cancelado', failed: 'Pix não concluído', expired: 'Pix expirado' };
+// Libera (ou não) o período de uma assinatura Pix a partir da order oficial. Pode ser chamada várias vezes:
+// a trava mp_concessoes/px<order> guarda o vencimento calculado na primeira vez, então repetir nunca soma dois períodos.
+export async function aplicarPix(a, ord, f = fetch) {
+  if (!ord || ord.external_reference !== a.id) throw new Error('order não corresponde à assinatura');
+  const st = String(ord.status || ''), det = String(ord.status_detail || ''), hj = hojeBR(), gid = 'px' + ord.id;
+  const pg = ((ord.transactions || {}).payments || [])[0] || {};
+  if (st === 'processed' && det === 'accredited') {
+    if (+ord.total_amount + 0.009 < +a.valor) { await logAdmin('Pix com valor diferente', `${a.email} · pago ${ord.total_amount}, esperado ${a.valor}`, f); return 'valor divergente'; }
+    let trava = await fsGet('mp_concessoes/' + gid, f), novo, base;
+    if (!trava) {
+      const p = await fsGet('planos/' + a.plano, f) || {};
+      // o novo período começa quando terminar o Pix já pago do mesmo plano
+      const outras = (await fsQuery('assinaturas', 'uid', a.uid, f)).filter(x => x.id !== a.id && x.tipo === 'pix' && x.plano === a.plano && x.status === 'ativa' && x.vencimento && x.vencimento >= hj);
+      base = outras.map(x => x.vencimento).sort().pop() || hj;
+      novo = diasDepois(base, p.periodo === 'anual' ? 365 : 30);
+      if (!await fsCriarSeNovo('mp_concessoes/' + gid, { assinatura: a.id, uid: a.uid, inicio: base, vencimento: novo, em: new Date().toISOString() }, f))
+        trava = await fsGet('mp_concessoes/' + gid, f);
+    }
+    if (trava) { base = trava.inicio; novo = trava.vencimento; }
+    const ja = a.status === 'ativa' && a.vencimento === novo;
+    if (!ja) await fsSet('pagamentos/' + gid, { uid: a.uid, assinatura: a.id, plano: a.plano, valor: +ord.total_amount || 0, status: 'aprovado', data: hj, simulado: false, gateway: 'mercadopago', tipo: 'pix', mpPagamento: String(pg.id || ''), mpOrder: String(ord.id), motivo: det, criado: new Date().toISOString() }, false, f);
+    if (!ja) {
+      await fsSet('assinaturas/' + a.id, { status: 'ativa', inicio: base, vencimento: novo, ultimoPagamento: hj, pixCodigo: '', pixImg: '', mpStatus: st }, true, f);
+      await logAdmin('Pix aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
+    }
+    return ja ? 'repetido' : 'aprovado';
+  }
+  if (['refunded', 'charged_back'].includes(st) && a.status === 'ativa') {
+    // dinheiro devolvido: o período pago deixa de valer
+    await fsSet('assinaturas/' + a.id, { status: 'cancelada', canceladaEm: hj, motivoCancel: st === 'refunded' ? 'Pix devolvido' : 'Pix contestado', vencimento: diasDepois(hj, -1), mpStatus: st }, true, f);
+    await fsSet('pagamentos/' + gid, { status: 'estornado' }, true, f);
+    await logAdmin('Pix devolvido', `${a.email} · acesso desse Pix retirado`, f);
+    return 'estornado';
+  }
+  if (['canceled', 'failed', 'expired'].includes(st) && a.status === 'pendente') {
+    await fsSet('assinaturas/' + a.id, { status: 'cancelada', canceladaEm: hj, motivoCancel: PIX_FALHA[det] || PIX_FALHA[st] || 'Pix não pago', pixCodigo: '', pixImg: '', mpStatus: st }, true, f);
+    return 'cancelada';
+  }
+  return a.status === 'pendente' ? 'pendente' : a.status;
+}

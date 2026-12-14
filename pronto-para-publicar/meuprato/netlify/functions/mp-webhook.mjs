@@ -1,7 +1,7 @@
 // Recebe os avisos do Mercado Pago. Nunca confia no conteúdo do aviso: confere a assinatura secreta (x-signature)
 // e busca o estado oficial na API do Mercado Pago antes de mudar qualquer coisa.
 // Responde 200 rápido para avisos já tratados ou que não interessam; 500 em falha temporária (o Mercado Pago tenta de novo).
-import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, atualizarAcesso } from '../lib/pagamentos.mjs';
+import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, aplicarPix, atualizarAcesso } from '../lib/pagamentos.mjs';
 
 async function acharAssinatura(mpId, ref, f) {
   const L = await fsQuery('assinaturas', 'mpId', mpId, f);
@@ -25,6 +25,16 @@ export async function tratarCobranca(id, f) {
   await atualizarAcesso(a.uid, f); // roda também em avisos repetidos, então uma falha anterior se corrige
   return r;
 }
+// Pix (tópico Order): a order oficial diz se foi paga; external_reference é o id da assinatura no app
+export async function tratarOrder(id, f) {
+  const ord = await mp('/v1/orders/' + encodeURIComponent(id), 'GET', null, f);
+  const ref = String(ord.external_reference || '');
+  const a = /^[A-Za-z0-9_-]{4,64}$/.test(ref) ? await fsGet('assinaturas/' + ref, f) : null;
+  if (!a || a.tipo !== 'pix' || a.mpOrder !== String(ord.id)) return 'order desconhecida';
+  const r = await aplicarPix({ id: ref, ...a }, ord, f);
+  await atualizarAcesso(a.uid, f);
+  return r;
+}
 export async function receber(req, f = fetch) {
   if (req.method !== 'POST') return json({ ok: true });
   const url = new URL(req.url); let corpo = {};
@@ -38,6 +48,7 @@ export async function receber(req, f = fetch) {
     let r = 'ignorado';
     if (tipo === 'subscription_preapproval' || tipo === 'preapproval') r = await tratarAssinatura(id, f);
     else if (tipo === 'subscription_authorized_payment' || tipo === 'authorized_payment') r = await tratarCobranca(id, f);
+    else if (tipo === 'order') r = await tratarOrder(id, f);
     return json({ ok: true, r });
   } catch (e) {
     if (e.status === 404) return json({ ok: true, r: 'não encontrado no Mercado Pago' }); // aviso de outro ambiente ou removido: não repetir

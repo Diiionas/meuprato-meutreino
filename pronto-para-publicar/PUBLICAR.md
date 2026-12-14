@@ -20,11 +20,26 @@ Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netli
    Testadas no simulador do console do Firebase: ler dados de outra pessoa (negado), gravar o início do teste
    com a data de hoje (permitido), com uma data futura (negado), registro de refeição com a cobrança desligada (permitido).
 
-## Antes de publicar (decisões do Johnny)
-- **Pix:** o app novo mostra o botão "Pagar com Pix", mas a função `mp-pix` não existe no Netlify.
-  Ou criar a função, ou no Firebase (Firestore › config › vendas) adicionar o campo `pix` = `false` (booleano).
+## Pix (adicionado em 14/12/2026)
+- Função nova `netlify/functions/mp-pix.mjs`: gera o QR Code pela **API de Orders** do Mercado Pago, com validade de
+  30 minutos. Cada Pix paga 1 período (1 mês ou 1 ano), sem renovação automática. Pagar de novo antes de vencer soma
+  o novo período ao final do atual.
+- O acesso só é liberado quando o Mercado Pago confirma: pela tela do QR Code (que consulta sozinha a cada 5 segundos)
+  ou pelo aviso (webhook). Avisos repetidos não somam dois períodos. Pix vencido vira "cancelado"; dinheiro devolvido
+  retira o acesso daquele Pix.
+- `mp-consultar`, `mp-cancelar` e `mp-webhook` agora entendem Pix. O cartão continua igual.
+- Testes: `node --test testes-pagamentos/pagamentos.test.mjs` (23 testes de Pix e cartão, com Mercado Pago, Firestore e
+  login simulados; nada real é tocado).
+
+## Antes de publicar
+- **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
+  marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix
+  ainda funciona enquanto a pessoa está com a tela do QR Code aberta, mas não libera sozinho se ela fechar a tela.
+- **Nunca** cadastrar a variável `MP_TESTE_NOME` no Netlify: ela só existe nos testes (faz o Pix de teste ser aprovado).
 - **Modo de teste de vendas** (`config/vendas.teste = true`): deixa qualquer pessoa criar uma assinatura simulada.
   Desligar antes de começar a cobrar de verdade.
+- Depois de publicar: fazer um Pix de verdade de um valor baixo (ex.: um plano de teste de R$ 1,00) e conferir que o
+  acesso foi liberado e que apareceu em Pagamentos no painel Admin.
 
 ## Como publicar (ordem)
 1. **Regras do Firestore:** console do Firebase › Firestore › Regras › colar o conteúdo de `firebase/firestore.rules`
