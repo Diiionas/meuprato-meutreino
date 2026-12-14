@@ -30,6 +30,14 @@ Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netli
 - `mp-consultar`, `mp-cancelar` e `mp-webhook` agora entendem Pix. O cartão continua igual.
 - Testes: `node --test testes-pagamentos/pagamentos.test.mjs` (23 testes de Pix e cartão, com Mercado Pago, Firestore e
   login simulados; nada real é tocado).
+- **Teste no Mercado Pago de verdade (ambiente de testes, 14/12/2026):**
+  - Pix (`testes-pagamentos/sandbox.mjs`): a função gerou o QR Code pela API real, o Pix de teste foi aprovado e a
+    consulta liberou o acesso por 30 dias. O cancelamento de uma order também foi testado na API real.
+  - Cartão (`testes-pagamentos/sandbox-cartao.mjs`): `mp-assinar` criou a assinatura e o link do checkout na API real;
+    com o cartão de teste, a cobrança foi aprovada, `mp-consultar` liberou o acesso por 30 dias e `mp-cancelar`
+    cancelou no Mercado Pago mantendo o acesso até o fim do período pago.
+  - Não testado de verdade: o aviso (webhook), porque o Mercado Pago só consegue avisar um site publicado. A
+    conferência da assinatura secreta está nos testes simulados.
 
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,

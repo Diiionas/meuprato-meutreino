@@ -10,7 +10,7 @@ const { criar } = await import('../pronto-para-publicar/meuprato/netlify/functio
 const { mp } = await import('../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs');
 
 if (!process.env.MP_ACCESS_TOKEN) { console.error('Falta MP_ACCESS_TOKEN (de teste).'); process.exit(1); }
-const UID = 'sandbox' + Date.now().toString(36), EMAIL = process.env.MP_EMAIL_TESTE || 'test_user_br@testuser.com';
+const UID = 'sandbox' + Date.now().toString(36), EMAIL = process.env.MP_EMAIL_TESTE || 'test_payer@example.com';
 db.set('config/vendas', { gateway: 'mercadopago', pix: true });
 db.set('planos/teste', { nome: 'Plano de teste', preco: 1.5, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
 const tk = () => tokenLogin(UID, EMAIL);
@@ -21,12 +21,12 @@ const j = await r.json();
 if (r.status !== 200) { console.error('   falhou:', r.status, j); process.exit(1); }
 console.log('   ok: order', db.get('assinaturas/' + j.id).mpOrder, '· copia e cola começa com', j.codigo.slice(0, 20) + '…', '· imagem:', j.img ? 'sim' : 'não');
 let st = 'pendente';
-for (let i = 0; i < 24 && st === 'pendente'; i++) {
+for (let i = 0; i < 48 && st === 'pendente'; i++) {
   await new Promise(s => setTimeout(s, 5000));
   st = (await (await consultar(pedido({ idToken: tk(), id: j.id }), F)).json()).status;
   console.log('   consulta', i + 1, '→', st);
 }
-console.log(st === 'ativa' ? '   PIX OK: pagamento aprovado e acesso liberado até ' + db.get('assinaturas/' + j.id).vencimento : '   PIX: não aprovou em 2 minutos (status ' + st + ')');
+console.log(st === 'ativa' ? '   PIX OK: pagamento aprovado e acesso liberado até ' + db.get('assinaturas/' + j.id).vencimento : '   PIX: não aprovou em 4 minutos (status ' + st + ')');
 
 console.log('2) Cartão: criando a assinatura no Mercado Pago (sandbox)…');
 const c = await criar(pedido({ idToken: tokenLogin(UID + 'c', EMAIL), plano: 'teste', app: 'prato' }), F); // outra conta: o Pix aprovado acima bloquearia o cartão
