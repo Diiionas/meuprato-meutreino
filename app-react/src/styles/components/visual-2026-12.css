@@ -1,0 +1,29 @@
+/* Acabamento visual (dez/2026), feito com o ChatGPT (auditoria) e o Nano Banana (proposta em imagem).
+   Só aparência: nenhuma tela, função ou texto muda. Mesmo arquivo nos dois apps (src/styles e src/styles/treino). */
+
+/* 1. Botões: cantos de 12 px em vez de cápsula (cápsula fica para tags, seletores e chips), toque mais firme */
+:root[data-app] .btn,:root[data-app] .btn.ghost{border-radius:12px}
+:root[data-app] .btn.sm{border-radius:10px}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled){transform:none}}
+
+/* 2. Aviso da demonstração: discreto (bege, sem borda forte) e com o texto inteiro, sem "…" */
+#demoBar.demobar{background:light-dark(#FFF7E8,#2A2116);border:1px solid light-dark(#EBDDBE,#4A3A27);padding:8px 8px 8px 14px;font-size:13px;line-height:1.45;flex-wrap:nowrap}
+#demoBar span{white-space:normal;overflow:visible;text-overflow:clip}
+#demoBar b{color:light-dark(#6B4410,#EBCB91)}
+#demoBar .demobar-txt{color:light-dark(#7A5A2E,#D9BE8E)}
+#demoBar .demobar-sair{flex:none;align-self:center}
+
+/* 3. Números alinhados (cronômetros, metas, séries) */
+.tbox,.pr-hero,.kpi,.tprog,.cjg-r,.mt-num{font-variant-numeric:tabular-nums}
+
+/* 4. Tela de entrada no celular: a figura decorativa menor, para o formulário aparecer antes */
+@media(max-width:900px){.login .art>svg.plate{width:150px;height:150px;margin:4px auto 0;display:block}}
+
+/* MeuPrato */
+/* 5. Plano: horário e calorias da refeição no tema escuro (verde escuro fixo sobre fundo escuro) */
+.pr-hero .pr-sub{color:var(--brand)}
+/* 6. Próxima refeição no Início: botões claros e sóbrios sobre o verde (no lugar do verde-limão) */
+.hj-ref .hj-acts .btn.hj-go{background:#fff;color:#16452F;border:0}
+.hj-ref .hj-acts .btn.hj-ver{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}

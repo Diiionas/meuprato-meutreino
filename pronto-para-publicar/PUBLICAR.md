@@ -97,6 +97,17 @@ O padrão passou a ser **0 dias de teste**, nos dois apps, nas funções de paga
 
 No celular, o formulário e a demonstração ficavam abaixo da primeira tela. Agora o topo tem "Criar conta" (leva ao formulário já em criar conta), "Ver a demonstração" e "Já tenho conta: entrar". No computador nada muda (comparação pixel a pixel igual).
 
+## Acabamento visual (adicionado em 14/12/2026)
+
+Feito com o ChatGPT (auditoria das telas) e o Nano Banana (proposta em imagem), em `src/styles/components/visual-2026-12.css` (um por app). Só aparência:
+- Card da aba Treinos que ficava branco no tema escuro agora segue o tema.
+- Horário e calorias da refeição (Plano) legíveis no tema escuro.
+- Botões com cantos de 12 px (cápsula só em chips, tags e seletores), toque com leve retorno e contorno de foco para teclado.
+- Aviso da demonstração discreto e com o texto inteiro (antes cortado com "…").
+- Próxima refeição no Início do MeuPrato com botões brancos/contorno no lugar do verde-limão.
+- Figura decorativa menor na tela de entrada do celular; números alinhados em cronômetros e metas.
+Comparação: `materiais/visual-2026-12/Visual antes e depois.jpg`.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix
