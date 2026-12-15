@@ -107,9 +107,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* alertas nativos */
 for(const f of ['alert','confirm','prompt']){const o=window[f]&&window[f].bind(window);if(o)window[f]=(msg,...r)=>o(tr(String(msg??'')),...r)}
 /* troca de idioma: sem recarregar, mantendo a tela atual */
-I.set=(l,origem)=>{l=norm(l);const mudou=l!==I.lang;I.lang=l;I.escolhido=true;try{localStorage.setItem('idioma',l)}catch(_){}document.documentElement.lang=l;
+/* dicionários sob demanda (dez/2026): o português é o texto-fonte e não precisa de dicionário, então só quem usa o app em
+   inglês baixa as traduções. Na abertura da página elas entram como scripts "defer" (não travam a primeira pintura e
+   rodam antes do app); se o idioma mudar depois (botão de idioma ou preferência da conta), são baixadas antes da troca. */
+I.dics=[];I.dicOk=false;
+I.dic=L=>{I.dics=L.slice();if(I.lang==='pt-BR')return;
+  if(document.readyState==='loading'){for(const s of L)document.write('<script defer src="'+s+'"><\/script>');I.dicOk=true}else I.carregar()};
+I.carregar=()=>{if(I.dicOk||!I.dics.length)return Promise.resolve(true);if(I._dicP)return I._dicP;
+  const um=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.async=false;e.onload=()=>r(true);e.onerror=()=>{e.remove();r(false)};document.head.appendChild(e)});
+  I._dicP=Promise.all(I.dics.map(um)).then(ok=>{I._dicP=null;if(ok.every(Boolean))I.dicOk=true;I._cache=new Map();I._bc=null;I._re=null;return I.dicOk});return I._dicP};
+const trocar=(l,origem)=>{l=norm(l);const mudou=l!==I.lang;I.lang=l;I.escolhido=true;try{localStorage.setItem('idioma',l)}catch(_){}document.documentElement.lang=l;
   varre(document.documentElement);if(mudou)for(const f of I.onChange)try{f(l,origem)}catch(_){}
   if(origem!=='conta'&&I.salvarConta)try{I.salvarConta(l)}catch(_){}};
+I.set=(l,origem)=>{if(norm(l)!=='pt-BR'&&!I.dicOk&&I.dics.length){I.carregar().then(()=>trocar(l,origem));return}trocar(l,origem)};
 /* conta: a preferência da conta vale para os dois apps; contas que já existiam antes do inglês ficam em português */
 I.daConta=(idConta,contaAntiga,salvar)=>{I.salvarConta=salvar;if(idConta){if(norm(idConta)!==I.lang)I.set(idConta,'conta');return}
   const l=I.escolhido?I.lang:(contaAntiga?'pt-BR':I.lang);if(l!==I.lang)I.set(l,'conta');try{salvar&&salvar(l)}catch(_){}};
