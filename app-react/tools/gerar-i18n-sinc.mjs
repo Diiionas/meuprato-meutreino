@@ -33,6 +33,9 @@ const T = {
   'Trocar ou criar dieta': 'Change or create a diet', 'Criar minha dieta': 'Create my diet',
   'Atual: {n} kcal · {n} refeições': 'Current: {n} kcal · {n} meals', 'Atual: {n} refeições': 'Current: {n} meals',
   'Com seu objetivo e o número de refeições': 'With your goal and number of meals',
+  'Ajuste o objetivo, as refeições e as alergias e gere um novo plano. O plano atual vai para o histórico de dietas e pode ser restaurado.': 'Adjust your goal, meals and allergies and generate a new plan. Your current plan goes to the diet history and can be restored.',
+  'Confira o objetivo, as refeições e as alergias e gere o seu plano.': 'Check your goal, meals and allergies and generate your plan.',
+  'Seu plano atual tem alimentos que você marcou:': 'Your current plan has foods you marked:',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 const txt = '/* traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';

@@ -53,3 +53,8 @@ button.montbar{border:1px solid var(--line)}
 .montbar .mb-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .montbar small{color:var(--mut);font-size:12.5px}
 .montbar .mb-seta{font-size:24px;color:var(--mut);line-height:1}
+/* janela "Trocar ou criar dieta" (no lugar do antigo cartão Ajustes) */
+.ajdieta .cfg{grid-template-columns:1fr 1fr;margin:12px 0}
+.ajdieta .cfg>div{grid-column:1/-1}
+.ajdieta .algbox{margin-top:12px}
+.ajdieta .dt-edu{margin-top:12px;font-size:12.5px}

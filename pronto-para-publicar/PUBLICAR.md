@@ -143,3 +143,7 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 ## Se algo der errado
 - Netlify: em Deploys, abrir o deploy anterior e clicar em "Publish deploy".
 - Firebase: em Regras, a lista à esquerda guarda as versões anteriores (a de hoje é de 25/11/2026).
+
+## Dez/2026: "Ajustes" saiu da aba Plano; "Trocar ou criar" no mesmo lugar nos dois apps
+- MeuPrato: o cartão "Ajustes: refeições, alergias e novo plano" saiu da tela. O botão "Trocar ou criar dieta" abre uma janela com objetivo, refeições por dia, meta diária, alergias e "Gerar novo plano". O aviso de alimentos alérgicos no plano continua na tela, com "Atualizar o plano".
+- MeuTreino: "Trocar ou criar treino" agora fica logo abaixo do cartão do treino (antes ficava no fim da lista de exercícios).

@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useRef } from 'react';
+import { AjustesDieta } from './AjustesDieta';
 import { useSessao } from '../../app/sessao';
 import { lerTela, mudarTela, useTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
 import { bebidaTag, mk, soma, tagsTreino, tot } from '../../domain/alimentos/itens';
-import { ALERG, alergAtivas, alergBloq, alternarAlergia, criarRestricoes } from '../../domain/alimentos/restricoes';
+import { alergBloq, criarRestricoes } from '../../domain/alimentos/restricoes';
 import type { ItemRefeicao, Plano } from '../../domain/alimentos/tipos';
-import { essOk, OBJ } from '../../domain/cadastro/questoes';
+import { essOk } from '../../domain/cadastro/questoes';
 import { metas } from '../../domain/metas/calculo';
-import { situacaoPeso } from '../../domain/metas/situacao';
 import { DIAS_ADAPT } from '../../domain/rotina/calendario';
 import { fmtH, hm, hoje, n0, nf, num } from '../../shared/lib/format';
 import { paraTela } from '../../shared/lib/unidades';
@@ -20,8 +20,7 @@ import { useToast } from '../../shared/ui/Toasts';
 import { CardAgua } from '../agua/CardAgua';
 import { useAcoesDia } from '../dia/useAcoesDia';
 import { CardCompletar } from '../inicio/TelaInicio';
-import { AvisoSituacao, textoBloqueio } from '../metas/AvisoSituacao';
-import { comHist, diasDoPlano, usePlano } from '../plano/usePlano';
+import { diasDoPlano, usePlano } from '../plano/usePlano';
 import { AdicionarAlimento } from './AdicionarAlimento';
 import { Comparar } from './Comparar';
 import { HistoricoDietas, useHistorico } from './HistoricoDietas';
@@ -73,7 +72,6 @@ export function TelaDieta() {
   const m = metas(c, c.agora);
   const algPlano = alergNoPlano(p, alergBloq(c.cad));
   // regras de dobra da tela (DOBRA_REGRAS.dieta no original): só ficam abertos o topo, as refeições e o aviso de alergia
-  const dbCfg = useDobra('Ajustes: refeições, alergias e novo plano', !algPlano.length);
   const dbTot = useDobra('Total do dia');
 
   useEffect(() => {
@@ -91,8 +89,6 @@ export function TelaDieta() {
   );
   if (!essOk(c.cad)) return <>{cabecalho}<CardCompletar cad={c.cad} /></>;
 
-  const sp = m ? situacaoPeso(m, c.cad) : null;
-  const bloqueio = !!(sp && sp.bloq);
   const R = criarRestricoes(c.cad, F);
   const ab = abertas(p);
   const aberta = (mi: number) => (tela.troca != null && tela.troca.split('_')[0] === String(mi)) || ab.has(mi);
@@ -106,70 +102,17 @@ export function TelaDieta() {
     pl.planoMudou(q, txt || undefined);
   }
 
-  async function salvarCad(cad: typeof c.cad, txt: string) {
-    const h = comHist(s.dadosAtuais().hist, txt);
-    s.mudar({ cad, hist: h });
-    return pl.salvarPerfil({ cad, hist: h });
-  }
-
-  async function mudarObjetivo(v: string) {
-    const old = c.cad.objetivo;
-    if (!(await pl.guarda('mudar o objetivo'))) return;
-    await salvarCad({ ...s.dadosAtuais().cad, objetivo: v }, `Objetivo: ${old} → ${v}`);
-    toast('Objetivo atualizado. Gere um novo plano para aplicar.');
-  }
-
-  async function mudarRefeicoes(v: string) {
-    const old = c.cad.refeicoes;
-    await salvarCad({ ...s.dadosAtuais().cad, refeicoes: v }, `Refeições por dia: ${old} → ${v}`);
-    if (s.dadosAtuais().plano) void pl.gerar(true);
-    else toast('Número de refeições salvo.');
-  }
-
-  async function alergia(id: string) {
-    const d = s.dadosAtuais();
-    const alergias = alternarAlergia(d.cad.alergias, id);
-    await salvarCad({ ...d.cad, alergias }, 'Alergias: ' + alergias);
-    const d2 = s.dadosAtuais();
-    if (d2.plano && alergNoPlano(d2.plano, alergBloq(d2.cad)).length) void pl.gerar(true);
-  }
-
-  /* "Trocar ou criar dieta" (dez/2026): mesmo formato do "Trocar ou criar treino" do MeuTreino. Gera um novo plano com
-     o objetivo e as refeições atuais (com confirmação; o atual vai para o histórico de dietas e pode ser restaurado). */
+  /* "Trocar ou criar dieta" (dez/2026): mesmo formato do "Trocar ou criar treino" do MeuTreino. Abre a janela com o
+     objetivo, as refeições, as alergias e "Gerar novo plano" (o antigo cartão "Ajustes", que saiu da tela). */
   const barraNova = (
-    <button type="button" className="card montbar" disabled={bloqueio} onClick={() => void pl.gerar()}>
+    <button type="button" className="card montbar" aria-haspopup="dialog" onClick={() => dlg.abrir(<AjustesDieta />)}>
       <span className="mb-ico" aria-hidden="true"><Icone nome="troca" /></span>
       <span className="mb-t"><b>{p ? 'Trocar ou criar dieta' : 'Criar minha dieta'}</b><small>{p ? <><span>{m ? `Atual: ${n0(m.meta)} kcal · ${p.refeicoes.length} refeições` : `Atual: ${p.refeicoes.length} refeições`}</span>{c.cad.objetivo ? <> · <span>{c.cad.objetivo}</span></> : null}</> : 'Com seu objetivo e o número de refeições'}</small></span>
       <span className="mb-seta" aria-hidden="true">›</span>
     </button>
   );
-  const cfg = (
-    <div {...dbCfg.card('card dt-cfg')}>
-      <div className="chead" onClick={dbCfg.onClickTitulo}><h3>Ajustes: refeições, alergias e novo plano</h3>{dbCfg.botao}</div>
-      <div className="cfg">
-        <label className="f">Objetivo<select value={OBJ.includes(c.cad.objetivo as (typeof OBJ)[number]) ? c.cad.objetivo : OBJ[0]} onChange={(e) => void mudarObjetivo(e.target.value)}>{OBJ.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>
-        <label className="f">Refeições por dia<select value={['3', '4', '5', '6'].includes(String(c.cad.refeicoes)) ? String(c.cad.refeicoes) : '3'} onChange={(e) => void mudarRefeicoes(e.target.value)}>{['3', '4', '5', '6'].map((o) => <option key={o}>{o}</option>)}</select></label>
-        <div>
-          <span className="note">Meta diária <span className="pill est">estimativa</span></span>
-          <div className="dt-meta">{m ? n0(m.meta) + ' kcal' : '—'}</div>
-          {m ? <div className="mps dt-mps"><Mps o={{ p: m.prot, c: m.carb, g: m.gord }} /></div> : null}
-        </div>
-        <button className="btn acc" disabled={bloqueio} onClick={() => void pl.gerar()}>{p ? 'Gerar novo plano' : 'Gerar meu plano'}</button>
-      </div>
-      {sp ? <div className="alert">{sp.bloq ? textoBloqueio(sp) : <AvisoSituacao s={sp} />}</div> : null}
-      <div className="algbox">
-        <span className="note">Alergias e intolerâncias: toque para marcar. Esses alimentos saem do plano, das trocas e da lista para adicionar.</span>
-        <div className="chips">
-          {ALERG.map((a) => {
-            const on = alergAtivas(c.cad).some((x) => x.id === a.id);
-            return <button key={a.id} type="button" className="chip" aria-pressed={on} onClick={() => void alergia(a.id)}>{`${on ? '✓ ' : ''}${a.rotulo}`}</button>;
-          })}
-        </div>
-      </div>
-      {algPlano.length ? <div className="alert"><b>Seu plano atual tem alimentos que você marcou:</b>{` ${algPlano.join(', ')}. `}<button type="button" className="btn sm" onClick={() => void pl.gerar(true)}>Atualizar o plano</button></div> : null}
-      <p className="note dt-edu"><b>É uma sugestão educativa, não uma prescrição.</b> Se você tem alguma doença, está gestante ou amamentando, muito abaixo do peso ou tem dúvidas, mostre o plano a um nutricionista. O plano automático usa suas metas, preferências, restrições e horários. Ao mudar as refeições ou as alergias, o app oferece atualizar o plano na hora; o anterior fica no histórico.</p>
-    </div>
-  );
+  // aviso de alimentos alérgicos no plano atual: continua na tela, com o botão para atualizar
+  const cfg = algPlano.length ? <div className="alert"><b>Seu plano atual tem alimentos que você marcou:</b>{` ${algPlano.join(', ')}. `}<button type="button" className="btn sm" onClick={() => void pl.gerar(true)}>Atualizar o plano</button></div> : null;
 
   // cartão da refeição selecionada (no topo)
   let topo = null;

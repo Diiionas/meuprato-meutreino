@@ -245,6 +245,8 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
     const fimF = gF ? gF.ini + gF.n : FOCO + 1, nx = dia.slots.findIndex((_, k) => k >= fimF && !!exs[k] && _fe[k] === false);
     if (nx >= 0) proxImg = imgsEx(exs[nx]!.id).join(' ');
   }
+  // "Trocar ou criar treino" logo abaixo do cartão do treino, na mesma posição do "Trocar ou criar dieta" do MeuPrato (dez/2026)
+  if (!A && !COMPAT.original) h += barraMontar(c);
   h += '<div class="exl' + (A ? ' ativa' : '') + '"' + (proxImg ? ` data-prox-img="${esc(proxImg)}"` : '') + '>' + dia.slots.map((sl, i) => {
     const cbH = dia.circ && dia.circ.nb && sl.cb != null && (i === 0 || dia.slots[i - 1]!.cb !== sl.cb) ? `<div class="cbloco"><b>Bloco ${blocoLetra(sl.cb)}</b><span>${dia.slots.filter((x) => x.cb === sl.cb).length} exercícios em sequência${dia.circ.motor ? '' : dia.circ.work ? ` · ${dia.circ.work} s em cada um, ${dia.circ.trans} s para trocar` : ''} · ${dia.circ.voltas} voltas · ${fmtDesc(dia.circ.entreVoltas)} entre voltas</span></div>` : '';
     const g = grupoDe(dia, i);
@@ -259,7 +261,7 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
   else if (fin) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
   if (!A) h += calHtml(c);
   if (A) h += `<div class="fimbar"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
-  return { html: h + (A ? '' : barraMontar(c)), dia: dia.k, local: loc };
+  return { html: h + (A || !COMPAT.original ? '' : barraMontar(c)), dia: dia.k, local: loc };
 }
 
 /* ----- depois de desenhar (mesmas transformações do original) ----- */
