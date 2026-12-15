@@ -273,3 +273,16 @@ test('sem CPF (ou com CPF inválido): Pix e cartão são recusados antes de fala
     assert.equal(assinaturas().length, 0, 'nenhuma assinatura criada');
   }
 });
+
+// dez/2026: o pré-voo (OPTIONS) do navegador não pode quebrar (204 precisa de corpo vazio = null),
+// senão o MeuTreino, que chama estas funções de outro endereço, não consegue pagar.
+import { test as testeOpt } from 'node:test';
+import assertOpt from 'node:assert/strict';
+testeOpt('pré-voo OPTIONS responde 204 com CORS em todas as funções chamadas pelo navegador', async () => {
+  for (const f of ['mp-assinar', 'mp-pix', 'mp-consultar', 'mp-cancelar', 'acesso-sincronizar']) {
+    const m = await import(new URL('../pronto-para-publicar/meuprato/netlify/functions/' + f + '.mjs', import.meta.url));
+    const r = await m.default(new Request('https://x/', { method: 'OPTIONS', headers: { origin: 'https://meutreino-br.netlify.app' } }), {});
+    assertOpt.equal(r.status, 204, f);
+    assertOpt.ok(r.headers.get('access-control-allow-origin'), f);
+  }
+});

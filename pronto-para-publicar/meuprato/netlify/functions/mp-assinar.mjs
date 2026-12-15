@@ -4,7 +4,7 @@ import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, dia
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
-  if (req.method === 'OPTIONS') return new Response('', { status: 204, headers: h });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
   try {
     const { idToken, plano: planoId, promo, app } = await req.clone().json().catch(() => ({}));

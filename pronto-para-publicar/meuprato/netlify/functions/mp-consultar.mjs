@@ -5,7 +5,7 @@ import { cors, json, verificarToken, fsGet, mp, sincronizarAssinatura, aplicarCo
 
 export async function consultar(req, f = fetch) {
   const h = cors(req);
-  if (req.method === 'OPTIONS') return new Response('', { status: 204, headers: h });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
   let u;
   try { const { idToken } = await req.clone().json(); u = await verificarToken(idToken, f) } catch (_) { return json({ erro: 'Entre de novo na sua conta e tente outra vez.' }, 401, h) }

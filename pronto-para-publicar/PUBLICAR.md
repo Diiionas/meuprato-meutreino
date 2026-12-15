@@ -150,3 +150,6 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 
 ## Dez/2026: botão para ver a senha
 - Login dos dois apps e janela "Apagar minha conta": botão de olho no campo de senha para mostrar ou esconder o que foi digitado.
+
+## Dez/2026: correção do erro nas funções de pagamento (MeuTreino não conseguia pagar)
+- O pré-voo do navegador (OPTIONS) respondia 204 com corpo '' e o Node recusava ("Invalid response status code 204"). Como o MeuTreino chama as funções do MeuPrato de outro endereço, o navegador bloqueava o pagamento. Agora o corpo é `null`. Teste novo em testes-pagamentos.

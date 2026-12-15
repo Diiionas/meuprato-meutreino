@@ -4,7 +4,7 @@ import { cors, json, verificarToken, fsGet, fsSet, mp, hojeBR, logAdmin, aplicar
 
 export async function cancelar(req, f = fetch) {
   const h = cors(req);
-  if (req.method === 'OPTIONS') return new Response('', { status: 204, headers: h });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
   let corpo, u;
   try { corpo = await req.json(); u = await verificarToken(corpo.idToken, f) } catch (_) { return json({ erro: 'Entre de novo na sua conta e tente outra vez.' }, 401, h) }
