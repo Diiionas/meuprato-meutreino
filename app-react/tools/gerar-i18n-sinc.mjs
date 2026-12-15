@@ -27,6 +27,8 @@ const T = {
   'Para pagar, informe seu CPF.': 'To pay, enter your CPF.',
   // atalhos da tela de entrada no celular (dez/2026)
   'Ver a demonstração': 'See the demo', 'Já tenho conta: entrar': 'I have an account: sign in',
+  // botão central de registro (dez/2026)
+  'Registrar peso, refeição ou água': 'Log weight, a meal or water',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 const txt = '/* traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';

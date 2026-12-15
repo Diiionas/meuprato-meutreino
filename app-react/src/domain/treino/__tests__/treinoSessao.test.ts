@@ -334,3 +334,10 @@ describe('modo foco no treino em andamento', () => {
     expect(prox).toBeGreaterThan(0);
   });
 });
+
+describe('registro rápido no centro da barra (dez/2026)', () => {
+  it('as sub-abas não têm mais o botão Registrar', async () => {
+    const { subAbas } = await import('../blocos');
+    for (const v of ['treino', 'aerobio', 'exercicios']) expect(subAbas(v)).not.toContain('b-reg');
+  });
+});

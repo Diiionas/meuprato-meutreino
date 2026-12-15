@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: blocos de texto da tela Treino iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -62,3 +63,7 @@ describe('blocos da tela Treino', () => {
     }
   });
 });
+
+// comparação com o original (desde dez/2026 o "Registrar" saiu das sub-abas e foi para o centro da barra de baixo)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });

@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, Fragment } from 'react';
+import { abrirRegistro } from '../../features/progresso/Cabecalho';
 import { Icone, Logo } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
@@ -64,6 +65,8 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
       <aside className="side" aria-label="Menu principal">
         <a className="brand" href="#inicio"><Logo /><span>MeuPrato<small>nutrição baseada em evidências</small></span></a>
         <TrocaProduto />
+        {/* registro rápido (dez/2026): um botão só, no menu lateral e no centro da barra de baixo */}
+        <button type="button" className="btn navreg-side" aria-haspopup="dialog" onClick={(e) => abrirRegistro(e.currentTarget)}><Icone nome="mais" /><span>Registrar</span></button>
         <nav className="nav" id="navSide">
           {lateral.map(([k, n]) => (
             <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Icone nome={k} /><span>{n}</span></a>
@@ -100,8 +103,11 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
         ))}
       </main>
       <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(([k, n, ativo]) => (
-          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
+        {inferior.map(([k, n, ativo], i) => (
+          <Fragment key={k}>
+            {i === 2 ? <button type="button" className="navreg" aria-haspopup="dialog" aria-label="Registrar peso, refeição ou água" onClick={(e) => abrirRegistro(e.currentTarget)}><span className="navreg-c"><Icone nome="mais" /></span><span>Registrar</span></button> : null}
+            <a href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
+          </Fragment>
         ))}
       </nav>
       <a className="fab" id="fab" href="#assistente" hidden={!ASSIST || view === 'assistente'}>

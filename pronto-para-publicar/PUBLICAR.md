@@ -112,6 +112,10 @@ Comparação: `materiais/visual-2026-12/Visual antes e depois.jpg`.
 
 Botão de cadeado na barra do cronômetro (opcional, desligado por padrão). Ligado, cada descanso toca uma faixa de áudio silenciosa que termina no apito: o áudio continua com a tela bloqueada, então o apito toca. Pausar, pular ou mudar o tempo refaz ou para a faixa. Efeito colateral avisado na tela: pausa a música de outros apps durante o descanso. No iPhone, o app instalado na tela de início pode parar o áudio ao bloquear (limitação do iOS); pelo Safari funciona melhor. A tela continua ligada durante o treino (já existia; no app instalado no iPhone, só a partir do iOS 18.4).
 
+## Botão "Registrar" no centro da barra (adicionado em 15/12/2026)
+
+Nos dois apps, um botão "+" no centro da barra de baixo (celular) e "Registrar" no topo do menu lateral (computador) abrem a folha "O que você quer registrar?". Os botões "Registrar" que ficavam nas sub-abas (Treino/Cardio/Exercícios e Progresso/Avaliação/Metas) foram retirados.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

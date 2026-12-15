@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, Fragment } from 'react';
 import { LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
@@ -7,6 +7,7 @@ import { SECOES_T, VIEWS_T, type ViewT } from './rotas';
 /** Ícones do menu do MeuTreino (mesmos desenhos do original). */
 const ICO: Record<string, ReactNode> = {
   inicio: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  mais: <path d="M12 5v14M5 12h14" />,
   treino: <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />,
   exercicios: <><path d="M4 5h11M4 12h11M4 19h11" /><circle cx="19" cy="5" r="1.2" /><circle cx="19" cy="12" r="1.2" /><circle cx="19" cy="19" r="1.2" /></>,
   progresso: <path d="M3 20h18M5 16l4-5 4 3 6-8" />,
@@ -97,6 +98,8 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
       <aside className="side" aria-label="Menu principal">
         <a className="brand" href="#inicio"><LogoTreino /><span>MeuTreino<small>treino baseado em evidências</small></span></a>
         <TrocaProduto />
+        {/* registro rápido (dez/2026): um botão só, no menu lateral e no centro da barra de baixo */}
+        <button type="button" className="btn navreg-side" data-act="b-reg" aria-haspopup="dialog"><Ico k="mais" /><span>Registrar</span></button>
         <nav className="nav" id="navSide">
           {VIEWS_T.map(([k, n]) => (
             <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
@@ -133,8 +136,11 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
         )))}
       </main>
       <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(([k, n, ativo]) => (
-          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
+        {inferior.map(([k, n, ativo], i) => (
+          <Fragment key={k}>
+            {i === 2 ? <button type="button" className="navreg" data-act="b-reg" aria-haspopup="dialog" aria-label="Registrar treino, cardio ou peso"><span className="navreg-c"><Ico k="mais" /></span><span>Registrar</span></button> : null}
+            <a href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
+          </Fragment>
         ))}
       </nav>
     </div>

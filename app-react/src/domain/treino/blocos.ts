@@ -3,6 +3,7 @@
  * (wodHtml), "Trocar ou criar treino" (barraMontar), perguntas sobre a dor (dorRespHtml, dorVoltaHtml), diferença entre
  * os lados (assimSugHtml) e o planejamento (calHtml). Geram a mesma marcação (texto) do original.
  */
+import { COMPAT } from './compat';
 import { addD, br, esc, nf } from '../../shared/lib/format';
 import { EX } from './dados/biblioteca';
 import { REG, ESTILOS_T } from './dados/regras';
@@ -15,11 +16,11 @@ import { diasEntre, RD_AJ, rdAj } from './progressao';
 import { assimMedida, sessL, type CtxHist, type Sessao } from './sessoes';
 import type { Dor, Exercicio } from './tipos';
 
-/* ----- cabeçalho ----- */
+/* ----- cabeçalho (o "Registrar" saiu das sub-abas em dez/2026: fica no centro da barra de baixo e no menu lateral) ----- */
 export function subAbas(v: string): string {
   const g = [['treino', 'Treino'], ['aerobio', 'Cardio'], ['exercicios', 'Exercícios']];
   if (!g.some(([k]) => k === v) && v !== 'alongamentos') return '';
-  return `<div class="subrow"><nav class="subtabs" aria-label="Seções de treino">${g.map(([k, n]) => `<a href="#${k}" ${k === v || (k === 'exercicios' && v === 'alongamentos') ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><button type="button" class="btn sec sm subreg" data-act="b-reg" aria-label="Registrar treino, cardio ou peso">${ico('mais')}<span>Registrar</span></button></div>`;
+  return `<div class="subrow"><nav class="subtabs" aria-label="Seções de treino">${g.map(([k, n]) => `<a href="#${k}" ${k === v || (k === 'exercicios' && v === 'alongamentos') ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${COMPAT.original ? `<button type="button" class="btn sec sm subreg" data-act="b-reg" aria-label="Registrar treino, cardio ou peso">${ico('mais')}<span>Registrar</span></button>` : ''}</div>`;
 }
 export const vhead = (id: string, t: string, sub?: string, acts = ''): string => subAbas(id) + `<div class="vhead"><div><h1 id="h-${id}">${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${acts}</div>`;
 
