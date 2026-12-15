@@ -169,3 +169,8 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 ## Dez/2026: aviso do Pix sem precisar do painel do Mercado Pago (PUBLICAR NO NETLIFY DEPOIS DE 23/12)
 - mp-pix manda `notification_url` em cada Pix: o Mercado Pago avisa o mp-webhook quando o Pix é pago, mesmo com o app fechado. Assinado com a mesma MP_WEBHOOK_SECRET que já está no Netlify.
 - Gasta 15 créditos do Netlify: publicar só depois que os créditos renovarem (23/12).
+
+## Dez/2026: tema "Impact" (EM AVALIAÇÃO, não está ligado no site principal)
+- Estilo brutalista (papel, preto, bordas de 2px, cantos retos, Barlow Condensed + Space Grotesk; limão no MeuPrato, vermelho no MeuTreino).
+- Liga sozinho só no ambiente de teste (github.io) ou com ?tema=impact; ?tema=padrao volta ao normal. No Firebase continua o visual atual até decidir.
+- Arquivos: styles/components/tema-impact.css (nos dois apps) e o script no começo do index.html.
