@@ -63,6 +63,13 @@ Em inglês o tempo total fica parecido com o de antes (os dicionários continuam
 
 Depois de publicar, confira: abrir o app em português e ver, na aba Rede do navegador, que nenhum `i18n-dic.js` foi baixado; trocar para inglês e ver os textos traduzidos.
 
+## Modo foco no treino (adicionado em 14/12/2026)
+
+- **Botões − e + da carga** embaixo da próxima série do exercício da vez, com o passo do equipamento: barra e halteres 2 kg, kettlebell 4 kg, máquinas e polias 5 kg, caneleira 1 kg (em libras: 5, 10, 10 e 2,5). Partem do que está escrito, da carga sugerida ou da série anterior; na barra vazia, o primeiro + põe 20 kg (45 lb). Digitar continua valendo.
+- **Aquecimento específico recolhido** depois da 1ª série do exercício (toque para rever).
+- **Ao terminar um exercício, a tela desce sozinha até o próximo.**
+- **A foto do próximo exercício já fica baixada** (e guardada para usar sem internet).
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

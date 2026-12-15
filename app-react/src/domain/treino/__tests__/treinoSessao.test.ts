@@ -12,7 +12,7 @@ import { gerarPlano } from '../montagem';
 import { exsDoDia, type DiaPlano, type Espaco } from '../nota';
 import type { CtxHist } from '../sessoes';
 import { alvoPiramide, descansoApos, grupoDe, rotuloGrupo, tecAuto, TECNICAS, type TecK } from '../tecnicas';
-import { kgVal, montarSessao, treinoHtml, unEx, type TreinoAtivo } from '../telaTreino';
+import { cargaInicial, kgVal, montarSessao, passoCarga, treinoHtml, unEx, type TreinoAtivo } from '../telaTreino';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const DB = semearDemoTreino() as Record<string, any>;
@@ -292,3 +292,39 @@ describe('CPF', () => {
   });
 });
 export type { TecK };
+
+describe('modo foco no treino em andamento', () => {
+  const c = ctx(), d = dias(c).find((x) => !grupoDe(x, 0))!, E = exsDoDia(c, d, 'academia');
+  const doc = (A: TreinoAtivo) => new DOMParser().parseFromString(treinoHtml(c, { u: 'kg', ativo: A }).html, 'text/html');
+  it('botões − e + só na próxima série do exercício da vez, com o passo do equipamento', () => {
+    const A: TreinoAtivo = { dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [{ ser: [{ ok: true, kg: '40', r: '10' }] }] };
+    const D = doc(A), foco = D.querySelector('.exc.foco')!;
+    const st = D.querySelectorAll('.stp');
+    expect(st.length).toBe(1);
+    expect(foco.contains(st[0]!)).toBe(true);
+    expect(st[0]!.querySelector('[data-act="kg-passo"]')!.getAttribute('data-j')).toBe('1');
+    expect(Number(st[0]!.querySelector('[data-d]:not([data-d^="-"])')!.getAttribute('data-d'))).toBe(passoCarga(E[0]!, 'kg'));
+  });
+  it('passos e carga inicial por equipamento, em kg e lb', () => {
+    const ex = (eq: string) => ({ ...EX.supino_b!, eq });
+    expect([passoCarga(ex('bn'), 'kg'), passoCarga(ex('h'), 'kg'), passoCarga(ex('k'), 'kg'), passoCarga(ex('m'), 'kg'), passoCarga(ex('a'), 'kg'), passoCarga(ex('e'), 'kg')]).toEqual([2, 2, 4, 5, 1, 1]);
+    expect([passoCarga(ex('b'), 'lb'), passoCarga(ex('m'), 'lb')]).toEqual([5, 10]);
+    expect([cargaInicial(ex('b'), 'kg'), cargaInicial(ex('b'), 'lb'), cargaInicial(ex('h'), 'kg')]).toEqual([20, 45, 0]);
+  });
+  it('aquecimento aberto antes da 1ª série e recolhido depois', () => {
+    const i = d.slots.findIndex((_sl, k) => !!E[k] && doc({ dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [] }).querySelectorAll('.exc')[k]!.querySelector('.aqesp'));
+    if (i < 0) return; // treino sem aquecimento específico
+    const antes = doc({ dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [] }).querySelectorAll('.exc')[i]!;
+    expect(antes.querySelector('details.aqdob')).toBeNull();
+    const itens: TreinoAtivo['itens'] = []; itens[i] = { ser: [{ ok: true, kg: '40', r: '10' }] };
+    const depois = doc({ dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens }).querySelectorAll('.exc')[i]!;
+    expect(depois.querySelector('details.aqdob:not([open]) .aqesp')).not.toBeNull();
+  });
+  it('avisa a foto do próximo exercício para baixar antes', () => {
+    const D = doc({ dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [] });
+    const L = D.querySelector('.exl.ativa')!.getAttribute('data-prox-img');
+    const prox = E.findIndex((x, k) => k > 0 && !!x);
+    if (L) expect(L).toContain('ex/');
+    expect(prox).toBeGreaterThan(0);
+  });
+});

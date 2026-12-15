@@ -66,6 +66,14 @@ export interface CompartilhadoTreino {
   /** dorAplicar do original (vem do Perfil): volta gradual e lado mais fraco mudam as limitações e refazem o treino */
   dorAplicar?(mudou: Record<string, unknown>, msg: string): Promise<void>;
 }
+/* modo foco: a foto do próximo exercício já fica baixada (e guardada para uso sem internet) quando ele chegar */
+const imgsBaixadas = new Set<string>();
+function baixarProxImg(el: Element) {
+  const L = el.querySelector<HTMLElement>('.exl[data-prox-img]')?.dataset.proxImg;
+  if (!L) return;
+  for (const src of L.split(' ')) if (src && !imgsBaixadas.has(src)) { imgsBaixadas.add(src); const im = new Image(); im.decoding = 'async'; im.src = src; }
+}
+
 export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTreino): TelaHtml & { dia: string | null; local: string | null; comecar(k: string): void; ativoDia(): string | null } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
@@ -230,6 +238,19 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     redesenhar();
   }
   const rolarPara = (i: number) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
+  const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('#v-treino .exc.foco'); if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
+  /** botões − e + da carga (modo foco): parte do que está escrito, da sugestão ou da série anterior */
+  function passoCargaClique(b: HTMLElement) {
+    const i = b.dataset.i!, j = Number(b.dataset.j), d = Number(b.dataset.d);
+    const campo = (k: number) => document.querySelector<HTMLInputElement>(`#v-treino input[data-set="kg"][data-i="${i}"][data-j="${k}"]`);
+    const inp = campo(j);
+    if (!inp || !isFinite(d)) return;
+    let base = num(inp.value) ?? num(inp.placeholder);
+    for (let k = j - 1; base == null && k >= 0; k--) base = num(campo(k)?.value ?? '');
+    const ini = Number(b.dataset.ini || 0), nv = base == null && d > 0 && ini ? ini : Math.max(0, Math.round(((base ?? 0) + d) * 100) / 100);
+    inp.value = (window.I18N?.lang === 'en' ? String(nv) : String(nv).replace('.', ','));
+    onInput({ target: inp } as unknown as Event);
+  }
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
@@ -249,6 +270,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       setExFoco(i);
       requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); });
     }
+    else if (a === 'kg-passo') { e.preventDefault(); passoCargaClique(b); }
     else if (a === 'timer-x') pularDescanso();
     else if (a === 'timer-mais') ajustarDescanso(15);
     else if (a === 'timer-menos') ajustarDescanso(-15);
@@ -297,6 +319,8 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
           const ultima = (((A.itens[i] || {}).ser) || []).filter((z) => z && z.ok && !z.x).length >= Math.max(1, sl.s - (ciclo(c).leve || cautela(c) ? 1 : 0));
           if (ultima && E.length) { const p0 = E[0]!.pausa; if (p0) iniciaTimer(p0, 'Pausa'); else pularDescanso(); } // drop-set: sem pausa
           else iniciaTimer(base, 'Descanso');
+          // modo foco: terminou o exercício, a tela desce até o próximo
+          if (ultima && !E.length) rolarFoco();
         }
       }
       guardaAtivo();
@@ -354,5 +378,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
 }

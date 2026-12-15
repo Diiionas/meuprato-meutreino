@@ -65,3 +65,17 @@ ol.tecpassos{margin:6px 0 10px;padding-left:20px}ol.tecpassos li{margin:4px 0;li
 .cpfcard .cpfl span{font-size:12px;color:var(--mut)}
 .cpfcard .cpfl b{font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-right:auto}
 @media (min-width:601px){:root[data-app] .tbox{flex-wrap:nowrap}.tbox .tb-desc{min-width:150px}}
+
+/* modo foco (dez/2026): botões − e + da carga embaixo da próxima série, alinhados às colunas de carga e reps */
+.exc .stp{display:grid;grid-template-columns:28px 1fr 1fr 62px 46px;gap:10px;margin:2px 0 4px}
+.exc .stp .btn{min-height:40px;padding:6px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exc .stp .btn:first-child{grid-column:2}
+@media (max-width:420px){.exc .stp{grid-template-columns:20px 1fr 1fr 52px 44px;gap:6px}}
+/* aquecimento específico recolhido depois da 1ª série */
+.aqdob{margin:10px 0 0;border-radius:var(--r-sm,10px);background:var(--surface2);font-size:14px}
+.aqdob>summary{cursor:pointer;padding:10px 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);display:flex;align-items:center;gap:6px;list-style:none}
+.aqdob>summary::-webkit-details-marker{display:none}
+.aqdob>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.aqdob[open]>summary::after{transform:rotate(-135deg)}
+.aqdob>summary svg{width:16px;height:16px}
+.aqdob .aqesp{margin:0;padding-top:0;background:none}

@@ -62,6 +62,8 @@ const T = {
   'Logo em seguida, o 3º. Descanse e repita.': 'Right after, the 3rd. Rest and repeat.',
   'O tri-set encadeia três exercícios para economizar tempo. Exige boa condição e só entra para quem já treina há bastante tempo, com exercícios do mesmo aparelho ou próximos, para não ocupar vários aparelhos na academia.': 'A tri-set chains three exercises to save time. It requires good conditioning and is only used for people who have been training for a long time, with exercises at the same or nearby stations, so you do not tie up several machines at the gym.',
 
+  // modo foco (dez/2026): botões − e + da carga
+  'Ajustar a carga da série {n}': 'Adjust the weight for set {n}', 'Diminuir {n} kg na série {n}': 'Remove {n} kg on set {n}', 'Aumentar {n} kg na série {n}': 'Add {n} kg on set {n}',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 fs.writeFileSync('public-treino/i18n/i18n-sessao.js', '/* traduções do treino em andamento (barra de tempo, técnicas, conjugados), unidade por exercício e CPF (dez/2026) */\nI18N.add(' + JSON.stringify(D) + ');\n');

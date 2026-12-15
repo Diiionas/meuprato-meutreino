@@ -18,6 +18,12 @@ function demoEx(id: string, cls = ''): string {
 }
 
 /** `reduzir`: o aparelho pede menos movimento (prefers-reduced-motion) */
+/** fotos da demonstração (para baixar antes, como a do próximo exercício do treino) */
+export function imgsEx(id: string): string[] {
+  if (DEMOS[id] || ANIMS[id] || (FIG[id] && !IMG.has(id)) || !(IMG.has(id) || IMG_AERO.has(id))) return [];
+  return IMG_UNICA.has(id) ? [`ex/${imgId(id)}-0.webp`] : [`ex/${imgId(id)}-0.webp`, `ex/${imgId(id)}-1.webp`];
+}
+
 export function animEx(id: string, cls = '', reduzir = false): string {
   if (DEMOS[id]) return demoEx(id, cls);
   const an = ANIMS[id];
