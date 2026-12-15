@@ -1,4 +1,4 @@
-// gera i18n-sinc.js (MeuPrato e MeuTreino): traduções do envio para a conta e do aviso de sem internet (dez/2026)
+// gera i18n-sinc.js (MeuPrato e MeuTreino): traduções do envio para a conta, do aviso de sem internet e da assinatura sem teste grátis (dez/2026)
 // chave = FNV-1a do texto com números em {n}, como no núcleo de idiomas (public/i18n/core.js)
 import fs from 'node:fs';
 const h32 = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
@@ -10,8 +10,15 @@ const T = {
   'Uma alteração não foi aceita pela sua conta. Confira e tente de novo.': 'A change was not accepted by your account. Check it and try again.',
   'Há alterações que ainda não foram enviadas para a sua conta, porque está sem internet. Se sair agora, elas se perdem. Sair mesmo assim?': 'Some changes have not been sent to your account yet because you are offline. If you sign out now, they will be lost. Sign out anyway?',
   'Sem internet: o treino ficou guardado neste aparelho e será enviado quando a conexão voltar.': 'No internet: the workout is stored on this device and will be sent when the connection is back.',
+  // sem teste grátis por padrão (dez/2026)
+  'Escolha um plano para usar o MeuPrato. Seus dados ficam guardados na sua conta.': 'Choose a plan to use MeuPrato. Your data stays saved in your account.',
+  'Escolha um plano para usar o MeuTreino. Seus dados ficam guardados na sua conta.': 'Choose a plan to use MeuTreino. Your data stays saved in your account.',
+  'Oferta para novos assinantes: plano': 'Offer for new subscribers: plan',
+  'Oferta válida por (dias após o teste ou, sem teste, após criar a conta)': 'Offer valid for (days after the trial or, with no trial, after sign-up)',
+  'todas as funcionalidades são pagas (depois do teste grátis, se houver dias de teste). Sem plano ativo, o app mostra a tela de assinatura (o Perfil continua acessível).': 'all features are paid (after the free trial, if there are trial days). Without an active plan, the app shows the subscription screen (Profile stays available).',
+  'A oferta aparece no aviso de dias restantes, na tela de assinatura e na lista de planos, só para quem nunca assinou. Você, como administrador, nunca é bloqueado: teste com outra conta.': 'The offer shows in the days-left notice, on the subscription screen and in the plan list, only for people who never subscribed. As the admin, you are never blocked: test with another account.',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
-const txt = '/* traduções do envio para a conta e do aviso de sem internet (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';
+const txt = '/* traduções do envio para a conta, do aviso de sem internet e da assinatura sem teste grátis (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';
 for (const d of ['public/i18n', 'public-treino/i18n']) fs.writeFileSync(d + '/i18n-sinc.js', txt);
 console.log(Object.keys(D).length, 'traduções');

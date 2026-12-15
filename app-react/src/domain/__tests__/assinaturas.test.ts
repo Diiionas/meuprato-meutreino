@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** Equivalência com o original: acesso, teste grátis, oferta e avisos do plano. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { COMPAT } from '../treino/compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../tools/oraculo.mjs';
 import { assAtiva, assRecente, avisoPlanoInfo, diasDepois, diasRestantes, emTeste, fimTeste, promoAtiva, stAss, temAcesso, type Assinatura, type EstadoVendas } from '../assinaturas/regras';
@@ -37,5 +38,22 @@ describe('assinaturas iguais ao original', () => {
       expect(json(assRecente(E, 'prato', Date.now()))).toEqual(json(O.assRecente()));
       expect(json(avisoPlanoInfo(E, 'prato', hj, Date.now()))).toEqual(json(O.avisoPlanoInfo()));
     }
+  });
+});
+
+// comparação com o original, que tinha 7 dias de teste grátis por padrão (desde dez/2026 o padrão é sem teste)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
+
+describe('sem teste grátis por padrão (dez/2026)', () => {
+  it('sem dias de teste configurados: nada de teste, cobrança vale desde a criação da conta', () => {
+    COMPAT.original = false;
+    const hj = '2026-12-14', E: EstadoVendas = { vendas: { bloquear: true }, minhas: [], testeIni: hj, admin: false, demo: false };
+    expect(emTeste(E, hj)).toBe(false);
+    expect(temAcesso(E, 'prato', hj)).toBe(false);
+    expect(fimTeste(E)).toBe(hj);
+    const com7: EstadoVendas = { ...E, vendas: { bloquear: true, diasTeste: 7 } };
+    expect(emTeste(com7, hj)).toBe(true);
+    COMPAT.original = true;
   });
 });

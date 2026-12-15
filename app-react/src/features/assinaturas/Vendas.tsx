@@ -65,7 +65,7 @@ export function VendasProviderBase({ fonte, app = 'prato', children }: { fonte: 
     const parar: (() => void)[] = [];
     let vivo = true;
     void (async () => {
-      if (demo) { setVendas({ teste: true, bloquear: false, diasTeste: 7 }); setTesteIni(diasDepois(hoje(), -2)); }
+      if (demo) { setVendas({ teste: true, bloquear: false, diasTeste: 0 }); setTesteIni(diasDepois(hoje(), -2)); }
       else {
         // início do teste grátis: testes/{uid} (não pode ser apagado nem alterado pelo navegador); contas antigas são migradas
         let ini: string | null = null, temT = false;

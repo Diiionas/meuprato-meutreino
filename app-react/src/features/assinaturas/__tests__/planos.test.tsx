@@ -1,6 +1,7 @@
 /** Os cartões e a lista de planos mostram o mesmo texto que o original, em várias situações. */
 import { render } from '@testing-library/react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { COMPAT } from '../../../domain/treino/compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo.mjs';
 import { SessaoCtxTeste } from '../../../app/sessao';
@@ -92,3 +93,7 @@ describe('assinaturas: mesmo texto do original', () => {
     expect(n).toBeGreaterThan(3);
   });
 });
+
+// comparação com o original, que tinha 7 dias de teste grátis por padrão (desde dez/2026 o padrão é sem teste)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });

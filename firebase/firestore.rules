@@ -31,7 +31,7 @@ service cloud.firestore {
     // ---------- pode usar os apps agora? (mesma regra da tela: temAcesso) ----------
     function cobrancaLigada() { return vendas().get('bloquear', false) == true; }
     function emTeste(uid) {
-      return exists(doc_('testes/' + uid)) && fimTesteOk(get(doc_('testes/' + uid)).data.get('ini', ''), int(vendas().get('diasTeste', 7)));
+      return exists(doc_('testes/' + uid)) && fimTesteOk(get(doc_('testes/' + uid)).data.get('ini', ''), int(vendas().get('diasTeste', 0)));
     }
     function fimTesteOk(ini, dias) {
       return ehData(ini) && request.time < inicioDia(ini) + duration.value(dias * 24, 'h');

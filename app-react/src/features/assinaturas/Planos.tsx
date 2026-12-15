@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
+import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { registrarEvento } from '../../services/uso';
 import { br } from '../../shared/lib/format';
@@ -357,8 +357,8 @@ export function Bloqueio({ view }: { view: string }) {
   return (
     <div id="bloqOv" className="bloqueio">
       <div className="card">
-        <h2>{vd.E.testeIni ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
-        <p>{`Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.`}</p>
+        <h2>{vd.E.testeIni && diasTeste(vd.E) > 0 ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
+        <p>{diasTeste(vd.E) > 0 ? `Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.` : `Escolha um plano para usar o ${NOME_APP[APP]}. Seus dados ficam guardados na sua conta.`}</p>
         <div id="blqPlanos"><ComPlanos app={APP} carregando={<p className="note">Carregando planos…</p>}>{(L) => <Planos L={L} app={APP} />}</ComPlanos></div>
         <p className="note as-n12">O Perfil continua disponível para ver sua assinatura ou sair da conta.</p>
       </div>

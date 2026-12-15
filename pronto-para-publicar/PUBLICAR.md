@@ -79,6 +79,12 @@ Nos dois apps:
 - **Sair da conta com alterações não enviadas** pede confirmação (sair apaga a cópia do aparelho, e elas se perderiam).
 - O app nunca recarrega a página no meio do treino; o treino em andamento e o cronômetro continuam guardados no aparelho.
 
+## Sem teste grátis (adicionado em 14/12/2026)
+
+O padrão passou a ser **0 dias de teste**, nos dois apps, nas funções de pagamento (`mp-assinar`, `mp-pix`) e nas regras do Firestore. Com a cobrança ligada, a conta nova vê direto a tela "Assine para continuar" ("Escolha um plano para usar o MeuPrato/MeuTreino"); o aviso "Teste grátis: faltam X dias" não aparece; a oferta para novos assinantes vale pelos dias configurados a partir da criação da conta. O Perfil e a demonstração continuam livres.
+
+**Atenção:** se o documento `config/vendas` do Firestore já tiver `diasTeste: 7` gravado (o painel grava esse campo ao salvar "Teste e oferta"), o valor gravado vence o padrão. Para valer de fato: em Admin > Planos e pagamentos, ponha **Dias de teste grátis = 0** e salve. Isso muda o site no ar na hora; o ideal é fazer junto com a publicação desta versão (a versão atual do Netlify mostraria "Seu teste grátis terminou" para contas novas). Quem estiver no meio do teste nesse momento perde os dias restantes.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

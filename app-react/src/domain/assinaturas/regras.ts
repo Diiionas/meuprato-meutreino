@@ -2,6 +2,7 @@
  * Assinaturas: acesso, teste grátis, oferta e avisos (mesmas regras do original).
  * Funções puras sobre o estado de vendas; `hj` é a data de hoje (AAAA-MM-DD) e `agoraMs` o instante atual.
  */
+import { COMPAT } from '../treino/compat';
 import { dt } from '../../shared/lib/format';
 
 export type App = 'prato' | 'treino';
@@ -39,7 +40,8 @@ export function assAtiva(E: EstadoVendas, app: App | null, hj: string): Assinatu
 }
 
 export const cobranca = (E: EstadoVendas): boolean => !!(E.vendas && E.vendas.bloquear);
-export const diasTeste = (E: EstadoVendas): number => Math.max(0, +((E.vendas || {}).diasTeste ?? 7));
+/** dias de teste grátis (desde dez/2026, sem teste por padrão: o administrador pode ligar em Planos e pagamentos) */
+export const diasTeste = (E: EstadoVendas): number => Math.max(0, +((E.vendas || {}).diasTeste ?? (COMPAT.original ? 7 : 0)));
 export const fimTeste = (E: EstadoVendas): string | null => (E.testeIni ? diasDepois(E.testeIni, diasTeste(E)) : null);
 export const emTeste = (E: EstadoVendas, hj: string): boolean => { const f = fimTeste(E); return !!f && hj < f; };
 export function diasRestantes(E: EstadoVendas, hj: string): number {

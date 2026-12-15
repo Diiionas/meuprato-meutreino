@@ -26,7 +26,7 @@ export async function criar(req, f = fetch) {
     let valor = +plano.preco, ehPromo = false;
     const pr = vendas.promo, conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
     if (promo && pr && pr.plano === planoId && +pr.preco > 0 && !minhas.some(a => a.promo)) {
-      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 7)) : null;
+      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
       if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
     }
     const anual = plano.periodo === 'anual', site = env('SITE_URL') || 'https://meuprato-app.netlify.app';

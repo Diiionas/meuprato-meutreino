@@ -30,7 +30,7 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     let valor = +plano.preco, ehPromo = false;
     const pr = vendas.promo, conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
     if (promo && pr && pr.plano === planoId && +pr.preco > 0 && !minhas.some(a => a.promo)) {
-      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 7)) : null;
+      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
       if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
     }
     valor = Math.round(valor * 100) / 100;
