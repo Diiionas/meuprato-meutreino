@@ -37,6 +37,7 @@ const T = {
   'Confira o objetivo, as refeições e as alergias e gere o seu plano.': 'Check your goal, meals and allergies and generate your plan.',
   'Mostrar senha': 'Show password', 'Esconder senha': 'Hide password',
   'Continuar com Google': 'Continue with Google', 'ou com e-mail': 'or with email',
+  'Comido': 'Eaten', 'Restam': 'Left', 'Buscar alimento': 'Search food',
   'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
   'Entrar com Google ainda não está disponível. Use e-mail e senha.': 'Google sign-in is not available yet. Use email and password.',
   'Entrar com Google não funciona neste endereço. Use e-mail e senha.': 'Google sign-in does not work on this address. Use email and password.',

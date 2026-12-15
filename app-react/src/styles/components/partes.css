@@ -46,3 +46,6 @@ nav.prodsw a,nav.subtabs a,nav.subtabs button,.langbtn,.demobar-sair,.btn.mtg{mi
 .ibtn::after{content:"";position:absolute;inset:-11px}
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height:44px}
 :root[data-app] .btn.sm.mtg,:root[data-app] #demoBar .demobar-sair{min-height:44px!important}
+
+/* peças da Mistura (dez/2026): só aparecem com o tema Mistura */
+.b-eq,.busca-rodape{display:none}

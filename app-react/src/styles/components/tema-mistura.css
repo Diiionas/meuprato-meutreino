@@ -1,0 +1,122 @@
+/* ===== Tema "Mistura" (dez/2026): mistura de Nórdico + Painel + Caderno, em avaliação no ambiente de teste.
+   Liga com <html data-tema="mistura"> (padrão no github.io, ou ?tema=mistura). Fonte Figtree, fundo creme,
+   cartões brancos bem arredondados, botões em pílula. Verde no MeuPrato, coral no MeuTreino. ===== */
+:root[data-tema=mistura]{color-scheme:light;
+  --bg:#F6F4EF;--surface:#FFFFFF;--surface2:#F1EFEA;--ink:#1E2A24;--mut:#5E6863;--line:#E6E2DA;
+  --brand:#2E7D57;--brand2:#1F5C3F;--on-brand:#FFFFFF;--brand-soft:#E6F2EB;
+  --acc:#2E7D57;--acc-soft:#E6F2EB;--ok:#2E7D57;--bad:#B3261E;
+  --vivo:#2E7D57;--vivo-ink:#FFFFFF;--r:22px;
+  --sh:0 1px 2px rgba(30,42,36,.05),0 6px 20px rgba(30,42,36,.06);
+  --mx-campo:#EEF0EC}
+:root[data-tema=mistura][data-app=treino]{--brand:#B83F27;--brand2:#8F2F1C;--brand-soft:#FBEAE5;--acc:#B83F27;--acc-soft:#FBEAE5;
+  --vivo:#C9482F;--laranja:#B83F27}
+
+/* tipografia */
+:root[data-tema=mistura] body{background:#F6F4EF;color:#1E2A24;font-family:'Figtree',system-ui,sans-serif}
+:root[data-tema=mistura][data-app] h1,:root[data-tema=mistura][data-app] h2,:root[data-tema=mistura][data-app] h3{font-family:'Figtree',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-tema=mistura][data-app] .pr-big,:root[data-tema=mistura][data-app] .tc-big,:root[data-tema=mistura][data-app] .kpi .val{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura][data-app] .note,:root[data-tema=mistura][data-app] .sub,:root[data-tema=mistura][data-app] .help{color:#5E6863}
+
+/* cartões */
+:root[data-tema=mistura][data-app] .card,:root[data-tema=mistura][data-app] .kpi,:root[data-tema=mistura][data-app] .meal,
+:root[data-tema=mistura][data-app] .hist-card,:root[data-tema=mistura][data-app] .hj-res,:root[data-tema=mistura][data-app] .tcomp{background:#FFFFFF;border:1px solid #ECE8E0;border-radius:22px;box-shadow:var(--sh)}
+:root[data-tema=mistura][data-app] .alert,:root[data-tema=mistura][data-app] .advice{border-radius:18px;border:1px solid #ECE8E0;background:#FBFAF6;box-shadow:none}
+:root[data-tema=mistura][data-app] .hj-hero,:root[data-tema=mistura][data-app] .tc-hero,:root[data-tema=mistura][data-app] .pr-hero,:root[data-tema=mistura][data-app] .hj-ref{
+  background:#FFFFFF;color:#1E2A24;border:2px solid var(--brand);border-radius:22px;box-shadow:var(--sh);background-image:none}
+:root[data-tema=mistura][data-app] .hj-hero *,:root[data-tema=mistura][data-app] .tc-hero *,:root[data-tema=mistura][data-app] .pr-hero *,:root[data-tema=mistura][data-app] .hj-ref *{color:inherit;text-shadow:none}
+:root[data-tema=mistura][data-app] .hj-ref .note,:root[data-tema=mistura][data-app] .tc-hero .note,:root[data-tema=mistura][data-app] .hj-hero .note{color:#5E6863}
+:root[data-tema=mistura][data-app] .tcomp .tc-hero{border:0;box-shadow:none;border-radius:22px 22px 0 0;border-bottom:1px solid #ECE8E0}
+:root[data-tema=mistura][data-app] .montbar{border:1.5px dashed #D9D4CA;border-radius:18px;background:transparent;box-shadow:none}
+
+/* botões em pílula */
+:root[data-tema=mistura][data-app] .btn{border-radius:999px;background:var(--brand);color:#FFFFFF;border:0;box-shadow:none;font-family:'Figtree',system-ui,sans-serif;font-weight:700;letter-spacing:0;text-transform:none}
+:root[data-tema=mistura][data-app] .btn:hover{background:var(--brand2)}
+:root[data-tema=mistura][data-app] .btn.sec,:root[data-tema=mistura][data-app] .btn.lclaro{background:var(--mx-campo);color:#1E2A24;border:0}
+:root[data-tema=mistura][data-app] .btn.sec:hover{background:#E4E7E2}
+:root[data-tema=mistura][data-app] .btn.ghost{background:transparent;color:var(--brand)}
+:root[data-tema=mistura][data-app] .btn.danger{background:#FCEDEC;color:#B3261E}
+:root[data-tema=mistura][data-app] .hj-hero .hj-go,:root[data-tema=mistura][data-app] .tc-hero .tc-sum > .btn,
+:root[data-tema=mistura][data-app] .pr-go,:root[data-tema=mistura][data-app] .hj-ref .hj-go{background:var(--brand);color:#FFFFFF;border:0;border-radius:999px;box-shadow:none}
+:root[data-tema=mistura][data-app] .hj-ref .btn.sec,:root[data-tema=mistura][data-app] .tc-hero .btn.sec{background:var(--mx-campo);color:#1E2A24}
+
+/* campos, chips, segmentados */
+:root[data-tema=mistura][data-app] input,:root[data-tema=mistura][data-app] select,:root[data-tema=mistura][data-app] textarea{border:1px solid #E1DDD4;border-radius:14px;background:#FFFFFF;color:#1E2A24}
+:root[data-tema=mistura][data-app] input:focus-visible,:root[data-tema=mistura][data-app] select:focus-visible,:root[data-tema=mistura][data-app] textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+:root[data-tema=mistura][data-app] .chip,:root[data-tema=mistura][data-app] .pill,:root[data-tema=mistura][data-app] .plchip,:root[data-tema=mistura][data-app] .tag{border-radius:999px;border:1px solid #E1DDD4;background:#FFFFFF}
+:root[data-tema=mistura][data-app] .chip[aria-pressed=true],:root[data-tema=mistura][data-app] .plchip[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand2)}
+:root[data-tema=mistura][data-app] .seg,:root[data-tema=mistura][data-app] nav.subtabs{background:#ECEAE4;border:0;border-radius:999px;padding:4px;gap:2px;box-shadow:none}
+:root[data-tema=mistura][data-app] .seg button,:root[data-tema=mistura][data-app] nav.subtabs a,:root[data-tema=mistura][data-app] nav.subtabs button{border-radius:999px;background:transparent;color:#5E6863;box-shadow:none;border:0}
+:root[data-tema=mistura][data-app] .seg button[aria-pressed=true],:root[data-tema=mistura][data-app] nav.subtabs [aria-current],
+:root[data-tema=mistura][data-app] nav.subtabs [aria-selected=true]{background:#FFFFFF;color:#1E2A24;box-shadow:0 1px 3px rgba(30,42,36,.12)}
+:root[data-tema=mistura][data-app] .segf button{border-radius:999px;border:1px solid #E1DDD4;background:#FFFFFF;color:#1E2A24;box-shadow:none}
+:root[data-tema=mistura][data-app] .segf button[aria-pressed=true],:root[data-tema=mistura][data-app] .segf button[aria-checked=true]{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+
+/* topo, faixa da demonstração, troca de app */
+:root[data-tema=mistura][data-app] header.topbar{background:rgba(246,244,239,.92);border-bottom:1px solid transparent;backdrop-filter:blur(10px)}
+:root[data-tema=mistura][data-app] .demobar{background:#FFFFFF;border:1px solid #ECE8E0;border-radius:16px;box-shadow:none}
+:root[data-tema=mistura][data-app] nav.prodsw{background:#ECEAE4;border:0;border-radius:999px;padding:3px}
+:root[data-tema=mistura][data-app] nav.prodsw a{border-radius:999px}
+:root[data-tema=mistura][data-app] nav.prodsw a[aria-current]{background:#FFFFFF;color:var(--brand2);box-shadow:0 1px 3px rgba(30,42,36,.12)}
+:root[data-tema=mistura][data-app] .logo{background:var(--brand);border-radius:12px}
+
+/* barra de baixo branca, arredondada em cima */
+:root[data-tema=mistura][data-app] nav.bottom#navBottom{background:#FFFFFF;border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(30,42,36,.08);backdrop-filter:none}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom > a{color:#7A847F;font-weight:600}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom > a[aria-current]{color:var(--brand2);background:transparent}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom > a[aria-current] svg{background:var(--brand-soft);color:var(--brand2);border-radius:999px}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom .navreg .navreg-c{background:var(--brand);color:#FFFFFF;border-radius:999px;box-shadow:0 6px 16px rgba(30,42,36,.18)}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom .navreg>span:last-child{color:var(--brand2)}
+
+/* menu lateral (computador) */
+:root[data-tema=mistura][data-app] nav.nav{background:#F6F4EF;border-right:1px solid #ECE8E0}
+:root[data-tema=mistura][data-app] nav.nav a{border-radius:999px}
+:root[data-tema=mistura][data-app] nav.nav a[aria-current]{background:#FFFFFF;color:var(--brand2);box-shadow:var(--sh)}
+
+/* janelas, avisos, entrar */
+:root[data-tema=mistura][data-app] dialog{border:0;border-radius:24px;box-shadow:0 20px 60px rgba(30,42,36,.22)}
+:root[data-tema=mistura][data-app] .toast{background:#1E2A24;color:#FFFFFF;border-radius:999px}
+:root[data-tema=mistura][data-app] .login .art{background:var(--brand2);color:#F6F4EF}
+:root[data-tema=mistura][data-app] .login .art *{color:inherit}
+:root[data-tema=mistura][data-app] .login .art .logo{background:#FFFFFF;color:var(--brand2)}
+:root[data-tema=mistura][data-app] .login .art .logo svg{color:var(--brand2);stroke:var(--brand2)}
+:root[data-tema=mistura][data-app] .login .art .lctas .btn:not(.lclaro){background:#FFFFFF;color:var(--brand2)}
+:root[data-tema=mistura][data-app] .login .formside{background:#F6F4EF}
+:root[data-tema=mistura][data-app] .login .lgoogle{border-radius:999px;background:#FFFFFF;color:#1E2A24;border:1px solid #E1DDD4}
+:root[data-tema=mistura][data-app] .cd{border-radius:12px}
+:root[data-tema=mistura][data-app] .cd.hoje,:root[data-tema=mistura][data-app] .cd[aria-current]{outline:2px solid var(--brand);outline-offset:1px}
+
+/* ===== MeuPrato · tela Hoje: conta "meta − comido = restam" no topo ===== */
+:root[data-tema=mistura][data-app=prato] #v-inicio{display:flex;flex-direction:column}
+:root[data-tema=mistura][data-app=prato] #v-inicio > *{order:0}
+:root[data-tema=mistura][data-app=prato] #v-inicio > .hj-top{order:-2}
+:root[data-tema=mistura][data-app=prato] #v-inicio > .hj-res{order:-1}
+:root[data-tema=mistura][data-app=prato] .hj-res .b-res{display:block;background:transparent;border:0;box-shadow:none;padding:0}
+:root[data-tema=mistura][data-app=prato] .hj-res .anel{display:none}
+:root[data-tema=mistura][data-app=prato] .b-eq{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin:0 0 14px}
+:root[data-tema=mistura] .b-eq > div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+:root[data-tema=mistura] .b-eq b{font-size:clamp(24px,7vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#1E2A24}
+:root[data-tema=mistura] .b-eq span{font-size:12px;font-weight:600;color:#5E6863;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+:root[data-tema=mistura] .b-eq i{font-style:normal;font-size:22px;font-weight:600;color:#A7ADA9;padding-bottom:20px}
+:root[data-tema=mistura] .b-eq .b-eq-r b{color:var(--brand)}
+:root[data-tema=mistura][data-app=prato] .hj-res .b-mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+/* botão "Buscar alimento" fixo acima da barra de baixo */
+:root[data-tema=mistura][data-app=prato] .busca-rodape{display:flex;align-items:center;gap:10px;position:fixed;z-index:30;
+  left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(92vw,440px);min-height:52px;padding:0 20px;
+  border:1px solid #E1DDD4;border-radius:999px;background:#FFFFFF;color:#5E6863;font:600 16px 'Figtree',system-ui,sans-serif;
+  box-shadow:0 8px 24px rgba(30,42,36,.14);cursor:pointer}
+:root[data-tema=mistura] .busca-rodape svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linecap:round}
+:root[data-tema=mistura] .busca-rodape:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:root[data-tema=mistura][data-app=prato] #v-inicio{padding-bottom:76px}
+@media (min-width:900px){:root[data-tema=mistura][data-app=prato] .busca-rodape{bottom:24px}}
+
+/* ===== MeuTreino · sessão: séries como tabela ===== */
+:root[data-tema=mistura][data-app=treino] .serie,:root[data-tema=mistura][data-app=treino] .srow{border-radius:14px;background:#FBFAF6;border:1px solid #EFEBE3}
+:root[data-tema=mistura][data-app=treino] .serie.feita,:root[data-tema=mistura][data-app=treino] .srow.feita{background:var(--brand-soft);border-color:#F2CFC6}
+
+/* ajustes depois de ver as telas */
+:root[data-tema=mistura][data-app] .login .art .lctas .btn.lclaro{background:transparent;color:#FFFFFF;border:1.5px solid rgba(255,255,255,.7)}
+:root[data-tema=mistura][data-app] .hj-hero h2,:root[data-tema=mistura][data-app] .tc-hero h2{text-transform:none;font-family:'Figtree',system-ui,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:38px;line-height:1.05}
+:root[data-tema=mistura][data-app] .hj-hero .hj-nome{color:var(--brand)}
+:root[data-tema=mistura][data-app=prato] #v-inicio > .hj-res{padding:18px 18px 16px}
+:root[data-tema=mistura] .b-eq b{font-size:clamp(22px,6.4vw,30px)}

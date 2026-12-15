@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { pedirBusca } from '../dieta/atalhoBusca';
+import { COMPAT } from '../../domain/treino/compat';
 import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
@@ -70,6 +72,13 @@ function Resumo({ m, p, marcadas }: { m: Metas | null; p: Plano | null; marcadas
   );
   return (
     <div className="b-res">
+      {COMPAT.original ? null : (
+        <div className="b-eq" role="group" aria-label={`Meta ${n0(meta)} menos comido ${n0(c.kcal)} igual a ${n0(rest)} kcal restantes`}>
+          <div><b>{n0(meta)}</b><span>Meta</span></div><i aria-hidden="true">−</i>
+          <div><b>{n0(c.kcal)}</b><span>Comido</span></div><i aria-hidden="true">=</i>
+          <div className="b-eq-r"><b>{n0(rest)}</b><span>Restam</span></div>
+        </div>
+      )}
       <svg className="anel" viewBox="0 0 150 150" role="img" aria-label={`${n0(rest)} kcal restantes de ${n0(meta)}`}>
         <circle className="tr" cx="75" cy="75" r={R} fill="none" strokeWidth="12" />
         {fr > 0 ? <circle className="vl" cx="75" cy="75" r={R} fill="none" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(C * fr).toFixed(1)} ${C.toFixed(1)}`} transform="rotate(-90 75 75)" /> : null}
@@ -260,6 +269,12 @@ export function TelaInicio() {
       </div>
       <CardRevisoes L={rev} onAcao={(r) => void acaoRevisao(r)} />
       {/^No ritmo certo/.test(cons.t) ? null : <div className="advice"><b>{cons.t}</b><p>{cons.p}</p></div>}
+      {COMPAT.original || !p ? null : (
+        <button type="button" className="busca-rodape" onClick={() => pedirBusca(k < 0 ? 0 : k)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <span>Buscar alimento</span>
+        </button>
+      )}
     </>
   );
 }

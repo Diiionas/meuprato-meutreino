@@ -22,6 +22,7 @@ import { useAcoesDia } from '../dia/useAcoesDia';
 import { CardCompletar } from '../inicio/TelaInicio';
 import { diasDoPlano, usePlano } from '../plano/usePlano';
 import { AdicionarAlimento } from './AdicionarAlimento';
+import { consumirBusca, ouvirBusca } from './atalhoBusca';
 import { Comparar } from './Comparar';
 import { HistoricoDietas, useHistorico } from './HistoricoDietas';
 import { useMenuPdf } from './MenuPdf';
@@ -183,6 +184,18 @@ export function TelaDieta() {
       />,
     );
   }
+  // atalho "Buscar alimento" da tela Hoje (dez/2026): abre a busca na refeição da vez
+  const adicionarRef = useRef(adicionar);
+  adicionarRef.current = adicionar;
+  useEffect(() => {
+    const abrir = () => {
+      const mi = consumirBusca();
+      if (mi == null || !p || !p.refeicoes.length) return;
+      adicionarRef.current(Math.min(mi, p.refeicoes.length - 1));
+    };
+    abrir();
+    return ouvirBusca(abrir);
+  }, [!!p]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function mudarQtd(el: HTMLInputElement, mi: number, ii: number, it: ItemRefeicao) {
     const q = num(el.value);
