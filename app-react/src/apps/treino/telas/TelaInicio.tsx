@@ -28,6 +28,17 @@ import { paraTela, resolverUnidade, type UnidadePeso } from '../../../shared/lib
 import { ComEmojis } from '../../../shared/ui/ComEmojis';
 import { Emo } from '../../../shared/ui/Emo';
 import { IcoT } from '../icones';
+import { COMPAT } from '../../../domain/treino/compat';
+import { ultimo } from '../../../domain/treino/progressao';
+
+/** melhor série da última vez que o exercício foi feito ("60 kg × 8"), para a tabela do cartão do treino */
+function ultimaVez(c: Parameters<typeof ultimo>[0], exId: string, u: UnidadePeso): string {
+  const l = ultimo(c, exId);
+  if (!l || !l.ser.length) return 'primeira vez';
+  const kgN = (z: { kg?: unknown }) => Number(String(z.kg ?? '').replace(',', '.')) || 0;
+  const m = l.ser.reduce((a, z) => (kgN(z) > kgN(a) ? z : a), l.ser[0]!);
+  return kgN(m) > 0 ? `${nf(paraTela(kgN(m), u), 1).replace(/,0$/, '')} ${u} × ${m.r ?? '?'}` : `${m.r ?? '?'} reps`;
+}
 
 const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const PRATO_URL = '../prato/#inicio';
@@ -287,6 +298,12 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
       <h2>{`Treino ${px.k}`}</h2>
       <p className="hj-nome">{px.nome}</p>
       <p className="hj-info">{`${exs.length} exercícios · cerca de ${tempoDia(px)} min${px.fin ? ` · + ${px.fin.min} min de cardio` : ''}`}</p>
+      {COMPAT.original || !exs.length ? null : (
+        <table className="hj-exs">
+          <thead><tr><th scope="col">Exercício</th><th scope="col">Última vez</th></tr></thead>
+          <tbody>{exs.map((ex, k) => <tr key={ex!.id + k}><td>{ex!.n}</td><td>{ultimaVez(c, ex!.id, u)}</td></tr>)}</tbody>
+        </table>
+      )}
       <button type="button" className="btn hj-go" data-act="comecar" data-k={px.k} onClick={() => { if (comecar) comecar(px.k); else location.hash = '#treino'; }}><IcoT k="play" />{ehDia ? 'Começar treino' : 'Treinar mesmo assim'}</button>
       {ehDia ? null : <p className="hj-info">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
     </div>
