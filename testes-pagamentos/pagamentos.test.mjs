@@ -38,6 +38,7 @@ test('Pix: gera QR Code com o preço do servidor e deixa a assinatura pendente',
   const env = mpFalso.pedidos.find(p => p.caminho === '/v1/orders');
   assert.equal(env.corpo.total_amount, '44.90'); assert.equal(env.corpo.external_reference, j.id); assert.equal(env.corpo.transactions.payments[0].expiration_time, 'PT30M');
   assert.equal(env.corpo.payer.email, EMAIL); assert.equal(env.corpo.payer.first_name, undefined, 'APRO só nos testes com variável própria');
+  assert.match(env.corpo.notification_url, /^https:\/\/[^/]+\/\.netlify\/functions\/mp-webhook$/, 'o Mercado Pago avisa quando o Pix for pago');
   assert.equal(acesso().ate, undefined, 'gerar o Pix não libera nada');
 });
 

@@ -165,3 +165,7 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - Botão na tela de entrar dos dois apps (entra ou cria a conta). Google ligado em Firebase Authentication (nome público "MeuPrato e MeuTreino").
 - Conta só com Google não tem senha: em "Apagar minha conta" a confirmação é pela janela do Google.
 - Endereço oficial das páginas (canonical e og) agora é o do Firebase (web.app).
+
+## Dez/2026: aviso do Pix sem precisar do painel do Mercado Pago (PUBLICAR NO NETLIFY DEPOIS DE 23/12)
+- mp-pix manda `notification_url` em cada Pix: o Mercado Pago avisa o mp-webhook quando o Pix é pago, mesmo com o app fechado. Assinado com a mesma MP_WEBHOOK_SECRET que já está no Netlify.
+- Gasta 15 créditos do Netlify: publicar só depois que os créditos renovarem (23/12).
