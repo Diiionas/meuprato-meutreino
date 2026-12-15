@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Idiomas: núcleo compartilhado com o MeuTreino (traduz a interface já desenhada). Mantido como script clássico, igual ao original. -->
-<script src="./i18n/core.js"></script>
-<script src="./i18n/i18n-dic.js?v=73942b1f5c"></script><script src="./i18n/i18n-plano.js?v=86c927d096"></script><script src="./i18n/i18n-pix.js?v=6c2b173068"></script><script src="./i18n/i18n-ux.js?v=3"></script>
+<script src="./i18n/core.js?v=1bc99286b0"></script>
+<!-- dicionários: só baixados para quem usa o app em inglês (o português é o texto-fonte) -->
+<script>I18N.dic(['./i18n/i18n-dic.js?v=1f9b400324','./i18n/i18n-plano.js?v=86c927d096','./i18n/i18n-pix.js?v=98cb7cf9af','./i18n/i18n-ux.js?v=566113209c'])</script>
 <!-- Tema antes da primeira pintura (evita piscar) -->
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tema_prato')||'auto'}catch(e){document.documentElement.dataset.theme='auto'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

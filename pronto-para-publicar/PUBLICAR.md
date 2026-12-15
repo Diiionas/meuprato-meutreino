@@ -39,6 +39,30 @@ Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netli
   - Não testado de verdade: o aviso (webhook), porque o Mercado Pago só consegue avisar um site publicado. A
     conferência da assinatura secreta está nos testes simulados.
 
+## Velocidade de abertura (adicionado em 14/12/2026)
+
+Nos dois apps, sem mudar nenhuma tela (comparação pixel a pixel igual, em português e inglês):
+
+- **Traduções sob demanda:** quem usa o app em português não baixa mais os dicionários de inglês (cerca de 690 KB no MeuTreino e 430 KB no MeuPrato, sem compressão). Em inglês, os dicionários continuam chegando antes do app, mas sem travar a primeira pintura. O `i18n-v3.js`, que o MeuTreino baixava 7 vezes, agora vem uma vez só. Trocar o idioma com o app aberto baixa os dicionários antes de traduzir.
+- **Código em partes:** a tela de entrada fica no arquivo principal; as telas do app vêm num arquivo à parte (`Telas-*.js` no MeuTreino, `AppConta-*.js` no MeuPrato). Quem já entrou neste aparelho baixa as duas partes juntas, na abertura. Visitantes veem a entrada antes, e as telas chegam logo depois. O painel do administrador do MeuPrato (`TelaAdmin-*.js`) só é baixado por administradores.
+- **React e Firebase em arquivos próprios** (`react-*.js`, `firebase-*.js`): numa atualização futura do app, o navegador reaproveita a cópia que já tem (o `_headers` guarda `/assets/*` por 1 ano).
+- **Sem internet antes de as telas terem sido guardadas:** aparece "Não foi possível carregar o app" com o botão "Tentar de novo", em vez do carregamento sem fim.
+
+Medição local (celular simulado, processador 4 vezes mais lento, compressão gzip como no Netlify, mediana de 3 aberturas, em português):
+
+| | MeuTreino antes | MeuTreino depois | MeuPrato antes | MeuPrato depois |
+|---|---|---|---|---|
+| Baixado | 759 KB | 494 KB | 498 KB | 330 KB |
+| 1ª pintura no 4G | 1,5 s | 0,8 s | 1,1 s | 0,9 s |
+| Tela de entrada no 4G | 1,7 s | 1,1 s | 1,6 s | 1,1 s |
+| Tela de entrada no 3G | 4,7 s | 2,1 s | 3,7 s | 2,1 s |
+| Início pronto, conta já usada no aparelho, 4G | 2,1 s | 1,8 s | 1,5 s | 1,4 s |
+| Início pronto, conta já usada no aparelho, 3G | 5,1 s | 3,3 s | 3,9 s | 2,9 s |
+
+Em inglês o tempo total fica parecido com o de antes (os dicionários continuam necessários); a primeira pintura fica mais rápida.
+
+Depois de publicar, confira: abrir o app em português e ver, na aba Rede do navegador, que nenhum `i18n-dic.js` foi baixado; trocar para inglês e ver os textos traduzidos.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

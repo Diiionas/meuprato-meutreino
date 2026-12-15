@@ -9,7 +9,7 @@ import { gerarPlano } from '../../domain/treino/montagem';
 import { exsDoDia } from '../../domain/treino/nota';
 import type { CtxTreino } from '../../domain/treino/tipos';
 
-export const UID_DEMO_TREINO = 'demo';
+export { UID_DEMO_TREINO } from './demo-id';
 type Dados = Record<string, unknown>;
 
 /** cargas iniciais da demonstração (kg), por exercício */

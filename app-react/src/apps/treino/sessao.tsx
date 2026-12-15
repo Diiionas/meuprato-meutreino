@@ -7,7 +7,7 @@ import { ADMIN_UID } from '../../services/firebase/config';
 import { configurarUso, registrarConta } from '../../services/uso';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { autenticacao, type UsuarioSessao } from '../../features/conta/autenticacao';
-import { repararBracos, type PlanoGerado } from '../../domain/treino/montagem';
+import type { PlanoGerado } from '../../domain/treino/montagem';
 import type { CadTreino, CfgTreino } from '../../domain/treino/tipos';
 import type { RespostaProntidao } from '../../domain/contexto';
 import type { Banco } from '../../services/dados/banco';
@@ -17,7 +17,7 @@ import { criarBancoMemoria } from '../../services/dados/memoria';
 import { clienteFirebase } from '../../services/firebase/cliente';
 import { hoje } from '../../shared/lib/format';
 import { useToast } from '../../shared/ui/Toasts';
-import { semearDemoTreino, UID_DEMO_TREINO } from './demo';
+import { UID_DEMO_TREINO } from './demo-id';
 
 /** Caminhos no Firestore (iguais aos do MeuTreino original). */
 export const caminhosTreino = (uid: string) => ({
@@ -149,6 +149,8 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     banco.current = b;
     despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
     const c = caminhosTreino(u.uid), parcial: Partial<DadosTreino> = {};
+    // regras do treino (arquivo das telas, baixado à parte): o download corre junto com a leitura dos dados
+    const montagemP = import('../../domain/treino/montagem');
     try {
       const [p, cf, pl, di] = await Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<CfgTreino>(c.cfg), b.ler<PlanoGerado>(c.plano), b.ler<Record<string, unknown>>(c.dieta)]);
       if (p) {
@@ -177,6 +179,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     // dias de superiores sem tríceps (planos antigos): ajusta ao entrar, se não houver treino em andamento
     const ativo = lerAtivo(u.uid);
     const emAndamento = ativo && !(ativo.data !== hoje() && Date.now() - ativo.ini > 12 * 36e5);
+    const { repararBracos } = await montagemP;
     if (!emAndamento && parcial.plano && repararBracos({ cad: parcial.cad || {}, cfg: parcial.cfg || {}, plano: parcial.plano, hoje: hoje() }, parcial.plano)) {
       parcial.plano.alterado = hoje();
       b.gravar(c.plano, limpa(parcial.plano)).catch(() => {});
@@ -217,7 +220,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     demonstracao() {
       demoRef.current = true;
       location.hash = '#inicio';
-      void iniciar({ uid: UID_DEMO_TREINO, email: 'demonstracao@exemplo.com', nome: 'Visitante' }, criarBancoMemoria(semearDemoTreino()));
+      void import('./demo').then(({ semearDemoTreino }) => iniciar({ uid: UID_DEMO_TREINO, email: 'demonstracao@exemplo.com', nome: 'Visitante' }, criarBancoMemoria(semearDemoTreino())));
       toast('Bem-vindo à demonstração! Explore à vontade.');
     },
     async sair() {

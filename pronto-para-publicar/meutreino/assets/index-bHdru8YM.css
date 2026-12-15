@@ -1390,3 +1390,6 @@ ol.tecpassos{margin:6px 0 10px;padding-left:20px}ol.tecpassos li{margin:4px 0;li
 .cpfcard .cpfl span{font-size:12px;color:var(--mut)}
 .cpfcard .cpfl b{font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-right:auto}
 @media (min-width:601px){:root[data-app] .tbox{flex-wrap:nowrap}.tbox .tb-desc{min-width:150px}}
+/* aviso quando as telas do app não chegam (sem internet antes de terem sido guardadas): ver src/shared/ui/Partes.tsx (dez/2026) */
+.partefalha{max-width:340px;margin:0 auto;padding:0 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+.partefalha p{margin:0}

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <!-- Idiomas: núcleo compartilhado com o MeuPrato (traduz a interface já desenhada). Mantido como script clássico, igual ao original,
-     com os mesmos dicionários e na mesma ordem (o i18n-v3.js aparece repetido como no original). -->
-<script src="./i18n/core.js"></script>
-<script src="./i18n/i18n-dic.js?v=73942b1f5c"></script><script src="./i18n/i18n-plano.js?v=56200330d5"></script><script src="./i18n/i18n-pix.js?v=6c2b173068"></script><script src="./i18n/i18n-ux.js?v=6"></script><script src="./i18n/i18n-v3.js?v=276b101559"></script><script src="./i18n/i18n-v3.js?v=0c6b53c779"></script><script src="./i18n/i18n-v3.js?v=8bb50655f2"></script><script src="./i18n/i18n-v3.js?v=02bda6771d"></script><script src="./i18n/i18n-v3.js?v=ddd8179c0b"></script><script src="./i18n/i18n-v3.js?v=dcf45884dd"></script><script src="./i18n/i18n-v3.js?v=9bff04c5dd"></script><script src="./i18n/i18n-ex2.js?v=257c19aa0b"></script><script src="./i18n/i18n-along.js?v=04ffeba9d4"></script><script src="./i18n/i18n-sessao.js?v=1"></script>
+     com os mesmos dicionários e na mesma ordem (o i18n-v3.js, que o original carregava 7 vezes, agora entra uma vez só: é o mesmo arquivo). -->
+<script src="./i18n/core.js?v=1bc99286b0"></script>
+<!-- dicionários: só baixados para quem usa o app em inglês (o português é o texto-fonte) -->
+<script>I18N.dic(['./i18n/i18n-dic.js?v=1f9b400324','./i18n/i18n-plano.js?v=56200330d5','./i18n/i18n-pix.js?v=6c2b173068','./i18n/i18n-ux.js?v=882ba4a5f6','./i18n/i18n-v3.js?v=276b101559','./i18n/i18n-ex2.js?v=9cffed7831','./i18n/i18n-along.js?v=669ecdaa83','./i18n/i18n-sessao.js?v=e79b87479f'])</script>
 <!-- Tema antes da primeira pintura (evita piscar) -->
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tema_treino')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -32,8 +33,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-BVADyVMp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BxJMQrEJ.css">
+  <script type="module" crossorigin src="./assets/index-Cwhp2Rw1.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DRW34idl.js">
+  <link rel="modulepreload" crossorigin href="./assets/react-pqtjdUG8.js">
+  <link rel="modulepreload" crossorigin href="./assets/firebase-BxuaVEwo.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-bHdru8YM.css">
+<script>/* quem já entrou neste aparelho: baixa as telas junto com o resto (ver src/shared/ui/Partes.tsx) */try{if(localStorage.getItem('conta_entrou')==='1')for(const h of ["./assets/Telas-Bwr5bWoz.js","./assets/montagem-C-IPoU2E.js"]){const l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)}}catch(e){}</script>
 </head>
 <body>
 <div id="root"><div class="loading" role="status" aria-live="polite"><div class="esq esq-tela" aria-hidden="true"><i class="esq-titulo"></i><i class="esq-sub"></i><i class="esq-grafico"></i><div class="esq-grade"><i class="esq-mini"></i><i class="esq-mini"></i><i class="esq-mini"></i></div><i class="esq-bloco"></i></div><p class="sr">Carregando…</p></div></div>
