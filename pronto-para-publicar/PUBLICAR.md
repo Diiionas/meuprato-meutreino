@@ -70,6 +70,15 @@ Depois de publicar, confira: abrir o app em português e ver, na aba Rede do nav
 - **Ao terminar um exercício, a tela desce sozinha até o próximo.**
 - **A foto do próximo exercício já fica baixada** (e guardada para usar sem internet).
 
+## Salvo ou aguardando internet (adicionado em 14/12/2026)
+
+Nos dois apps:
+- **As telas não esperam mais o servidor sem internet.** Antes, concluir o treino sem sinal deixava o resumo esperando a confirmação do servidor, que só vinha com a internet de volta. Agora a gravação fica no aparelho na hora e a tela segue. Com internet, o app ainda espera a confirmação por até 4 segundos, para que uma recusa do servidor apareça como erro.
+- **Aviso de sem internet com o número de alterações guardadas no aparelho**, "Enviando alterações…" quando o envio passa de 2 s, e "Tudo salvo na sua conta." quando tudo que estava pendente chega. O aviso fica acima da barra do cronômetro durante o treino.
+- **Concluir o treino sem internet**: o resumo abre normalmente, com o aviso de que o treino será enviado quando a conexão voltar.
+- **Sair da conta com alterações não enviadas** pede confirmação (sair apaga a cópia do aparelho, e elas se perderiam).
+- O app nunca recarrega a página no meio do treino; o treino em andamento e o cronômetro continuam guardados no aparelho.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

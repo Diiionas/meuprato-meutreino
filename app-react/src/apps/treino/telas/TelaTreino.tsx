@@ -214,6 +214,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     await trocou;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (!ok) { toast('Não consegui salvar. Verifique a internet.', true); return; }
+    if (!navigator.onLine) toast('Sem internet: o treino ficou guardado neste aparelho e será enviado quando a conexão voltar.');
     dlg.abrirHtml(dlgResumoHtml(sess, res, u));
   }
 

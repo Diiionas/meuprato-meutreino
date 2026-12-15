@@ -1,3 +1,9 @@
 /* aviso quando as telas do app não chegam (sem internet antes de terem sido guardadas): ver src/shared/ui/Partes.tsx (dez/2026) */
 .partefalha{max-width:340px;margin:0 auto;padding:0 20px;text-align:center;display:grid;gap:10px;justify-items:center}
 .partefalha p{margin:0}
+/* envio para a conta (dez/2026): "Enviando alterações…" em tom neutro; o aviso vermelho continua só para sem internet */
+.offline{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;border-radius:16px;line-height:1.35}
+.offline.sinc{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:500}
+/* com o treino em andamento, os avisos ficam acima da barra do cronômetro */
+body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body:has(.fimbar) .offline{bottom:110px}}

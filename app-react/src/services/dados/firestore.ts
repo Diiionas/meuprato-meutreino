@@ -1,10 +1,13 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, setDoc, where, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, setDoc, waitForPendingWrites, where, type Firestore } from 'firebase/firestore';
+import { acompanhar, semTravar } from './sincronia';
 import type { Banco, Filtro, Instantaneo } from './banco';
 
 const partes = (c: string) => c.split('/') as [string, ...string[]];
 
 /** Banco real (Firestore). Leituras e gravações nos mesmos caminhos do app original. */
 export function criarBancoFirestore(db: Firestore): Banco {
+  // gravações que ficaram no aparelho na última vez (sem internet) entram no aviso até o servidor confirmar
+  try { void acompanhar(waitForPendingWrites(db)).catch(() => {}); } catch { /* banco indisponível */ }
   const ref = (c: string) => doc(db, ...partes(c));
   const col = (c: string, f?: Filtro) => {
     const base = collection(db, ...partes(c));
@@ -15,16 +18,19 @@ export function criarBancoFirestore(db: Firestore): Banco {
       const s = await getDoc(ref(c));
       return s.exists() ? (s.data() as T) : null;
     },
+    // gravações: ficam no aparelho na hora e são enviadas quando houver internet (ver sincronia.ts)
     async gravar(c, o, op) {
-      if (op?.mergeFields) await setDoc(ref(c), o, { mergeFields: op.mergeFields });
-      else if (op?.merge) await setDoc(ref(c), o, { merge: true });
-      else await setDoc(ref(c), o);
+      const p = op?.mergeFields ? setDoc(ref(c), o, { mergeFields: op.mergeFields }) : op?.merge ? setDoc(ref(c), o, { merge: true }) : setDoc(ref(c), o);
+      await semTravar(acompanhar(p));
     },
     async adicionar(c, o) {
-      return (await addDoc(collection(db, ...partes(c)), o)).id;
+      // o id é criado no aparelho, então a tela não precisa esperar o servidor para saber qual é
+      const r = doc(collection(db, ...partes(c)));
+      await semTravar(acompanhar(setDoc(r, o)));
+      return r.id;
     },
     async apagar(c) {
-      await deleteDoc(ref(c));
+      await semTravar(acompanhar(deleteDoc(ref(c))));
     },
     async listar<T>(c: string, f?: Filtro) {
       const s = await getDocs(col(c, f));

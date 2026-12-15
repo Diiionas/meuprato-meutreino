@@ -1,0 +1,17 @@
+// gera i18n-sinc.js (MeuPrato e MeuTreino): traduções do envio para a conta e do aviso de sem internet (dez/2026)
+// chave = FNV-1a do texto com números em {n}, como no núcleo de idiomas (public/i18n/core.js)
+import fs from 'node:fs';
+const h32 = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+const T = {
+  'Sem internet. {n} alteração está guardada neste aparelho e será enviada quando a conexão voltar.': 'No internet. {n} change is stored on this device and will be sent when the connection is back.',
+  'Sem internet. {n} alterações estão guardadas neste aparelho e serão enviadas quando a conexão voltar.': 'No internet. {n} changes are stored on this device and will be sent when the connection is back.',
+  'Enviando alterações…': 'Sending changes…',
+  'Tudo salvo na sua conta.': 'Everything is saved to your account.',
+  'Uma alteração não foi aceita pela sua conta. Confira e tente de novo.': 'A change was not accepted by your account. Check it and try again.',
+  'Há alterações que ainda não foram enviadas para a sua conta, porque está sem internet. Se sair agora, elas se perdem. Sair mesmo assim?': 'Some changes have not been sent to your account yet because you are offline. If you sign out now, they will be lost. Sign out anyway?',
+  'Sem internet: o treino ficou guardado neste aparelho e será enviado quando a conexão voltar.': 'No internet: the workout is stored on this device and will be sent when the connection is back.',
+};
+const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
+const txt = '/* traduções do envio para a conta e do aviso de sem internet (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';
+for (const d of ['public/i18n', 'public-treino/i18n']) fs.writeFileSync(d + '/i18n-sinc.js', txt);
+console.log(Object.keys(D).length, 'traduções');

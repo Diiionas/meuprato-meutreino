@@ -1,5 +1,6 @@
 import { createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
 import { clienteFirebase, limparCopiaLocal } from '../../services/firebase/cliente';
+import { pendentes } from '../../services/dados/sincronia';
 
 /** Mensagens de erro do Firebase Auth (mesmas do original). */
 const ERR: Record<string, string> = {
@@ -55,6 +56,8 @@ export const autenticacao = {
   recuperarSenha: (email: string) => sendPasswordResetEmail(clienteFirebase().auth, email),
   /** Sai da conta e apaga a cópia local dos dados (segurança em aparelho compartilhado); recarrega a página. */
   async sair() {
+    // sair apaga a cópia do aparelho: com alterações ainda não enviadas (sem internet), elas se perderiam
+    if (pendentes() > 0 && !confirm('Há alterações que ainda não foram enviadas para a sua conta, porque está sem internet. Se sair agora, elas se perdem. Sair mesmo assim?')) return;
     await signOut(clienteFirebase().auth);
     await limparCopiaLocal();
     try { location.reload(); } catch { /* fora do navegador (testes) */ }
