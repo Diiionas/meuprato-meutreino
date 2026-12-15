@@ -1,1 +1,1 @@
-Pacotes da publicação de 15/12/2026 (pastas pronto-para-publicar sem .map), usados só para enviar ao Netlify.
+Pacotes da publicação de 15/12/2026 (com o botão Registrar no centro) (pastas pronto-para-publicar sem .map), usados só para enviar ao Netlify.
