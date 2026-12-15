@@ -164,7 +164,7 @@ export function TelaDieta() {
   const tags = tagsTreino(c.cad.horaTreino, p);
   const dd = diasDoPlano(p);
 
-  function adicionar(mi: number, bebida?: boolean) {
+  function adicionar(mi: number, bebida?: boolean, camera?: boolean) {
     const nome = p!.refeicoes[mi]?.nome || '';
     dlg.abrir(
       <AdicionarAlimento
@@ -172,6 +172,7 @@ export function TelaDieta() {
         R={R}
         nomeRef={nome}
         bebida={bebida}
+        camera={camera}
         onAdicionar={(it, produto) => {
           dlg.fechar();
           editar((q) => {
@@ -189,9 +190,9 @@ export function TelaDieta() {
   adicionarRef.current = adicionar;
   useEffect(() => {
     const abrir = () => {
-      const mi = consumirBusca();
-      if (mi == null || !p || !p.refeicoes.length) return;
-      adicionarRef.current(Math.min(mi, p.refeicoes.length - 1));
+      const b = consumirBusca();
+      if (!b || !p || !p.refeicoes.length) return;
+      adicionarRef.current(Math.min(b.mi, p.refeicoes.length - 1), undefined, b.camera);
     };
     abrir();
     return ouvirBusca(abrir);

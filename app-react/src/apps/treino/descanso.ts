@@ -193,6 +193,9 @@ export function tickTimer(): void {
     if (r <= 0) { const fim = timer.fim; timer = null; guardar(); fimDescanso(fim); avisar('Descanso terminado: próxima série!'); fimAviso(); }
   }
   if (b) { b.hidden = false; b.classList.toggle('desc', !!timer); b.innerHTML = barraHtml(); trocarEmojis(b); }
+  // tempo total no cabeçalho do layout "Mistura" (ambiente de teste)
+  const tt = document.getElementById('mxTempo');
+  if (tt) tt.textContent = mmss(decorrido());
 }
 /** liga o relógio da barra (o treino começa a contar sozinho) */
 export function ligarRelogio(): void { clearInterval(tInt); tInt = setInterval(tickTimer, 500); tickTimer(); }

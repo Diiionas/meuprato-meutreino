@@ -50,3 +50,5 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height
 /* peças da Mistura (dez/2026): só aparecem com o tema Mistura */
 .set .ant,.hj-exs{display:none}
 .sethd .snh{font-size:0}
+.asg,.set .rirt{display:none}
+.sethd .fh{font-size:0}

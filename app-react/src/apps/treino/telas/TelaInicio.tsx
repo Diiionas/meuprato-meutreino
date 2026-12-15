@@ -29,6 +29,8 @@ import { ComEmojis } from '../../../shared/ui/ComEmojis';
 import { Emo } from '../../../shared/ui/Emo';
 import { IcoT } from '../icones';
 import { COMPAT } from '../../../domain/treino/compat';
+import { temaMistura } from '../../../shared/lib/tema';
+import { InicioMisturaT } from './InicioMisturaT';
 import { ultimo } from '../../../domain/treino/progressao';
 
 /** melhor série da última vez que o exercício foi feito ("60 kg × 8"), para a tabela do cartão do treino */
@@ -269,13 +271,14 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
   const hr = new Date().getHours(), saud = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   const ok = pronto(c);
   const r = ok ? rdDia({ integra: c.integra, pront }, c.hoje, 'treino') : null, sc = r ? rdScore(r) : null, nota = sc && sc.score != null ? Math.round(sc.score) : null;
+  const selo = ok ? <button type="button" className={`hj-selo${nota != null ? ' ok' : ''}`} data-act="rd-form" onClick={abrirRd}>{nota != null ? `Prontidão ${nota}` : 'Como está hoje?'}</button> : null;
   const topo = (
     <div className="hj-top">
       <div className="grow">
         <p className="hj-data">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1 id="h-inicio">{`${saud}${nome ? ', ' + nome.split(' ')[0] : ''}`}</h1>
       </div>
-      {ok ? <button type="button" className={`hj-selo${nota != null ? ' ok' : ''}`} data-act="rd-form" onClick={abrirRd}>{nota != null ? `Prontidão ${nota}` : 'Como está hoje?'}</button> : null}
+      {selo}
     </div>
   );
   if (!ok) return <>{topo}<CardMontar c={c} /><CardPrato c={c} /></>;
@@ -309,10 +312,8 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
     </div>
   );
   const seg = segDe(c.hoje);
-  return (
+  const avisos = (
     <>
-      {topo}
-      {hero}
       {cautela(c) ? (
         <div className="alert">
           {'Você marcou "sim" em alguma pergunta de saúde, então seu treino está mais leve (1 série a menos, mais folga nas repetições). Converse com um médico antes de aumentar a intensidade.'}
@@ -323,6 +324,26 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
       <CardLeve c={c} ligar={semanaLeve} />
       <CardEstagCurto c={c} />
       <NotasEsp c={c} />
+    </>
+  );
+  // layout da prévia "Mistura" (ambiente de teste)
+  if (!COMPAT.original && temaMistura())
+    return (
+      <InicioMisturaT
+        c={c} u={u} px={px} loc={loc} ehDia={ehDia} leve={!!C.leve} feito={hojeFeito ? hero : null} seg={seg}
+        feitosSemana={sem.length} alvo={alvo} minSemana={min}
+        prontidao={selo}
+        comecar={() => { if (comecar) comecar(px.k); else location.hash = '#treino'; }}
+        abrirDia={cal.dia} abrirMes={() => cal.mes(0)}
+      >
+        {avisos}
+      </InicioMisturaT>
+    );
+  return (
+    <>
+      {topo}
+      {hero}
+      {avisos}
       <div className="card cal calint">
         <div className="chead"><h3>Sua semana</h3><button className="btn ghost sm" data-act="cal-mes" data-off="0" onClick={() => cal.mes(0)}><IcoT k="cal" />Ver mês</button></div>
         <p className="hj-sem"><b>{`${sem.length} de ${alvo}`}</b>{` treinos na semana · ${min} min${sq ? ` · ${sq} ${sq === 1 ? 'semana' : 'semanas'} no ritmo` : ''}`}</p>

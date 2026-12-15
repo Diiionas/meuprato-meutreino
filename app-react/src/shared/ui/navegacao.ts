@@ -98,10 +98,16 @@ export function useNavegacao(view: string, mainRef: RefObject<HTMLElement | null
     const rolar = () => { if (!pedido) pedido = requestAnimationFrame(medir); };
     // altura real da barra do topo, para as sub-abas fixas ficarem logo abaixo dela
     const topo = document.querySelector('header.topbar') as HTMLElement | null;
-    const altura = () => { if (topo && topo.offsetHeight) raiz.style.setProperty('--topo-h', topo.offsetHeight + 'px'); };
+    // e da barra de baixo, para o que fica preso acima dela (busca do MeuPrato, botão Começar do MeuTreino)
+    const baixo = document.querySelector('nav.bottom') as HTMLElement | null;
+    const altura = () => {
+      if (topo && topo.offsetHeight) raiz.style.setProperty('--topo-h', topo.offsetHeight + 'px');
+      if (baixo) raiz.style.setProperty('--nav-h', (baixo.offsetHeight && getComputedStyle(baixo).display !== 'none' ? baixo.offsetHeight : 0) + 'px');
+    };
     altura();
     const ro = typeof ResizeObserver === 'function' && topo ? new ResizeObserver(altura) : null;
     if (ro && topo) ro.observe(topo);
+    if (ro && baixo) ro.observe(baixo);
     addEventListener('scroll', rolar, { passive: true });
     return () => { removeEventListener('scroll', rolar); ro?.disconnect(); if (pedido) cancelAnimationFrame(pedido); raiz.classList.remove('topo-recolhido'); };
   }, []);

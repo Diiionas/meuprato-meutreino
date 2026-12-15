@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { pedirBusca } from '../dieta/atalhoBusca';
+import { InicioMistura } from './InicioMistura';
+import { temaMistura } from '../../shared/lib/tema';
 import { COMPAT } from '../../domain/treino/compat';
 import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
@@ -238,6 +239,47 @@ export function TelaInicio() {
     toast('Perfil atualizado.');
   }
 
+  const cardReds = (
+    <CardREDs
+      r={reds}
+      onAdiar={() => {
+        try {
+          localStorage.setItem(REDS_KEY, iso(new Date(Date.now() + 14 * 864e5)));
+        } catch {
+          /* sem armazenamento */
+        }
+        s.mudar({});
+      }}
+    />
+  );
+  const cardAgua = (
+    <div className="card hj-agua">
+      <svg className="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" /></svg>
+      <div className="grow">
+        <b>{`Água: ${nf(ml / 1000, 1)} de ${nf(M.total / 1000, 1)} L`}</b>
+        <div className="ag-bar"><i style={{ width: Math.min(100, (ml / M.total) * 100).toFixed(0) + '%' }} /></div>
+      </div>
+      <button type="button" className="btn sec sm" onClick={() => void agua(250)}>+ Copo</button>
+    </div>
+  );
+  const conselhoEl = /^No ritmo certo/.test(cons.t) ? null : <div className="advice"><b>{cons.t}</b><p>{cons.p}</p></div>;
+
+  // layout da prévia "Mistura" (ambiente de teste)
+  if (!COMPAT.original && temaMistura())
+    return (
+      <InicioMistura
+        m={m} p={p} marcadas={marcadas} k={k} hoje={d} semana={semana} dias={c.dias} reg={c.reg} unid={c.unid}
+        prontidao={<button type="button" className={'hj-selo' + (nota != null ? ' ok' : '')} onClick={() => dlg.abrir(<FormProntidao />)}>{nota != null ? `Prontidão ${nota}` : 'Como está hoje?'}</button>}
+        marcar={(i) => void marcarRefeicao(i, true, 'Refeição marcada.')}
+        abrirDia={cal.abrirDia} abrirMes={() => cal.abrirMes(0)} registrarPeso={() => dlg.abrir(<RegistroPeso />)}
+      >
+        {cardReds}
+        {cardAgua}
+        <CardRevisoes L={rev} onAcao={(r) => void acaoRevisao(r)} />
+        {conselhoEl}
+      </InicioMistura>
+    );
+
   return (
     <>
       {topo}
@@ -269,12 +311,6 @@ export function TelaInicio() {
       </div>
       <CardRevisoes L={rev} onAcao={(r) => void acaoRevisao(r)} />
       {/^No ritmo certo/.test(cons.t) ? null : <div className="advice"><b>{cons.t}</b><p>{cons.p}</p></div>}
-      {COMPAT.original || !p ? null : (
-        <button type="button" className="busca-rodape" onClick={() => pedirBusca(k < 0 ? 0 : k)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <span>Buscar alimento</span>
-        </button>
-      )}
     </>
   );
 }

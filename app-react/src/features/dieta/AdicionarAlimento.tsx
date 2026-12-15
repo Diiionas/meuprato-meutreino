@@ -24,8 +24,10 @@ function filtrar(grupos: Grupos, t: string): Grupos {
 }
 
 /** "Adicionar alimento" / "Adicionar bebida" (com busca e leitura de código de barras). */
-export function AdicionarAlimento({ F, R, nomeRef, bebida, onAdicionar }: {
+export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }: {
   F: Catalogo; R: Restricoes; nomeRef: string; bebida?: boolean;
+  /** abre já lendo o código de barras pela câmera (botão de código da tela Hoje) */
+  camera?: boolean;
   onAdicionar(it: ItemRefeicao, produto?: { k: string; d: ProdutoUsuario }): void;
 }) {
   const dlg = useDialogo();
@@ -81,6 +83,14 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, onAdicionar }: {
     }
   }
 
+  // botão de código de barras da tela Hoje: começa pela câmera (uma vez, ao abrir)
+  const cameraIniciada = useRef(false);
+  useEffect(() => {
+    if (!camera || cameraIniciada.current) return;
+    cameraIniciada.current = true;
+    void lerCamera();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [camera]);
   async function lerCamera() {
     const BD = (window as unknown as { BarcodeDetector?: new (o: unknown) => { detect(v: HTMLVideoElement): Promise<{ rawValue: string }[]> } }).BarcodeDetector;
     if (!BD || !navigator.mediaDevices?.getUserMedia) return setMsgCb({ tipo: 'texto', texto: 'Este navegador não lê códigos pela câmera. Digite os números que ficam embaixo das barras.' });

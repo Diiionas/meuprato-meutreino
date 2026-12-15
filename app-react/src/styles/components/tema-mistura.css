@@ -202,3 +202,195 @@
 :root[data-tema=mistura][data-app=treino] .exc .kgb{width:26px;height:26px;min-height:26px}
 :root[data-tema=mistura][data-app=treino] .exc .set input{padding:0 2px!important;min-width:0}
 :root[data-tema=mistura][data-app=treino] .exc .set .ant{font-size:11.5px;letter-spacing:-.01em}
+
+/* ===================================================================================
+   Layout da prévia "Mistura" (dez/2026) — telas montadas pelo InicioMistura e companhia
+   =================================================================================== */
+:root[data-tema=mistura]{--bg:#EFEBE4}
+:root[data-tema=mistura] body{background:#EFEBE4}
+:root[data-tema=mistura][data-app] header.topbar{background:rgba(239,235,228,.94)}
+.mx-topo,.mx-card,.mx-duo,.mx-h2,.mx-refs,.mx-busca{display:none}
+:root[data-tema=mistura] .mx-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 12px}
+:root[data-tema=mistura] .mx-topo h1{margin:0;white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:-.02em}
+:root[data-tema=mistura] .mx-topo h1 span{color:#6B7570;font-weight:500}
+:root[data-tema=mistura] .mx-card{display:block;background:#FFFFFF;border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(30,42,36,.05),0 4px 14px rgba(30,42,36,.06);border:1px solid #E6E1D7}
+/* conta do dia */
+:root[data-tema=mistura] .mx-eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center}
+:root[data-tema=mistura] .mx-eq b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+:root[data-tema=mistura] .mx-eq span{font-size:12px;color:#6B7570}
+:root[data-tema=mistura] .mx-eq i{font-style:normal;color:#9AA29E;font-size:18px}
+:root[data-tema=mistura] .mx-eq-r b{font-size:26px;font-weight:800;color:var(--brand)}
+:root[data-tema=mistura] .mx-macs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+:root[data-tema=mistura] .mx-mac > div:first-child{display:flex;justify-content:space-between;font-size:12px;gap:4px}
+:root[data-tema=mistura] .mx-mac b{font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .mx-barra{height:6px;border-radius:3px;margin-top:5px;overflow:hidden}
+:root[data-tema=mistura] .mx-barra i{display:block;height:100%;border-radius:3px}
+:root[data-tema=mistura] .mx-mac.p .mx-barra{background:#EAEFF8}:root[data-tema=mistura] .mx-mac.p .mx-barra i{background:#4A78D8}
+:root[data-tema=mistura] .mx-mac.c .mx-barra{background:#FBF1DE}:root[data-tema=mistura] .mx-mac.c .mx-barra i{background:#C98A12}
+:root[data-tema=mistura] .mx-mac.g .mx-barra{background:#FBE8EC}:root[data-tema=mistura] .mx-mac.g .mx-barra i{background:#C2456B}
+/* semana + peso */
+:root[data-tema=mistura] .mx-duo{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-top:10px}
+:root[data-tema=mistura] .mx-duo .mx-card{padding:12px 14px}
+:root[data-tema=mistura] .mx-sem-h{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:6px;width:100%;font-size:12px}
+:root[data-tema=mistura] .mx-sem-h span{color:#6B7570}
+:root[data-tema=mistura] .mx-sem-h:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
+:root[data-tema=mistura] .mx-barras{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;height:60px;margin-top:8px}
+:root[data-tema=mistura] .mx-alvo{position:absolute;left:0;right:0;bottom:82%;border-top:2px dashed #B9C2BD;pointer-events:none}
+:root[data-tema=mistura] .mx-b{all:unset;height:100%;display:flex;align-items:flex-end;cursor:pointer;position:relative}
+:root[data-tema=mistura] .mx-b::after{content:'';position:absolute;inset:-6px -2px}
+:root[data-tema=mistura] .mx-b i{display:block;width:100%;border-radius:5px;background:#2E7D57}
+:root[data-tema=mistura] .mx-b.alto i{background:#D99A2B}
+:root[data-tema=mistura] .mx-b.baixo i,:root[data-tema=mistura] .mx-b.hoje i{background:#A9D3BC}
+:root[data-tema=mistura] .mx-b.vazio i,:root[data-tema=mistura] .mx-b.fut i{background:#E7E3DB}
+:root[data-tema=mistura] .mx-b:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] .mx-peso-vazio{all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
+:root[data-tema=mistura] .mx-peso-t{font-size:12px;font-weight:700}
+:root[data-tema=mistura] .mx-peso-v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .mx-peso-r{font-size:12px;font-weight:700;color:var(--brand)}
+:root[data-tema=mistura] .mx-peso-r.sobe{color:#B57A12}:root[data-tema=mistura] .mx-peso-r.neutro{color:#6B7570;font-weight:500}
+:root[data-tema=mistura] .mx-peso svg{width:100%;height:20px;margin-top:auto}
+:root[data-tema=mistura] .mx-peso polyline{fill:none;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke}
+:root[data-tema=mistura] .mx-peso-vazio span{margin-top:auto;font-size:14px;font-weight:700;color:var(--brand)}
+/* refeições */
+:root[data-tema=mistura] .mx-h2{display:block;margin:18px 4px 8px;font-size:17px;font-weight:800}
+:root[data-tema=mistura] .mx-refs{display:flex;flex-direction:column;gap:8px}
+:root[data-tema=mistura] .mx-ref{display:flex;align-items:center;gap:6px;background:#FFFFFF;border-radius:20px;padding:8px 10px 8px 14px;border:1px solid #E6E1D7;box-shadow:0 1px 2px rgba(30,42,36,.04)}
+:root[data-tema=mistura] .mx-ref-l{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none;min-height:48px}
+:root[data-tema=mistura] .mx-ref-l .grow{min-width:0}
+:root[data-tema=mistura] .mx-ref-l b{display:block;font-size:15px;font-weight:700}
+:root[data-tema=mistura] .mx-ref-l em{font-style:normal;font-size:12px;color:var(--brand);font-weight:700}
+:root[data-tema=mistura] .mx-ref-l span:not(.mx-ic){display:block;font-size:13px;color:#6B7570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-tema=mistura] .mx-ref-k{flex:none;font-size:14px;font-weight:700;padding:0 4px;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .mx-ic{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
+:root[data-tema=mistura] .mx-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-tema=mistura] .mx-ic-cafe{background:#FFF3D6;color:#B57A12}
+:root[data-tema=mistura] .mx-ic-almoco{background:#E6F2EB;color:#2E7D57}
+:root[data-tema=mistura] .mx-ic-lanche{background:#F3EDFF;color:#6A4FC2}
+:root[data-tema=mistura] .mx-ic-jantar{background:#E8EEFB;color:#3D63B8}
+:root[data-tema=mistura] .mx-ref-mais,:root[data-tema=mistura] .mx-ref-ok{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#EEF0EC;color:#1E2A24;cursor:pointer}
+:root[data-tema=mistura] .mx-ref-mais svg,:root[data-tema=mistura] .mx-ref-ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+:root[data-tema=mistura] .mx-ref-mais:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-tema=mistura] .mx-ref-ok{background:var(--brand);color:#FFFFFF;cursor:default}
+:root[data-tema=mistura] .mx-ref.feita .mx-ref-l b:not(.mx-ref-k){color:#6B7570}
+:root[data-tema=mistura] .mx-ref-agora{display:block;padding:12px 14px;border:2px solid var(--brand)}
+:root[data-tema=mistura] .mx-ref-agora .mx-ref-l{min-height:0}
+:root[data-tema=mistura] .mx-ref-itens{margin:8px 0 0 52px;font-size:14px;color:#3D4842}
+:root[data-tema=mistura] .mx-ref-acts{display:flex;gap:8px;margin-top:12px}
+:root[data-tema=mistura] .mx-ref-acts .btn{flex:1;min-height:46px;justify-content:center}
+/* cartões que seguem embaixo */
+:root[data-tema=mistura][data-app=prato] #v-inicio > .hj-agua,:root[data-tema=mistura][data-app=prato] #v-inicio > .card,:root[data-tema=mistura][data-app=prato] #v-inicio > .advice,:root[data-tema=mistura][data-app=prato] #v-inicio > .alert{margin-top:10px}
+/* busca de alimento + código de barras, presa acima da barra de baixo */
+:root[data-tema=mistura] .mx-busca{display:flex;gap:8px;position:fixed;z-index:30;left:0;right:0;margin:0 auto;max-width:520px;padding:10px 14px 8px;
+  bottom:var(--nav-h,84px);background:linear-gradient(to bottom,rgba(239,235,228,0),#EFEBE4 30%)}
+:root[data-tema=mistura] .mx-busca-c{flex:1;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 18px;border:1px solid #E1DDD4;border-radius:999px;background:#FFFFFF;color:#6B7570;font:500 15px 'Figtree',system-ui,sans-serif;text-align:left;box-shadow:0 4px 14px rgba(30,42,36,.10);cursor:pointer}
+:root[data-tema=mistura] .mx-busca-cod{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--brand);color:#FFFFFF;display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,42,36,.18);cursor:pointer}
+:root[data-tema=mistura] .mx-busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+:root[data-tema=mistura] .mx-busca-c svg{stroke:var(--brand)}
+:root[data-tema=mistura] .mx-busca button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:root[data-tema=mistura][data-app=prato] #v-inicio:has(.mx-busca){padding-bottom:84px}
+@media (min-width:900px){:root[data-tema=mistura] .mx-busca{bottom:16px;background:none}}
+/* ===== MeuTreino · Hoje (prévia Mistura) ===== */
+.mx-semt,.mx-tab{display:none}
+:root[data-tema=mistura] .mx-topo-t{align-items:flex-end}
+:root[data-tema=mistura] .mx-data{margin:0;font-size:13px;color:#6B7570;text-transform:capitalize}
+:root[data-tema=mistura] .mx-topo-t h1{font-size:24px}
+:root[data-tema=mistura] .mx-semt{display:block;margin:0 0 12px}
+:root[data-tema=mistura] .mx-bolas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:root[data-tema=mistura] .mx-bola{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#6B7570;font-weight:600;padding:2px 0}
+:root[data-tema=mistura] .mx-bola i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:#FFFFFF;border:1.5px solid #E0DBD0;color:#1E2A24}
+:root[data-tema=mistura] .mx-bola i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+:root[data-tema=mistura] .mx-bola.feito i{background:var(--vivo);border-color:var(--vivo);color:#FFFFFF}
+:root[data-tema=mistura] .mx-bola.hoje i{border:2px solid var(--vivo);color:var(--brand)}
+:root[data-tema=mistura] .mx-bola.plan i{border-style:dashed;border-color:#C9C2B6}
+:root[data-tema=mistura] .mx-bola.eh-hoje .mx-dl{color:var(--brand);font-weight:800}
+:root[data-tema=mistura] .mx-bola:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-tema=mistura] .mx-semt-r{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;font-size:13px;color:#5E6863}
+:root[data-tema=mistura] .mx-semt-r b{color:#1E2A24}
+:root[data-tema=mistura] .mx-link{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-weight:700;font-size:14px;text-decoration:none}
+:root[data-tema=mistura] .mx-link svg{width:16px;height:16px}
+:root[data-tema=mistura] .mx-treino-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+:root[data-tema=mistura] .mx-treino-h h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+:root[data-tema=mistura] .mx-treino-h p{margin:2px 0 0;font-size:13px;color:#6B7570}
+:root[data-tema=mistura] .mx-selo{flex:none;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700}
+:root[data-tema=mistura] .mx-tab{display:table;width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+:root[data-tema=mistura] .mx-tab th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A847F;text-align:right;padding:0 0 6px 8px}
+:root[data-tema=mistura] .mx-tab th:first-child,:root[data-tema=mistura] .mx-tab td:first-child{text-align:left;padding-left:0}
+:root[data-tema=mistura] .mx-tab td{padding:10px 0 10px 8px;border-top:1px solid #EFEBE3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#5E6863}
+:root[data-tema=mistura] .mx-tab td:first-child{white-space:normal;color:#1E2A24;font-weight:600}
+:root[data-tema=mistura] .mx-tab td:last-child{color:var(--brand);font-weight:800}
+:root[data-tema=mistura] .mx-vertodos{margin-top:8px;min-height:44px}
+:root[data-tema=mistura] .mx-nota{margin:8px 0 0;font-size:12px;color:#7A847F}
+:root[data-tema=mistura] .mx-rec{margin-top:10px}
+:root[data-tema=mistura] .mx-rec-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+:root[data-tema=mistura] .mx-rec-h span{font-size:12px;color:#6B7570;text-align:right}
+:root[data-tema=mistura] .mx-rec-l{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}
+:root[data-tema=mistura] .mx-rec-l > div > div:first-child{display:flex;justify-content:space-between;font-size:13px}
+:root[data-tema=mistura] .mx-rec-l .mx-barra{background:#E9F3ED}
+:root[data-tema=mistura] .mx-rec-l .mx-barra i{background:#2E7D57}
+:root[data-tema=mistura] .mx-rec-l .baixo .mx-barra{background:#FBEFE0}
+:root[data-tema=mistura] .mx-rec-l .baixo .mx-barra i{background:#D99A2B}
+:root[data-tema=mistura] .mx-comecar-b{flex:1;min-height:54px;border-radius:999px;font-size:17px;font-weight:800;justify-content:center;gap:10px;box-shadow:0 6px 18px rgba(184,63,39,.28)}
+:root[data-tema=mistura] .mx-comecar-b svg{width:16px;height:16px;fill:currentColor;stroke:none}
+:root[data-tema=mistura] a.mx-busca-cod{width:54px;height:54px;background:#FFFFFF;color:var(--brand);border:1px solid #E0DBD0;text-decoration:none}
+:root[data-tema=mistura][data-app=treino] #v-inicio:has(.mx-busca){padding-bottom:88px}
+:root[data-tema=mistura][data-app=treino] #v-inicio > .alert,:root[data-tema=mistura][data-app=treino] #v-inicio > .card{margin-top:10px}
+/* ===== MeuTreino · sessão (prévia Mistura) ===== */
+.mx-ses-h,.mx-ses-bar{display:none}
+:root[data-tema=mistura] .mx-ses-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 2px 0}
+:root[data-tema=mistura] .mx-ses-h p{margin:0;font-size:13px;color:#6B7570}
+:root[data-tema=mistura] .mx-ses-h h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+:root[data-tema=mistura] .mx-ses-t{flex:none;height:36px;padding:0 14px;border-radius:999px;background:#FFFFFF;border:1px solid #E6E1D7;display:flex;align-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .mx-ses-bar{display:block;height:6px;border-radius:3px;background:#E3DED5;margin:10px 2px 12px;overflow:hidden}
+:root[data-tema=mistura] .mx-ses-bar i{display:block;height:100%;border-radius:3px;background:var(--vivo);transition:width .3s}
+/* exercício da vez: cartão branco simples, foto em quadradinho, nome escuro */
+:root[data-tema=mistura][data-app=treino] .card.exc.foco{border:1px solid #E6E1D7;outline:0}
+:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco{grid-template-columns:52px minmax(0,1fr)}
+:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exfoto{width:52px;height:52px;border-radius:16px;background:#FDECE7;border:0}
+:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exanim,:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exfig{width:52px;height:52px}
+:root[data-tema=mistura][data-app=treino] .exc.foco .exh b{color:#1E2A24;font-size:20px}
+:root[data-tema=mistura][data-app=treino] .exc.foco .exn{display:none}
+:root[data-tema=mistura][data-app=treino] .exc .exm{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:#6B7570;margin-top:2px}
+:root[data-tema=mistura][data-app=treino] .exc .exm .pill{all:unset;font-size:13px;color:#6B7570}
+:root[data-tema=mistura][data-app=treino] .exc .exm > span + span::before{content:'· ';color:#A7ADA9}
+:root[data-tema=mistura][data-app=treino] .exc .exa .btn{min-height:40px;padding:0 10px;background:transparent;color:#6B7570}
+:root[data-tema=mistura][data-app=treino] .exc .sug.sug1{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#EAF4EE;color:#1F5C3F;font-size:14px}
+:root[data-tema=mistura][data-app=treino] .exc .sug.sug1 span{font-weight:700}
+/* tabela de séries: SÉRIE · ANTERIOR · KG · REPS · FEITA */
+:root[data-tema=mistura][data-app=treino] .exc .set.comrir:not(.xset),:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .set.comrir:not(.xset){
+  grid-template-columns:30px minmax(52px,1fr) minmax(64px,1.5fr) minmax(48px,.9fr) 48px;gap:6px;padding:4px 4px;border-radius:12px}
+:root[data-tema=mistura][data-app=treino] .exc .set .rirf,:root[data-tema=mistura][data-app=treino] .exc .set.sethd .fhd{display:none}
+:root[data-tema=mistura][data-app=treino] .exc .set.sethd .fh{font-size:10px}
+:root[data-tema=mistura][data-app=treino] .exc .set .sn{background:transparent;width:30px;font-size:15px}
+:root[data-tema=mistura][data-app=treino] .exc .set .ant{font-size:13px;color:#6B7570}
+:root[data-tema=mistura][data-app=treino] .exc .set input{background:#F4F2ED;border-radius:12px;min-height:42px}
+:root[data-tema=mistura][data-app=treino] .exc .kgcel{background:#F4F2ED;border-radius:12px}
+:root[data-tema=mistura][data-app=treino] .exc .set .tk{justify-self:center;width:44px;min-width:44px;height:44px;border-radius:50%;background:#FFFFFF;border:2px solid #D5D9D6;color:#8A938E}
+:root[data-tema=mistura][data-app=treino] .exc .set.on{background:#EAF4EE}
+:root[data-tema=mistura][data-app=treino] .exc .set.on input{background:transparent;font-weight:800}
+:root[data-tema=mistura][data-app=treino] .exc .set .tk[aria-pressed=true]{background:#2E7D57;border-color:#2E7D57;color:#FFFFFF}
+/* folga: só na última série feita, numa linha embaixo */
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px 4px 36px;font-size:13px;color:#1F5C3F}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirt{display:inline}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf select{width:auto;min-width:72px;min-height:40px;background:#FFFFFF;border:1px solid #CFE3D6;border-radius:999px;padding:0 10px}
+/* "A seguir" e os outros exercícios */
+:root[data-tema=mistura][data-app=treino] .exc.mini{padding:12px 16px;border:1px solid #E6E1D7}
+:root[data-tema=mistura][data-app=treino] .exc.mini .exh b{font-size:15px;color:#1E2A24}
+:root[data-tema=mistura] .asg{display:block;font-size:12px;color:#6B7570;font-weight:500}
+:root[data-tema=mistura][data-app=treino] .exc.aseguir{border-color:#D9D3C8}
+/* barra de baixo: descanso escuro + Cancelar (1/3) e Concluir treino (2/3) */
+:root[data-tema=mistura][data-app=treino] .fimbar{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px;background:#EFEBE4;border:0;box-shadow:none;border-radius:22px 22px 0 0}
+:root[data-tema=mistura][data-app=treino] .fimbar .tbox{grid-column:1/-1;border-radius:22px;padding:12px 14px}
+:root[data-tema=mistura][data-app=treino] .fimbar .tbox .tb-tot{display:none}
+:root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc)::before{content:'';flex:1}
+:root[data-tema=mistura][data-app=treino] .tbox .tb-dl{font-size:12px;color:#B9C4BE}
+:root[data-tema=mistura][data-app=treino] .tbox .tb-dl b{font-size:26px}
+:root[data-tema=mistura][data-app=treino] .tbox .tb-b{background:#34433B;min-height:44px}
+:root[data-tema=mistura][data-app=treino] .fimbar > .btn{min-height:50px;margin:0}
+:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec){background:#2E7D57}
+:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec):hover{background:#1F5C3F}
+:root[data-tema=mistura] .mx-dl::before{content:attr(data-l)}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf{grid-row:2}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .tk{grid-row:1;grid-column:5}
+:root[data-tema=mistura][data-app=treino] .tbox .tb-b.tb-pular{background:#FFFFFF;color:#1E2A24}
+:root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc){background:transparent;padding:0;justify-content:flex-end}
+:root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc) .tb-b{background:#FFFFFF;color:#1E2A24;border:1px solid #E0DBD0}
