@@ -42,3 +42,14 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 .side .navreg-side svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){nav.bottom#navBottom .navreg:active .navreg-c{transform:none}}
 :root[data-app=prato] nav.bottom#navBottom .navreg .navreg-c{background:var(--brand);color:light-dark(#fff,#0F1A14);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 35%,transparent),0 0 0 5px var(--surface)}
+
+/* "Trocar ou criar dieta" (dez/2026): mesmo formato do "Trocar ou criar treino" do MeuTreino */
+.montbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);padding:14px 16px;min-height:56px;cursor:pointer;margin-bottom:12px}
+button.montbar{border:1px solid var(--line)}
+.montbar:hover:not(:disabled){border-color:var(--brand)}
+.montbar:disabled{opacity:.55;cursor:not-allowed}
+.montbar .mb-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--brand) 15%,transparent);color:var(--brand);flex:none}
+.montbar .mb-ico svg{width:20px;height:20px}
+.montbar .mb-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.montbar small{color:var(--mut);font-size:12.5px}
+.montbar .mb-seta{font-size:24px;color:var(--mut);line-height:1}

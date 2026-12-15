@@ -116,6 +116,10 @@ Botão de cadeado na barra do cronômetro (opcional, desligado por padrão). Lig
 
 Nos dois apps, um botão "+" no centro da barra de baixo (celular) e "Registrar" no topo do menu lateral (computador) abrem a folha "O que você quer registrar?". Os botões "Registrar" que ficavam nas sub-abas (Treino/Cardio/Exercícios e Progresso/Avaliação/Metas) foram retirados.
 
+## "Trocar ou criar dieta" (adicionado em 15/12/2026)
+
+Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo plano", um cartão no mesmo formato do "Trocar ou criar treino" do MeuTreino ("Atual: kcal · refeições · objetivo"). Ele chama a mesma geração de plano (com os avisos e a confirmação de sempre; o plano atual vai para o histórico). O botão "Gerar novo plano" dentro de Ajustes continua no lugar.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

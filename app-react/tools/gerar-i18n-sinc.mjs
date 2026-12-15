@@ -29,6 +29,10 @@ const T = {
   'Ver a demonstração': 'See the demo', 'Já tenho conta: entrar': 'I have an account: sign in',
   // botão central de registro (dez/2026)
   'Registrar peso, refeição ou água': 'Log weight, a meal or water',
+  // "Trocar ou criar dieta" (dez/2026)
+  'Trocar ou criar dieta': 'Change or create a diet', 'Criar minha dieta': 'Create my diet',
+  'Atual: {n} kcal · {n} refeições': 'Current: {n} kcal · {n} meals', 'Atual: {n} refeições': 'Current: {n} meals',
+  'Com seu objetivo e o número de refeições': 'With your goal and number of meals',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 const txt = '/* traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';

@@ -134,6 +134,15 @@ export function TelaDieta() {
     if (d2.plano && alergNoPlano(d2.plano, alergBloq(d2.cad)).length) void pl.gerar(true);
   }
 
+  /* "Trocar ou criar dieta" (dez/2026): mesmo formato do "Trocar ou criar treino" do MeuTreino. Gera um novo plano com
+     o objetivo e as refeições atuais (com confirmação; o atual vai para o histórico de dietas e pode ser restaurado). */
+  const barraNova = (
+    <button type="button" className="card montbar" disabled={bloqueio} onClick={() => void pl.gerar()}>
+      <span className="mb-ico" aria-hidden="true"><Icone nome="troca" /></span>
+      <span className="mb-t"><b>{p ? 'Trocar ou criar dieta' : 'Criar minha dieta'}</b><small>{p ? <><span>{m ? `Atual: ${n0(m.meta)} kcal · ${p.refeicoes.length} refeições` : `Atual: ${p.refeicoes.length} refeições`}</span>{c.cad.objetivo ? <> · <span>{c.cad.objetivo}</span></> : null}</> : 'Com seu objetivo e o número de refeições'}</small></span>
+      <span className="mb-seta" aria-hidden="true">›</span>
+    </button>
+  );
   const cfg = (
     <div {...dbCfg.card('card dt-cfg')}>
       <div className="chead" onClick={dbCfg.onClickTitulo}><h3>Ajustes: refeições, alergias e novo plano</h3>{dbCfg.botao}</div>
@@ -198,6 +207,7 @@ export function TelaDieta() {
       <>
         {cabecalho}
         <div className="dt-agua"><CardAgua dobra /></div>
+        {barraNova}
         {cfg}
         <div className="card empty">Seu plano aparecerá aqui depois de gerado.</div>
         <HistoricoDietas dobra />
@@ -332,6 +342,7 @@ export function TelaDieta() {
       {cabecalho}
       {topo}
       <div className="dt-agua"><CardAgua dobra /></div>
+      {barraNova}
       {cfg}
       <div className="grid gmain">
         <div className="grid dt-col">
