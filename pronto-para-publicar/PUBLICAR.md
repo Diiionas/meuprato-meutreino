@@ -164,3 +164,4 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 ## Dez/2026: "Continuar com Google"
 - Botão na tela de entrar dos dois apps (entra ou cria a conta). Google ligado em Firebase Authentication (nome público "MeuPrato e MeuTreino").
 - Conta só com Google não tem senha: em "Apagar minha conta" a confirmação é pela janela do Google.
+- Endereço oficial das páginas (canonical e og) agora é o do Firebase (web.app).

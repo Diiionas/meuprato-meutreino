@@ -124,7 +124,7 @@ I.set=(l,origem)=>{if(norm(l)!=='pt-BR'&&!I.dicOk&&I.dics.length){I.carregar().t
 I.daConta=(idConta,contaAntiga,salvar)=>{I.salvarConta=salvar;if(idConta){if(norm(idConta)!==I.lang)I.set(idConta,'conta');return}
   const l=I.escolhido?I.lang:(contaAntiga?'pt-BR':I.lang);if(l!==I.lang)I.set(l,'conta');try{salvar&&salvar(l)}catch(_){}};
 /* links entre os apps levam o idioma */
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(!/meuprato-app\.netlify\.app|meutreino-br\.netlify\.app/.test(h))return;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(!/meuprato-app\.netlify\.app|meutreino-br\.netlify\.app|meuprato-app\.web\.app|meutreino-br\.web\.app/.test(h))return;
   try{const u=new URL(h);if(/\/\.netlify\//.test(u.pathname))return;u.searchParams.set('lang',I.lang==='en'?'en':'pt');a.href=u.toString()}catch(_){}},true);
 /* seletor */
 I.botao=()=>`<button type="button" class="langbtn" data-i18n-off data-lang-menu aria-haspopup="true" aria-label="${I.lang==='en'?'Language':'Idioma'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>${I.curto[I.lang]}</span></button>`;
