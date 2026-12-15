@@ -153,3 +153,7 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 
 ## Dez/2026: correção do erro nas funções de pagamento (MeuTreino não conseguia pagar)
 - O pré-voo do navegador (OPTIONS) respondia 204 com corpo '' e o Node recusava ("Invalid response status code 204"). Como o MeuTreino chama as funções do MeuPrato de outro endereço, o navegador bloqueava o pagamento. Agora o corpo é `null`. Teste novo em testes-pagamentos.
+
+## Dez/2026: hospedagem no Firebase + troca Prato/Treino
+- Páginas no Firebase Hosting (meuprato-app.web.app e meutreino-br.web.app), sem selo e sem limite de publicações. Ver hospedagem/LEIA.md.
+- A troca "Prato / Treino" no topo agora leva ao site certo em cada hospedagem (antes só funcionava no ambiente de teste do GitHub).

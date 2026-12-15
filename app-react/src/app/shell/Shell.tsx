@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode, Fragment } from 'react';
+import { enderecoApp } from '../../shared/lib/enderecos';
 import { abrirRegistro } from '../../features/progresso/Cabecalho';
 import { Icone, Logo } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
@@ -22,7 +23,7 @@ function TrocaProduto() {
   return (
     <nav className="prodsw" aria-label="Produto" data-i18n-off="">
       <a href="#inicio" aria-current="page" title="MeuPrato"><IconePrato />Prato</a>
-      <a href="../treino/#inicio" title="MeuTreino"><IconeTreino />Treino</a>
+      <a href={enderecoApp('treino')} title="MeuTreino"><IconeTreino />Treino</a>
     </nav>
   );
 }
