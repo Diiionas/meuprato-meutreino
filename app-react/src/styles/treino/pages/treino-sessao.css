@@ -66,11 +66,16 @@ ol.tecpassos{margin:6px 0 10px;padding-left:20px}ol.tecpassos li{margin:4px 0;li
 .cpfcard .cpfl b{font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-right:auto}
 @media (min-width:601px){:root[data-app] .tbox{flex-wrap:nowrap}.tbox .tb-desc{min-width:150px}}
 
-/* modo foco (dez/2026): botões − e + da carga embaixo da próxima série, alinhados às colunas de carga e reps */
-.exc .stp{display:grid;grid-template-columns:28px 1fr 1fr 62px 46px;gap:10px;margin:2px 0 4px}
-.exc .stp .btn{min-height:40px;padding:6px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.exc .stp .btn:first-child{grid-column:2}
-@media (max-width:420px){.exc .stp{grid-template-columns:20px 1fr 1fr 52px 44px;gap:6px}}
+/* modo foco (dez/2026): botões − e + pequenos dentro do campo da carga da próxima série (sem linha extra);
+   a coluna da carga fica um pouco mais larga no exercício da vez para caber os botões */
+.exl.ativa .exc.foco .set.comrir:not(.xset){grid-template-columns:28px 1.7fr 1fr 62px 46px}
+.exc .kgcel{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:3px;min-width:0}
+.exc .kgcel label{min-width:0}
+.exc .kgcel input{padding-left:4px!important;padding-right:4px!important;text-align:center}
+.exc .kgcel small{display:none}
+.exc .kgb{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 19px/1 inherit;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+.exc .kgb:active{transform:scale(.94)}
+@media (max-width:420px){.exl.ativa .exc.foco .set.comrir:not(.xset){grid-template-columns:20px 1.7fr 1fr 52px 44px}.exc .kgcel{grid-template-columns:28px minmax(0,1fr) 28px;gap:2px}}
 /* aquecimento específico recolhido depois da 1ª série */
 .aqdob{margin:10px 0 0;border-radius:var(--r-sm,10px);background:var(--surface2);font-size:14px}
 .aqdob>summary{cursor:pointer;padding:10px 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);display:flex;align-items:center;gap:6px;list-style:none}
@@ -79,3 +84,6 @@ ol.tecpassos{margin:6px 0 10px;padding-left:20px}ol.tecpassos li{margin:4px 0;li
 .aqdob[open]>summary::after{transform:rotate(-135deg)}
 .aqdob>summary svg{width:16px;height:16px}
 .aqdob .aqesp{margin:0;padding-top:0;background:none}
+/* apito com a tela bloqueada (dez/2026): o cadeado fica destacado quando está ligado */
+.tbox .tb-b.tbloq[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.tbox .tb-b.tbloq:disabled{opacity:.45}

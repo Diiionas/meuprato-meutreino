@@ -17,14 +17,17 @@ let AC: AudioContext | null = null, AU: HTMLAudioElement | null = null, AUok = f
 let apAg: { fim: number; nos: OscillatorNode[] } | null = null;
 /** apito ligado (S.cfg.som !== false) e o aviso de fim (toast), fornecidos pela tela */
 let somLigado = () => true;
+/** apito com a tela bloqueada (S.cfg.somBloq): o descanso vira uma faixa de áudio que termina no apito */
+let bloqLigado = () => false;
 let avisar: (t: string) => void = () => {};
 let temAtivo = () => false;
 /** treino em andamento: início e pausas (guardados junto com o treino, no aparelho) */
 let sessao: () => { ini: number; pausa?: PausaTreino } | null = () => null;
 let salvarPausa: (p: PausaTreino) => void = () => {};
 let fimAviso: () => void = () => {};
-export function configurarDescanso(o: { som(): boolean; toast(t: string): void; ativo(): boolean; sessao?(): { ini: number; pausa?: PausaTreino } | null; salvarPausa?(p: PausaTreino): void; fimDescanso?(): void }): void {
+export function configurarDescanso(o: { som(): boolean; bloq?(): boolean; toast(t: string): void; ativo(): boolean; sessao?(): { ini: number; pausa?: PausaTreino } | null; salvarPausa?(p: PausaTreino): void; fimDescanso?(): void }): void {
   somLigado = o.som; avisar = o.toast; temAtivo = o.ativo;
+  if (o.bloq) bloqLigado = o.bloq;
   if (o.sessao) sessao = o.sessao;
   if (o.salvarPausa) salvarPausa = o.salvarPausa;
   if (o.fimDescanso) fimAviso = o.fimDescanso;
@@ -83,11 +86,52 @@ function apito(forcar?: boolean, em?: number): OscillatorNode[] | null {
   try { audioOn(); if (AU && AUok) { AU.muted = false; AU.currentTime = 0; const p = AU.play(); if (p && p.catch) p.catch(() => apitoWA()); return []; } } catch { /* */ }
   return apitoWA();
 }
+/* ----- apito com a tela bloqueada (dez/2026) -----
+   Com a tela bloqueada, o celular congela os relógios da página e o apito comum não toca. Um áudio que já está tocando
+   continua: então, ao começar o descanso (sempre num toque, o que libera o áudio), o app toca uma faixa de silêncio do
+   tamanho do descanso que termina no apito. Pular, pausar ou mudar o tempo refaz ou para a faixa. Efeito colateral:
+   como qualquer áudio, pausa a música de outros apps durante o descanso (por isso é opcional). */
+let AB: HTMLAudioElement | null = null, abUrl = '', abFim = 0;
+const SR_T = 8000;
+function trilhaUrl(seg: number): string {
+  const ini = Math.max(0, seg), T = [[0, 0.18, 2000], [0.28, 0.18, 2000], [0.56, 0.42, 2500]] as const, n = Math.ceil(SR_T * (ini + 1.1));
+  return wav(n, SR_T, (i) => {
+    const t = i / SR_T - ini;
+    if (t < 0) return 0;
+    let a = 0;
+    for (const [o, d, f] of T) if (t >= o && t < o + d) { const e = Math.min(1, (t - o) / 0.012, (o + d - t) / 0.04); a += Math.sin(2 * Math.PI * f * t) * 0.45 * e; }
+    return Math.max(-1, Math.min(1, a)) * 32767;
+  });
+}
+function pararTrilha(): void {
+  abFim = 0;
+  try { if (AB) { AB.pause(); AB.removeAttribute('src'); AB.load(); } } catch { /* */ }
+  if (abUrl) { try { URL.revokeObjectURL(abUrl); } catch { /* */ } abUrl = ''; }
+}
+/** toca a faixa até o fim do descanso; devolve false se o navegador não deixou (então vale o apito comum) */
+function tocarTrilha(): void {
+  pararTrilha();
+  if (!timer || timer.resta != null || !somLigado() || !bloqLigado()) return;
+  const fim = timer.fim, seg = (fim - Date.now()) / 1000;
+  if (seg <= 0.5) return;
+  try {
+    if (!AB) { AB = new Audio(); AB.setAttribute('playsinline', ''); AB.preload = 'auto'; }
+    abUrl = trilhaUrl(seg); AB.src = abUrl;
+    const ms = navigator.mediaSession as MediaSession | undefined;
+    try { if (ms && typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: (timer.rot || 'Descanso') + ' · MeuTreino', artist: 'Apito no fim do descanso' }); } catch { /* */ }
+    abFim = fim;
+    const p = AB.play();
+    if (p && p.catch) p.catch(() => { if (abFim === fim) abFim = 0; });
+  } catch { abFim = 0; }
+}
+/** a faixa vai apitar neste fim? (aí o apito comum não toca, para não apitar duas vezes) */
+const trilhaCobre = (fim: number): boolean => abFim === fim && !!AB && !AB.paused;
 function cancelarApitoAg(): void { if (apAg) { apAg.nos.forEach((o) => { try { o.stop(); } catch { /* */ } }); apAg = null; } }
 function fimDescanso(fim: number): void {
   if (apUlt === fim) return;
   apUlt = fim;
-  apito();
+  if (!trilhaCobre(fim)) apito();
+  abFim = 0;
   apAg = null;
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch { /* */ }
 }
@@ -98,9 +142,11 @@ function agendarApito(): void {
   if (!timer || timer.resta != null) return;
   const fim = timer.fim, ms = fim - Date.now();
   if (ms <= 0) return;
+  if (bloqLigado() && somLigado()) tocarTrilha();
   if (somLigado() && AC && AC.state === 'running') { const nos = apito(false, ms / 1000); if (nos) apAg = { fim, nos }; }
   apTO = setTimeout(() => { if (timer && timer.fim === fim) fimDescanso(fim); }, ms);
 }
+export const botaoBloq = (): string => `<button type="button" class="tb-b tbloq" data-act="som-bloq" aria-pressed="${bloqLigado() && somLigado()}" aria-label="Apito com a tela bloqueada" title="Apito com a tela bloqueada"${somLigado() ? '' : ' disabled'}>🔒</button>`;
 export const botaoSom = (): string => `<button type="button" class="tb-b tsom" data-act="som" aria-pressed="${somLigado()}" aria-label="${somLigado() ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
 
 /* ----- tempo do treino (com pausas) ----- */
@@ -136,7 +182,7 @@ export function barraHtml(agora = Date.now()): string {
     const r = timer.resta != null ? timer.resta : Math.max(0, timer.fim - agora), pct = Math.min(100, Math.max(0, 100 - (r / (timer.tot * 1000)) * 100));
     desc = `<div class="tb-desc"><div class="tb-dl"><span>${timer.rot}</span><b>${mmss(r)}</b></div><div class="tb-track" role="progressbar" aria-label="${timer.rot}" aria-valuemin="0" aria-valuemax="${timer.tot}" aria-valuenow="${Math.round(timer.tot - r / 1000)}"><i style="width:${pct.toFixed(1)}%"></i></div></div><div class="tb-aj"><button type="button" class="tb-b" data-act="timer-menos" aria-label="Diminuir 15 segundos">−15</button><button type="button" class="tb-b" data-act="timer-mais" aria-label="Aumentar 15 segundos">+15</button><button type="button" class="tb-b tb-pular" data-act="timer-x">Pular</button></div>`;
   }
-  return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button>${botaoSom()}</div>`;
+  return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button>${botaoSom()}${botaoBloq()}</div>`;
 }
 export function tickTimer(): void {
   const b = document.getElementById('timerBox');
@@ -167,14 +213,14 @@ export function ajustarDescanso(delta: number): void {
   agendarApito();
   tickTimer();
 }
-export function pularDescanso(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); tickTimer(); }
+export function pularDescanso(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); pararTrilha(); tickTimer(); }
 /** pausa o treino inteiro (o tempo total e o descanso param) */
 export function pausar(): void {
   const S = sessao();
   if (!S || pausado()) return;
   const agora = Date.now();
   salvarPausa({ tot: pausaDe().tot, em: agora });
-  if (timer && timer.resta == null) { timer.resta = Math.max(0, timer.fim - agora); clearTimeout(apTO); cancelarApitoAg(); }
+  if (timer && timer.resta == null) { timer.resta = Math.max(0, timer.fim - agora); clearTimeout(apTO); cancelarApitoAg(); pararTrilha(); }
   guardar();
   tickTimer();
 }
@@ -188,14 +234,22 @@ export function retomar(): void {
   tickTimer();
 }
 /** o treino terminou ou foi cancelado */
-export function encerrarRelogio(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); clearInterval(tInt); tickTimer(); }
+export function encerrarRelogio(): void { timer = null; guardar(); clearTimeout(apTO); cancelarApitoAg(); pararTrilha(); clearInterval(tInt); tickTimer(); }
 /** o som mudou: refaz o agendamento e a caixa */
 export function somMudou(ligado: boolean): void {
   if (ligado) apito(true);
   if (timer) agendarApito(); else cancelarApitoAg();
+  if (!ligado) pararTrilha();
   document.querySelectorAll('.tsom').forEach((x) => { x.outerHTML = botaoSom(); });
+  document.querySelectorAll('.tbloq').forEach((x) => { x.outerHTML = botaoBloq(); });
   document.querySelectorAll('.tbox').forEach((x) => trocarEmojis(x));
 }
+/** o modo tela bloqueada mudou (num toque): começa ou para a faixa do descanso em andamento */
+export function bloqMudou(ligado: boolean): void {
+  if (ligado) tocarTrilha(); else pararTrilha();
+  document.querySelectorAll('.tbloq').forEach((x) => { x.outerHTML = botaoBloq(); });
+}
+export const _trilhaAtiva = (): boolean => abFim > 0;
 /** só para testes */
 export const _estadoDescanso = (): Timer | null => (timer ? { ...timer } : null);
 

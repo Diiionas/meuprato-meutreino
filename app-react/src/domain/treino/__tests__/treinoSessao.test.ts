@@ -296,14 +296,20 @@ export type { TecK };
 describe('modo foco no treino em andamento', () => {
   const c = ctx(), d = dias(c).find((x) => !grupoDe(x, 0))!, E = exsDoDia(c, d, 'academia');
   const doc = (A: TreinoAtivo) => new DOMParser().parseFromString(treinoHtml(c, { u: 'kg', ativo: A }).html, 'text/html');
-  it('botões − e + só na próxima série do exercício da vez, com o passo do equipamento', () => {
+  it('botões − e + pequenos dentro da carga, só na próxima série do exercício da vez', () => {
     const A: TreinoAtivo = { dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [{ ser: [{ ok: true, kg: '40', r: '10' }] }] };
     const D = doc(A), foco = D.querySelector('.exc.foco')!;
-    const st = D.querySelectorAll('.stp');
+    const st = D.querySelectorAll('.kgcel');
     expect(st.length).toBe(1);
     expect(foco.contains(st[0]!)).toBe(true);
-    expect(st[0]!.querySelector('[data-act="kg-passo"]')!.getAttribute('data-j')).toBe('1');
-    expect(Number(st[0]!.querySelector('[data-d]:not([data-d^="-"])')!.getAttribute('data-d'))).toBe(passoCarga(E[0]!, 'kg'));
+    expect(D.querySelectorAll('.stp').length).toBe(0); // sem linha extra entre as séries
+    expect(st[0]!.querySelector('input[data-set="kg"]')!.getAttribute('data-j')).toBe('1');
+    expect(Number(st[0]!.querySelector('.kgb:not([data-d^="-"])')!.getAttribute('data-d'))).toBe(passoCarga(E[0]!, 'kg'));
+  });
+  it('as próximas séries já mostram a carga da série anterior', () => {
+    const A: TreinoAtivo = { dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [{ ser: [{ ok: true, kg: '42.5', r: '10', u: 'kg', uv: '42,5' }] }] };
+    const L = [...doc(A).querySelectorAll('.exc.foco input[data-set="kg"]')].map((x) => x.getAttribute('placeholder'));
+    expect(L.slice(1).every((p) => p === '42,5')).toBe(true);
   });
   it('passos e carga inicial por equipamento, em kg e lb', () => {
     const ex = (eq: string) => ({ ...EX.supino_b!, eq });

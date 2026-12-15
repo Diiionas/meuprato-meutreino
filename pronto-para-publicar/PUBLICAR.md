@@ -65,7 +65,7 @@ Depois de publicar, confira: abrir o app em português e ver, na aba Rede do nav
 
 ## Modo foco no treino (adicionado em 14/12/2026)
 
-- **Botões − e + da carga** embaixo da próxima série do exercício da vez, com o passo do equipamento: barra e halteres 2 kg, kettlebell 4 kg, máquinas e polias 5 kg, caneleira 1 kg (em libras: 5, 10, 10 e 2,5). Partem do que está escrito, da carga sugerida ou da série anterior; na barra vazia, o primeiro + põe 20 kg (45 lb). Digitar continua valendo.
+- **Botões − e + da carga** (desde a revisão de 14/12, pequenos e dentro do campo da carga da próxima série, sem linha extra; as próximas séries já mostram a carga da série anterior e, ao concluir sem digitar, repetem essa carga), com o passo do equipamento: barra e halteres 2 kg, kettlebell 4 kg, máquinas e polias 5 kg, caneleira 1 kg (em libras: 5, 10, 10 e 2,5). Partem do que está escrito, da carga sugerida ou da série anterior; na barra vazia, o primeiro + põe 20 kg (45 lb). Digitar continua valendo.
 - **Aquecimento específico recolhido** depois da 1ª série do exercício (toque para rever).
 - **Ao terminar um exercício, a tela desce sozinha até o próximo.**
 - **A foto do próximo exercício já fica baixada** (e guardada para usar sem internet).
@@ -107,6 +107,10 @@ Feito com o ChatGPT (auditoria das telas) e o Nano Banana (proposta em imagem), 
 - Próxima refeição no Início do MeuPrato com botões brancos/contorno no lugar do verde-limão.
 - Figura decorativa menor na tela de entrada do celular; números alinhados em cronômetros e metas.
 Comparação: `materiais/visual-2026-12/Visual antes e depois.jpg`.
+
+## Apito com a tela bloqueada (adicionado em 14/12/2026)
+
+Botão de cadeado na barra do cronômetro (opcional, desligado por padrão). Ligado, cada descanso toca uma faixa de áudio silenciosa que termina no apito: o áudio continua com a tela bloqueada, então o apito toca. Pausar, pular ou mudar o tempo refaz ou para a faixa. Efeito colateral avisado na tela: pausa a música de outros apps durante o descanso. No iPhone, o app instalado na tela de início pode parar o áudio ao bloquear (limitação do iOS); pelo Safari funciona melhor. A tela continua ligada durante o treino (já existia; no app instalado no iPhone, só a partir do iOS 18.4).
 
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,

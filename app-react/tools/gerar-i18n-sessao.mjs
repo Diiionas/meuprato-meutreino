@@ -64,6 +64,10 @@ const T = {
 
   // modo foco (dez/2026): botões − e + da carga
   'Ajustar a carga da série {n}': 'Adjust the weight for set {n}', 'Diminuir {n} kg na série {n}': 'Remove {n} kg on set {n}', 'Aumentar {n} kg na série {n}': 'Add {n} kg on set {n}',
+  // carga dentro do campo e apito com a tela bloqueada (dez/2026)
+  'Carga da série {n}': 'Weight for set {n}', 'Apito com a tela bloqueada': 'Beep with the screen locked',
+  'Durante o descanso, o app toca um áudio silencioso que termina no apito, para ele tocar mesmo com a tela bloqueada. Como todo áudio, isso pausa a música de outros apps (Spotify, YouTube…) até o fim de cada descanso. No iPhone, funciona melhor pelo Safari do que pelo app instalado na tela de início.': 'During rest, the app plays silent audio that ends in the beep, so it sounds even with the screen locked. Like any audio, this pauses music from other apps (Spotify, YouTube…) until each rest ends. On iPhone, it works best in Safari rather than the app installed on the Home Screen.',
+  'Apito com a tela bloqueada ligado.': 'Beep with the screen locked is on.', 'Apito com a tela bloqueada desligado.': 'Beep with the screen locked is off.', 'Ligar': 'Turn on',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 fs.writeFileSync('public-treino/i18n/i18n-sessao.js', '/* traduções do treino em andamento (barra de tempo, técnicas, conjugados), unidade por exercício e CPF (dez/2026) */\nI18N.add(' + JSON.stringify(D) + ');\n');

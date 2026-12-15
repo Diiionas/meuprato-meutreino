@@ -4,6 +4,7 @@
  * numa série só guarda o valor (não redesenha a tela). Concluir, Trocar, Anilhas, ficha em PDF e o "como fazer" dos
  * alongamentos entram com os diálogos que abrem (próximas etapas).
  */
+import { COMPAT } from '../../../domain/treino/compat';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
@@ -27,7 +28,7 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somMudou, tickTimer, type PausaTreino } from '../descanso';
+import { ajustarDescanso, bloqMudou, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somMudou, tickTimer, type PausaTreino } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -94,7 +95,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      som: () => cfgRef.current.som !== false, toast: (t) => toast(t), ativo: () => !!ativo.current,
+      som: () => cfgRef.current.som !== false, bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
@@ -288,6 +289,12 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       });
     }
     else if (a === 'tec-auto' && A) mudaTec(Number(b.dataset.i), null);
+    else if (a === 'som-bloq') {
+      const lig = (c.cfg as Record<string, unknown>).somBloq !== true;
+      if (lig && !(await dlg.confirmar('Apito com a tela bloqueada', 'Durante o descanso, o app toca um áudio silencioso que termina no apito, para ele tocar mesmo com a tela bloqueada. Como todo áudio, isso pausa a música de outros apps (Spotify, YouTube…) até o fim de cada descanso. No iPhone, funciona melhor pelo Safari do que pelo app instalado na tela de início.', 'Ligar'))) return;
+      const cfg = { ...c.cfg, somBloq: lig }; cfgRef.current = cfg; bloqMudou(lig);
+      mudarCfg(cfg, lig ? 'Apito com a tela bloqueada ligado.' : 'Apito com a tela bloqueada desligado.');
+    }
     else if (a === 'som') { const lig = c.cfg.som === false; const cfg = { ...c.cfg, som: lig }; cfgRef.current = cfg; somMudou(lig); mudarCfg(cfg, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
@@ -305,6 +312,9 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       }
       if (r.ok) {
         const sg = ex && sugestao(c, ex, sl, unEx(c, ex.id, u), A.data);
+        // sem carga escrita: repete a da série anterior deste exercício (o que aparece no campo) ou usa a sugestão
+        const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
+        if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
         if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
         if (r.r == null || r.r === '') r.r = String(ISO.has(ex?.id ?? '') ? 30 : sl.hi);
         const g = grupoDe(d, i), base = sl.d + (rdAj(c) ? 30 : 0);
