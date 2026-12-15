@@ -93,3 +93,4 @@
 :root[data-tema=impact][data-app] .login .art a.brand,:root[data-tema=impact][data-app] .login .art a.brand *{color:#F0F0E8}
 :root[data-tema=impact][data-app] .login .art .logo{background:var(--vivo);color:#111111}
 :root[data-tema=impact][data-app] .login .art .logo svg{color:#111111;stroke:#111111}
+:root[data-tema=impact][data-app] .login .art .lctas .btn:not(.lclaro){background:var(--vivo);color:#111111;border-color:var(--vivo)}
