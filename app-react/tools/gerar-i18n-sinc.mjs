@@ -1,4 +1,4 @@
-// gera i18n-sinc.js (MeuPrato e MeuTreino): traduções do envio para a conta, do aviso de sem internet e da assinatura sem teste grátis (dez/2026)
+// gera i18n-sinc.js (MeuPrato e MeuTreino): traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026)
 // chave = FNV-1a do texto com números em {n}, como no núcleo de idiomas (public/i18n/core.js)
 import fs from 'node:fs';
 const h32 = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
@@ -17,8 +17,16 @@ const T = {
   'Oferta válida por (dias após o teste ou, sem teste, após criar a conta)': 'Offer valid for (days after the trial or, with no trial, after sign-up)',
   'todas as funcionalidades são pagas (depois do teste grátis, se houver dias de teste). Sem plano ativo, o app mostra a tela de assinatura (o Perfil continua acessível).': 'all features are paid (after the free trial, if there are trial days). Without an active plan, the app shows the subscription screen (Profile stays available).',
   'A oferta aparece no aviso de dias restantes, na tela de assinatura e na lista de planos, só para quem nunca assinou. Você, como administrador, nunca é bloqueado: teste com outra conta.': 'The offer shows in the days-left notice, on the subscription screen and in the plan list, only for people who never subscribed. As the admin, you are never blocked: test with another account.',
+  // CPF obrigatório para pagar (dez/2026)
+  'Informe seu CPF para pagar': 'Enter your CPF to pay',
+  'O Mercado Pago pede o CPF de quem paga, e ele também vai na nota fiscal. Você só informa uma vez.': 'Mercado Pago asks for the payer\'s CPF (Brazilian tax ID), and it also goes on the invoice. You only enter it once.',
+  'Usado só no pagamento (Pix ou cartão) e na nota fiscal. Guardado separado do seu perfil, sem acesso pela equipe no app.': 'Only used for payments (Pix or card) and invoices. Stored separately from your profile, with no access by the team in the app.',
+  'Salvar e continuar': 'Save and continue',
+  'Para fazer um novo pagamento, será preciso informar o CPF de novo.': 'To make a new payment, you will need to enter your CPF again.',
+  'O CPF é obrigatório para pagar com Pix ou cartão. Ele só é usado para identificar você no pagamento pelo Mercado Pago e na nota fiscal. Não aparece para outras pessoas nem para a equipe no app, e você pode apagar quando quiser.': 'Your CPF (Brazilian tax ID) is required to pay with Pix or card. It is only used to identify you in the Mercado Pago payment and on invoices. It is not shown to other people or to the team in the app, and you can delete it at any time.',
+  'Para pagar, informe seu CPF.': 'To pay, enter your CPF.',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
-const txt = '/* traduções do envio para a conta, do aviso de sem internet e da assinatura sem teste grátis (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';
+const txt = '/* traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';
 for (const d of ['public/i18n', 'public-treino/i18n']) fs.writeFileSync(d + '/i18n-sinc.js', txt);
 console.log(Object.keys(D).length, 'traduções');

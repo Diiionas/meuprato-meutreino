@@ -1,8 +1,8 @@
 /**
  * CPF: máscara, validação dos dígitos verificadores e exibição protegida.
  *
- * Privacidade (LGPD, art. 6º, III, minimização): o CPF é opcional e só serve para identificar o pagador no
- * Mercado Pago (Pix) e para nota fiscal. Fica num documento separado (privado/{uid}), que só a própria pessoa
+ * Privacidade (LGPD, art. 6º, III, minimização): o CPF só é pedido para pagar (obrigatório no Pix e no cartão desde
+ * dez/2026) e só serve para identificar o pagador no Mercado Pago e para nota fiscal. Fica num documento separado (privado/{uid}), que só a própria pessoa
  * lê e grava (nem o administrador lê pelo app), nunca em users/{uid}, contas/{uid} ou nos registros de uso.
  * Na tela, aparece mascarado (•••.456.789-••).
  */

@@ -2,7 +2,7 @@
 // Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
 // o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
 // (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF } from '../lib/pagamentos.mjs';
 
 export async function gerarPix(req, f = fetch, agora = Date.now()) {
   const h = cors(req);
@@ -19,6 +19,9 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     if (vendas.pix === false) return json({ erro: 'O pagamento com Pix está desligado no momento.' }, 400, h);
     const plano = await fsGet('planos/' + encodeURIComponent(planoId), f);
     if (!plano || plano.ativo === false || !(+plano.preco > 0)) return json({ erro: 'Plano indisponível.' }, 400, h);
+    // CPF obrigatório para pagar (cartão e Pix): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
+    const cpf = await cpfDaConta(u.uid, f);
+    if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
     const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
     // Pix renova o mesmo plano pago com Pix; cartão ativo ou outro plano ativo bloqueiam (igual à tela)
     const ativas = minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj));
@@ -36,9 +39,7 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     valor = Math.round(valor * 100) / 100;
     const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36), anual = plano.periodo === 'anual';
     const pagador = { email: u.email };
-    // CPF, se a pessoa cadastrou (privado/{uid}): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
-    const priv = await fsGet('privado/' + u.uid, f).catch(() => null);
-    if (priv && /^\d{11}$/.test(String(priv.cpf || ''))) pagador.identification = { type: 'CPF', number: String(priv.cpf) };
+    pagador.identification = { type: 'CPF', number: cpf };
     if (env('MP_TESTE_NOME')) pagador.first_name = env('MP_TESTE_NOME'); // só nos testes (APRO aprova o Pix de teste); nunca no Netlify
     const ord = await mp('/v1/orders', 'POST', {
       type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),

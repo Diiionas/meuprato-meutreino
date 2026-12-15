@@ -23,6 +23,7 @@ beforeEach(() => {
   db.set('config/vendas', { gateway: 'mercadopago', pix: true, diasTeste: 7, bloquear: true, promo: { plano: 'mensal', preco: 19.9, meses: 3, validade: 7 } });
   db.set('planos/mensal', { nome: 'Combo mensal', preco: 44.9, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
   db.set('planos/anual', { nome: 'Combo anual', preco: 399, periodo: 'anual', apps: ['prato', 'treino'], ativo: true });
+  db.set('privado/' + UID, { cpf: '52998224725', atualizado: new Date().toISOString() }); // CPF obrigatório para pagar (dez/2026)
   db.set('planos/prato', { nome: 'MeuPrato mensal', preco: 29.9, periodo: 'mensal', apps: ['prato'], ativo: true });
 });
 
@@ -260,8 +261,15 @@ test('Pix: com CPF cadastrado (privado/{uid}), envia a identificação ao Mercad
   assert.ok(!JSON.stringify(db.get('assinaturas/' + j.id)).includes('52998224725'), 'o CPF não é copiado para a assinatura');
 });
 
-test('Pix: sem CPF, o pagamento segue normalmente (o CPF é opcional)', async () => {
-  const { s } = await pix();
-  assert.equal(s, 200);
-  assert.equal(mpFalso.pedidos.find(p => p.caminho === '/v1/orders').corpo.payer.identification, undefined);
+test('sem CPF (ou com CPF inválido): Pix e cartão são recusados antes de falar com o Mercado Pago', async () => {
+  for (const cpf of [null, '11111111111', '52998224700']) {
+    if (cpf) db.set('privado/' + UID, { cpf }); else db.delete('privado/' + UID);
+    mpFalso.pedidos.length = 0;
+    const p = await pix();
+    assert.equal(p.s, 400); assert.equal(p.j.cpf, true); assert.match(p.j.erro, /CPF/);
+    const c = await criar(pedido({ idToken: tk(), plano: 'mensal', app: 'prato' }), F).then(corpo);
+    assert.equal(c.s, 400); assert.equal(c.j.cpf, true);
+    assert.equal(mpFalso.pedidos.length, 0, 'nada vai para o Mercado Pago');
+    assert.equal(assinaturas().length, 0, 'nenhuma assinatura criada');
+  }
 });

@@ -1,6 +1,6 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
@@ -16,6 +16,8 @@ export async function criar(req, f = fetch) {
     if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
     const plano = await fsGet('planos/' + encodeURIComponent(planoId), f);
     if (!plano || plano.ativo === false) return json({ erro: 'Plano indisponível.' }, 400, h);
+    // CPF obrigatório para pagar (cartão e Pix)
+    if (!(await cpfDaConta(u.uid, f))) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
     const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
     if (minhas.some(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj)))
       return json({ erro: 'Você já tem um plano ativo.' }, 409, h);

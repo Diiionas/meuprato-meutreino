@@ -1,0 +1,4 @@
+/* cartão "Dados para pagamento" no Perfil (CPF obrigatório para pagar, dez/2026); igual ao do MeuTreino */
+.cpfcard .cpfl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpfcard .cpfl span{font-size:12px;color:var(--mut)}
+.cpfcard .cpfl b{font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-right:auto}

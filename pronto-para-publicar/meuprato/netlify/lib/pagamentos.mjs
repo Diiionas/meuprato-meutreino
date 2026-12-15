@@ -267,3 +267,16 @@ export async function aplicarPix(a, ord, f = fetch) {
   }
   return a.status === 'pendente' ? 'pendente' : a.status;
 }
+
+// CPF obrigatório para pagar (dez/2026): lido de privado/{uid} (só o dono e o servidor leem), nunca vem do navegador
+export function cpfValido(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +d[9] && dv(10) === +d[10];
+}
+export const ERRO_CPF = 'Para pagar, informe seu CPF.';
+export async function cpfDaConta(uid, f = fetch) {
+  const priv = await fsGet('privado/' + uid, f).catch(() => null);
+  return priv && cpfValido(priv.cpf) ? String(priv.cpf) : null;
+}

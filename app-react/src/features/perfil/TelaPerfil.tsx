@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useReducer, useState, type FormEvent } from 'react';
+import { CardCpf } from '../assinaturas/Cpf';
 import { useSessao } from '../../app/sessao';
 import { mudarTela, useTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
@@ -207,6 +208,7 @@ export function TelaPerfil() {
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>
         <div className="grid pg-col">
           <CardPlano />
+          <CardCpf />
           <div className="card" data-cortado="" data-dobra="">
             <div className="chead"><h3>Lembretes</h3></div>
             <p className="note mt-n0">Alarmes das refeições, da água e da pesagem no calendário do seu celular, mesmo com o app fechado.</p>

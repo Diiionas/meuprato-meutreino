@@ -12,6 +12,8 @@ const { mp } = await import('../pronto-para-publicar/meuprato/netlify/lib/pagame
 if (!process.env.MP_ACCESS_TOKEN) { console.error('Falta MP_ACCESS_TOKEN (de teste).'); process.exit(1); }
 const UID = 'sandbox' + Date.now().toString(36), EMAIL = process.env.MP_EMAIL_TESTE || 'test_payer@example.com';
 db.set('config/vendas', { gateway: 'mercadopago', pix: true });
+// CPF obrigatório para pagar (dez/2026): CPF de teste válido nas duas contas
+for (const u of [UID, UID + 'c']) db.set('privado/' + u, { cpf: '52998224725', atualizado: new Date().toISOString() });
 db.set('planos/teste', { nome: 'Plano de teste', preco: 1.5, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
 const tk = () => tokenLogin(UID, EMAIL);
 

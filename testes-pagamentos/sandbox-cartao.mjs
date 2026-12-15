@@ -10,6 +10,8 @@ const { mp } = await import('../pronto-para-publicar/meuprato/netlify/lib/pagame
 
 const UID = 'cartao' + Date.now().toString(36), EMAIL = process.env.MP_EMAIL_TESTE || 'test_user_br@testuser.com';
 db.set('config/vendas', { gateway: 'mercadopago' });
+// CPF obrigatório para pagar (dez/2026): CPF de teste válido
+db.set('privado/' + UID, { cpf: '52998224725', atualizado: new Date().toISOString() });
 db.set('planos/teste', { nome: 'Plano de teste', preco: 5, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
 const tk = () => tokenLogin(UID, EMAIL);
 

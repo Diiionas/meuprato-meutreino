@@ -85,6 +85,14 @@ O padrão passou a ser **0 dias de teste**, nos dois apps, nas funções de paga
 
 **Atenção:** se o documento `config/vendas` do Firestore já tiver `diasTeste: 7` gravado (o painel grava esse campo ao salvar "Teste e oferta"), o valor gravado vence o padrão. Para valer de fato: em Admin > Planos e pagamentos, ponha **Dias de teste grátis = 0** e salve. Isso muda o site no ar na hora; o ideal é fazer junto com a publicação desta versão (a versão atual do Netlify mostraria "Seu teste grátis terminou" para contas novas). Quem estiver no meio do teste nesse momento perde os dias restantes.
 
+## CPF obrigatório para pagar (adicionado em 14/12/2026)
+
+- Antes do Pix ou do cartão, o app confere o CPF da conta (`privado/{uid}`). Sem CPF válido, abre "Informe seu CPF para pagar" e só segue depois de salvar; Cancelar não paga.
+- `mp-pix` e `mp-assinar` também recusam sem CPF válido (erro 400 "Para pagar, informe seu CPF."), antes de falar com o Mercado Pago. No Pix, o CPF vai como identificação do pagador.
+- Criar conta, usar a demonstração e as vendas de teste do administrador continuam sem CPF.
+- O Perfil do MeuPrato ganhou o cartão "Dados para pagamento" (ver, alterar ou apagar o CPF), como o do MeuTreino.
+- As regras do Firestore para `privado/{uid}` (já nesta pasta) precisam estar publicadas antes desta versão, senão salvar o CPF falha e ninguém consegue pagar.
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

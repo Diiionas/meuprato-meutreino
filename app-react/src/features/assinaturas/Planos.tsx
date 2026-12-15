@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
+import { useGarantirCpf } from './Cpf';
 import { registrarEvento } from '../../services/uso';
 import { br } from '../../shared/lib/format';
 import { ComEmojis } from '../../shared/ui/ComEmojis';
@@ -249,6 +250,7 @@ export function useAcoes() {
   const dlg = useDialogo();
   const toast = useToast();
   const { E, hj } = vd;
+  const garantirCpf = useGarantirCpf();
   const abrirPlanos = (recurso?: string, app?: App) => dlg.abrir(<DlgPlanos recurso={recurso} app={app} />);
   const abrirPix = async (j: PixResp) => {
     const pid = (E.minhas.find((a) => a.id === j.id) || {} as Assinatura).plano || j.plano;
@@ -269,6 +271,7 @@ export function useAcoes() {
     async pagarPix(id: string, comPromo: boolean) {
       const p = await vd.planoPub(id);
       if (!p) return;
+      if (!(await garantirCpf())) return; // CPF obrigatório para pagar
       dlg.abrir(<><h3 id="dlgTit">Pagar com Pix</h3><p className="note">Gerando o QR Code…</p></>);
       try {
         const pr = comPromo ? promoAtiva(E, hj) : null;
@@ -282,6 +285,7 @@ export function useAcoes() {
       dlg.fechar();
       const p = await vd.planoPub(id);
       if (!p) return;
+      if (!(await garantirCpf())) return; // CPF obrigatório para pagar
       const pr = comPromo ? promoAtiva(E, hj) : null, valor = pr && pr.plano === id ? +pr.preco : +(p.preco ?? 0) || 0;
       if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar'))) return;
       toast('Abrindo o Mercado Pago…');

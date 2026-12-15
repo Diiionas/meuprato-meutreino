@@ -111,7 +111,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     });
   }
   async function apagarCpf() {
-    if (!(await dlg.confirmar('Apagar o CPF?', 'Ele deixa de ser usado nos próximos pagamentos com Pix.', 'Apagar', true))) return;
+    if (!(await dlg.confirmar('Apagar o CPF?', 'Para fazer um novo pagamento, será preciso informar o CPF de novo.', 'Apagar', true))) return;
     try { await s.banco!.apagar(caminhoPrivado(uid)); setCpf(''); toast('CPF apagado.'); } catch { toast('Não consegui apagar. Tente de novo.', true); }
   }
 
