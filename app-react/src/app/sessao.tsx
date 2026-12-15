@@ -88,6 +88,7 @@ interface Contexto {
   dadosAtuais(): DadosUsuario;
   entrar(email: string, senha: string): Promise<void>;
   criar(email: string, senha: string, nome: string): Promise<void>;
+  entrarGoogle(): Promise<void>;
   recuperarSenha(email: string): Promise<void>;
   demonstracao(): void;
   sair(): Promise<void>;
@@ -228,6 +229,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         const nome = await autenticacao.criar(e, s, n);
         if (nome) despachar({ t: 'nome', nome });
       },
+      entrarGoogle: () => autenticacao.entrarGoogle(),
       recuperarSenha: (e) => autenticacao.recuperarSenha(e),
       demonstracao() {
         demoRef.current = true;

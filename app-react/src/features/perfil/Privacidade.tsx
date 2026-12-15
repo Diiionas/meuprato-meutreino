@@ -4,7 +4,7 @@ import { CampoSenha } from '../../shared/ui/CampoSenha';
 import { useSessao } from '../../app/sessao';
 import { limparCopiaLocal } from '../../services/firebase/cliente';
 import { TERMOS_HTML } from '../../domain/conta/termos';
-import { apagarUsuario, codigoErro, mensagemErro, reautenticar } from '../conta/autenticacao';
+import { apagarUsuario, codigoErro, contaTemSenha, googleCancelado, mensagemErro, reautenticar } from '../conta/autenticacao';
 import type { Banco } from '../../services/dados/banco';
 import { br, hoje } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
@@ -79,19 +79,22 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
   const { exportar, apagarTudo } = useDados(fonte);
   const [erro, setErro] = useState('');
   const [bt, setBt] = useState<{ t: string; off: boolean }>({ t: 'Apagar tudo', off: false });
+  // conta criada com o Google não tem senha: a confirmação é pela janela do Google (dez/2026)
+  const temSenha = COMPAT.original || contaTemSenha();
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro('');
     const f = e.currentTarget;
     const conf = (f.querySelector('#apConf') as HTMLInputElement).value;
-    const senha = (f.querySelector('#apSenha') as HTMLInputElement).value;
+    const senha = (f.querySelector('#apSenha') as HTMLInputElement | null)?.value ?? '';
     if (conf.trim().toUpperCase() !== 'APAGAR') { setErro('Digite APAGAR para confirmar.'); return; }
-    if (!senha) { setErro('Digite sua senha.'); return; }
+    if (temSenha && !senha) { setErro('Digite sua senha.'); return; }
     setBt({ t: 'Apagando…', off: true });
     let u;
     try { u = await reautenticar(senha); } catch (x) {
       setBt({ t: 'Apagar tudo', off: false });
       const c = codigoErro(x);
+      if (googleCancelado(x)) return;
       setErro(c === 'sem-usuario' ? 'Entre na sua conta de novo e tente outra vez.' : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Senha incorreta.' : mensagemErro(x, fonte.app));
       return;
     }
@@ -113,7 +116,9 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
       <p className="note">Ficam guardados só os registros de assinatura e pagamento, pelo tempo que a lei exige, e os registros de uso, que não têm nome, e-mail nem dados de saúde. Se quiser, <a href="#" onClick={(e) => { e.preventDefault(); void exportar(); }}>baixe uma cópia dos seus dados</a> antes.</p>
       <form id="fApagar" noValidate onSubmit={(e) => void enviar(e)}>
         <label className="f">Digite APAGAR para confirmar<input type="text" id="apConf" autoComplete="off" autoCapitalize="characters" /></label>
-        <label className="f">Sua senha{COMPAT.original ? <input type="password" id="apSenha" autoComplete="current-password" /> : <CampoSenha id="apSenha" autoComplete="current-password" />}</label>
+        {temSenha
+          ? <label className="f">Sua senha{COMPAT.original ? <input type="password" id="apSenha" autoComplete="current-password" /> : <CampoSenha id="apSenha" autoComplete="current-password" />}</label>
+          : <p className="note">Ao confirmar, o Google vai pedir para você escolher sua conta de novo.</p>}
         <span className="err" id="apErr" role="alert">{erro}</span>
         <div className="dlgbtns"><button type="button" className="btn sec" onClick={() => dlg.fechar()}>Cancelar</button><button className="btn danger" type="submit" id="bApagar" disabled={bt.off}>{bt.t}</button></div>
       </form>

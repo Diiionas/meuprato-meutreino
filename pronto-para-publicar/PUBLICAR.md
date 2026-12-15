@@ -160,3 +160,7 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - Funções de pagamento aceitam também meuprato-app.web.app e meutreino-br.web.app, e o checkout do cartão volta para o mesmo site de onde a pessoa veio.
 - Firebase Authentication: domínios meuprato-app.web.app e meutreino-br.web.app autorizados (15/12/2026).
 - MeuTreino com um laranja só (#C2410C no claro, #E8551F no escuro); vermelho só para erro. Vendas de teste desligadas em config/vendas (15/12/2026).
+
+## Dez/2026: "Continuar com Google"
+- Botão na tela de entrar dos dois apps (entra ou cria a conta). Google ligado em Firebase Authentication (nome público "MeuPrato e MeuTreino").
+- Conta só com Google não tem senha: em "Apagar minha conta" a confirmação é pela janela do Google.

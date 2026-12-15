@@ -85,6 +85,7 @@ interface Contexto {
   mudar(parcial: Partial<DadosTreino>): void;
   entrar(email: string, senha: string): Promise<void>;
   criar(email: string, senha: string, nome: string): Promise<void>;
+  entrarGoogle(): Promise<void>;
   recuperarSenha(email: string): Promise<void>;
   demonstracao(): void;
   sair(): Promise<void>;
@@ -216,7 +217,8 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     mudar: (parcial) => despachar({ t: 'dados', parcial }),
     entrar: (e, s) => autenticacao.entrar(e, s),
     async criar(e, s, n) { const nome = await autenticacao.criar(e, s, n); if (nome) despachar({ t: 'nome', nome }); },
-    recuperarSenha: (e) => autenticacao.recuperarSenha(e),
+    entrarGoogle: () => autenticacao.entrarGoogle(),
+      recuperarSenha: (e) => autenticacao.recuperarSenha(e),
     demonstracao() {
       demoRef.current = true;
       location.hash = '#inicio';

@@ -36,6 +36,12 @@ const T = {
   'Ajuste o objetivo, as refeições e as alergias e gere um novo plano. O plano atual vai para o histórico de dietas e pode ser restaurado.': 'Adjust your goal, meals and allergies and generate a new plan. Your current plan goes to the diet history and can be restored.',
   'Confira o objetivo, as refeições e as alergias e gere o seu plano.': 'Check your goal, meals and allergies and generate your plan.',
   'Mostrar senha': 'Show password', 'Esconder senha': 'Hide password',
+  'Continuar com Google': 'Continue with Google', 'ou com e-mail': 'or with email',
+  'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+  'Entrar com Google ainda não está disponível. Use e-mail e senha.': 'Google sign-in is not available yet. Use email and password.',
+  'Entrar com Google não funciona neste endereço. Use e-mail e senha.': 'Google sign-in does not work on this address. Use email and password.',
+  'Escolha a mesma conta do Google com que você entrou.': 'Choose the same Google account you signed in with.',
+  'Ao confirmar, o Google vai pedir para você escolher sua conta de novo.': 'When you confirm, Google will ask you to choose your account again.',
   'Seu plano atual tem alimentos que você marcou:': 'Your current plan has foods you marked:',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));

@@ -22,3 +22,10 @@ body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
 .senhaver{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--mut,#6b7280);cursor:pointer;padding:0}
 .senhaver:hover,.senhaver[aria-pressed="true"]{color:var(--ink,currentColor)}
 .senhaver:focus-visible{outline:2px solid var(--acc,#2563eb);outline-offset:1px}
+
+/* botão "Continuar com Google" na tela de entrar (dez/2026): branco com o G colorido, como pede a marca do Google */
+.login .lgoogle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:14px 0 4px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600}
+.login .lgoogle:hover{background:#f8f9fa}
+.login .lgoogle svg{flex:none}
+.login .lou{display:flex;align-items:center;gap:10px;margin:10px 0 4px;color:var(--mut);font-size:13px}
+.login .lou::before,.login .lou::after{content:"";flex:1;height:1px;background:var(--line)}

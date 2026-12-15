@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth';
+import { createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, type User } from 'firebase/auth';
 import { clienteFirebase, limparCopiaLocal } from '../../services/firebase/cliente';
 import { pendentes } from '../../services/dados/sincronia';
 
@@ -15,6 +15,19 @@ const ERR: Record<string, string> = {
   'auth/invalid-email': 'E-mail inválido.',
   'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
   'auth/network-request-failed': 'Sem conexão com a internet.',
+  // entrar com Google (dez/2026)
+  'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.',
+  'auth/operation-not-allowed': 'Entrar com Google ainda não está disponível. Use e-mail e senha.',
+  'auth/unauthorized-domain': 'Entrar com Google não funciona neste endereço. Use e-mail e senha.',
+  'auth/user-mismatch': 'Escolha a mesma conta do Google com que você entrou.',
+};
+
+/** Janela do Google fechada ou trocada pela pessoa: não é erro, não mostra mensagem. */
+export const googleCancelado = (e: unknown): boolean => /popup-closed-by-user|cancelled-popup-request/.test(codigoErro(e));
+const provedorGoogle = () => {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return p;
 };
 
 export const codigoErro = (e: unknown): string => (e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '');
@@ -53,6 +66,10 @@ export const autenticacao = {
     }
     return '';
   },
+  /** Entrar (ou criar a conta, na primeira vez) com a conta do Google, numa janela do Google (dez/2026). */
+  async entrarGoogle() {
+    await signInWithPopup(clienteFirebase().auth, provedorGoogle());
+  },
   recuperarSenha: (email: string) => sendPasswordResetEmail(clienteFirebase().auth, email),
   /** Sai da conta e apaga a cópia local dos dados (segurança em aparelho compartilhado); recarrega a página. */
   async sair() {
@@ -64,11 +81,23 @@ export const autenticacao = {
   },
 };
 
-/** Confirma a senha de novo e apaga o usuário do login (os dados são apagados antes, por quem chama). */
+/** A conta tem senha? Conta criada só com o Google não tem: aí a confirmação é pela janela do Google. */
+export function contaTemSenha(): boolean {
+  try {
+    const u = clienteFirebase().auth.currentUser;
+    if (!u) return true;
+    return u.providerData.some((p) => p.providerId === 'password') || !u.providerData.some((p) => p.providerId === 'google.com');
+  } catch {
+    return true;
+  }
+}
+
+/** Confirma quem é de novo (senha, ou a janela do Google para conta sem senha) antes de apagar o usuário do login. */
 export async function reautenticar(senha: string): Promise<User> {
   const u = clienteFirebase().auth.currentUser;
   if (!u) throw Object.assign(new Error('sem usuário'), { code: 'sem-usuario' });
-  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email || '', senha));
+  if (!contaTemSenha()) await reauthenticateWithPopup(u, provedorGoogle());
+  else await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email || '', senha));
   return u;
 }
 export const apagarUsuario = (u: User) => deleteUser(u);
