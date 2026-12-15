@@ -4,6 +4,10 @@ import { LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
 import { SECOES_T, VIEWS_T, type ViewT } from './rotas';
+import { useNavegacao } from '../../shared/ui/navegacao';
+
+/** Nome de cada tela na aba do navegador. */
+const TITULOS_T: Record<string, string> = { inicio: 'Hoje', treino: 'Treino', aerobio: 'Cardio', exercicios: 'Exercícios', progresso: 'Progresso', perfil: 'Perfil', montar: 'Montar treino', alongamentos: 'Alongamentos' };
 
 /** Ícones do menu do MeuTreino (mesmos desenhos do original). */
 const ICO: Record<string, ReactNode> = {
@@ -77,14 +81,9 @@ export interface PropsShellTreino {
 /** Moldura do MeuTreino: menu lateral (computador), barra do topo e barra inferior (celular). */
 export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml = {}, bloqueio, avisoHtml }: PropsShellTreino) {
   const mainRef = useRef<HTMLElement>(null);
-  const anterior = useRef<ViewT | null>(null);
-  useEffect(() => {
-    if (anterior.current !== null && anterior.current !== view) {
-      window.scrollTo(0, 0);
-      mainRef.current?.focus({ preventScroll: true });
-    }
-    anterior.current = view;
-  }, [view]);
+  // troca de tela: título da aba, foco, posição de cada tela, toque na aba aberta e barra do topo (dez/2026).
+  // A tela de treino cuida da própria rolagem (vai ao exercício da vez), então não volta à posição antiga.
+  useNavegacao(view, mainRef, 'MeuTreino', TITULOS_T, ['treino', 'montar']);
 
   const inferior: [string, string, boolean][] = [
     ['inicio', 'Hoje', view === 'inicio'],

@@ -1,10 +1,14 @@
-import { useEffect, useRef, type ReactNode, Fragment } from 'react';
+import { useRef, type ReactNode, Fragment } from 'react';
 import { enderecoApp } from '../../shared/lib/enderecos';
 import { abrirRegistro } from '../../features/progresso/Cabecalho';
 import { Icone, Logo } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
 import { ASSIST, EXTRAS, VIEWS, type View } from '../rotas';
+import { useNavegacao } from '../../shared/ui/navegacao';
+
+/** Nome de cada tela na aba do navegador. */
+const TITULOS: Record<string, string> = { inicio: 'Hoje', dieta: 'Plano', avaliacao: 'Avaliação', progresso: 'Progresso', metas: 'Metas', perfil: 'Perfil', assistente: 'Assistente', admin: 'Administração' };
 
 const IconePrato = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -43,14 +47,8 @@ export interface PropsShell {
 /** Moldura do app: menu lateral (computador), barra do topo e barra inferior (celular). */
 export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio }: PropsShell) {
   const mainRef = useRef<HTMLElement>(null);
-  const anterior = useRef<View | null>(null);
-  useEffect(() => {
-    if (anterior.current !== null && anterior.current !== view) {
-      window.scrollTo(0, 0);
-      mainRef.current?.focus({ preventScroll: true });
-    }
-    anterior.current = view;
-  }, [view]);
+  // troca de tela: título da aba, foco, posição de cada tela, toque na aba aberta e barra do topo (dez/2026)
+  useNavegacao(view, mainRef, 'MeuPrato', TITULOS);
 
   const lateral = [...VIEWS, ...EXTRAS.filter(([k]) => (k !== 'admin' || admin) && (k !== 'assistente' || ASSIST))];
   const inferior: [View, string, boolean][] = [

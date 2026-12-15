@@ -174,3 +174,11 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - Estilo brutalista (papel, preto, bordas de 2px, cantos retos, Barlow Condensed + Space Grotesk; limão no MeuPrato, vermelho no MeuTreino).
 - Liga sozinho só no ambiente de teste (github.io) ou com ?tema=impact; ?tema=padrao volta ao normal. No Firebase continua o visual atual até decidir.
 - Arquivos: styles/components/tema-impact.css (nos dois apps) e o script no começo do index.html.
+
+## Dez/2026: navegação (no ambiente de teste; ainda não no Firebase)
+- Título de cada tela na aba do navegador ("Plano · MeuPrato"), anunciado por leitores de tela.
+- Voltar a uma aba devolve a pessoa ao ponto onde estava nela (menos na tela de treino, que vai ao exercício da vez).
+- Tocar na aba que já está aberta leva ao topo.
+- No celular, a barra do topo se recolhe ao rolar para baixo e volta ao rolar para cima; as sub-abas (Treino/Cardio/Exercícios e Progresso/Avaliação/Metas) ficam fixas ao rolar.
+- Áreas de toque de pelo menos 44 px (troca Prato/Treino, sub-abas, idioma, Sair da demonstração, campos, botões de abrir refeição, ícones de ajuda).
+- Código: shared/ui/navegacao.ts (+ testes) e o fim de components/partes.css.
