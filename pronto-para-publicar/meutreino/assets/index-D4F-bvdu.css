@@ -1491,3 +1491,20 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 @media (prefers-reduced-motion:reduce){nav.bottom#navBottom .navreg:active .navreg-c{transform:none}}
 /* "Trocar ou criar treino" logo abaixo do cartão do treino (dez/2026) */
 #v-treino .montbar{margin:0 0 14px}
+
+/* ===== Uma cor só (dez/2026): o MeuTreino usava dois laranjas (ferrugem #B33A16 nos botões e links e laranja vivo
+   #E8551F no "Iniciar treino" e no "+"), e os fundos claros puxavam para o rosa. Agora é um laranja só:
+   #C2410C no claro (texto branco com contraste 5,2:1, passa no WCAG AA) e #E8551F no escuro.
+   Vermelho fica só para erro e "apagar". ===== */
+:root[data-app=treino]{
+  --brand:light-dark(#C2410C,#FF8A5B);--brand2:light-dark(#9A3412,#FFA27F);
+  --brand-soft:light-dark(#FFF1E8,#3A1D10);--on-brand:#ffffff;
+  --laranja:light-dark(#C2410C,#E8551F);
+  --vivo:var(--laranja);--vivo-ink:#ffffff;--acc:var(--laranja);--acc-soft:light-dark(#FFF1E8,#2E170C)}
+:root[data-app=treino] .hj-hero .hj-go,
+:root[data-app=treino] .tc-hero .tc-sum > .btn{background:var(--laranja);color:#fff}
+:root[data-app=treino] .hj-topo .prox,
+:root[data-app=treino] .tc-hero .tc-dias .prox{background:var(--laranja)}
+:root[data-app=treino] .rd-auto input{accent-color:var(--laranja)}
+:root[data-app=treino] .navreg-c{background:var(--laranja)}
+:root[data-app=treino] .mapa .hot circle,:root[data-app=treino] .mapa .hot rect{fill:color-mix(in srgb,var(--laranja) 25%,transparent);stroke:var(--laranja)}

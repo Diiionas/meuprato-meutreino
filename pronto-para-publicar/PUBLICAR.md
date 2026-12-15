@@ -159,3 +159,4 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - A troca "Prato / Treino" no topo agora leva ao site certo em cada hospedagem (antes só funcionava no ambiente de teste do GitHub).
 - Funções de pagamento aceitam também meuprato-app.web.app e meutreino-br.web.app, e o checkout do cartão volta para o mesmo site de onde a pessoa veio.
 - Firebase Authentication: domínios meuprato-app.web.app e meutreino-br.web.app autorizados (15/12/2026).
+- MeuTreino com um laranja só (#C2410C no claro, #E8551F no escuro); vermelho só para erro. Vendas de teste desligadas em config/vendas (15/12/2026).
