@@ -1429,6 +1429,13 @@ body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
  .login .lctas .lclaro{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
  .login .lctas .ljatem{flex-basis:100%;background:none;border:0;padding:6px 0;color:rgba(255,255,255,.85);font:600 15px inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 }
+
+/* olho para mostrar/esconder a senha (dez/2026) */
+.senhacx{position:relative;display:block}
+.senhacx>input{width:100%;padding-right:48px}
+.senhaver{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--mut,#6b7280);cursor:pointer;padding:0}
+.senhaver:hover,.senhaver[aria-pressed="true"]{color:var(--ink,currentColor)}
+.senhaver:focus-visible{outline:2px solid var(--acc,#2563eb);outline-offset:1px}
 /* Acabamento visual (dez/2026), feito com o ChatGPT (auditoria) e o Nano Banana (proposta em imagem).
    Só aparência: nenhuma tela, função ou texto muda. Mesmo arquivo nos dois apps (src/styles e src/styles/treino). */
 

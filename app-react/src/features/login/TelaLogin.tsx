@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { CampoSenha } from '../../shared/ui/CampoSenha';
 import { Logo, LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { codigoErro, emailValido, mensagemErro } from '../conta/autenticacao';
@@ -177,7 +178,7 @@ export function TelaLogin({ acoes, app = 'prato' }: { acoes: AcoesLogin; app?: '
           </label>
           <label className="f">
             Senha
-            <input ref={senhaRef} type="password" id="lSenha" minLength={6} autoComplete={criar ? 'new-password' : 'current-password'} value={senha} aria-invalid={senhaInvalida || undefined} onChange={(e) => setSenha(e.target.value)} />
+            <CampoSenha ref={senhaRef} id="lSenha" minLength={6} autoComplete={criar ? 'new-password' : 'current-password'} value={senha} aria-invalid={senhaInvalida || undefined} onChange={(e) => setSenha(e.target.value)} />
             <span className="help" id="lSenhaH" hidden={!criar}>Mínimo de 6 caracteres.</span>
             <span className="err" id="eSenha">{erroSenha}</span>
           </label>

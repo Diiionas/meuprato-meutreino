@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { COMPAT } from '../../domain/treino/compat';
+import { CampoSenha } from '../../shared/ui/CampoSenha';
 import { useSessao } from '../../app/sessao';
 import { limparCopiaLocal } from '../../services/firebase/cliente';
 import { TERMOS_HTML } from '../../domain/conta/termos';
@@ -111,7 +113,7 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
       <p className="note">Ficam guardados só os registros de assinatura e pagamento, pelo tempo que a lei exige, e os registros de uso, que não têm nome, e-mail nem dados de saúde. Se quiser, <a href="#" onClick={(e) => { e.preventDefault(); void exportar(); }}>baixe uma cópia dos seus dados</a> antes.</p>
       <form id="fApagar" noValidate onSubmit={(e) => void enviar(e)}>
         <label className="f">Digite APAGAR para confirmar<input type="text" id="apConf" autoComplete="off" autoCapitalize="characters" /></label>
-        <label className="f">Sua senha<input type="password" id="apSenha" autoComplete="current-password" /></label>
+        <label className="f">Sua senha{COMPAT.original ? <input type="password" id="apSenha" autoComplete="current-password" /> : <CampoSenha id="apSenha" autoComplete="current-password" />}</label>
         <span className="err" id="apErr" role="alert">{erro}</span>
         <div className="dlgbtns"><button type="button" className="btn sec" onClick={() => dlg.fechar()}>Cancelar</button><button className="btn danger" type="submit" id="bApagar" disabled={bt.off}>{bt.t}</button></div>
       </form>

@@ -35,6 +35,7 @@ const T = {
   'Com seu objetivo e o número de refeições': 'With your goal and number of meals',
   'Ajuste o objetivo, as refeições e as alergias e gere um novo plano. O plano atual vai para o histórico de dietas e pode ser restaurado.': 'Adjust your goal, meals and allergies and generate a new plan. Your current plan goes to the diet history and can be restored.',
   'Confira o objetivo, as refeições e as alergias e gere o seu plano.': 'Check your goal, meals and allergies and generate your plan.',
+  'Mostrar senha': 'Show password', 'Esconder senha': 'Hide password',
   'Seu plano atual tem alimentos que você marcou:': 'Your current plan has foods you marked:',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));

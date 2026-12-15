@@ -1,13 +1,18 @@
 /** MeuTreino: consentimento, termos e apagar conta com o mesmo texto, botões e campos do original do MeuTreino. */
 import { render, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { DialogoProvider } from '../../../shared/ui/Dialogo';
 import { ToastsProvider } from '../../../shared/ui/Toasts';
 import { usePrivacidade } from '../../perfil/Privacidade';
 import { usePedirConsentimento } from '../Consentimento';
+import { COMPAT } from '../../../domain/treino/compat';
+
+// comparação com o original, que não tinha o botão de mostrar a senha (dez/2026)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let O: any;
