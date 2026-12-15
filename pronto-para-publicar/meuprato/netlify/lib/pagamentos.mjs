@@ -11,7 +11,15 @@ import crypto from 'node:crypto';
 const ALIAS = { MP_ACCESS_TOKEN: 'MP_ACESS_TOKEN' };
 export const env = k => (process.env[k] || (ALIAS[k] && process.env[ALIAS[k]]) || '').trim();
 export const PROJ = () => env('FIREBASE_PROJECT_ID') || 'nutricao-johnny';
-const ORIGENS = ['https://meuprato-app.netlify.app', 'https://meutreino-br.netlify.app'];
+// Endereços dos apps que podem chamar as funções. dez/2026: páginas também no Firebase Hosting (web.app).
+export const ORIGENS = ['https://meuprato-app.netlify.app', 'https://meutreino-br.netlify.app', 'https://meuprato-app.web.app', 'https://meutreino-br.web.app'];
+
+/** Endereço para onde o checkout volta: o mesmo site de onde a pessoa veio (se for um dos nossos). */
+export function siteDeVolta(req, app) {
+  const o = req.headers.get('origin') || '';
+  if (ORIGENS.includes(o)) return o;
+  return app === 'treino' ? 'https://meutreino-br.netlify.app' : (env('SITE_URL') || 'https://meuprato-app.netlify.app');
+}
 
 export function cors(req) {
   const o = req.headers.get('origin') || '';

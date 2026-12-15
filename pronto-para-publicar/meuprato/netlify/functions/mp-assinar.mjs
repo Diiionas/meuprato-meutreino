@@ -1,6 +1,6 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, siteDeVolta } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
@@ -31,8 +31,8 @@ export async function criar(req, f = fetch) {
       const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
       if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
     }
-    const anual = plano.periodo === 'anual', site = env('SITE_URL') || 'https://meuprato-app.netlify.app';
-    const volta = (app === 'treino' ? 'https://meutreino-br.netlify.app' : site) + '/#perfil';
+    const anual = plano.periodo === 'anual';
+    const volta = siteDeVolta(req, app) + '/#perfil';
     const sid = 'mp' + u.uid.slice(0, 6) + Date.now().toString(36);
     const pre = await mp('/preapproval', 'POST', {
       reason: `${plano.nome}${ehPromo ? ' (oferta)' : ''}`.slice(0, 120),

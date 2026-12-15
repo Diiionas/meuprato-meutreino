@@ -286,3 +286,16 @@ testeOpt('pré-voo OPTIONS responde 204 com CORS em todas as funções chamadas 
     assertOpt.ok(r.headers.get('access-control-allow-origin'), f);
   }
 });
+
+// dez/2026: páginas também no Firebase Hosting (web.app): as funções aceitam esses endereços e o checkout volta pro mesmo site.
+testeOpt('aceita os endereços web.app e volta para o site de origem', async () => {
+  const lib = await import(new URL('../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs', import.meta.url));
+  for (const o of ['https://meuprato-app.web.app', 'https://meutreino-br.web.app']) {
+    const req = new Request('https://x/', { method: 'OPTIONS', headers: { origin: o } });
+    assertOpt.equal(lib.cors(req)['Access-Control-Allow-Origin'], o);
+    assertOpt.equal(lib.siteDeVolta(req, 'treino'), o);
+  }
+  const estranho = new Request('https://x/', { headers: { origin: 'https://golpe.example' } });
+  assertOpt.equal(lib.cors(estranho)['Access-Control-Allow-Origin'], 'https://meuprato-app.netlify.app');
+  assertOpt.equal(lib.siteDeVolta(estranho, 'treino'), 'https://meutreino-br.netlify.app');
+});
