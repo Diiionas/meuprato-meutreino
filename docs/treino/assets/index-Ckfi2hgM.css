@@ -1468,3 +1468,17 @@ body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
 /* 6. Treino em andamento: foto do exercício em quadro menor e centralizado (as séries aparecem antes) */
 .exl.ativa .exc.foco .exfoto{display:flex;justify-content:center}
 .exl.ativa .exc.foco .exfoto .exanim,.exl.ativa .exc.foco .exfoto .exfig{width:100%;max-width:300px;margin:0 auto;border-radius:12px}
+
+/* Registro rápido (dez/2026): botão "+" no centro da barra de baixo (celular) e no menu lateral (computador).
+   Substitui os botões "Registrar" que ficavam nas sub-abas. */
+:root[data-app] nav.bottom#navBottom{grid-template-columns:repeat(2,1fr) 76px repeat(2,1fr)}
+nav.bottom#navBottom .navreg{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav.bottom#navBottom .navreg .navreg-c{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--vivo,var(--brand));color:var(--vivo-ink,light-dark(#fff,#0F1A14));display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--vivo,var(--brand)) 38%,transparent),0 0 0 5px var(--surface)}
+nav.bottom#navBottom .navreg .navreg-c svg{width:26px;height:26px;stroke-width:2.6;padding:0;background:none;color:inherit}
+nav.bottom#navBottom .navreg>span:last-child{font-size:12px;font-weight:700}
+nav.bottom#navBottom .navreg:active .navreg-c{transform:scale(.94)}
+nav.bottom#navBottom .navreg:focus-visible{outline:none}
+nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink);outline-offset:2px}
+.side .navreg-side{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 14px;min-height:44px}
+.side .navreg-side svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){nav.bottom#navBottom .navreg:active .navreg-c{transform:none}}
