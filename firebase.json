@@ -2,7 +2,7 @@
   "hosting": [
     {
       "target": "prato",
-      "public": "../pronto-para-publicar/meuprato",
+      "public": "pronto-para-publicar/meuprato",
       "ignore": ["netlify/**", "netlify.toml", "_headers", "**/*.map", "**/.*"],
       "cleanUrls": false,
       "headers": [
@@ -23,7 +23,7 @@
     },
     {
       "target": "treino",
-      "public": "../pronto-para-publicar/meutreino",
+      "public": "pronto-para-publicar/meutreino",
       "ignore": ["netlify/**", "netlify.toml", "_headers", "**/*.map", "**/.*"],
       "cleanUrls": false,
       "headers": [

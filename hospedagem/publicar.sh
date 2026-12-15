@@ -3,7 +3,7 @@
 set -e
 P=nutricao-johnny
 cd ~ && rm -rf mpmt && git clone -q --depth 1 -b nova-versao https://github.com/Diiionas/meuprato-meutreino.git mpmt
-cd mpmt/hospedagem
+cd mpmt
 for s in meuprato-app meutreino-br; do
   firebase hosting:sites:get "$s" --project $P >/dev/null 2>&1 || firebase hosting:sites:create "$s" --project $P --non-interactive
 done

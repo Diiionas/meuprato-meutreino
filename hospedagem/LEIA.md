@@ -5,7 +5,7 @@ As funções de pagamento continuam no Netlify (meuprato-app.netlify.app/.netlif
 
 Publicar (no Cloud Shell do console do Firebase, que já entra na conta):
 
-    git clone --depth 1 -b nova-versao https://github.com/Diiionas/meuprato-meutreino.git && cd meuprato-meutreino/hospedagem
+    git clone --depth 1 -b nova-versao https://github.com/Diiionas/meuprato-meutreino.git && cd meuprato-meutreino
     firebase deploy --only hosting --project nutricao-johnny
 
-Os alvos `prato` e `treino` estão ligados aos sites em `.firebaserc`.
+A configuração fica em `firebase.json`, na raiz do repositório. Os alvos `prato` e `treino` são ligados aos sites `meuprato-app` e `meutreino-br` pelo `publicar.sh`.
