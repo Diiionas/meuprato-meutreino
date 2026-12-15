@@ -93,6 +93,10 @@ O padrão passou a ser **0 dias de teste**, nos dois apps, nas funções de paga
 - O Perfil do MeuPrato ganhou o cartão "Dados para pagamento" (ver, alterar ou apagar o CPF), como o do MeuTreino.
 - As regras do Firestore para `privado/{uid}` (já nesta pasta) precisam estar publicadas antes desta versão, senão salvar o CPF falha e ninguém consegue pagar.
 
+## Tela de entrada no celular (adicionado em 14/12/2026)
+
+No celular, o formulário e a demonstração ficavam abaixo da primeira tela. Agora o topo tem "Criar conta" (leva ao formulário já em criar conta), "Ver a demonstração" e "Já tenho conta: entrar". No computador nada muda (comparação pixel a pixel igual).
+
 ## Antes de publicar
 - **Mercado Pago › Suas integrações › sua aplicação › Webhooks:** além dos eventos de assinatura que já estão ligados,
   marcar o evento **Order (Mercado Pago)**. A URL continua a mesma (`.../.netlify/functions/mp-webhook`). Sem isso o Pix

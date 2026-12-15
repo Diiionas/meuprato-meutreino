@@ -21,9 +21,20 @@ describe('TelaLogin', () => {
     expect(a.entrar).not.toHaveBeenCalled();
   });
 
+  it('atalhos do topo (celular): Criar conta, demonstração e "Já tenho conta"', async () => {
+    const a = acoes();
+    const { container } = render(<TelaLogin acoes={a} />);
+    const topo = container.querySelector('.lctas')!;
+    await userEvent.click(topo.querySelector('.btn:not(.lclaro)')!);
+    expect(container.querySelector('#lTit')!.textContent).toBe('Criar sua conta');
+    await userEvent.click(topo.querySelector('.ljatem')!);
+    expect(container.querySelector('#lTit')!.textContent).toBe('Entrar na sua conta');
+    await userEvent.click(topo.querySelector('.lclaro')!);
+    expect(a.demonstracao).toHaveBeenCalled();
+  });
   it('alterna para criar conta: título, botão, nome e dica de senha', async () => {
     const { container } = render(<TelaLogin acoes={acoes()} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    await userEvent.click(container.querySelector('#segUp')!);
     expect(container.querySelector('#lTit')!.textContent).toBe('Criar sua conta');
     expect(container.querySelector('#lBtn')!.textContent).toBe('Criar conta');
     expect((container.querySelector('#lNomeL') as HTMLElement).hidden).toBe(false);

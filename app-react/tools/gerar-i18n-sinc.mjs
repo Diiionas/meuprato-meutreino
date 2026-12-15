@@ -25,6 +25,8 @@ const T = {
   'Para fazer um novo pagamento, será preciso informar o CPF de novo.': 'To make a new payment, you will need to enter your CPF again.',
   'O CPF é obrigatório para pagar com Pix ou cartão. Ele só é usado para identificar você no pagamento pelo Mercado Pago e na nota fiscal. Não aparece para outras pessoas nem para a equipe no app, e você pode apagar quando quiser.': 'Your CPF (Brazilian tax ID) is required to pay with Pix or card. It is only used to identify you in the Mercado Pago payment and on invoices. It is not shown to other people or to the team in the app, and you can delete it at any time.',
   'Para pagar, informe seu CPF.': 'To pay, enter your CPF.',
+  // atalhos da tela de entrada no celular (dez/2026)
+  'Ver a demonstração': 'See the demo', 'Já tenho conta: entrar': 'I have an account: sign in',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
 const txt = '/* traduções do envio para a conta, do aviso de sem internet da assinatura sem teste grátis e do CPF para pagar (dez/2026); gerado por tools/gerar-i18n-sinc.mjs */\nI18N.add(' + JSON.stringify(D) + ');\n';

@@ -7,3 +7,11 @@
 /* com o treino em andamento, os avisos ficam acima da barra do cronômetro */
 body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
 @media(min-width:900px){body:has(.fimbar) .offline{bottom:110px}}
+/* tela de entrada no celular (dez/2026): "Criar conta" e "Ver a demonstração" já no topo; no computador o formulário está ao lado */
+.login .lctas{display:none}
+@media(max-width:900px){
+ .login .lctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+ .login .lctas .btn{flex:1 1 140px;min-height:48px}
+ .login .lctas .lclaro{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
+ .login .lctas .ljatem{flex-basis:100%;background:none;border:0;padding:6px 0;color:rgba(255,255,255,.85);font:600 15px inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+}

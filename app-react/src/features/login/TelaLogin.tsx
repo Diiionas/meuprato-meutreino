@@ -76,6 +76,11 @@ export function TelaLogin({ acoes, app = 'prato' }: { acoes: AcoesLogin; app?: '
     setEmailInvalido(false);
     setSenhaInvalida(false);
   };
+  /** atalhos do topo no celular (dez/2026): vão ao formulário em "Criar conta" ou em "Entrar" */
+  const irForm = (criarConta: boolean) => {
+    trocarModo(criarConta);
+    requestAnimationFrame(() => { document.getElementById('fLogin')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById(criarConta ? 'lNome' : 'lEmail')?.focus({ preventScroll: true }); });
+  };
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -144,6 +149,12 @@ export function TelaLogin({ acoes, app = 'prato' }: { acoes: AcoesLogin; app?: '
           <ul>
             {M.itens.map((t) => <li key={t}><Check />{t}</li>)}
           </ul>
+          {/* no celular, o formulário e a demonstração ficavam abaixo da primeira tela: atalhos já no topo */}
+          <div className="lctas">
+            <button type="button" className="btn" onClick={() => irForm(true)}>Criar conta</button>
+            <button type="button" className="btn lclaro" onClick={acoes.demonstracao}>Ver a demonstração</button>
+            <button type="button" className="ljatem" onClick={() => irForm(false)}>Já tenho conta: entrar</button>
+          </div>
         </div>
         {M.prato}
       </section>
