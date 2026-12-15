@@ -1482,3 +1482,5 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 .side .navreg-side{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 14px;min-height:44px}
 .side .navreg-side svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){nav.bottom#navBottom .navreg:active .navreg-c{transform:none}}
+/* "Trocar ou criar treino" logo abaixo do cartão do treino (dez/2026) */
+#v-treino .montbar{margin:0 0 14px}
