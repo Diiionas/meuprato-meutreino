@@ -46,6 +46,7 @@ const T = {
   'Ver os {n} exercícios': 'See all {n} exercises', 'treinos · {n} min': 'workouts · {n} min', 'Buscar exercício': 'Search exercise', 'semana leve': 'deload week',
   'Começar Treino A': 'Start Workout A', 'Começar Treino B': 'Start Workout B', 'Começar Treino C': 'Start Workout C', 'Começar Treino D': 'Start Workout D', 'Começar Treino E': 'Start Workout E', 'Começar Treino F': 'Start Workout F',
   'Exercício {n} de {n}': 'Exercise {n} of {n}', 'Últimos detalhes': 'Final details', 'A seguir': 'Up next', 'feita': 'done', 'Quantas reps ainda faria?': 'How many more reps could you do?',
+  'Toque fora da imagem para fechar': 'Tap outside the image to close',
   'série': 'set', 'anterior': 'previous', 'Exercício': 'Exercise', 'Última vez': 'Last time', 'primeira vez': 'first time',
   'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
   'Entrar com Google ainda não está disponível. Use e-mail e senha.': 'Google sign-in is not available yet. Use email and password.',

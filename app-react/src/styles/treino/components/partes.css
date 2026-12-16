@@ -48,7 +48,26 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height
 :root[data-app] .btn.sm.mtg,:root[data-app] #demoBar .demobar-sair{min-height:44px!important}
 
 /* peças da Mistura (dez/2026): só aparecem com o tema Mistura */
-.set .ant,.hj-exs{display:none}
+.set .ant,.set.sethd .ant,.hj-exs{display:none}
 .sethd .snh{font-size:0}
 .asg,.set .rirt{display:none}
 .sethd .fh{font-size:0}
+
+/* foto do exercício da vez: é um botão que abre em tela cheia (dez/2026) */
+button.exfoto{position:relative;display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:zoom-in;text-align:center;border-radius:16px}
+button.exfoto:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.exfoto-zoom{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;pointer-events:none}
+.exfoto-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+dialog.exzoom{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 16px);border:0;border-radius:0;background:#0E0F0E;color:#fff;display:flex;flex-direction:column;box-shadow:none}
+dialog.exzoom:not([open]){display:none}
+dialog.exzoom::backdrop{background:#0E0F0E}
+.exzoom-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 8px}
+.exzoom-top b{font-size:18px;font-weight:700;color:#fff}
+.exzoom-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.exzoom-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.exzoom-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.exzoom-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.exzoom-img .exanim,.exzoom-img .exfig,.exzoom-img .exdemo3{width:100%;max-width:min(100%,calc((100dvh - 140px) * 1.5));max-height:100%;margin:0 auto;border-radius:16px;background:#fff;cursor:default}
+.exzoom-dica{margin:10px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+/* no tema Mistura a miniatura é pequena: o ícone de ampliar some, a foto inteira já é o botão */
+:root[data-tema=mistura] .exc.foco .exfoto-zoom{display:none}

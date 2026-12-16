@@ -4,6 +4,7 @@
  * numa série só guarda o valor (não redesenha a tela). Concluir, Trocar, Anilhas, ficha em PDF e o "como fazer" dos
  * alongamentos entram com os diálogos que abrem (próximas etapas).
  */
+import { abrirTelaCheia } from '../telaCheia';
 import { COMPAT } from '../../../domain/treino/compat';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -267,6 +268,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'iniciar') await iniciar();
     else if (a === 'unid-tg') { e.preventDefault(); unidade(u === 'lb' ? 'kg' : 'lb'); }
     else if (a === 'al-ok') { const kk = b.dataset.k! + b.dataset.t!; setAlFeito((f) => ({ ...f, [kk]: { ...(f[kk] || {}), [b.dataset.id!]: !(f[kk] || {})[b.dataset.id!] } })); }
+    else if (a === 'ex-tela') abrirTelaCheia(b.dataset.id!, b);
     else if (a === 'ex-foco') {
       const i = Number(b.dataset.i);
       setExFoco(i);
