@@ -1,0 +1,72 @@
+/* Acabamento visual (dez/2026), feito com o ChatGPT (auditoria) e o Nano Banana (proposta em imagem).
+   Só aparência: nenhuma tela, função ou texto muda. Mesmo arquivo nos dois apps (src/styles e src/styles/treino). */
+
+/* 1. Botões: cantos de 12 px em vez de cápsula (cápsula fica para tags, seletores e chips), toque mais firme */
+:root[data-app] .btn,:root[data-app] .btn.ghost{border-radius:12px}
+:root[data-app] .btn.sm{border-radius:10px}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled){transform:none}}
+
+/* 2. Aviso da demonstração: discreto (bege, sem borda forte) e com o texto inteiro, sem "…" */
+#demoBar.demobar{background:light-dark(#FFF7E8,#2A2116);border:1px solid light-dark(#EBDDBE,#4A3A27);padding:8px 8px 8px 14px;font-size:13px;line-height:1.45;flex-wrap:nowrap}
+#demoBar span{white-space:normal;overflow:visible;text-overflow:clip}
+#demoBar b{color:light-dark(#6B4410,#EBCB91)}
+#demoBar .demobar-txt{color:light-dark(#7A5A2E,#D9BE8E)}
+#demoBar .demobar-sair{flex:none;align-self:center}
+
+/* 3. Números alinhados (cronômetros, metas, séries) */
+.tbox,.pr-hero,.kpi,.tprog,.cjg-r,.mt-num{font-variant-numeric:tabular-nums}
+
+/* 4. Tela de entrada no celular: a figura decorativa menor, para o formulário aparecer antes */
+@media(max-width:900px){.login .art>svg.plate{width:150px;height:150px;margin:4px auto 0;display:block}}
+
+/* MeuTreino */
+/* 5. Card da aba Treinos: seguia branco no tema escuro (cores fixas); agora usa as cores do tema */
+#v-treino .card.tc-hero{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.tc-hero .tc-big{color:var(--ink)!important}
+.tc-hero .tc-sum h3{color:var(--brand)!important}
+.tc-hero .tc-sum .note,.tc-hero .tc-sum .note .ibtn,.tc-hero .tc-tl,.tc-hero .tc-loc,.tc-hero .tc-pe .note{color:var(--mut)!important}
+.tc-hero .tc-dias{border-bottom-color:var(--line)!important}
+.tc-hero .tc-pe{border-top-color:var(--line)!important}
+.tc-hero .tc-dias button{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.tc-hero .tc-dias button[aria-pressed="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--surface)!important}
+.tc-hero .tc-loc select{background:var(--surface2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.tc-hero .tc-pe .btn.ghost{color:var(--ink)!important}
+.tc-hero .tc-sum > .btn{border-radius:12px}
+/* 6. Treino em andamento: foto do exercício em quadro menor e centralizado (as séries aparecem antes) */
+.exl.ativa .exc.foco .exfoto{display:flex;justify-content:center}
+.exl.ativa .exc.foco .exfoto .exanim,.exl.ativa .exc.foco .exfoto .exfig{width:100%;max-width:300px;margin:0 auto;border-radius:12px}
+
+/* Registro rápido (dez/2026): botão "+" no centro da barra de baixo (celular) e no menu lateral (computador).
+   Substitui os botões "Registrar" que ficavam nas sub-abas. */
+:root[data-app] nav.bottom#navBottom{grid-template-columns:repeat(2,1fr) 76px repeat(2,1fr)}
+nav.bottom#navBottom .navreg{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav.bottom#navBottom .navreg .navreg-c{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--vivo,var(--brand));color:var(--vivo-ink,light-dark(#fff,#0F1A14));display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--vivo,var(--brand)) 38%,transparent),0 0 0 5px var(--surface)}
+nav.bottom#navBottom .navreg .navreg-c svg{width:26px;height:26px;stroke-width:2.6;padding:0;background:none;color:inherit}
+nav.bottom#navBottom .navreg>span:last-child{font-size:12px;font-weight:700}
+nav.bottom#navBottom .navreg:active .navreg-c{transform:scale(.94)}
+nav.bottom#navBottom .navreg:focus-visible{outline:none}
+nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink);outline-offset:2px}
+.side .navreg-side{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 14px;min-height:44px}
+.side .navreg-side svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){nav.bottom#navBottom .navreg:active .navreg-c{transform:none}}
+/* "Trocar ou criar treino" logo abaixo do cartão do treino (dez/2026) */
+#v-treino .montbar{margin:0 0 14px}
+
+/* ===== Uma cor só (dez/2026): o MeuTreino usava dois laranjas (ferrugem #B33A16 nos botões e links e laranja vivo
+   #E8551F no "Iniciar treino" e no "+"), e os fundos claros puxavam para o rosa. Agora é um laranja só:
+   #C2410C no claro (texto branco com contraste 5,2:1, passa no WCAG AA) e #E8551F no escuro.
+   Vermelho fica só para erro e "apagar". ===== */
+:root[data-app=treino]{
+  --brand:light-dark(#C2410C,#FF8A5B);--brand2:light-dark(#9A3412,#FFA27F);
+  --brand-soft:light-dark(#FFF1E8,#3A1D10);--on-brand:#ffffff;
+  --laranja:light-dark(#C2410C,#E8551F);
+  --vivo:var(--laranja);--vivo-ink:#ffffff;--acc:var(--laranja);--acc-soft:light-dark(#FFF1E8,#2E170C)}
+:root[data-app=treino] .hj-hero .hj-go,
+:root[data-app=treino] .tc-hero .tc-sum > .btn{background:var(--laranja);color:#fff}
+:root[data-app=treino] .hj-topo .prox,
+:root[data-app=treino] .tc-hero .tc-dias .prox{background:var(--laranja)}
+:root[data-app=treino] .rd-auto input{accent-color:var(--laranja)}
+:root[data-app=treino] .navreg-c{background:var(--laranja)}
+:root[data-app=treino] .mapa .hot circle,:root[data-app=treino] .mapa .hot rect{fill:color-mix(in srgb,var(--laranja) 25%,transparent);stroke:var(--laranja)}

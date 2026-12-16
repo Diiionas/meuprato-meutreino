@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-treino
+*.local
+coverage
+.vitest/
+tools/__pycache__/

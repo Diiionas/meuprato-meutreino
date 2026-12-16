@@ -1,0 +1,13 @@
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px Plus Jakarta Sans,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid transparent;background:var(--brand);color:var(--on-brand);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--brand2)}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{background:var(--surface2)}
+.btn.ghost{background:transparent;color:var(--mut);border-color:transparent;padding:8px 10px;min-height:40px}
+.btn.ghost:hover{background:var(--surface2);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+.btn.acc{background:var(--acc);color:#1d1006}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

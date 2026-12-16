@@ -1,0 +1,8 @@
+/* Esqueleto da tela de carregamento (antes estava em atributos style do HTML; mesmo resultado visual) */
+.esq.esq-tela{width:min(560px,90vw)}
+.esq .esq-titulo{height:30px;width:55%}
+.esq .esq-sub{height:16px;width:78%}
+.esq .esq-grafico{height:170px}
+.esq .esq-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.esq .esq-mini{height:64px}
+.esq .esq-bloco{height:120px}

@@ -1,0 +1,12 @@
+/* perfil */
+.prog{display:flex;gap:8px;margin:6px 0 22px}
+.prog div{flex:1}
+.prog .bar{height:6px;border-radius:4px;background:var(--line)}
+.prog .on .bar{background:var(--brand)}
+.prog span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.prog .on span{color:var(--ink);font-weight:600}
+.wiz{max-width:780px}
+.wizbtns{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.sum dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 14px;margin:0;font-size:15px}
+.sum dt{color:var(--mut)}.sum dd{margin:0;overflow-wrap:anywhere}
+.loghist li{font-size:14px;margin-bottom:8px}

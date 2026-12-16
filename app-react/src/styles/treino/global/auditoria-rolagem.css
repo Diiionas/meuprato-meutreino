@@ -1,0 +1,4 @@
+/* auditoria: a rolagem automática (foco, âncoras) não deixa itens escondidos atrás das barras fixas */
+@media(max-width:899px){html{scroll-padding-top:72px;scroll-padding-bottom:104px}}
+.offline{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;background:var(--bad);color:#fff;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;box-shadow:var(--sh)}@media(min-width:900px){.offline{bottom:20px}}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brand);color:var(--on-brand);padding:10px 14px;border-radius:10px;font-weight:600}.skip:focus{top:12px}

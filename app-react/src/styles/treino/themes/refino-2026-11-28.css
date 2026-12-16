@@ -1,0 +1,55 @@
+/* ==== Refino de 28/11/2026 (Proposta 2 aprovada pelo Johnny; acabamento da Proposta 1) ====
+   Mesma identidade do Modelo B. Detalhes apontados na crítica e pelo detector do Impeccable. */
+
+/* textos: sem palavra sozinha na última linha; títulos equilibrados */
+:root[data-app] p,:root[data-app] .note,:root[data-app] li{text-wrap:pretty}
+:root[data-app] h1,:root[data-app] h2,:root[data-app] h3{text-wrap:balance}
+
+/* números alinhados em colunas (tabelas e séries) */
+:root[data-app] .sets input,:root[data-app] td.n{font-variant-numeric:tabular-nums}
+
+/* barra colorida de um lado só (avisos, dicas, respostas) → fundo tingido com borda inteira */
+:root[data-app] .advice{border:1px solid color-mix(in srgb,var(--acc,var(--brand)) 30%,transparent);border-radius:var(--r-sm);background:color-mix(in srgb,var(--acc,var(--brand)) 9%,var(--surface))}
+:root[data-app] .alert{border:1px solid color-mix(in srgb,var(--bad) 28%,transparent);border-radius:var(--r-sm);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
+:root[data-app] .alert.info{border-color:color-mix(in srgb,var(--brand) 28%,transparent);background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+:root[data-app] .coms .resp{border:1px solid var(--line);border-radius:var(--r-xs)}
+:root[data-app] .dv{border-top:0}
+
+/* cartão escuro do treino: sem o brilho laranja de enfeite */
+:root[data-app] .b-hero::after{display:none}
+
+/* recordes: fundo neutro em vez de vários tons de laranja empilhados */
+:root[data-app] .prs li{background:var(--surface2)}
+
+/* durante o treino: a barra Cancelar/Finalizar ocupa o lugar da navegação (uma barra fixa, não duas) */
+:root[data-app] body:has(.fimbar) #navBottom{display:none}
+:root[data-app] .fimbar{bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 8px 24px rgba(21,21,21,.14)}
+:root[data-app] #v-treino:has(.fimbar){padding-bottom:96px}
+
+/* partes do navegador com a cara do app: seleção de texto e foco do teclado */
+:root[data-app] ::selection{background:color-mix(in srgb,var(--brand) 22%,transparent)}
+:root[data-app] :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* dias futuros do calendário: tom secundário em vez de transparência (transparência derruba o contraste) */
+:root[data-app] .cd.fut{opacity:1;color:var(--mut)}
+
+/* recuperação muscular: lista por músculo recolhida sob o desenho do corpo */
+:root[data-app] .rec-det{margin-top:10px}
+:root[data-app] .rec-det>summary{cursor:pointer;font-weight:700;color:var(--brand);min-height:44px;display:flex;align-items:center}
+
+/* alongamentos: aquecimento e pós-treino */
+.allist .alit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:default;background:var(--surface)}
+.allist .alit:hover{background:var(--surface);border-color:var(--line)}
+.alcomo{flex:1 1 200px;display:flex;align-items:center;gap:12px;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.alcomo b{display:block;font-size:14px}.alcomo small{display:block;font-size:11px;color:var(--mut)}
+.alacts{display:flex;gap:6px;flex-wrap:wrap}
+.alacts .btn[aria-pressed=true]{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+.alul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.alul li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}
+.alul li.on{opacity:.6}.alul li.on b{text-decoration:line-through}
+.alul .tk{width:36px;height:36px;flex:none}
+.alul .alx{flex:none}
+.albtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alsec{margin-top:14px}.alsec h4{margin:0;font-size:14px}
+.alvazio{display:flex;gap:6px;align-items:center;margin:4px 0 12px}.alvazio>svg{width:18px;height:18px;flex:none}
+.pagbts{display:flex;gap:6px;flex-wrap:wrap}.pixqr{display:flex;justify-content:center;margin:10px 0}.pixqr img{background:#fff;padding:8px;border-radius:12px;width:220px;height:220px;image-rendering:pixelated}.pixcod{display:flex;gap:6px;margin:8px 0}.pixcod input{flex:1;min-width:0;font-size:12px}

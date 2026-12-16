@@ -1,0 +1,4 @@
+# Funções de pagamento (Mercado Pago). As chaves ficam nas variáveis de ambiente do Netlify.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

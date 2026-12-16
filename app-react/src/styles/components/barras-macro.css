@@ -1,0 +1,13 @@
+/* barras de macro */
+.mbar{margin-bottom:12px}
+.mbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.mbar .top span:last-child{color:var(--mut);white-space:nowrap}
+.track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;margin-top:5px;position:relative}
+.track i{display:block;height:100%;border-radius:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.donutwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donutwrap svg{width:150px;height:150px;flex:none}
+.legend{display:grid;gap:8px;font-size:14px;flex:1;min-width:160px}
+.legend div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px}.legend div .note{margin-left:0}
+.legend b{margin-left:auto;white-space:nowrap}
+.ini .donutwrap{gap:14px}.ini .donutwrap svg{width:118px;height:118px}.ini .legend{font-size:13.5px;min-width:0}

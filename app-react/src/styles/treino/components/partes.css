@@ -1,0 +1,73 @@
+/* aviso quando as telas do app não chegam (sem internet antes de terem sido guardadas): ver src/shared/ui/Partes.tsx (dez/2026) */
+.partefalha{max-width:340px;margin:0 auto;padding:0 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+.partefalha p{margin:0}
+/* envio para a conta (dez/2026): "Enviando alterações…" em tom neutro; o aviso vermelho continua só para sem internet */
+.offline{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;border-radius:16px;line-height:1.35}
+.offline.sinc{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:500}
+/* com o treino em andamento, os avisos ficam acima da barra do cronômetro */
+body:has(.fimbar) .offline{bottom:calc(190px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body:has(.fimbar) .offline{bottom:110px}}
+/* tela de entrada no celular (dez/2026): "Criar conta" e "Ver a demonstração" já no topo; no computador o formulário está ao lado */
+.login .lctas{display:none}
+@media(max-width:900px){
+ .login .lctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+ .login .lctas .btn{flex:1 1 140px;min-height:48px}
+ .login .lctas .lclaro{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
+ .login .lctas .ljatem{flex-basis:100%;background:none;border:0;padding:6px 0;color:rgba(255,255,255,.85);font:600 15px inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+}
+
+/* olho para mostrar/esconder a senha (dez/2026) */
+.senhacx{position:relative;display:block}
+.senhacx>input{width:100%;padding-right:48px}
+.senhaver{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--mut,#6b7280);cursor:pointer;padding:0}
+.senhaver:hover,.senhaver[aria-pressed="true"]{color:var(--ink,currentColor)}
+.senhaver:focus-visible{outline:2px solid var(--acc,#2563eb);outline-offset:1px}
+
+/* botão "Continuar com Google" na tela de entrar (dez/2026): branco com o G colorido, como pede a marca do Google */
+.login .lgoogle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:14px 0 4px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600}
+.login .lgoogle:hover{background:#f8f9fa}
+.login .lgoogle svg{flex:none}
+.login .lou{display:flex;align-items:center;gap:10px;margin:10px 0 4px;color:var(--mut);font-size:13px}
+.login .lou::before,.login .lou::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ===== Navegação (dez/2026): barra do topo que se recolhe, sub-abas fixas e áreas de toque de 44 px ===== */
+@media (max-width:899px){
+  header.topbar{transition:transform .22s ease}
+  :root.topo-recolhido header.topbar{transform:translateY(-100%)}
+  /* sub-abas (Treino/Cardio/Exercícios, Progresso/Avaliação/Metas) ficam visíveis ao rolar, logo abaixo do topo */
+  .subrow{position:sticky;top:var(--topo-h,66px);z-index:15;background:var(--bg);padding-top:6px;margin-top:-6px;transition:top .22s ease}
+  :root.topo-recolhido .subrow{top:0;padding-top:max(6px,env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){header.topbar,.subrow{transition:none!important}}
+/* áreas de toque de pelo menos 44 px (Apple HIG; WCAG 2.5.5) sem mudar o desenho */
+nav.prodsw a,nav.subtabs a,nav.subtabs button,.langbtn,.demobar-sair,.btn.mtg{min-height:44px}
+.btn.mtg{min-width:44px}
+.ibtn{position:relative}
+.ibtn::after{content:"";position:absolute;inset:-11px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height:44px}
+:root[data-app] .btn.sm.mtg,:root[data-app] #demoBar .demobar-sair{min-height:44px!important}
+
+/* peças da Mistura (dez/2026): só aparecem com o tema Mistura */
+.set .ant,.set.sethd .ant,.hj-exs{display:none}
+.sethd .snh{font-size:0}
+.asg,.set .rirt{display:none}
+.sethd .fh{font-size:0}
+
+/* foto do exercício da vez: é um botão que abre em tela cheia (dez/2026) */
+button.exfoto{position:relative;display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:zoom-in;text-align:center;border-radius:16px}
+button.exfoto:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.exfoto-zoom{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;pointer-events:none}
+.exfoto-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+dialog.exzoom{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 16px);border:0;border-radius:0;background:#0E0F0E;color:#fff;display:flex;flex-direction:column;box-shadow:none}
+dialog.exzoom:not([open]){display:none}
+dialog.exzoom::backdrop{background:#0E0F0E}
+.exzoom-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 8px}
+.exzoom-top b{font-size:18px;font-weight:700;color:#fff}
+.exzoom-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.exzoom-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.exzoom-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.exzoom-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.exzoom-img .exanim,.exzoom-img .exfig,.exzoom-img .exdemo3{width:100%;max-width:min(100%,calc((100dvh - 140px) * 1.5));max-height:100%;margin:0 auto;border-radius:16px;background:#fff;cursor:default}
+.exzoom-dica{margin:10px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+/* no tema Mistura a miniatura é pequena: o ícone de ampliar some, a foto inteira já é o botão */
+:root[data-tema=mistura] .exc.foco .exfoto-zoom{display:none}

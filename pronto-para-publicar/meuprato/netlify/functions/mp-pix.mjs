@@ -1,0 +1,69 @@
+// Gera um Pix (QR Code + copia e cola) para pagar UM período do plano (1 mês ou 1 ano), sem renovação automática.
+// Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
+// o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
+// (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF } from '../lib/pagamentos.mjs';
+
+export async function gerarPix(req, f = fetch, agora = Date.now()) {
+  const h = cors(req);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+  if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
+  try {
+    const { idToken, plano: planoId, promo, app } = await req.clone().json().catch(() => ({}));
+    let u; try { u = await verificarToken(idToken, f) } catch (_) { return json({ erro: 'Entre de novo na sua conta e tente outra vez.' }, 401, h) }
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(planoId || ''))) return json({ erro: 'Plano indisponível.' }, 400, h);
+    if (app != null && !['prato', 'treino'].includes(app)) return json({ erro: 'Pedido inválido.' }, 400, h);
+    if (!u.email) return json({ erro: 'Sua conta precisa de um e-mail para pagar.' }, 400, h);
+    const vendas = await fsGet('config/vendas', f) || {};
+    if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
+    if (vendas.pix === false) return json({ erro: 'O pagamento com Pix está desligado no momento.' }, 400, h);
+    const plano = await fsGet('planos/' + encodeURIComponent(planoId), f);
+    if (!plano || plano.ativo === false || !(+plano.preco > 0)) return json({ erro: 'Plano indisponível.' }, 400, h);
+    // CPF obrigatório para pagar (cartão e Pix): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
+    const cpf = await cpfDaConta(u.uid, f);
+    if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
+    const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
+    // Pix renova o mesmo plano pago com Pix; cartão ativo ou outro plano ativo bloqueiam (igual à tela)
+    const ativas = minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj));
+    if (ativas.some(a => a.tipo !== 'pix' || a.plano !== planoId)) return json({ erro: 'Você já tem um plano ativo.' }, 409, h);
+    // clique duplo ou reabrir a tela: reaproveita o Pix pendente do mesmo plano que ainda vale por mais de 5 minutos
+    const aberto = minhas.find(a => a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
+    if (aberto) return json({ id: aberto.id, codigo: aberto.pixCodigo, img: aberto.pixImg || '', expira: aberto.pixExpira, valor: aberto.valor, reaproveitado: true }, 200, h);
+    // oferta: só para quem nunca usou a oferta, dentro do prazo depois do teste (mesma regra do cartão)
+    let valor = +plano.preco, ehPromo = false;
+    const pr = vendas.promo, conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
+    if (promo && pr && pr.plano === planoId && +pr.preco > 0 && !minhas.some(a => a.promo)) {
+      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
+      if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
+    }
+    valor = Math.round(valor * 100) / 100;
+    const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36), anual = plano.periodo === 'anual';
+    const pagador = { email: u.email };
+    pagador.identification = { type: 'CPF', number: cpf };
+    if (env('MP_TESTE_NOME')) pagador.first_name = env('MP_TESTE_NOME'); // só nos testes (APRO aprova o Pix de teste); nunca no Netlify
+    const ord = await mp('/v1/orders', 'POST', {
+      type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),
+      description: `${plano.nome} · ${anual ? '1 ano' : '1 mês'}${ehPromo ? ' (oferta)' : ''}`.slice(0, 150),
+      payer: pagador,
+      // aviso do Mercado Pago quando o Pix for pago, mesmo com o app fechado (dez/2026). Vem assinado com a mesma
+      // assinatura secreta da aplicação (MP_WEBHOOK_SECRET), então dispensa configurar o evento "Order" no painel.
+      notification_url: (env('SITE_URL') || 'https://meuprato-app.netlify.app').replace(/\/$/, '') + '/.netlify/functions/mp-webhook',
+      transactions: { payments: [{ amount: valor.toFixed(2), payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: `PT${PIX_MIN}M` }] }
+    }, f, sid);
+    const pg = ((ord.transactions || {}).payments || [])[0] || {}, pm = pg.payment_method || {};
+    if (!ord.id || !pm.qr_code) throw new Error('Mercado Pago sem QR Code');
+    const expira = new Date(agora + PIX_MIN * 60e3).toISOString();
+    await fsSet('assinaturas/' + sid, {
+      uid: u.uid, email: u.email, plano: planoId, status: 'pendente', tipo: 'pix', inicio: hj, vencimento: null, canceladaEm: null, motivoCancel: '',
+      simulada: false, gateway: 'mercadopago', mpOrder: String(ord.id), mpPagamento: String(pg.id || ''), app: app || 'prato', criado: new Date(agora).toISOString(),
+      valor, promo: ehPromo, precoNormal: +plano.preco, pixCodigo: pm.qr_code, pixImg: pm.qr_code_base64 || '', pixExpira: expira, pixLink: pm.ticket_url || ''
+    }, false, f);
+    return json({ id: sid, codigo: pm.qr_code, img: pm.qr_code_base64 || '', expira, valor }, 200, h);
+  } catch (e) {
+    const m = String(e.message || e);
+    const seguro = m.replace(/Bearer\s+\S+/g, '').replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, '[cpf]');
+    console.error('mp-pix', seguro);
+    return json({ detalhe: seguro.slice(0, 200), erro: /token|assinatura inválida|projeto|expirado|chave/.test(m) ? 'Entre de novo na sua conta e tente outra vez.' : 'Não foi possível gerar o Pix. Tente de novo em instantes.' }, /indisponível|Mercado Pago 5/.test(m) ? 503 : 400, h);
+  }
+}
+export default req => gerarPix(req);

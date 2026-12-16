@@ -1,0 +1,96 @@
+/* ===== Tema "Impact" (dez/2026): brutalista tipográfico, em avaliação.
+   Só liga com <html data-tema="impact">, que o index.html põe no ambiente de teste (github.io) ou com ?tema=impact.
+   Fundo papel, preto puro, bordas de 2px, cantos retos, sombras sólidas deslocadas, títulos em Barlow Condensed
+   e texto em Space Grotesk. Cor do app: verde-limão no MeuPrato, vermelho no MeuTreino (sempre com texto preto). ===== */
+:root[data-tema=impact]{color-scheme:light;
+  --bg:#F0F0E8;--surface:#FFFFFF;--surface2:#E7E7DD;--ink:#111111;--mut:#4A4A44;--line:#111111;
+  --brand:#111111;--brand2:#000000;--on-brand:#FFFFFF;--brand-soft:#E7E7DD;
+  --acc:#111111;--acc-soft:#E7E7DD;--ok:#1E7A3C;--bad:#C62A1E;
+  --vivo:#B9F547;--vivo-ink:#111111;--r:0px;--sh:none;
+  --imp-sombra:4px 4px 0 #111111;--imp-borda:2px solid #111111}
+:root[data-tema=impact][data-app=treino]{--vivo:#FF4035;--vivo-ink:#111111}
+
+/* tipografia */
+:root[data-tema=impact] body{background:#F0F0E8;color:#111111;font-family:'Space Grotesk',system-ui,sans-serif}
+:root[data-tema=impact][data-app] h1,:root[data-tema=impact][data-app] h2,:root[data-tema=impact][data-app] h3,
+:root[data-tema=impact][data-app] .pr-big,:root[data-tema=impact][data-app] .hj-nome,:root[data-tema=impact][data-app] .tc-big,
+:root[data-tema=impact][data-app] .kpi .val,:root[data-tema=impact][data-app] .vhead h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:0;text-transform:uppercase;line-height:.95}
+:root[data-tema=impact][data-app] h1{font-size:44px}
+:root[data-tema=impact][data-app] .pr-big,:root[data-tema=impact][data-app] .tc-big,:root[data-tema=impact][data-app] .hj-nome{font-size:56px}
+:root[data-tema=impact][data-app] .note,:root[data-tema=impact][data-app] .sub,:root[data-tema=impact][data-app] .help{color:#4A4A44}
+:root[data-tema=impact][data-app] a{color:#111111;text-decoration-thickness:2px}
+
+/* cartões e blocos */
+:root[data-tema=impact][data-app] .card,:root[data-tema=impact][data-app] .kpi,:root[data-tema=impact][data-app] .meal,
+:root[data-tema=impact][data-app] .hist-card,:root[data-tema=impact][data-app] .alert,:root[data-tema=impact][data-app] .advice{background:#FFFFFF;border:var(--imp-borda);border-radius:0;box-shadow:none}
+:root[data-tema=impact][data-app] .alert,:root[data-tema=impact][data-app] .advice{background:#FFF6D6}
+:root[data-tema=impact][data-app] .hj-hero,:root[data-tema=impact][data-app] .tc-hero,:root[data-tema=impact][data-app] .pr-hero{background:var(--vivo);color:#111111;border:var(--imp-borda);border-radius:0;box-shadow:var(--imp-sombra)}
+:root[data-tema=impact][data-app] .hj-hero *,:root[data-tema=impact][data-app] .tc-hero *,:root[data-tema=impact][data-app] .pr-hero *{color:#111111}
+:root[data-tema=impact][data-app] .montbar{border:2px dashed #111111;border-radius:0;box-shadow:none;background:transparent}
+
+/* botões */
+:root[data-tema=impact][data-app] .btn{border-radius:0;border:var(--imp-borda);background:#111111;color:#FFFFFF;box-shadow:none;font-family:'Space Grotesk',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+:root[data-tema=impact][data-app] .btn.sec,:root[data-tema=impact][data-app] .btn.lclaro{background:#FFFFFF;color:#111111}
+:root[data-tema=impact][data-app] .btn.ghost{background:transparent;border-color:transparent;color:#111111;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+:root[data-tema=impact][data-app] .btn.danger{background:#FFFFFF;color:#C62A1E;border-color:#C62A1E}
+:root[data-tema=impact][data-app] .hj-hero .hj-go,:root[data-tema=impact][data-app] .tc-hero .tc-sum > .btn,
+:root[data-tema=impact][data-app] .pr-go,:root[data-tema=impact][data-app] .btn.lcheio[type=submit]{background:#111111;color:var(--vivo);border:var(--imp-borda);border-radius:0;box-shadow:none;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;min-height:56px}
+:root[data-tema=impact][data-app] .login .lgoogle{border-radius:0;border:var(--imp-borda);text-transform:none}
+
+/* campos, chips e abas */
+:root[data-tema=impact][data-app] input,:root[data-tema=impact][data-app] select,:root[data-tema=impact][data-app] textarea{border:var(--imp-borda);border-radius:0;background:#FFFFFF;color:#111111}
+:root[data-tema=impact][data-app] .chip,:root[data-tema=impact][data-app] .pill,:root[data-tema=impact][data-app] .plchip,:root[data-tema=impact][data-app] .tag{border:var(--imp-borda);border-radius:0;background:#FFFFFF;color:#111111;font-weight:700}
+:root[data-tema=impact][data-app] .chip[aria-pressed=true],:root[data-tema=impact][data-app] .plchip[aria-pressed=true]{background:var(--vivo)}
+:root[data-tema=impact][data-app] .seg,:root[data-tema=impact][data-app] .segf,:root[data-tema=impact][data-app] nav.subtabs{border:var(--imp-borda);border-radius:0;background:#FFFFFF;padding:0;gap:0}
+:root[data-tema=impact][data-app] .seg button,:root[data-tema=impact][data-app] nav.subtabs a,:root[data-tema=impact][data-app] nav.subtabs button{border-radius:0;box-shadow:none}
+:root[data-tema=impact][data-app] .seg button[aria-pressed=true],:root[data-tema=impact][data-app] nav.subtabs [aria-current],
+:root[data-tema=impact][data-app] nav.subtabs [aria-selected=true]{background:#111111;color:#FFFFFF}
+
+/* topo, faixa da demonstração, troca de app */
+:root[data-tema=impact][data-app] header.topbar{background:#F0F0E8;border-bottom:var(--imp-borda)}
+:root[data-tema=impact][data-app] .demobar{background:#FFFFFF;border:2px dashed #111111;border-radius:0}
+:root[data-tema=impact][data-app] nav.prodsw{border:var(--imp-borda);border-radius:0;background:#FFFFFF;padding:0}
+:root[data-tema=impact][data-app] nav.prodsw a{border-radius:0}
+:root[data-tema=impact][data-app] nav.prodsw a[aria-current]{background:#111111;color:var(--vivo)}
+:root[data-tema=impact][data-app] .logo{border-radius:0;background:#111111}
+
+/* barra de baixo em blocos */
+:root[data-tema=impact][data-app] nav.bottom#navBottom{background:#F0F0E8;border-top:var(--imp-borda);box-shadow:none;padding:0;gap:0;backdrop-filter:none}
+:root[data-tema=impact][data-app] nav.bottom#navBottom > a{border-right:var(--imp-borda);border-radius:0;color:#111111;font-weight:700;text-transform:uppercase;font-size:11px;min-height:64px}
+:root[data-tema=impact][data-app] nav.bottom#navBottom > a[aria-current]{background:var(--vivo);color:#111111}
+:root[data-tema=impact][data-app] nav.bottom#navBottom > a[aria-current] svg{background:none}
+:root[data-tema=impact][data-app] nav.bottom#navBottom .navreg{background:#111111;border-right:var(--imp-borda);justify-content:center;min-height:64px}
+:root[data-tema=impact][data-app] nav.bottom#navBottom .navreg .navreg-c{margin-top:0;border-radius:0;background:transparent;color:var(--vivo);box-shadow:none;width:44px;height:44px}
+:root[data-tema=impact][data-app] nav.bottom#navBottom .navreg>span:last-child{color:var(--vivo);text-transform:uppercase;font-size:11px}
+
+/* menu lateral (computador) */
+:root[data-tema=impact][data-app] nav.nav{background:#F0F0E8;border-right:var(--imp-borda)}
+:root[data-tema=impact][data-app] nav.nav a{border-radius:0}
+:root[data-tema=impact][data-app] nav.nav a[aria-current]{background:var(--vivo);color:#111111;border:var(--imp-borda)}
+
+/* janelas, avisos e tela de entrar */
+:root[data-tema=impact][data-app] dialog{border:var(--imp-borda);border-radius:0;box-shadow:6px 6px 0 #111111}
+:root[data-tema=impact][data-app] .toast{background:#111111;color:#FFFFFF;border-radius:0;border:2px solid #111111}
+:root[data-tema=impact][data-app] .login .art{background:#111111;color:#F0F0E8}
+:root[data-tema=impact][data-app] .login .art h1{color:var(--vivo);font-size:52px}
+:root[data-tema=impact][data-app] .login .formside{background:#F0F0E8}
+:root[data-tema=impact][data-app] .cd{border-radius:0}
+:root[data-tema=impact][data-app] .cd.hoje,:root[data-tema=impact][data-app] .cd[aria-current]{outline:2px solid #111111}
+
+/* ajustes depois de ver as telas */
+:root[data-tema=impact] *,:root[data-tema=impact] *::before,:root[data-tema=impact] *::after{border-radius:0!important}
+:root[data-tema=impact][data-app] .hj-ref{background:var(--vivo);color:#111111;border:var(--imp-borda);box-shadow:var(--imp-sombra)}
+:root[data-tema=impact][data-app] .hj-ref *{color:#111111}
+:root[data-tema=impact][data-app] .hj-ref .btn{background:#111111;color:var(--vivo);border:var(--imp-borda)}
+:root[data-tema=impact][data-app] .hj-ref .btn.sec{background:#FFFFFF;color:#111111}
+:root[data-tema=impact][data-app] .hj-res,:root[data-tema=impact][data-app] .tcomp,:root[data-tema=impact][data-app] .b-res{background:#FFFFFF;border:var(--imp-borda);box-shadow:none}
+:root[data-tema=impact][data-app] .tcomp .tc-hero{box-shadow:none;border:0;border-bottom:var(--imp-borda)}
+:root[data-tema=impact][data-app] .segf button{border:var(--imp-borda);background:#FFFFFF;color:#111111;box-shadow:none}
+:root[data-tema=impact][data-app] .segf button[aria-pressed=true],:root[data-tema=impact][data-app] .segf button[aria-checked=true]{background:#111111;color:var(--vivo)}
+:root[data-tema=impact][data-app] .hj-top{flex-wrap:wrap;row-gap:8px}
+:root[data-tema=impact][data-app] .hj-top h1,:root[data-tema=impact][data-app] .hj-top h2{font-size:38px}
+:root[data-tema=impact][data-app] .hj-selo{border:var(--imp-borda);background:#FFFFFF;color:#111111}
+:root[data-tema=impact][data-app] .login .art a.brand,:root[data-tema=impact][data-app] .login .art a.brand *{color:#F0F0E8}
+:root[data-tema=impact][data-app] .login .art .logo{background:var(--vivo);color:#111111}
+:root[data-tema=impact][data-app] .login .art .logo svg{color:#111111;stroke:#111111}
+:root[data-tema=impact][data-app] .login .art .lctas .btn:not(.lclaro){background:var(--vivo);color:#111111;border-color:var(--vivo)}

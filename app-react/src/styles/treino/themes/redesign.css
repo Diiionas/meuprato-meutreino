@@ -1,0 +1,46 @@
+/* ---------- redesign: menos densidade ---------- */
+.card[data-dobra]>.chead{cursor:pointer;min-height:44px;flex-wrap:nowrap}
+.card[data-dobra]>.chead>h3{flex:1;min-width:0}
+.card[data-dobra]:not(.aberta)>.chead .note,.card[data-dobra]:not(.aberta)>.chead [role=group],.card[data-dobra]:not(.aberta)>.chead .segf{display:none}
+.card[data-dobra]:not(.aberta)>:not(.chead){display:none!important}
+.card[data-dobra]:not(.aberta){padding-top:12px;padding-bottom:12px}
+.card[data-dobra]:not(.aberta)>.chead h3{font-size:16px}
+.dobra-b{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;flex:none}
+.dobra-b .li{width:20px;height:20px}
+.btn.sm{min-height:44px}
+.ibtn{width:32px;height:32px}
+.card[data-dobra]+.card[data-dobra]{margin-top:-4px}
+
+/* ---------- redesign MeuTreino ---------- */
+.tbox,.tprog b,.kpi .val,.b-hero h2,.b-mv b,.exn{font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.01em}
+.kpi .val{font-size:34px}.b-hero h2{font-size:32px;line-height:1.05}
+.exc .sug{margin:10px 0 0}
+.exd{margin-top:10px}.exd>summary{min-height:44px;display:flex;align-items:center}
+.exd .exdemo{margin:8px 0}
+.maisf{margin-top:4px}.maisf>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--brand)}
+.maisf>summary svg{width:18px;height:18px;flex:none}
+.maisf[open]>summary{margin-bottom:8px}
+.exc.feito>:not(.exh):not(.sets){display:none}.exc.feito{opacity:.75}
+.exmaisb{display:flex;justify-content:center;margin:16px 0}
+.set input,.set select{min-height:44px}.set .tk{min-width:48px;min-height:48px}
+
+/* ---------- redesign 2 MeuTreino ---------- */
+:root[data-app=treino] .exc .exh{flex-wrap:nowrap;align-items:flex-start}
+:root[data-app=treino] .exc .exh .grow{flex:1 1 auto;min-width:0}
+:root[data-app=treino] .exc .exh .exa{order:0;flex:none;margin-left:auto;flex-wrap:nowrap;gap:2px}
+:root[data-app=treino] .exc .exa .hide-s{display:none!important}:root[data-app=treino] .exc .exa .btn{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+.exl:not(.ativa) .exc .sug{display:none}
+.tc-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tc-pe .tc-ger{margin:0}
+.exc .sug1{background:none;padding:0;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.exc .sug1 span{display:inline;font-weight:600;color:var(--ink)}
+.exc.mini{padding-top:12px;padding-bottom:12px;opacity:.85}
+.exc.mini>:not(.exh){display:none!important}.exc.mini .exa{display:none}
+.exc [data-act=ex-foco]{cursor:pointer}
+.card.exc.foco{outline:2px solid var(--brand);outline-offset:-2px}
+.exc.feito .exn{background:var(--brand);color:#fff}.exc.feito .exn svg{width:16px;height:16px}
+.tprog{position:sticky;top:8px;z-index:6;background:var(--surface);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.rdmini .rdrow{display:flex;align-items:center;gap:8px}.rdmini h3{margin:0;font-size:16px}.rdmini .note{margin:2px 0 0}
+/* ---------- redesign 3: cortes ---------- */
+#v-treino .alvazio{display:none}
+#v-treino .vhead p,#v-treino .vh p{display:none}

@@ -1,0 +1,277 @@
+/* Gerado por tools/extrair-dados-treino.mjs a partir do MeuTreino original (docs/treino/index.html). Não edite à mão: tabelas usadas na escolha de exercícios e na montagem do plano. */
+import type { Regiao, Template } from '../tipos';
+
+export const OBJ: readonly string[] = ["Emagrecimento","Hipertrofia","Manutenção","Recomposição corporal","Desempenho esportivo"];
+
+export const NIVEIS: readonly (readonly [string, string])[] = [["Iniciante","Treino há menos de 6 meses ou parado há muito tempo"],["Intermediário","De 6 meses a 2 anos de treino regular"],["Avançado","Mais de 2 anos de treino regular"]];
+
+export const INF: ReadonlySet<string> = new Set(["ag","qd","un","gl","fl","ex","pa"]);
+
+export const ESP: readonly (readonly [string, string])[] = [["g","Gestante"],["h","Pressão alta"],["d","Diabetes"],["o","Osteoporose ou baixa massa óssea"],["fv","Já tive fratura na coluna por osteoporose"],["m","Uso Mounjaro, Ozempic ou similar"]];
+
+export const REG: Readonly<Record<string, Regiao>> = {
+  "pescoco": {"n":"Pescoço","lado":0,"letra":"","pontos":["Na nuca, no centro","Dos lados do pescoço","Desce para o ombro ou o braço"],"mov":[["carga","Carregar peso nos ombros ou nas costas",{"id":["agacha_b","agacha_smith","afundo_smith","desenv_b"]}],["acima","Levantar os braços acima da cabeça",{"pd":["ev"]}],["olhar","Olhar para cima ou girar a cabeça",{}],["bruços","Ficar deitado de bruços",{"tag":"S"}]]},
+  "ombro": {"n":"Ombro","lado":1,"letra":"O","pontos":["Na frente do ombro","Na lateral","Atrás do ombro","Em cima, perto do pescoço","Desce pelo braço"],"mov":[["acima","Levantar o braço acima da cabeça",{"pd":["ev"],"id":["barra","barra_sup","barra_neg","barra_el","puxada_s","elev_pernas","pullover_h","triceps_frances"]}],["empurrar","Empurrar à frente (supino, flexão)",{"pd":["eh","cr"]}],["puxar","Puxar (remada, puxada)",{"pd":["ph","pv"]}],["lado","Abrir o braço para o lado",{"pd":["el"]}],["atras","Levar a mão para trás do corpo",{"id":["mergulho_banco","mergulho_par","triceps_coice"]}],["dormir","Deitar sobre o ombro",{}]]},
+  "cotovelo": {"n":"Cotovelo","lado":1,"letra":"","pontos":["Lado de fora","Lado de dentro","Atrás (ponta do cotovelo)","Na dobra"],"mov":[["dobrar","Dobrar o braço com peso (rosca)",{"pd":["bi"]}],["estender","Estender o braço com peso (tríceps)",{"pd":["tr"]}],["segurar","Segurar com força ou carregar sacolas",{"id":["fazendeiro","barra","barra_sup","barra_neg","elev_pernas","terra","remada_b"]}],["empurrar","Empurrar (supino, flexão)",{"pd":["eh"]}]]},
+  "punho": {"n":"Punho ou mão","lado":1,"letra":"P","pontos":["Em cima (dorso)","Embaixo (palma)","Lado do polegar","Lado do dedo mínimo"],"mov":[["apoio","Apoiar o peso nas mãos (flexão, prancha alta)",{"tag":"P","id":["escalador","burpee","pike","mergulho_banco"]}],["segurar","Segurar peso com força",{"id":["fazendeiro","terra","rosca_b","barra","barra_sup"]}],["dobrar","Dobrar o punho para trás",{"id":["agacha_front","supino_b","supino_incl_b"]}],["girar","Girar o punho (abrir pote, maçaneta)",{"id":["rosca_alt"]}]]},
+  "lombar": {"n":"Lombar (parte baixa das costas)","lado":0,"letra":"L","pontos":["No centro","Mais de um lado","Desce para o glúteo ou a perna"],"mov":[["inclinar","Inclinar o tronco à frente ou pegar algo do chão",{"pd":["qd"],"id":["remada_b","bomdia_el"]}],["carga","Carregar peso nas costas ou nos ombros",{"id":["agacha_b","agacha_smith","afundo_smith","desenv_b","agacha_front"]}],["dobrar","Dobrar a coluna (abdominal)",{"tag":"F"}],["impacto","Correr ou saltar",{"tag":"X"}],["sentado","Ficar muito tempo sentado",{}],["girar","Girar o tronco",{}]]},
+  "quadril": {"n":"Quadril ou virilha","lado":1,"letra":"","pontos":["Na frente (virilha)","Na lateral","No glúteo"],"mov":[["agachar","Agachar fundo",{"pd":["ag"],"id":["bulgaro","bulgaro_h"]}],["abrir","Abrir a perna para o lado",{"id":["abdutora","abducao_el","passo_lateral"]}],["escada","Subir escada ou degrau",{"pd":["un"]}],["impacto","Correr ou saltar",{"tag":"X"}],["uma","Apoiar em uma perna só",{"id":["romeno_unil","unipodal","pant_h","ponte_unil"]}]]},
+  "joelho": {"n":"Joelho","lado":1,"letra":"J","pontos":["Na frente, perto da patela","Parte de dentro","Parte de fora","Atrás do joelho"],"mov":[["agachar","Agachar",{"pd":["ag"],"id":["sentar_levantar"]}],["escada","Subir ou descer escadas",{"pd":["un"],"id":["escada","step_down"]}],["impacto","Correr ou saltar",{"tag":"X"}],["ajoelhar","Ajoelhar",{"id":["flexao_joelho","coice_4","bird_dog","nordico","abd_polia"]}],["estender","Estender a perna com peso (cadeira extensora)",{"pd":["ex"]}],["dobrar","Dobrar o joelho com força (flexora)",{"pd":["fl"]}]]},
+  "tornozelo": {"n":"Tornozelo ou pé","lado":1,"letra":"","pontos":["Na frente","Lado de fora","Lado de dentro","Atrás (tendão de Aquiles)","Sola do pé"],"mov":[["impacto","Correr ou saltar",{"tag":"X"}],["ponta","Ficar na ponta dos pés",{"pd":["pa"]}],["uma","Apoiar em uma perna só",{"pd":["un"],"id":["unipodal","romeno_unil"]}],["agachar","Agachar fundo",{"id":["agacha_b","agacha_front","goblet"]}]]},
+};
+
+export const ALERTAS: readonly string[] = ["Formigamento ou dormência","Inchaço, vermelhidão ou calor na região","Perda de força","Dor que acorda à noite ou não alivia em repouso","Dor depois de queda, pancada ou torção recente"];
+
+export const IMPACTO: readonly string[] = ["corrida","corda","polichinelo","burpee","agacha_salto","escada","esteira"];
+
+export const HERNIA_X: readonly string[] = ["pant_smith","pant_b","pant_maq","pant_hack","passada_b","afundo_b","subida_b","afundo_lateral_b","thruster_b","sdhp_b","bulgaro_smith","agacha_smith_frontal","agacha_smith","afundo_smith"];
+
+export const J_OK: ReadonlySet<string> = new Set(["leg_press","leg_press_horiz","leg_press_fechado","leg_press_unil","belt_squat","agacha_maq_deitado","extensora","extensora_unil","parede","agacha_parede_bola"]);
+
+export const QX: Readonly<Record<string, number>> = {
+  "shrimp": -0.3,
+  "bomdia_b": -0.6,
+  "remada_pendlay": -0.4,
+  "terra_sumo": -0.3,
+  "agacha_pausa": -0.5,
+  "frog_pump": -0.3,
+  "abd_deitado": -0.3,
+  "tuck_lever": -0.4,
+  "pseudo_planche": -0.3,
+  "abd_bicicleta": -0.2,
+  "alcance_estrela": -0.2,
+  "spanish_sq": -0.3,
+  "nordico_inv": -0.2,
+  "pullover_h": -1.5,
+  "swing": -0.8,
+  "mergulho_par": -0.7,
+  "flexora_toalha": -0.6,
+  "hiper": -0.9,
+  "nordico": -1,
+  "flexora_h": -0.4,
+  "remada_mesa": -0.5,
+  "superman": -0.4,
+  "ytw": -0.3,
+  "agacha_front": -0.5,
+  "fazendeiro": -0.3,
+  "puxada": 0.5,
+  "remada_inv": -0.4,
+  "terra": -0.3,
+  "sentar_levantar": -0.4,
+  "elev_lat_garrafa": -0.3,
+  "rosca_toalha": -0.4,
+  "parede": -0.2,
+  "encolhimento_h": -1.2,
+  "encolhimento_b": -1.2,
+  "encolhimento_maq": -1.2,
+  "elev_frontal_h": -1.1,
+  "elev_frontal_anilha": -1.2,
+  "elev_frontal_polia": -1.1,
+  "remada_alta_h": -0.5,
+  "flexao_lat_h": -0.7,
+  "suspensao_barra": -1.6,
+  "glute_ham": -0.6,
+  "toes_bar": -0.3,
+  "roda_abd": -0.3,
+  "agacha_zercher": -0.7,
+  "power_clean": -0.6,
+  "triceps_toalha": -0.5,
+  "flutter": -0.2,
+  "adutora": -0.5,
+  "adutora_polia": -0.6,
+  "adutora_el": -0.6,
+  "svend": -0.6,
+  "kb_windmill": -0.5,
+  "remada_mochila": -0.3,
+  "landmine_rot": -0.3,
+  "cuban": -0.6,
+  "crucifixo_inv_rot": -0.3,
+  "hiper_reversa": -0.4,
+  "concha": -0.4,
+  "tibial": -0.6,
+  "remada_supinada_b": -0.2,
+  "flexao_plio": -0.2,
+  "kb_high_pull": -0.3,
+  "treno": -0.2,
+  "corda_naval": -0.2,
+  "salto_grupado": -0.3,
+  "pistol": -0.2,
+  "rosca_polia_alta": -0.2,
+  "pant_el": -0.3,
+  "afundo_cruzado": -0.2,
+  "encolhimento_smith": -1.2,
+  "encolhimento_polia": -1.2,
+  "encolhimento_tras": -1.3,
+  "halo_k": -0.8,
+  "z_press": -0.6,
+  "push_jerk_b": -0.6,
+  "hspu": -0.3,
+  "elev_lat_frontal": -0.4,
+  "muscle_up": -0.4,
+  "subida_corda": -0.8,
+  "barra_lateral": -0.4,
+  "barra_com_peso": -0.2,
+  "remada_treno": -0.4,
+  "aperto_peito": -1.2,
+  "flexao_um_braco": -0.5,
+  "drop_push": -0.8,
+  "flexao_palmas": -0.5,
+  "jm_press": -0.5,
+  "tate_press": -0.4,
+  "triceps_testa_el": -0.3,
+  "agacha_overhead": -0.8,
+  "agacha_overhead_k": -0.6,
+  "sissy_peso": -0.6,
+  "agacha_salto_peso": -0.5,
+  "terra_deficit": -0.6,
+  "terra_romeno_deficit": -0.4,
+  "bomdia_sent": -0.8,
+  "terra_rack": -0.4,
+  "stiff_aberto": -0.3,
+  "abd_completo": -0.3,
+  "vacuo": -1.5,
+  "canivete_lat": -0.4,
+  "casulo": -0.3,
+  "dragon_flag": -0.7,
+  "front_lever_unil": -0.6,
+  "wall_walk": -0.5,
+  "arch_hold": -0.4,
+  "pneu": -0.8,
+  "marreta": -0.4,
+  "treno_re": -0.4,
+  "snatch_b": -0.8,
+  "clean_jerk": -0.8,
+  "hang_snatch": -0.7,
+  "power_snatch": -0.6,
+  "hang_clean": -0.5,
+  "clean_pull": -0.4,
+  "saco_areia_ombro": -0.6,
+  "fuga_quadril": -0.6,
+  "aceleracao_parede": -0.4,
+  "adutora_deitado": -0.4,
+  "aperto_bola": -0.6,
+  "pescoco_frente": -0.8,
+  "pescoco_lado": -0.8,
+  "rolo_punho": -0.4,
+  "pinca_anilha": -0.5,
+  "levantar_chao": -0.3,
+  "barra_iso": -0.4,
+  "mb_supino": -0.3,
+  "rocket_jump": -0.2,
+  "kegel": -1.6,
+  "bascula_pelvica": -1.4,
+  "queda_joelho": -1.2,
+  "marcha_sentado": -1.2,
+  "levantar_caminhar": -1.4,
+  "pant_apoio": -1,
+  "flexao_parede": -1,
+  "sentar_bola": -1,
+  "levantar_rapido": -0.6,
+  "prancha_incl_banco": -0.6,
+  "remada_el_sent": -0.6,
+  "ext_joelho_caneleira": -0.6,
+  "elev_perna_reta": -1,
+  "hidroginastica": -0.8,
+  "natacao": -0.6,
+  "danca": -0.6,
+  "ciclismo_rua": -0.4,
+  "ponte_kegel": -0.8,
+  "skin_the_cat": -0.6,
+  "back_lever_tuck": -0.6,
+  "bandeira_grupada": -0.8,
+  "tuck_planche": -0.6,
+  "muscle_up_neg": -0.4,
+  "barra_typewriter": -0.4,
+  "hspu_neg": -0.4,
+  "skip_b": -0.4,
+  "agilidade_t": -0.4,
+  "agacha_bosu": -0.4,
+  "flexao_bosu": -0.3,
+  "halo_anilha": -0.6,
+  "rotacao_maq": -0.4,
+};
+
+export const FNX: Readonly<Record<string, number>> = {"swing":1.4,"fazendeiro":1.2,"terra_k":0.5,"goblet":0.6,"pallof":0.5,"turco":0.8};
+
+export const SIMPLES: ReadonlySet<string> = new Set(["abd_bicicleta","abd_maq","abd_polia","abd_reverso","abd_supra","abducao_el","abducao_multi","abdutora","afundo","afundo_h","afundo_reverso","afundo_reverso_h","afundo_smith","agacha_b","agacha_el","agacha_livre","agacha_smith","agacha_sumo_h","air_bike","barra","barra_maq","barra_neg","bike","bird_dog","bulgaro","bulgaro_h","burpee_sem_salto","cadeira_flex","coice_polia","corda","corrida","crossover","crossover_baixo","crucifixo_el","crucifixo_h","crucifixo_incl_h","crucifixo_inv","crucifixo_inv_banco","crucifixo_inv_polia","dead_bug","desenv_articulado","desenv_el","desenv_h","desenv_maq","desenv_neutro_h","desenv_sent_b","desenv_smith","elev_lat_el","elev_lat_h","elev_lat_maq","elev_lat_polia","elev_lat_sent","elev_quadril_b","elev_quadril_h","eliptico","esteira","ext_el","extensora","extensora_unil","face_pull","face_pull_el","fazendeiro","flexao","flexao_incl","flexao_joelho","flexora_el","flexora_pe","gluteo_maq","gluteo_multi","goblet","hack","hip_thrust_smith","hiper","leg_press","leg_press_horiz","leg_press_unil","lenhador","mergulho_banco","mesa_flex","pallof","pant_h","pant_legpress","pant_maq","pant_pe","pant_sent","pant_smith","pant_unil","passada_h","pike","polichinelo","ponte","ponte_unil","prancha","prancha_lat","puxada","puxada_articulada","puxada_el","puxada_neutra","puxada_supinada","remada_apoiada","remada_b","remada_baixa","remada_baixa_aberta","remada_cavalinho_apoiada","remada_el","remada_h_bil","remada_inv","remada_maq","remada_s","remada_unil_h","remo","rosca_alt","rosca_simult_h","rosca_scott_w","triceps_v","rosca_b","rosca_el","rosca_incl","rosca_maq","rosca_martelo","rosca_polia","rosca_scott","rosca_w","sentar_levantar","ski_erg","skipping","step_jack","stiff_b","stiff_h","subida","subida_h","supino_articulado","supino_b","supino_chao_h","supino_el","supino_fechado","supino_h","supino_incl_articulado","supino_incl_b","supino_incl_h","supino_incl_maq","supino_incl_smith","supino_maq","supino_smith","terra","terra_k","terra_romeno","terra_romeno_smith","triceps_barra_polia","triceps_corda","triceps_el","triceps_frances","triceps_maq","triceps_polia_acima","triceps_testa","voador","voador_inv"]);
+
+export const ESPECIAIS: ReadonlySet<string> = new Set(["supino_decl_b","supino_decl_h","supino_decl_maq","supino_decl_smith","flexao_decl","crucifixo_decl_h","supino_h_bola","flexao_bola","flexao_bosu","agacha_bosu","flexao_argola","flexao_anilha","supino_aberto","supino_polia_incl","crucifixo_polia_banco","crucifixo_incl_polia","remada_seal","remada_meadows","remada_treno","terra_deficit","terra_romeno_deficit","agacha_pausa","agacha_zercher","agacha_overhead","agacha_overhead_k","bomdia_b","bomdia_sent","jm_press","tate_press","rosca_drag","rosca_spider_b","rosca_polia_deitado","sissy_peso","z_press","push_jerk_b","landmine_jammer","halo_anilha","supino_pausa","encolhimento_tras","cuban","abd_decl","abd_obliq_decl","abd_rev_decl","dragon_flag","hiper_bola","flexora_bola","ponte_bola","abd_bola","bola_pull_in","prancha_bola","agacha_parede_bola","triceps_polia_deitado","unipodal_bosu","remada_inv_pes_elev","pullover_b","triceps_testa_w","agacha_calc","circuito_k","cone_drill","pneu","marreta","treno","treno_puxar","treno_re","tiros","agilidade_t","escada_agil","aceleracao_parede","trilha","natacao","hidroginastica","ciclismo_rua","danca","socos_saco","spinning","step_aerobico","corda_naval","landmine_rot"]);
+
+export const FBK: Readonly<Record<string, string>> = {"un":"gl","ag":"gl","ex":"fl","qd":"gl","eh":"cr","ca":"co","el":"po","ev":"po"};
+
+export const TPL: Readonly<Record<string, Template>> = {
+  "FA": ["Corpo inteiro",[["ag","P"],["eh","P"],["ph","P"],["qd","A"],["el","A"],["co","A"]]],
+  "FB": ["Corpo inteiro",[["qd","P"],["ev","P"],["pv","P"],["un","A"],["bi","A"],["tr","A"],["co","A"]]],
+  "FC": ["Corpo inteiro",[["un","P"],["eh","P"],["ph","P"],["gl","A"],["po","A"],["pa","A"],["co","A"]]],
+  "SA": ["Superior",[["eh","P"],["ph","P"],["ev","P"],["pv","P"],["el","A"],["bi","A"],["tr","A"]]],
+  "SB": ["Superior",[["pv","P"],["eh","P"],["ph","P"],["cr","A"],["po","A"],["bi","A"],["tr","A"]]],
+  "IA": ["Inferior",[["ag","P"],["qd","P"],["un","A"],["fl","A"],["pa","A"],["co","A"]]],
+  "IB": ["Inferior",[["qd","P"],["gl","P"],["un","P"],["ex","A"],["fl","A"],["pa","A"],["co","A"]]],
+  "PU": ["Empurrar (peito, ombro, tríceps)",[["eh","P"],["ev","P"],["eh","A"],["cr","A"],["el","A"],["tr","A"]]],
+  "PL": ["Puxar (costas, bíceps)",[["pv","P"],["ph","P"],["ph","A"],["po","A"],["bi","A"],["co","A"]]],
+  "LE": ["Pernas",[["ag","P"],["qd","P"],["un","A"],["ex","A"],["fl","A"],["pa","A"]]],
+  "GA": ["Peito e tríceps",[["eh","P"],["eh","A"],["cr","A"],["ev","A"],["tr","A"],["tr","A"],["co","A"]]],
+  "GB": ["Costas e bíceps",[["pv","P"],["ph","P"],["ph","A"],["po","A"],["bi","A"],["bi","A"],["co","A"]]],
+  "GC": ["Pernas e ombros",[["ag","P"],["qd","P"],["un","A"],["fl","A"],["ev","A"],["el","A"],["pa","A"]]],
+  "C4": ["Pernas completas",[["ag","P"],["qd","P"],["un","A"],["gl","A"],["fl","A"],["ex","A"],["pa","A"]]],
+  "GD": ["Ombros e abdômen",[["ev","P"],["el","A"],["po","A"],["ev","A"],["el","A"],["co","A"],["co","A"]]],
+  "EA": ["Peito",[["eh","P"],["eh","P"],["eh","A"],["cr","A"],["cr","A"],["co","A"]]],
+  "EB": ["Costas",[["pv","P"],["ph","P"],["ph","A"],["pv","A"],["po","A"],["co","A"]]],
+  "EC": ["Pernas",[["ag","P"],["qd","P"],["un","A"],["gl","A"],["fl","A"],["ex","A"],["pa","A"]]],
+  "ED": ["Ombros",[["ev","P"],["el","A"],["ev","A"],["el","A"],["po","A"],["co","A"]]],
+  "EE": ["Braços",[["bi","A"],["tr","A"],["bi","A"],["tr","A"],["bi","A"],["tr","A"]]],
+  "FN1": ["Funcional A",[["ag","P"],["ph","P"],["un","P"],["eh","P"],["co","A","fazendeiro","carregamento_mala"],["co","A","pallof","prancha_lat"]]],
+  "FN2": ["Funcional B",[["qd","P"],["ev","P"],["un","P"],["pv","P"],["co","A","carregamento_mala","fazendeiro"],["co","A","lenhador","bird_dog"]]],
+  "FN3": ["Funcional C",[["un","P"],["eh","P"],["qd","P"],["ph","P"],["co","A","carregamento_frente","fazendeiro"],["co","A","pallof","dead_bug"]]],
+  "CI1": ["Circuito corpo inteiro A",[["ag","P"],["eh","P"],["ca","A"],["qd","P"],["ph","P"],["ca","A"],["un","A"],["ev","A"],["co","A"]]],
+  "CI2": ["Circuito corpo inteiro B",[["un","P"],["ev","P"],["ca","A"],["gl","P"],["pv","P"],["ca","A"],["eh","A"],["bi","A"],["co","A"]]],
+  "CI3": ["Circuito corpo inteiro C",[["qd","P"],["ph","P"],["ca","A"],["ag","P"],["eh","P"],["ca","A"],["tr","A"],["el","A"],["co","A"]]],
+  "CX1": ["Força (agachamento) + WOD",[["ag","P"],["pv","A","barra_neg","puxada"],["co","A","hollow","prancha"]]],
+  "CX2": ["Força (levantamento terra) + WOD",[["qd","P"],["eh","A","flexao","supino_h"],["co","A","elev_joelhos_par","abd_supra"]]],
+  "CX3": ["Força (desenvolvimento) + WOD",[["ev","P"],["ph","A","remada_inv","remada_unil_h"],["un","A"]]],
+  "HM": ["Motor: cardio + estações",[["ca","A"],["un","A"],["ca","A"],["ph","A"],["ca","A"],["ag","A"],["co","A"]]],
+  "HM2": ["Motor: intervalos + estações",[["ca","A"],["qd","A"],["ca","A"],["eh","A"],["ca","A"],["co","A"]]],
+  "CL1": ["Calistenia: empurrar e pernas",[["eh","P"],["ev","P"],["un","P"],["tr","A"],["gl","A"],["co","A"]]],
+  "CL2": ["Calistenia: puxar e core",[["pv","P"],["ph","P"],["ag","P"],["bi","A"],["fl","A"],["co","A"]]],
+  "CL3": ["Calistenia: corpo inteiro",[["eh","P"],["pv","P"],["un","P"],["ph","A"],["gl","A"],["co","A"]]],
+};
+
+export const ESTILOS: readonly (readonly [string, string, string])[] = [
+  ["auto","Deixar o app escolher","Escolhemos pela quantidade de dias e pela sua experiência."],
+  ["full","Corpo inteiro (fullbody)","Todos os grandes músculos em cada treino. Combina muito com 2 ou 3 dias por semana."],
+  ["ul","Superior e inferior (upper/lower)","Alterna parte de cima e pernas. Combina muito com 4 dias por semana."],
+  ["ppl","Empurrar, puxar e pernas (push/pull/legs)","Três treinos: peito, ombro e tríceps; costas e bíceps; pernas. Combina com 3 ou 6 dias."],
+  ["abc","ABC por grupos musculares","A: peito e tríceps · B: costas e bíceps · C: pernas e ombros. Combina com 3 ou 6 dias."],
+  ["abcd","ABCD por grupos musculares","A: peito e tríceps · B: costas e bíceps · C: pernas · D: ombros e abdômen. Combina com 4 dias por semana."],
+  ["abcde","ABCDE (um grupo por dia)","A: peito · B: costas · C: pernas · D: ombros · E: braços. Combina com 5 dias. Cada músculo é treinado 1 vez por semana, com mais séries no dia."],
+  ["func","Funcional","Peso livre, kettlebell, uma perna de cada vez, core e carregamento, com um circuito curto no final."],
+];
+
+export const SEC_G: Readonly<Record<string, readonly string[]>> = {"eh":["Ombros","Tríceps"],"cr":["Ombros"],"ev":["Tríceps"],"po":["Tríceps"],"ph":["Bíceps"],"pv":["Bíceps"],"ag":["Glúteos"],"un":["Glúteos"],"qd":["Glúteos"],"gl":["Posterior de coxa"]};
+
+export const PARQ: readonly string[] = [
+  "Algum médico já disse que você tem problema no coração ou pressão alta?",
+  "Você sente dor no peito em repouso, no dia a dia ou quando faz exercício?",
+  "Você perdeu o equilíbrio por tontura ou desmaiou nos últimos 12 meses?",
+  "Você tem outra doença crônica diagnosticada (como diabetes, asma ou câncer)?",
+  "Você toma remédio contínuo para alguma doença crônica?",
+  "Você tem problema nos ossos, articulações ou músculos que pode piorar com exercício?",
+  "Algum médico já disse que você só deve se exercitar com supervisão médica?",
+];
+
+export const ESTILOS_T: readonly (readonly [string, string, string])[] = [
+  ["trad","Tradicional","Musculação convencional: pesos livres, máquinas e exercícios clássicos."],
+  ["func","Funcional","Como uma aula de funcional: potência, força em pares (empurrar, puxar, agachar, uma perna), carregamento e core antirrotação, e circuito de 40 s/20 s no final."],
+  ["cross","Cross Training","Como uma aula de cross: um levantamento principal pesado e depois um WOD de 8 a 20 minutos que mistura cardio, peso e peso do corpo."],
+  ["circ","Circuito","Estações por tempo (30 a 45 s), em blocos com uma estação de cardio cada, 2 a 4 voltas: força e fôlego no mesmo treino."],
+  ["calis","Calistenia","Peso do corpo com progressões: uma habilidade no início, empurrar e puxar em par e regra clara de quando passar para a variação mais difícil."],
+  ["hib","Híbrido","Força e resistência na mesma semana: dias de musculação pesada, dias de \"motor\" (cardio intercalado com estações, como no HYROX) e aeróbio leve em zona 2."],
+];
+
+export const EQ_OPC: readonly (readonly [string, string])[] = [["h","Halteres"],["b","Barra e anilhas"],["m","Máquinas e polias"],["k","Kettlebell"],["e","Elásticos"],["f","Barra fixa"],["n","Banco"],["s","Suspensão (TRX)"],["q","Corda de pular"],["p","Paralelas e barras de praça"]];
+
+export const SO_CROSS: ReadonlySet<string> = new Set(["push_press_b","thruster_h","snatch_h","remada_pendlay"]);
+
+export const FUNC_X: ReadonlySet<string> = new Set(["agacha_sumo_h","agacha_cossaco","nordico_assist","pull_through","stiff_unil_h","hip_thrust_unil","abd_deitado","passada_lat_el","step_lat","kickback_el","supino_unil_h","landmine_press","desenv_ajoelhado","carregamento_mala","prancha_alcance","copenhagen","kb_clean","salto_caixa","salto_lateral","salto_horizontal","alcance_estrela","supino_polia","flexao_plio","flexao_prancha_lat","flexao_el","remada_alta_h","crucifixo_inv_el","remada_h_bil","remada_k_bil","agacha_k_frontal","agacha_s","afundo_reverso","afundo_reverso_h","afundo_cruzado","passada_h","bulgaro_s","pistol","subida_joelho","terra_hex","swing_unil","kb_high_pull","clean_h","ponte_marcha","tibial","russian","rollout_s","prancha_ombro","prancha_urso","landmine_rot","caminhada_garcom","kb_windmill","treno","burpee_sem_salto","carioca","aviao_quadril","maior_alongamento","inchworm","groiner","levantar_chao","flexao_bola","flexao_relogio","supino_h_bola","supino_chao_k_unil","remada_k_alt","remada_s_unil","desenv_alt_h","desenv_unil_h","push_press_k","z_press","halo_k","agacha_overhead_k","agacha_parede_bola","agacha_landmine","agacha_unil_banco","afundo_lateral_h","afundo_deslizante","afundo_k_passa","afundo_rotacao","terra_mala","flexora_bola","monster_walk","ponte_bola","abd_bola","bola_pull_in","pallof_rot","lenhador_baixo","prancha_bola","spider_crawl","carregamento_frente","urso","fuga_quadril","subida_alta","agacha_bosu","flexao_bosu","remada_argola","agacha_anilha","halo_anilha","remada_renegada","subida_h","turco_k","lenhador","swing","fazendeiro","pallof","goblet","afundo_h","bulgaro_h","romeno_unil","remada_s","flexao_s","desenv_k","remada_k","terra_k"]);
+
+export const CROSS_X: ReadonlySet<string> = new Set(["agacha_pausa","terra_sumo","bomdia_b","landmine_press","remada_pendlay","supino_fechado","carregamento_mala","agacha_k_frontal","agacha_zercher","passada_b","terra_hex","swing_unil","kb_high_pull","glute_ham","abd_canivete","russian","landmine_rot","toes_bar","caminhada_garcom","kb_windmill","corda_naval","treno","skipping","polichinelo_estrela","tiros","supino_chao_b","remada_k_alt","barra_com_peso","subida_corda","remada_treno","hspu","halo_k","mergulho_argola","agacha_overhead","agacha_overhead_k","afundo_k_passa","terra_mala","abd_completo","hollow_rock","carregamento_frente","treno_puxar","treno_re","marreta","corda_alt","squat_thrust","urso","wall_ball","mb_twist","sdhp_b","thruster_b","wall_walk","socos_saco","sprawl","saco_areia_ombro","air_bike","ski_erg","agilidade_t","push_press_b","agacha_front","terra","barra","mergulho_par","swing","elev_pernas","flexao","agacha_b","desenv_b"]);

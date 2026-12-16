@@ -1,0 +1,10 @@
+/* técnicas, minissérie extra e impressão do relatório */
+.tecf select{min-height:42px}.xset .sn{color:var(--brand)}
+.relat table{width:100%}
+@media print{body.imprimindo>*:not(dialog){display:none!important}body.imprimindo dialog{position:static;max-width:none;width:100%;max-height:none;border:0;box-shadow:none;margin:0}body.imprimindo dialog::backdrop{display:none}body.imprimindo .noprint{display:none!important}}
+
+.mtipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0 8px}
+.mtipo{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 8px;cursor:pointer;font:600 14px Plus Jakarta Sans,sans-serif;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.mtipo[aria-checked=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--surface))}
+.mtipo .mat{font:500 10.5px Plus Jakarta Sans,sans-serif;color:var(--mut)}
+.mtinfo{min-height:3em}.mtinfo .mav{color:var(--warn,#c77d00)}

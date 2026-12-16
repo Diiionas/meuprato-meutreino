@@ -1,0 +1,17 @@
+/* calendário */
+.cal .ciclo{margin-top:12px}.cal .ciclo:first-of-type{margin-top:4px}
+.cl-lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.cl-lab span{color:var(--mut);font-size:13px}
+.mbar{display:flex;gap:4px;margin-top:8px}.mseg{flex:1;height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;position:relative}
+.mseg.feito{background:var(--brand)}.mseg.agora{background:color-mix(in srgb,var(--brand) 25%,var(--surface2))}.mseg.agora i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.cd{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 2px 6px;cursor:pointer;font:inherit;min-height:74px;position:relative}
+.cd:hover{border-color:var(--brand)}.cd-s{font-size:11px;color:var(--mut);text-transform:capitalize}.cd-n{font:700 17px Plus Jakarta Sans,sans-serif}.cd-m{display:flex;gap:1px;font-size:12px;min-height:16px;flex-wrap:wrap;justify-content:center}.cd-m i{font-style:normal}
+.cd.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.cd.meio{background:color-mix(in srgb,var(--acc) 14%,var(--surface))}.cd.baixo{background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.cd.agora{outline:2px solid var(--brand);outline-offset:1px}.cd.fut{opacity:.85}
+.cal-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin-top:12px}.cal-leg .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.lg.ok{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.mes-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mes-h h3{margin:0}
+.mes-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mes-g>b{text-align:center;font-size:12px;color:var(--mut);padding:4px 0}
+.mes-g .cd{min-height:52px;padding:5px 1px;border-radius:10px}.mes-g .cd-n{font-size:14px}.mes-g .cd-m{font-size:10px}
+.cal-lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.cal-lista li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cal-lista li>span{font-size:20px}.cal-lista p{margin:2px 0 6px;font-size:14px}
+.alert.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}

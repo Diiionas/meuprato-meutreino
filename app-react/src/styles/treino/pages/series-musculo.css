@@ -1,0 +1,10 @@
+/* séries por músculo */
+.volg{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.volg li{display:grid;grid-template-columns:118px 1fr 52px;gap:8px;align-items:center;font-size:14px}
+.vg-b{position:relative;height:12px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.vg-z{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.vg-f{position:absolute;left:0;top:0;bottom:0;border-radius:6px;z-index:1}
+.vg-f.ok{background:var(--ok)}.vg-f.meio{background:var(--warn,#e0a100)}.vg-f.baixo{background:var(--bad)}
+.vg-p{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);z-index:2}
+.vg-v{text-align:right;color:var(--mut)}.vg-v b{color:var(--ink)}
+.estag{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.estag li{display:flex;flex-direction:column;font-size:14px}.estag li span{color:var(--mut);font-size:13px}
