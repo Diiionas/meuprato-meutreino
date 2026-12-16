@@ -168,7 +168,7 @@ export async function aplicarCobranca(a, c, f = fetch) {
   if (aprovado) {
     if (!await fsCriarSeNovo('mp_concessoes/' + gid, { assinatura: a.id, uid: a.uid, em: new Date().toISOString() }, f)) return 'repetido';
     const p = await fsGet('planos/' + a.plano, f) || {}, base = a.vencimento && a.vencimento > hj ? a.vencimento : hj;
-    const novo = diasDepois(base, p.periodo === 'anual' ? 365 : 30);
+    const novo = diasDepois(base, diasPlano(p));
     await fsSet('assinaturas/' + a.id, { ...(a.status === 'cancelada' ? {} : { status: 'ativa' }), vencimento: novo, ultimoPagamento: data }, true, f);
     await logAdmin('Pagamento aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
     // fim da oferta: depois dos meses promocionais, o Mercado Pago passa a cobrar o preço normal
@@ -230,6 +230,32 @@ export async function logAdmin(acao, det, f = fetch) {
   try { await fsSet('adminlog/l' + Date.now() + Math.random().toString(36).slice(2, 6), { acao, det: String(det).slice(0, 300), por: 'Mercado Pago (automático)', uid: 'sistema', em: new Date().toISOString() }, false, f); } catch (_) {}
 }
 
+/* ---------- Períodos e oferta de lançamento (dez/2026) ---------- */
+// Planos de 1, 3, 6 ou 12 meses. Planos antigos só têm periodo 'mensal' ou 'anual'.
+export const mesesPlano = p => ([1, 3, 6, 12].includes(+(p && p.meses)) ? +p.meses : p && p.periodo === 'anual' ? 12 : 1);
+export const diasPlano = p => ({ 1: 30, 3: 91, 6: 182, 12: 365 })[mesesPlano(p)];
+export const nomePeriodo = p => ({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' })[mesesPlano(p)];
+// Oferta com vagas: vale para as primeiras N pessoas que PAGAREM o plano da oferta.
+// Conta as assinaturas com oferta que já tiveram um pagamento aprovado (não conta Pix abandonado nem checkout sem pagar).
+export const promoPaga = a => !!(a && a.promo && !a.simulada && (a.ultimoPagamento || (a.status === 'ativa' && a.vencimento)));
+export async function vagasPromo(pr, f = fetch) {
+  if (!pr || !(+pr.vagas > 0)) return null;
+  const usadas = (await fsQuery('assinaturas', 'promo', true, f)).filter(promoPaga).length;
+  return Math.max(0, +pr.vagas - usadas);
+}
+// A pessoa tem direito ao preço da oferta? (o navegador só pede; quem decide é o servidor)
+export async function temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f = fetch) {
+  if (!pr || pr.plano !== planoId || !(+pr.preco > 0)) return false;
+  if (+pr.vagas > 0) {
+    if (minhas.some(promoPaga)) return false; // já usou a oferta
+    return (await vagasPromo(pr, f)) > 0;
+  }
+  // oferta sem vagas (regra antiga): quem nunca usou, dentro do prazo depois do teste
+  if (minhas.some(a => a.promo)) return false;
+  const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
+  return !fimT || hj <= diasDepois(fimT, +pr.validade || 7);
+}
+
 /* ---------- 4. Pix (API de Orders do Mercado Pago) ---------- */
 // Cada Pix paga um período (1 mês ou 1 ano), sem renovação automática. A order do Mercado Pago tem
 // external_reference = id da assinatura no app; o estado oficial é sempre lido da API antes de liberar acesso.
@@ -249,7 +275,7 @@ export async function aplicarPix(a, ord, f = fetch) {
       // o novo período começa quando terminar o Pix já pago do mesmo plano
       const outras = (await fsQuery('assinaturas', 'uid', a.uid, f)).filter(x => x.id !== a.id && x.tipo === 'pix' && x.plano === a.plano && x.status === 'ativa' && x.vencimento && x.vencimento >= hj);
       base = outras.map(x => x.vencimento).sort().pop() || hj;
-      novo = diasDepois(base, p.periodo === 'anual' ? 365 : 30);
+      novo = diasDepois(base, diasPlano(p));
       if (!await fsCriarSeNovo('mp_concessoes/' + gid, { assinatura: a.id, uid: a.uid, inicio: base, vencimento: novo, em: new Date().toISOString() }, f))
         trava = await fsGet('mp_concessoes/' + gid, f);
     }

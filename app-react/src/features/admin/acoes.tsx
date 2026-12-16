@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { biCalc, biDemo, diaDe, pct, planoDe, RS, somaDias, statusAss, type AssBI, type DadosBI, type PagBI, type PlanoBI } from '../../domain/admin/bi';
-import type { Vendas } from '../../domain/assinaturas/regras';
+import { diasPlano, mesesPlano, type Vendas } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { br, hoje, num } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
@@ -9,10 +9,20 @@ import { useToast } from '../../shared/ui/Toasts';
 import { useVendas } from '../assinaturas/Vendas';
 import { lerAdmin, mudarAdmin, redesenharAdmin } from './estado';
 
+/** planos recomendados (dez/2026): cada app sozinho e os dois juntos, em 1, 3, 6 e 12 meses (pesquisa de preços de dez/2026) */
 const PLANOS_RECOMENDADOS: PlanoBI[] = [
-  { id: 'prato_mensal', nome: 'MeuPrato', preco: 29.9, periodo: 'mensal', apps: ['prato'], recursos: 'Plano alimentar, trocas, avaliações, prontidão e relatórios' },
-  { id: 'treino_mensal', nome: 'MeuTreino', preco: 29.9, periodo: 'mensal', apps: ['treino'], recursos: 'Treino, corrida, prontidão, recordes e relatórios' },
-  { id: 'combo_mensal', nome: 'MeuPrato + MeuTreino', preco: 44.9, periodo: 'mensal', apps: ['prato', 'treino'], recursos: 'Os dois apps integrados, com visão conjunta' },
+  { id: 'prato_mensal', nome: 'MeuPrato', preco: 19.9, periodo: 'mensal', meses: 1, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_trimestral', nome: 'MeuPrato', preco: 53.9, periodo: 'trimestral', meses: 3, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_semestral', nome: 'MeuPrato', preco: 95.9, periodo: 'semestral', meses: 6, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_anual', nome: 'MeuPrato', preco: 149.9, periodo: 'anual', meses: 12, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'treino_mensal', nome: 'MeuTreino', preco: 19.9, periodo: 'mensal', meses: 1, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_trimestral', nome: 'MeuTreino', preco: 53.9, periodo: 'trimestral', meses: 3, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_semestral', nome: 'MeuTreino', preco: 95.9, periodo: 'semestral', meses: 6, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_anual', nome: 'MeuTreino', preco: 149.9, periodo: 'anual', meses: 12, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'combo_mensal', nome: 'MeuPrato + MeuTreino', preco: 29.9, periodo: 'mensal', meses: 1, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_trimestral', nome: 'MeuPrato + MeuTreino', preco: 79.9, periodo: 'trimestral', meses: 3, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_semestral', nome: 'MeuPrato + MeuTreino', preco: 143.9, periodo: 'semestral', meses: 6, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_anual', nome: 'MeuPrato + MeuTreino', preco: 219.9, periodo: 'anual', meses: 12, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
 ];
 
 /** CSV que abre no Excel: separador ";" e acentos preservados (BOM). */
@@ -84,32 +94,39 @@ export function useAcoesAdmin() {
     toast('Configuração salva.');
     return true;
   }
-  async function salvarVendas(d: number | null, pl: string, pr: number | null, me: number | null, va: number | null): Promise<string> {
+  async function salvarVendas(d: number | null, pl: string, pr: number | null, me: number | null, va: number | null, vg: number | null = null): Promise<string> {
+    if (vg != null && (vg < 0 || vg > 10000)) return 'Vagas: de 0 a 10000 (0 = sem limite).';
     if (d == null || d < 0 || d > 60) return 'Dias de teste: de 0 a 60.';
     if (pl && (pr == null || pr <= 0)) return 'Informe o preço promocional.';
-    const v: Vendas = { ...(vd.E.vendas || {}), diasTeste: Math.round(d), promo: pl ? { plano: pl, preco: Math.round(pr! * 100) / 100, meses: Math.round(me || 1), validade: Math.round(va || 7) } : null };
+    const v: Vendas = { ...(vd.E.vendas || {}), diasTeste: Math.round(d), promo: pl ? { plano: pl, preco: Math.round(pr! * 100) / 100, meses: Math.round(me || 1), validade: Math.round(va || 7), ...(vg && vg > 0 ? { vagas: Math.round(vg) } : {}) } : null };
     if (!demo && !(await gravar('config', 'vendas', v as Record<string, unknown>))) return '';
     vd.definirVendas(v);
     const pp = planoDe(B(), pl);
-    await logar('Teste e oferta salvos', `${v.diasTeste} dias de teste${pl ? ` · oferta ${pp ? pp.nome : pl} por ${RS(v.promo!.preco)} nos primeiros ${v.promo!.meses} meses` : ' · sem oferta'}`);
+    await logar('Teste e oferta salvos', `${v.diasTeste} dias de teste${pl ? ` · oferta ${pp ? pp.nome : pl} por ${RS(v.promo!.preco)} nos primeiros ${v.promo!.meses} meses${v.promo!.vagas ? `, para as primeiras ${v.promo!.vagas} pessoas que pagarem` : ''}` : ' · sem oferta'}`);
     toast('Teste e oferta salvos.');
     return '';
   }
   async function planosRecomendados() {
     const faltam = PLANOS_RECOMENDADOS.filter((p) => !planoDe(B(), p.id));
-    if (!faltam.length) { toast('Os planos recomendados já existem.'); return; }
-    if (!(await dlg.confirmar('Criar planos recomendados', faltam.map((p) => `${p.nome}: ${RS(p.preco)} por mês`).join(' · ') + '. Você pode editar os preços depois. Planos que você já criou não mudam.', 'Criar'))) return;
-    for (const p of faltam) {
-      const { id, ...o } = p, d = { ...o, ativo: true, criado: hoje(), alterado: hoje() };
-      if (await gravar('planos', id, d)) { B().planos.push({ id, ...d }); await logar('Plano criado', `${p.nome} · ${RS(p.preco)} mensal (recomendado)`); }
+    const mudam = PLANOS_RECOMENDADOS.filter((p) => { const o = planoDe(B(), p.id); return !!o && (o.preco !== p.preco || mesesPlano(o) !== p.meses); });
+    if (!faltam.length && !mudam.length) { toast('Os planos recomendados já estão em dia.'); return; }
+    const txt = (L: PlanoBI[]) => L.map((p) => `${p.nome} ${p.periodo}: ${RS(p.preco)}`).join(' · ');
+    if (!(await dlg.confirmar('Aplicar planos recomendados', `${faltam.length ? 'Criar: ' + txt(faltam) + '. ' : ''}${mudam.length ? 'Mudar preço: ' + txt(mudam) + '. ' : ''}Quem já assina continua pagando o valor contratado. Outros planos que você criou não mudam.`, 'Aplicar'))) return;
+    for (const p of [...faltam, ...mudam]) {
+      const { id, ...o } = p, ant = planoDe(B(), id), d = { ...o, ativo: ant ? ant.ativo !== false : true, criado: ant ? ant.criado : hoje(), alterado: hoje() };
+      if (await gravar('planos', id, d)) {
+        const i = B().planos.findIndex((x) => x.id === id);
+        if (i >= 0) B().planos[i] = { id, ...d }; else B().planos.push({ id, ...d });
+        await logar(ant ? 'Plano editado' : 'Plano criado', `${p.nome} · ${RS(p.preco)} ${p.periodo} (recomendado)${ant && ant.preco !== p.preco ? ` (antes ${RS(ant.preco)})` : ''}`);
+      }
     }
     redesenharAdmin();
-    toast('Planos criados.');
+    toast('Planos aplicados.');
   }
   async function pagar(id: string) {
     const a = B().assin.find((x) => x.id === id), p = a && planoDe(B(), a.plano);
     if (!a || !p) return;
-    const novo = somaDias(a.vencimento! > hoje() ? a.vencimento! : hoje(), p.periodo === 'anual' ? 365 : 30);
+    const novo = somaDias(a.vencimento! > hoje() ? a.vencimento! : hoje(), diasPlano(p));
     if (!(await dlg.confirmar('Simular pagamento de renovação?', `${a.email} · ${p.nome} · ${RS(p.preco)}. O vencimento passa para ${br(novo)}. É só um teste.`, 'Simular'))) return;
     const g = { uid: a.uid, assinatura: a.id, plano: p.id, valor: p.preco, status: 'aprovado', data: hoje(), simulado: true, gateway: 'simulado', criado: new Date().toISOString() };
     Object.assign(a, { vencimento: novo, status: 'ativa', canceladaEm: null });
@@ -159,7 +176,7 @@ function FormPlano({ id }: { id: string | null }) {
     const apps = [...f.querySelectorAll<HTMLInputElement>('input[name=plApps]:checked')].map((x) => x.value);
     if (!apps.length) { setErro('Escolha pelo menos um app.'); return; }
     const B = lerAdmin().bi!, nid = id || 'p' + Date.now(), old = planoDe(B, nid);
-    const o = { nome, preco: Math.round(preco * 100) / 100, periodo: v('plPer'), recursos: v('plRec').trim(), apps, ativo: (f.querySelector('#plAtivo') as HTMLInputElement).checked, criado: old ? old.criado : hoje(), alterado: hoje() };
+    const o = { nome, preco: Math.round(preco * 100) / 100, periodo: v('plPer'), meses: ({ mensal: 1, trimestral: 3, semestral: 6, anual: 12 } as Record<string, number>)[v('plPer')] || 1, recursos: v('plRec').trim(), apps, ativo: (f.querySelector('#plAtivo') as HTMLInputElement).checked, criado: old ? old.criado : hoje(), alterado: hoje() };
     if (!(await ac.gravar('planos', nid, o))) { setErro('Não consegui salvar.'); return; }
     const i = B.planos.findIndex((x) => x.id === nid);
     if (i >= 0) B.planos[i] = { id: nid, ...o }; else B.planos.push({ id: nid, ...o });
@@ -175,7 +192,7 @@ function FormPlano({ id }: { id: string | null }) {
         <div className="grid2f">
           <label className="f wide">Nome<input id="plNome" maxLength={60} defaultValue={p.nome || ''} required /></label>
           <label className="f">Preço de teste (R$)<input type="text" id="plPreco" min="0" max="10000" defaultValue={p.preco ?? ''} inputMode="decimal" /></label>
-          <label className="f">Período<select id="plPer" defaultValue={p.periodo === 'anual' ? 'anual' : 'mensal'}>{['mensal', 'anual'].map((o) => <option key={o}>{o}</option>)}</select></label>
+          <label className="f">Período<select id="plPer" defaultValue={({ 1: 'mensal', 3: 'trimestral', 6: 'semestral', 12: 'anual' } as Record<number, string>)[mesesPlano(p)]}>{['mensal', 'trimestral', 'semestral', 'anual'].map((o) => <option key={o}>{o}</option>)}</select></label>
           <label className="f wide">Recursos incluídos<input id="plRec" maxLength={160} defaultValue={p.recursos || ''} placeholder="Ex.: dieta, treino e aeróbio" /></label>
           <fieldset className="chkset wide"><legend>Apps incluídos</legend><div className="chks">{[['prato', 'MeuPrato'], ['treino', 'MeuTreino']].map(([k, n]) => <label key={k} className="chk"><input type="checkbox" name="plApps" value={k} defaultChecked={!p.apps || !p.apps.length || p.apps.includes(k!)} /><span>{n}</span></label>)}</div></fieldset>
           <label className="chk wide"><input type="checkbox" id="plAtivo" defaultChecked={p.ativo !== false} /><span>Plano ativo (disponível para novas assinaturas)</span></label>
@@ -200,7 +217,7 @@ function FormSimular() {
     if (!c) { setErro('Escolha uma conta existente.'); return; }
     const p = planoDe(B, v('smPlano')), ini = v('smIni') || hoje(), st = v('smPag');
     if (!p) { setErro('Escolha um plano.'); return; }
-    const id = 's' + Date.now(), venc = somaDias(ini, p.periodo === 'anual' ? 365 : 30);
+    const id = 's' + Date.now(), venc = somaDias(ini, diasPlano(p));
     const a = { uid: c.uid, email: c.email || '', plano: p.id, status: st === 'aprovado' ? 'ativa' : 'pendente', inicio: ini, vencimento: venc, canceladaEm: null, motivoCancel: '', simulada: true, criado: new Date().toISOString(), gateway: 'simulado', por: 'admin' };
     const g = { uid: c.uid, assinatura: id, plano: p.id, valor: p.preco, status: st, data: ini, simulado: true, gateway: 'simulado', criado: new Date().toISOString() };
     if (!(await ac.gravar('assinaturas', id, a)) || !(await ac.gravar('pagamentos', 'g' + Date.now(), g))) { setErro('Não consegui salvar.'); return; }

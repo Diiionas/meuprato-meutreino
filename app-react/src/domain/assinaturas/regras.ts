@@ -9,7 +9,13 @@ export type App = 'prato' | 'treino';
 export const NOME_APP: Record<App, string> = { prato: 'MeuPrato', treino: 'MeuTreino' };
 
 export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null }
-export interface Promo { plano: string; preco: number; meses?: number; validade?: number }
+export interface Promo { plano: string; preco: number; meses?: number; validade?: number; /** oferta de lançamento: só para as primeiras N pessoas que pagarem (dez/2026) */ vagas?: number }
+
+/** Planos de 1, 3, 6 ou 12 meses (dez/2026); os antigos só têm periodo 'mensal' ou 'anual'. Mesma regra do servidor. */
+export const mesesPlano = (p: { meses?: number; periodo?: string } | null | undefined): number => ([1, 3, 6, 12].includes(+(p?.meses ?? 0)) ? +p!.meses! : p?.periodo === 'anual' ? 12 : 1);
+export const diasPlano = (p: { meses?: number; periodo?: string } | null | undefined): number => ({ 1: 30, 3: 91, 6: 182, 12: 365 } as Record<number, number>)[mesesPlano(p)]!;
+/** assinatura que já usou a oferta (teve pagamento aprovado) */
+export const promoPaga = (a: Assinatura): boolean => !!(a.promo && !a.simulada && (a.ultimoPagamento || (a.status === 'ativa' && a.vencimento)));
 export interface Assinatura {
   id: string; uid?: string; plano?: string; planoNome?: string; apps?: App[]; periodo?: string;
   status?: string; inicio?: string; vencimento?: string; proximaCobranca?: string; criado?: string;
@@ -55,6 +61,8 @@ export function temAcesso(E: EstadoVendas, app: App, hj: string): boolean {
 export function promoAtiva(E: EstadoVendas, hj: string): Promo | null {
   const pr = (E.vendas || {}).promo;
   if (!pr || !pr.plano || !(+pr.preco > 0)) return null;
+  // oferta com vagas: sem prazo; acaba quando as vagas acabam (o servidor conta) ou quando a pessoa já pagou com ela
+  if (+(pr.vagas ?? 0) > 0) return (E.minhas || []).some(promoPaga) ? null : pr;
   if ((E.minhas || []).some((a) => a.promo)) return null;
   const f = fimTeste(E);
   if (f && hj > diasDepois(f, +(pr.validade ?? 0) || 7)) return null;

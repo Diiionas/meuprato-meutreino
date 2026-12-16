@@ -1,6 +1,6 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, siteDeVolta } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
@@ -26,12 +26,11 @@ export async function criar(req, f = fetch) {
     if (recente) return json({ url: recente.url, id: recente.id, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca assinou, dentro do prazo depois do teste
     let valor = +plano.preco, ehPromo = false;
-    const pr = vendas.promo, conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
-    if (promo && pr && pr.plano === planoId && +pr.preco > 0 && !minhas.some(a => a.promo)) {
-      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
-      if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
+    const pr = vendas.promo;
+    if (promo && pr && pr.plano === planoId) {
+      const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
+      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f)) { valor = +pr.preco; ehPromo = true; }
     }
-    const anual = plano.periodo === 'anual';
     const volta = siteDeVolta(req, app) + '/#perfil';
     const sid = 'mp' + u.uid.slice(0, 6) + Date.now().toString(36);
     const pre = await mp('/preapproval', 'POST', {
@@ -39,7 +38,7 @@ export async function criar(req, f = fetch) {
       external_reference: sid,
       payer_email: u.email,
       back_url: volta,
-      auto_recurring: { frequency: anual ? 12 : 1, frequency_type: 'months', transaction_amount: Math.round(valor * 100) / 100, currency_id: 'BRL' },
+      auto_recurring: { frequency: mesesPlano(plano), frequency_type: 'months', transaction_amount: Math.round(valor * 100) / 100, currency_id: 'BRL' },
       status: 'pending'
     }, f, sid);
     await fsSet('assinaturas/' + sid, {

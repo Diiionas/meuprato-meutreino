@@ -300,3 +300,89 @@ testeOpt('aceita os endereços web.app e volta para o site de origem', async () 
   assertOpt.equal(lib.cors(estranho)['Access-Control-Allow-Origin'], 'https://meuprato-app.netlify.app');
   assertOpt.equal(lib.siteDeVolta(estranho, 'treino'), 'https://meutreino-br.netlify.app');
 });
+
+/* ============ Planos de 3 e 6 meses e oferta de lançamento com vagas (dez/2026) ============ */
+import { consultarPromo } from '../pronto-para-publicar/meuprato/netlify/functions/mp-promo.mjs';
+import { mesesPlano, diasPlano } from '../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs';
+
+const comVagas = (vagas = 10) => db.set('config/vendas', { gateway: 'mercadopago', pix: true, diasTeste: 0, bloquear: false, promo: { plano: 'mensal', preco: 19.9, meses: 1, vagas } });
+// simula outra pessoa que já pagou a oferta
+const promoPagaDeOutro = n => { for (let i = 0; i < n; i++) db.set('assinaturas/outra' + i, { uid: 'outra' + i, plano: 'mensal', promo: true, status: 'ativa', vencimento: diasDepois(HJ, 20), ultimoPagamento: HJ, simulada: false }); };
+const vagas = () => consultarPromo(new Request('https://x/', { method: 'GET' }), F).then(corpo);
+
+test('períodos: 1, 3, 6 e 12 meses dão 30, 91, 182 e 365 dias; planos antigos seguem o campo periodo', () => {
+  assert.deepEqual([1, 3, 6, 12].map(m => diasPlano({ meses: m })), [30, 91, 182, 365]);
+  assert.equal(mesesPlano({ periodo: 'anual' }), 12); assert.equal(mesesPlano({ periodo: 'mensal' }), 1); assert.equal(mesesPlano({}), 1);
+});
+
+test('Pix: plano trimestral libera 91 dias e o Mercado Pago recebe a descrição de 3 meses', async () => {
+  db.set('planos/combo_trimestral', { nome: 'Combo', preco: 79.9, meses: 3, periodo: 'trimestral', apps: ['prato', 'treino'], ativo: true });
+  const { j } = await pix('combo_trimestral');
+  assert.equal(j.valor, 79.9);
+  assert.match(mpFalso.pedidos.find(p => p.caminho === '/v1/orders').corpo.description, /3 meses/);
+  pagarPix(db.get('assinaturas/' + j.id).mpOrder);
+  assert.equal((await consulta(j.id)).j.vencimento, diasDepois(HJ, 91));
+});
+
+test('Cartão: plano semestral cobra a cada 6 meses', async () => {
+  db.set('planos/combo_semestral', { nome: 'Combo', preco: 143.9, meses: 6, periodo: 'semestral', apps: ['prato', 'treino'], ativo: true });
+  const r = await criar(pedido({ idToken: tk(), plano: 'combo_semestral', app: 'prato' }), F).then(corpo);
+  assert.equal(r.s, 200);
+  const env = mpFalso.pedidos.find(p => p.caminho === '/preapproval');
+  assert.equal(env.corpo.auto_recurring.frequency, 6); assert.equal(env.corpo.auto_recurring.transaction_amount, 143.9);
+});
+
+test('oferta com vagas: vale para quem paga enquanto houver vaga, mesmo com a conta antiga', async () => {
+  comVagas(10); db.set('contas/' + UID, { testeIni: '2026-01-01' }); // conta criada há meses: a regra antiga recusaria
+  promoPagaDeOutro(9);
+  assert.equal((await vagas()).j.restantes, 1);
+  const a = await pix('mensal', { promo: true });
+  assert.equal(a.j.valor, 19.9, 'a 10ª pessoa ainda tem a oferta');
+  pagarPix(db.get('assinaturas/' + a.j.id).mpOrder); await consulta(a.j.id);
+  assert.deepEqual((await vagas()).j, { ativa: false, plano: 'mensal', preco: 19.9, meses: 1, vagas: 10, restantes: 0 });
+});
+
+test('oferta com vagas: esgotada, cobra o preço cheio', async () => {
+  comVagas(10); promoPagaDeOutro(10);
+  const a = await pix('mensal', { promo: true });
+  assert.equal(a.j.valor, 44.9);
+  db.clear(); comVagas(10); promoPagaDeOutro(10);
+  db.set('planos/mensal', { nome: 'Combo mensal', preco: 44.9, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
+  db.set('privado/' + UID, { cpf: '52998224725' });
+  const c = await criar(pedido({ idToken: tk(), plano: 'mensal', promo: true, app: 'prato' }), F).then(corpo);
+  assert.equal(db.get('assinaturas/' + c.j.id).valor, 44.9, 'no cartão também');
+});
+
+test('oferta com vagas: Pix abandonado não gasta vaga nem tira o direito da pessoa', async () => {
+  comVagas(10);
+  const a = await pix('mensal', { promo: true });
+  expirarPix(db.get('assinaturas/' + a.j.id).mpOrder); await consulta(a.j.id);
+  assert.equal((await vagas()).j.restantes, 10);
+  const b = await pix('mensal', { promo: true });
+  assert.equal(b.j.valor, 19.9);
+});
+
+test('oferta com vagas: só no plano da oferta e só uma vez por pessoa', async () => {
+  comVagas(10);
+  const outro = await pix('prato', { promo: true });
+  assert.equal(outro.j.valor, 29.9, 'pedir a oferta em outro plano cobra o preço normal');
+  db.clear(); comVagas(10);
+  db.set('planos/mensal', { nome: 'Combo mensal', preco: 44.9, periodo: 'mensal', apps: ['prato', 'treino'], ativo: true });
+  db.set('privado/' + UID, { cpf: '52998224725' });
+  const a = await pix('mensal', { promo: true });
+  pagarPix(db.get('assinaturas/' + a.j.id).mpOrder); await consulta(a.j.id);
+  const b = await pix('mensal', { promo: true });
+  assert.equal(b.j.valor, 44.9, 'a renovação já sai pelo preço cheio');
+});
+
+test('cartão com oferta: depois do 1º mês o Mercado Pago passa a cobrar o preço cheio', async () => {
+  comVagas(10);
+  const c = await criar(pedido({ idToken: tk(), plano: 'mensal', promo: true, app: 'prato' }), F).then(corpo);
+  assert.equal(db.get('assinaturas/' + c.j.id).valor, 19.9);
+  const a = db.get('assinaturas/' + c.j.id);
+  autorizarCartao(a.mpId);
+  await receber(avisoWebhook('subscription_authorized_payment', cobrarCartao(a.mpId)), F);
+  assert.equal(db.get('assinaturas/' + c.j.id).valor, 44.9);
+  const put = mpFalso.pedidos.filter(p => p.caminho === '/preapproval/' + a.mpId && p.m === 'PUT').pop();
+  assert.equal(put.corpo.auto_recurring.transaction_amount, 44.9);
+});

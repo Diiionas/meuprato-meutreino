@@ -1,8 +1,8 @@
-// Gera um Pix (QR Code + copia e cola) para pagar UM período do plano (1 mês ou 1 ano), sem renovação automática.
+// Gera um Pix (QR Code + copia e cola) para pagar UM período do plano (1, 3, 6 ou 12 meses), sem renovação automática.
 // Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
 // o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
 // (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo } from '../lib/pagamentos.mjs';
 
 export async function gerarPix(req, f = fetch, agora = Date.now()) {
   const h = cors(req);
@@ -31,19 +31,19 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     if (aberto) return json({ id: aberto.id, codigo: aberto.pixCodigo, img: aberto.pixImg || '', expira: aberto.pixExpira, valor: aberto.valor, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca usou a oferta, dentro do prazo depois do teste (mesma regra do cartão)
     let valor = +plano.preco, ehPromo = false;
-    const pr = vendas.promo, conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
-    if (promo && pr && pr.plano === planoId && +pr.preco > 0 && !minhas.some(a => a.promo)) {
-      const iniT = teste.ini || conta.testeIni, fimT = iniT ? diasDepois(iniT, +(vendas.diasTeste ?? 0)) : null;
-      if (!fimT || hj <= diasDepois(fimT, +pr.validade || 7)) { valor = +pr.preco; ehPromo = true; }
+    const pr = vendas.promo;
+    if (promo && pr && pr.plano === planoId) {
+      const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
+      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f)) { valor = +pr.preco; ehPromo = true; }
     }
     valor = Math.round(valor * 100) / 100;
-    const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36), anual = plano.periodo === 'anual';
+    const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36);
     const pagador = { email: u.email };
     pagador.identification = { type: 'CPF', number: cpf };
     if (env('MP_TESTE_NOME')) pagador.first_name = env('MP_TESTE_NOME'); // só nos testes (APRO aprova o Pix de teste); nunca no Netlify
     const ord = await mp('/v1/orders', 'POST', {
       type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),
-      description: `${plano.nome} · ${anual ? '1 ano' : '1 mês'}${ehPromo ? ' (oferta)' : ''}`.slice(0, 150),
+      description: `${plano.nome} · ${nomePeriodo(plano)}${ehPromo ? ' (oferta)' : ''}`.slice(0, 150),
       payer: pagador,
       // aviso do Mercado Pago quando o Pix for pago, mesmo com o app fechado (dez/2026). Vem assinado com a mesma
       // assinatura secreta da aplicação (MP_WEBHOOK_SECRET), então dispensa configurar o evento "Order" no painel.
