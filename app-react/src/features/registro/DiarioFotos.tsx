@@ -21,7 +21,7 @@ export function DiarioFotos({ uid }: { uid: string }) {
   useEffect(() => {
     if (!ativo) return;
     try { setFotos(lerFotos(uid)); }
-    catch { setErro('Nao foi poss�vel abrir o di�rio neste dispositivo.'); }
+    catch { setErro('Não foi possível abrir o diário neste dispositivo.'); }
   }, [uid, ativo]);
 
   async function selecionar(e: ChangeEvent<HTMLInputElement>) {
@@ -30,7 +30,7 @@ export function DiarioFotos({ uid }: { uid: string }) {
     if (!arquivo || ocupado) return;
     setErro(''); setAviso(''); setImagem(''); setOcupado(true);
     try { setImagem(await prepararFoto(arquivo)); }
-    catch { setErro('Nao foi poss�vel abrir a foto. Escolha uma imagem JPG, PNG ou WEBP menor.'); }
+    catch { setErro('Não foi possível abrir a foto. Escolha uma imagem JPG, PNG ou WEBP menor.'); }
     finally { setOcupado(false); }
   }
 
@@ -41,31 +41,31 @@ export function DiarioFotos({ uid }: { uid: string }) {
       const nova: FotoDiario = { id: crypto.randomUUID(), criada: new Date().toISOString(), imagem, nota };
       setFotos(guardarFoto(uid, nova));
       setImagem(''); setNota(''); setAviso('Foto salva neste dispositivo.');
-    } catch { setErro('Nao foi poss�vel salvar. Verifique o espa�o dispon�vel ou remova uma foto antiga.'); }
+    } catch { setErro('Não foi possível salvar. Verifique o espaço disponível ou remova uma foto antiga.'); }
   }
 
   function remover(id: string) {
     setErro(''); setAviso('');
     try { setFotos(apagarFoto(uid, id)); setAviso('Foto removida.'); }
-    catch { setErro('Nao foi poss�vel remover a foto.'); }
+    catch { setErro('Não foi possível remover a foto.'); }
   }
 
   if (!ativo) return null;
   return (
     <section className="diario-fotos">
-      <h3 id="dlgTit">Di�rio fotogr�fico</h3>
-      <p className="note">As fotos ficam somente neste navegador. Nao sao enviadas � internet e podem ser perdidas ao limpar os dados do site.</p>
+      <h3 id="dlgTit">Diário fotográfico</h3>
+      <p className="note">As fotos ficam somente neste navegador. Não são enviadas à internet e podem ser perdidas ao limpar os dados do site.</p>
       <input ref={camera} hidden type="file" accept="image/*" capture="environment" onChange={selecionar} />
       <input ref={galeria} hidden type="file" accept="image/*" onChange={selecionar} />
       <div className="diario-fotos-acoes">
-        <button className="btn" type="button" data-autofocus="" disabled={ocupado || fotos.length >= MAX_FOTOS} onClick={() => camera.current?.click()}><Icone nome="camera" /> Fotografar refei�ao</button>
+        <button className="btn" type="button" data-autofocus="" disabled={ocupado || fotos.length >= MAX_FOTOS} onClick={() => camera.current?.click()}><Icone nome="camera" /> Fotografar refeição</button>
         <button className="btn sec" type="button" disabled={ocupado || fotos.length >= MAX_FOTOS} onClick={() => galeria.current?.click()}>Escolher da galeria</button>
       </div>
       {ocupado && <p role="status">Preparando foto...</p>}
-      {fotos.length >= MAX_FOTOS && <p className="note">Limite de fotos deste di�rio atingido. Remova uma foto para adicionar outra.</p>}
+      {fotos.length >= MAX_FOTOS && <p className="note">Limite de fotos deste diário atingido. Remova uma foto para adicionar outra.</p>}
       {imagem && <div className="diario-fotos-previa">
-        <img src={imagem} alt="Pr�via da fotografia escolhida" />
-        <label className="f">Observa�ao (opcional)<input value={nota} maxLength={200} onChange={e => setNota(e.target.value)} /></label>
+        <img src={imagem} alt="Prévia da fotografia escolhida" />
+        <label className="f">Observação (opcional)<input value={nota} maxLength={200} onChange={e => setNota(e.target.value)} /></label>
         <div className="dlgbtns">
           <button className="btn sec" type="button" onClick={() => { setImagem(''); setNota(''); }}>Descartar</button>
           <button className="btn" type="button" onClick={salvar}>Salvar foto</button>
