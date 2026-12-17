@@ -38,6 +38,14 @@ export function apagarFoto(uid: string, id: string, storage: Storage = localStor
   return fotos;
 }
 
+export function editarNotaFoto(uid: string, id: string, nota: string, storage: Storage = localStorage) {
+  const fotos = lerFotos(uid, storage);
+  if (!fotos.some(f => f.id === id)) throw new Error('Foto não encontrada.');
+  const novas = fotos.map(f => f.id === id ? { ...f, nota: nota.trim().slice(0, 200) } : f);
+  storage.setItem(chave(uid), JSON.stringify(novas));
+  return novas;
+}
+
 /** Redimensiona localmente, sem enviar a foto nem seus metadados para servidores. */
 export async function prepararFoto(arquivo: File): Promise<string> {
   if (arquivo.size > 20 * 1024 * 1024 || !arquivo.type.startsWith('image/')) throw new Error('Arquivo inválido.');
