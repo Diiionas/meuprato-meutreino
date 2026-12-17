@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -17,6 +17,9 @@ test('o manifesto inclui scripts, CSS, idiomas e chunks carregados depois do log
   };
   await writeFile(join(dir, 'sw.js'), '// service worker');
   await writeFile(join(dir, 'manifest.webmanifest'), '{}');
+  await mkdir(join(dir, 'i18n'));
+  await writeFile(join(dir, 'i18n', 'core.js'), '// core');
+  await writeFile(join(dir, 'i18n', 'i18n-ux.js'), '// traduções');
   async function build(html) {
     await writeFile(join(dir, 'index.html'), html);
     await pwaOffline().writeBundle({ dir }, bundle);
@@ -26,14 +29,20 @@ test('o manifesto inclui scripts, CSS, idiomas e chunks carregados depois do log
   }
   const html = '<script src="./i18n/core.js?v=1"></script><script>I18N.dic([\'./i18n/i18n-ux.js?v=2\'])</script>';
   const first = await build(html);
-  assert.deepEqual(Array.from(first.arquivos), [
+  assert.deepEqual(Array.from(first.arquivos).slice(0, 3), [
     './assets/Telas-123.js', './assets/index-123.js', './assets/style-123.css',
-    './i18n/core.js?v=1', './i18n/i18n-ux.js?v=2',
   ]);
+  const generatedHtml = await readFile(join(dir, 'index.html'), 'utf8');
+  assert.match(first.arquivos[3], /^\.\/i18n\/core\.js\?v=[a-f0-9]{10}$/);
+  assert.match(first.arquivos[4], /^\.\/i18n\/i18n-ux\.js\?v=[a-f0-9]{10}$/);
+  assert.ok(generatedHtml.includes(first.arquivos[3]) && generatedHtml.includes(first.arquivos[4]));
   assert.equal((await build(html)).build, first.build);
-  assert.notEqual((await build(html.replace('v=2', 'v=3'))).build, first.build);
+  await writeFile(join(dir, 'i18n', 'i18n-ux.js'), '// tradução nova');
+  const translated = await build(html);
+  assert.notEqual(translated.build, first.build);
+  assert.notEqual(translated.arquivos[4], first.arquivos[4]);
   await writeFile(join(dir, 'sw.js'), '// nova versão do service worker');
-  assert.notEqual((await build(html)).build, first.build);
+  assert.notEqual((await build(html)).build, translated.build);
 });
 
 for (const [app, dir, legacy] of [
