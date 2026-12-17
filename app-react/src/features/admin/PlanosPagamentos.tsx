@@ -24,7 +24,7 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget, v = (k: string) => (f.querySelector('#' + k) as HTMLInputElement).value;
-    setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal')), num(v('vdVagas'))));
+    setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal'))));
   }
   return (
     <>
@@ -39,7 +39,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
           <label className="f">Oferta para novos assinantes: plano<select id="vdPlano" defaultValue={pr && B.planos.some((p) => p.ativo !== false && p.id === pr.plano) ? pr.plano : ''}><option value="">Sem oferta</option>{B.planos.filter((p) => p.ativo !== false).map((p) => <option key={p.id} value={p.id}>{`${p.nome} (${RS(p.preco)})`}</option>)}</select></label>
           <label className="f">Preço promocional (R$)<input type="text" id="vdPreco" min="0" defaultValue={pr?.preco != null ? String(pr.preco) : ''} inputMode="decimal" /></label>
           <label className="f">Por quantos meses<input type="text" inputMode="numeric" id="vdMeses" min="1" max="24" defaultValue={String(pr?.meses ?? 3)} /></label>
-          <label className="f">Vagas da oferta (0 = sem limite)<input type="text" inputMode="numeric" id="vdVagas" min="0" max="10000" defaultValue={String(pr?.vagas ?? 0)} /><span className="help">Com vagas, vale para as primeiras pessoas que pagarem, sem prazo; o prazo abaixo deixa de contar.</span></label>
           <label className="f">Oferta válida por (dias após o teste ou, sem teste, após criar a conta)<input type="text" inputMode="numeric" id="vdVal" min="1" max="90" defaultValue={String(pr?.validade ?? 7)} /></label>
           <div className="wide"><button className="btn sm" type="submit">Salvar teste e oferta</button><span className="err" id="vdErr">{erro}</span></div>
         </form>

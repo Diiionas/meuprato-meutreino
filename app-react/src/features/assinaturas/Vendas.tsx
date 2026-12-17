@@ -7,7 +7,7 @@ import { hoje } from '../../shared/lib/format';
 import { useToast } from '../../shared/ui/Toasts';
 import type { Banco } from '../../services/dados/banco';
 
-export interface PlanoPub { id: string; nome?: string; preco?: number; periodo?: string; meses?: number; apps?: App[]; recursos?: string; ativo?: boolean }
+export interface PlanoPub { id: string; nome?: string; preco?: number; periodo?: string; apps?: App[]; recursos?: string; ativo?: boolean }
 export const ST_ASS: Record<string, string> = { ativa: 'ativo', pendente: 'aguardando a confirmação do pagamento', recusado: 'pagamento recusado', pausada: 'pausada no Mercado Pago', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' };
 
 interface Ctx {

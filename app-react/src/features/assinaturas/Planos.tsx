@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { COMPAT } from '../../domain/treino/compat';
-import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
+import { assAtiva, assRecente, avisoPlanoInfo, cobranca, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { useGarantirCpf } from './Cpf';
 import { registrarEvento } from '../../services/uso';
@@ -12,18 +11,7 @@ import { ST_ASS, useVendas, type PlanoPub } from './Vendas';
 
 const MOTIVOS_CANC = ['Preço alto', 'Não estou usando', 'Não atendeu o que eu esperava', 'Encontrei outro app', 'Problemas técnicos', 'Vou dar um tempo', 'Outro'];
 const emIngles = () => (window.I18N as unknown as { lang?: string } | undefined)?.lang === 'en';
-const porPeriodo = (p: { periodo?: string; meses?: number }) => ({ 1: 'mês', 3: 'trimestre', 6: 'semestre', 12: 'ano' } as Record<number, string>)[mesesPlano(p)]!;
-const PERIODOS: { m: number; n: string }[] = [{ m: 1, n: 'Mensal' }, { m: 3, n: 'Trimestral' }, { m: 6, n: 'Semestral' }, { m: 12, n: 'Anual' }];
-const ACADA: Record<number, string> = { 1: 'por mês', 3: 'a cada 3 meses', 6: 'a cada 6 meses', 12: 'por ano' };
-type Produto = 'prato' | 'treino' | 'combo';
-const produtoDe = (p: PlanoPub): Produto => { const L = p.apps && p.apps.length ? p.apps : ['prato', 'treino']; return L.length > 1 ? 'combo' : (L[0] as Produto); };
-// o Combo vem primeiro: é o produto em destaque e o da oferta de lançamento
-const PRODUTOS: { k: Produto; nome: string; frase: string }[] = [
-  { k: 'combo', nome: 'MeuPrato + MeuTreino', frase: 'Alimentação e treino juntos, um ajustando o outro' },
-  { k: 'prato', nome: 'MeuPrato', frase: 'Sua alimentação organizada' },
-  { k: 'treino', nome: 'MeuTreino', frase: 'Seus treinos acompanhados' },
-];
-const rs = (v: number) => fmtRS(Math.round(v * 100) / 100);
+const porPeriodo = (p: { periodo?: string }) => (p.periodo === 'anual' ? 'ano' : 'mês');
 
 /** Lista de planos com os botões de compra (planosHtml no original). */
 export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
@@ -43,7 +31,6 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
     ) : <span className="note">Assinatura disponível em breve.</span>;
   const f = fimTeste(E);
-  if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} />;
   return (
     <>
       {pp && pr ? (
@@ -70,69 +57,6 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
       {mp ? <p className="note as-n10">Pagamento pelo Mercado Pago. <b>Cartão:</b>{` renova sozinho; cancele quando quiser no Perfil.${pix ? ' ' : ''}`}{pix ? <><b>Pix:</b> paga um período por vez (1 mês ou 1 ano), sem renovação automática; para continuar, pague de novo.</> : null}</p>
         : teste ? <p className="note as-n10">Modo de testes: nenhum valor é cobrado e a assinatura fica marcada como teste.</p> : null}
     </>
-  );
-}
-
-/**
- * Tela de planos (dez/2026): um seletor de período (mensal, trimestral, semestral, anual) e um cartão por produto
- * (MeuPrato, MeuTreino e os dois juntos), com o preço por mês, o total cobrado e a economia. A oferta de lançamento
- * aparece no topo com as vagas que restam (o servidor conta e decide; aqui só mostra).
- */
-export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste }: { L: PlanoPub[]; pr: { preco: number; meses?: number; vagas?: number } | null; pp?: PlanoPub; bt(id: string, promo?: boolean): ReactNode; mp: boolean; pix: boolean; teste: boolean }) {
-  const ativos = L.filter((p) => p.ativo !== false && +(p.preco ?? 0) > 0);
-  const periodos = PERIODOS.filter((x) => ativos.some((p) => mesesPlano(p) === x.m));
-  const [per, setPer] = useState(() => (periodos.some((x) => x.m === 1) ? 1 : periodos[0]?.m ?? 1));
-  const [vagas, setVagas] = useState<number | null | undefined>(undefined);
-  useEffect(() => {
-    if (!pr || !(+(pr.vagas ?? 0) > 0)) return;
-    let vivo = true;
-    void chamarFn<{ restantes?: number | null }>('mp-promo', {}).then((j) => { if (vivo) setVagas(j.restantes ?? null); }).catch(() => { if (vivo) setVagas(null); });
-    return () => { vivo = false; };
-  }, [pr]);
-  const mensal = (k: Produto) => ativos.find((p) => produtoDe(p) === k && mesesPlano(p) === 1);
-  const doPeriodo = (k: Produto) => ativos.find((p) => produtoDe(p) === k && mesesPlano(p) === per);
-  const ofertaAberta = !!(pr && pp && (!(+(pr.vagas ?? 0) > 0) || (vagas != null && vagas > 0)));
-  const mesesOferta = +(pr?.meses ?? 0) || 1;
-  if (!ativos.length) return <p className="note">Nenhum plano disponível ainda.</p>;
-  return (
-    <div className="pl2">
-      {ofertaAberta && pr && pp ? (
-        <div className="pl2-oferta">
-          <span className="pill">Oferta de lançamento</span>
-          <h3>{pp.nome}</h3>
-          <div className="pl2-preco"><b>{rs(pr.preco)}</b><span>{mesesOferta > 1 ? `por mês nos primeiros ${mesesOferta} meses` : 'no 1º mês'}</span></div>
-          <p className="note">{`Depois, ${rs(+(pp.preco ?? 0))} ${ACADA[mesesPlano(pp)]}.`}{vagas != null ? <> <b>{`${vagas === 1 ? 'Resta 1 vaga' : `Restam ${vagas} vagas`} de ${pr.vagas}.`}</b></> : null}</p>
-          {bt(pp.id, true)}
-        </div>
-      ) : null}
-      {periodos.length > 1 ? (
-        <div className="seg pl2-per" role="radiogroup" aria-label="Período do plano">
-          {periodos.map((x) => <button key={x.m} type="button" role="radio" aria-checked={per === x.m} aria-pressed={per === x.m} onClick={() => setPer(x.m)}>{x.n}</button>)}
-        </div>
-      ) : null}
-      <div className="pl2-cards">
-        {PRODUTOS.map(({ k, nome, frase }) => {
-          const p = doPeriodo(k);
-          if (!p) return null;
-          const preco = +(p.preco ?? 0), m = mesesPlano(p), base = mensal(k), cheio = base ? +(base.preco ?? 0) * m : 0;
-          const desc = cheio > preco ? Math.round((1 - preco / cheio) * 100) : 0;
-          const sep = k === 'combo' ? (['prato', 'treino'] as Produto[]).map((x) => ativos.find((q) => produtoDe(q) === x && mesesPlano(q) === per)) : [];
-          const somaSep = sep.length === 2 && sep[0] && sep[1] ? +(sep[0].preco ?? 0) + +(sep[1].preco ?? 0) : 0;
-          return (
-            <div key={k} className={'pl2-card' + (k === 'combo' ? ' destaque' : '')}>
-              <div className="pl2-top"><b>{nome}</b>{k === 'combo' ? <span className="pill">Melhor custo-benefício</span> : null}</div>
-              <p className="note">{p.recursos || frase}</p>
-              <div className="pl2-preco"><b>{rs(preco / m)}</b><span>por mês</span></div>
-              <p className="pl2-total">{m > 1 ? `${rs(preco)} ${ACADA[m]}` : 'Cobrado todo mês'}{desc > 0 ? <span className="pl2-desc">{`−${desc}%`}</span> : null}</p>
-              {somaSep > preco ? <p className="note pl2-eco">{`Economia de ${rs(somaSep - preco)} em relação aos dois separados.`}</p> : null}
-              {bt(p.id)}
-            </div>
-          );
-        })}
-      </div>
-      {mp ? <p className="note as-n10"><b>Cartão:</b>{` renova sozinho no mesmo período; cancele quando quiser no Perfil.${pix ? ' ' : ''}`}{pix ? <><b>Pix:</b> paga um período por vez, sem renovação automática; para continuar, pague de novo.</> : null}</p>
-        : teste ? <p className="note as-n10">Modo de testes: nenhum valor é cobrado e a assinatura fica marcada como teste.</p> : null}
-    </div>
   );
 }
 
@@ -193,7 +117,7 @@ export function CardSeuPlano({ semVerPlanos = false, dobra }: { semVerPlanos?: b
     : st === 'recusado' ? 'A cobrança não foi aprovada. O Mercado Pago tenta de novo nos próximos dias; confira o cartão na sua conta do Mercado Pago ou assine com outro cartão.'
     : st === 'pausada' ? `A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada lá.${a.vencimento && a.vencimento >= hj ? ' O acesso continua até ' + br(a.vencimento) + '.' : ''}` : '';
   const pill = ({ ativa: 'ativo', pendente: 'pendente', recusado: 'recusado', pausada: 'pausada', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' } as Record<string, string>)[st] || st;
-  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${({ 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year' } as Record<number, string>)[mesesPlano(a)]}` : ` por ${({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' } as Record<number, string>)[mesesPlano(a)]}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : '';
+  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${a.periodo === 'anual' ? '1 year' : '1 month'}` : ` por ${a.periodo === 'anual' ? '1 ano' : '1 mês'}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : '';
   return (
     <div {...cardProps}>
       {cab(<span className={`pill${st === 'ativa' ? ' ok' : ''}`}>{pill}</span>)}
@@ -268,7 +192,7 @@ function DlgPix({ j, p }: { j: PixResp; p: PlanoPub | undefined }) {
   return (
     <>
       <h3 id="dlgTit">Pagar com Pix</h3>
-      <p><b>{p ? p.nome : 'Plano'}</b>{` · ${fmtRS(j.valor)} · ${en ? ({ 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year' } as Record<number, string>)[mesesPlano(p)] + ' of access' : ({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' } as Record<number, string>)[mesesPlano(p)] + ' de acesso'}`}</p>
+      <p><b>{p ? p.nome : 'Plano'}</b>{` · ${fmtRS(j.valor)} · ${en ? (p && p.periodo === 'anual' ? '1 year' : '1 month') + ' of access' : (p && p.periodo === 'anual' ? '1 ano' : '1 mês') + ' de acesso'}`}</p>
       {j.img ? <div className="pixqr"><img src={`data:image/png;base64,${j.img}`} alt="QR Code do Pix" width={220} height={220} /></div> : null}
       <p className="note">{en ? <>{'Open your bank app and choose '}<b>{'Pix → Scan QR code'}</b>{' or '}<b>Pix copy and paste</b>{`. The code is valid until ${hh}.`}</> : <>{'Abra o app do seu banco, escolha '}<b>{'Pix → Ler QR Code'}</b>{' ou '}<b>Pix copia e cola</b>{`. O código vale até ${hh}.`}</>}</p>
       <div className="pixcod"><input id="pixCod" ref={cod} readOnly value={j.codigo || ''} aria-label="Código Pix copia e cola" /><button className="btn sm" data-act="pix-copiar" onClick={async () => { const i = cod.current!; try { await navigator.clipboard.writeText(i.value); } catch { i.select(); try { document.execCommand('copy'); } catch { /* sem cópia */ } } toast('Código Pix copiado.'); }}>Copiar código</button></div>
@@ -375,7 +299,7 @@ export function useAcoes() {
       if (!(await dlg.confirmar('Assinar em modo de teste?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Nada será cobrado: é só para testar.`, 'Assinar'))) return;
       const u = vd.fonte.usuario!;
       const ini = hj, sid = 's' + u.uid.slice(0, 6) + Date.now().toString(36), agora = new Date().toISOString();
-      const a = { uid: u.uid, email: String(u.email || '').slice(0, 120), plano: p.id, status: 'ativa', inicio: ini, vencimento: diasDepois(ini, diasPlano(p)), canceladaEm: null, motivoCancel: '', simulada: true, gateway: 'simulado', criado: agora, valor, promo: !!pr, promoAte: pr ? diasDepois(ini, 30 * (+(pr.meses ?? 0) || 1)) : null };
+      const a = { uid: u.uid, email: String(u.email || '').slice(0, 120), plano: p.id, status: 'ativa', inicio: ini, vencimento: diasDepois(ini, p.periodo === 'anual' ? 365 : 30), canceladaEm: null, motivoCancel: '', simulada: true, gateway: 'simulado', criado: agora, valor, promo: !!pr, promoAte: pr ? diasDepois(ini, 30 * (+(pr.meses ?? 0) || 1)) : null };
       const g = { uid: u.uid, assinatura: sid, plano: p.id, valor, status: 'aprovado', data: ini, simulado: true, gateway: 'simulado', criado: agora };
       try {
         await vd.fonte.banco!.gravar(`assinaturas/${sid}`, a);

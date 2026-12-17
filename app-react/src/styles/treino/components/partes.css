@@ -71,24 +71,3 @@ dialog.exzoom::backdrop{background:#0E0F0E}
 .exzoom-dica{margin:10px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
 /* no tema Mistura a miniatura é pequena: o ícone de ampliar some, a foto inteira já é o botão */
 :root[data-tema=mistura] .exc.foco .exfoto-zoom{display:none}
-
-/* tela de planos por período (dez/2026): seletor de período + um cartão por produto + oferta de lançamento */
-.pl2{display:flex;flex-direction:column;gap:12px}
-.pl2-per{display:flex;width:100%}
-.pl2-per button{flex:1;min-height:44px}
-.pl2-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.pl2-card{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line);border-radius:var(--r,16px);background:var(--surface)}
-.pl2-card.destaque{border:2px solid var(--brand)}
-.pl2-card .note{margin:0}
-.pl2-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pl2-top b{font-size:16px}
-.pl2-preco{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.pl2-preco b{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.pl2-preco span{font-size:13px;color:var(--mut)}
-.pl2-total{margin:0;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pl2-desc{padding:2px 8px;border-radius:999px;background:var(--brand-soft,rgba(46,125,87,.12));color:var(--brand);font-weight:700;font-size:12px}
-.pl2-eco{color:var(--brand)!important;font-weight:600}
-.pl2-card .pagbts{margin-top:auto;padding-top:6px}
-.pl2-oferta{padding:16px;border-radius:var(--r,16px);background:var(--brand-soft,rgba(46,125,87,.12));border:1px solid var(--brand)}
-.pl2-oferta h3{margin:6px 0 4px}
-.pl2-oferta .note{margin:4px 0 10px}

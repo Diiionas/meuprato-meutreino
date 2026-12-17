@@ -3,12 +3,11 @@
  * original). Usuário ativo = abriu o MeuPrato ou o MeuTreino no período (evento "acesso"). Retenção em N dias = conta
  * criada há pelo menos N dias que voltou no dia N ou depois. Pagamentos simulados nunca entram como receita recebida.
  */
-import { diasPlano, mesesPlano } from '../assinaturas/regras';
 import { dt, iso } from '../../shared/lib/format';
 
 export interface Conta { id: string; uid: string; email?: string; nome?: string; criado?: string; ultimo?: string; minutos?: number }
 export interface Evento { uid: string; app?: string; tipo: string; dia: string; em?: string }
-export interface PlanoBI { id: string; nome: string; preco: number; periodo: string; meses?: number; ativo?: boolean; apps?: string[]; recursos?: string; criado?: string; alterado?: string }
+export interface PlanoBI { id: string; nome: string; preco: number; periodo: string; ativo?: boolean; apps?: string[]; recursos?: string; criado?: string; alterado?: string }
 export interface AssBI { id: string; uid: string; email?: string; plano: string; status: string; inicio: string; vencimento?: string; canceladaEm?: string | null; motivoCancel?: string; simulada?: boolean; criado?: string; valor?: number; promo?: boolean; promoAte?: string | null; gateway?: string; por?: string }
 export interface PagBI { id: string; uid: string; assinatura?: string; plano: string; valor: number; status: string; data: string; simulado?: boolean; gateway?: string; criado?: string }
 export interface LogBI { acao: string; det?: string; por?: string; uid?: string; em: string }
@@ -53,7 +52,7 @@ export function biDemo(hj: string): DadosBI {
     }
     if (r() < 0.3 && c > 5) {
       const p = planos[Math.floor(r() * 3)]!, ini = somaDias(cri, Math.floor(r() * 5)), canc = r() < 0.3 ? somaDias(ini, Math.floor(r() * 60) + 5) : null;
-      const venc = somaDias(ini, diasPlano(p));
+      const venc = somaDias(ini, p.periodo === 'anual' ? 365 : 30);
       assin.push({ id: 's' + i, uid, email: `pessoa${i}@exemplo.com`, plano: p.id, status: canc && canc <= hj ? 'cancelada' : 'ativa', inicio: ini, vencimento: venc, canceladaEm: canc && canc <= hj ? canc : null, motivoCancel: canc ? MOTIVOS_CANC[Math.floor(r() * 7)]! : '', simulada: true, criado: ini });
       pag.push({ id: 'g' + i, uid, assinatura: 's' + i, plano: p.id, valor: p.preco, status: 'aprovado', data: ini, simulado: true, gateway: 'simulado' });
     }
@@ -64,7 +63,7 @@ export function biDemo(hj: string): DadosBI {
 export const statusAss = (a: AssBI, hj: string): string => (a.status === 'ativa' && a.vencimento && a.vencimento < hj ? 'expirada' : a.status);
 export function precoMes(p: PlanoBI | undefined, a: AssBI | undefined, hj: string): number {
   const v = a && a.valor != null && (!a.promoAte || a.promoAte >= hj) ? +a.valor : p ? +p.preco || 0 : 0;
-  return !p ? v : v / mesesPlano(p);
+  return !p ? v : p.periodo === 'anual' ? v / 12 : v;
 }
 export const planoDe = (B: DadosBI, id: string): PlanoBI | undefined => (B.planos || []).find((p) => p.id === id);
 export const ativosNoDia = (B: DadosBI, d: string): AssBI[] => B.assin.filter((a) => a.inicio <= d && (!a.canceladaEm || a.canceladaEm > d) && (!a.vencimento || a.vencimento >= d));
