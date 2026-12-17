@@ -1,4 +1,4 @@
-/** Di�rio fotogr�fico local e independente de planos e c�lculos nutricionais. */
+/** Diário fotográfico local e independente de planos e cálculos nutricionais. */
 export interface FotoDiario {
   id: string;
   criada: string;
@@ -15,7 +15,7 @@ export function lerFotos(uid: string, storage: Storage = localStorage): FotoDiar
   const bruto = storage.getItem(chave(uid));
   if (!bruto) return [];
   const dados: unknown = JSON.parse(bruto);
-  if (!Array.isArray(dados)) throw new Error('Di�rio inv�lido.');
+  if (!Array.isArray(dados)) throw new Error('Diário inválido.');
   return dados.filter((f): f is FotoDiario =>
     f && typeof f.id === 'string' && typeof f.criada === 'string' &&
     typeof f.nota === 'string' && typeof f.imagem === 'string' &&
@@ -23,7 +23,7 @@ export function lerFotos(uid: string, storage: Storage = localStorage): FotoDiar
 }
 
 export function guardarFoto(uid: string, foto: FotoDiario, storage: Storage = localStorage) {
-  if (foto.imagem.length > MAX_IMAGEM || !jpeg.test(foto.imagem)) throw new Error('Imagem inv�lida.');
+  if (foto.imagem.length > MAX_IMAGEM || !jpeg.test(foto.imagem)) throw new Error('Imagem inválida.');
   const fotos = lerFotos(uid, storage);
   if (fotos.length >= MAX_FOTOS) throw new Error('Limite de fotos.');
   const novas = [{ ...foto, nota: foto.nota.trim().slice(0, 200) }, ...fotos];
@@ -40,7 +40,7 @@ export function apagarFoto(uid: string, id: string, storage: Storage = localStor
 
 /** Redimensiona localmente, sem enviar a foto nem seus metadados para servidores. */
 export async function prepararFoto(arquivo: File): Promise<string> {
-  if (arquivo.size > 20 * 1024 * 1024 || !arquivo.type.startsWith('image/')) throw new Error('Arquivo inv�lido.');
+  if (arquivo.size > 20 * 1024 * 1024 || !arquivo.type.startsWith('image/')) throw new Error('Arquivo inválido.');
   const url = URL.createObjectURL(arquivo);
   try {
     const img = new Image();
@@ -51,7 +51,7 @@ export async function prepararFoto(arquivo: File): Promise<string> {
     canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Nao foi poss�vel preparar a imagem.');
+    if (!ctx) throw new Error('Não foi possível preparar a imagem.');
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
