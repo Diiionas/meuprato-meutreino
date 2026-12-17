@@ -10,3 +10,8 @@
 .diario-fotos-historico img{width:76px;height:76px;object-fit:cover;border-radius:8px}
 .diario-fotos-historico time{font-size:12px;color:var(--muted)}
 .diario-fotos-historico p{overflow-wrap:anywhere;margin:4px 0}
+.diario-fotos-contagem{font-size:12px;color:var(--mut);font-weight:500}
+.diario-fotos-botoes{display:flex;flex-wrap:wrap;gap:4px}
+.diario-fotos-botoes .btn{white-space:normal}
+.diario-fotos-editar,.diario-fotos-confirmacao{display:grid;gap:6px;margin-top:6px}
+.diario-fotos-editar input{width:100%;min-width:0}
