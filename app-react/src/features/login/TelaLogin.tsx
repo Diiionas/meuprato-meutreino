@@ -56,7 +56,7 @@ const MARCA = {
     sub: 'treino baseado em evidências',
     h1: 'Seu treino montado com ciência, em qualquer lugar.',
     p: 'Academia, casa, praça ou quarto de hotel: diga onde vai treinar e o treino se adapta ao que tem lá. Registre cargas e veja sua evolução.',
-    itens: ['Séries, repetições e descanso pelas diretrizes do ACSM', '140 exercícios, com troca por equivalentes', 'Mesma conta do MeuPrato: treino e dieta conversam'],
+    itens: ['Séries, repetições e descanso pelas diretrizes do ACSM', 'Biblioteca de exercícios, com troca por equivalentes', 'Mesma conta do MeuPrato: treino e dieta conversam'],
     prato: (
       <svg className="plate" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round">
         <path d="M50 55v90M150 55v90M22 80v40M178 80v40M50 100h100" />
