@@ -9,3 +9,37 @@ I18N.add({"11lco4j":"The meal and workout plans are suggestions calculated autom
 I18N.add({"12ma0em":"Trimester {n}","68800l":"In trimester {n}, there are no extra calories."});
 /* carregamento em partes (dez/2026) */
 I18N.add({"1xtljbz":"Could not load the app."});
+
+
+/* Diário fotográfico independente */
+I18N.add({
+  [I18N.h('Diário fotográfico')]: 'Photo diary',
+  [I18N.h('Fotografar refeição ou escolher da galeria')]: 'Take a meal photo or choose from gallery',
+  [I18N.h('As fotos ficam somente neste navegador. Não são enviadas à internet e podem ser perdidas ao limpar os dados do site.')]: 'Photos remain in this browser only. They are not uploaded and may be lost if site data is cleared.',
+  [I18N.h('Fotografar refeição')]: 'Take a meal photo',
+  [I18N.h('Escolher da galeria')]: 'Choose from gallery',
+  [I18N.h('Preparando foto...')]: 'Preparing photo...',
+  [I18N.h('Limite de fotos deste diário atingido. Remova uma foto para adicionar outra.')]: 'Photo diary limit reached. Remove a photo to add another.',
+  [I18N.h('Observação (opcional)')]: 'Note (optional)',
+  [I18N.h('Descartar')]: 'Discard',
+  [I18N.h('Salvar foto')]: 'Save photo',
+  [I18N.h('Minhas fotos')]: 'My photos',
+  [I18N.h('Remover foto')]: 'Remove photo',
+  [I18N.h('Foto salva neste dispositivo.')]: 'Photo saved on this device.',
+  [I18N.h('Foto removida.')]: 'Photo removed.',
+  [I18N.h('Não foi possível abrir o diário neste dispositivo.')]: 'Could not open the diary on this device.',
+  [I18N.h('Não foi possível abrir a foto. Escolha uma imagem JPG, PNG ou WEBP menor.')]: 'Could not open the photo. Choose a smaller JPG, PNG or WEBP image.',
+  [I18N.h('Não foi possível salvar. Verifique o espaço disponível ou remova uma foto antiga.')]: 'Could not save. Check available space or remove an older photo.',
+  [I18N.h('Não foi possível remover a foto.')]: 'Could not remove photo.'
+});
+
+
+I18N.add({
+  [I18N.h('Editar observação')]: 'Edit note',
+  [I18N.h('Salvar observação')]: 'Save note',
+  [I18N.h('Observação atualizada.')]: 'Note updated.',
+  [I18N.h('Não foi possível atualizar a observação.')]: 'Could not update the note.',
+  [I18N.h('Baixar foto')]: 'Download photo',
+  [I18N.h('Remover esta foto deste dispositivo?')]: 'Remove this photo from this device?',
+  [I18N.h('Confirmar remoção')]: 'Confirm removal'
+});

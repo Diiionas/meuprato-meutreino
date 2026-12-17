@@ -1,0 +1,22 @@
+name: Teste do diario fotografico
+on:
+  push:
+    branches:
+      - codex/diario-fotografico-teste
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teste-diario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test -- src/features/registro/diarioFotos.test.ts src/features/registro/DiarioFotos.ui.test.tsx
