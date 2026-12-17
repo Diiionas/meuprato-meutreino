@@ -159,7 +159,7 @@ export function TelaInicio() {
 
   // a pergunta de prontidão abre sozinha uma vez por dia
   useEffect(() => {
-    if (!ok || rdDia(c, d)) return;
+    if (s.estado.demo || !ok || rdDia(c, d)) return;
     if (!podeAbrirSozinha(d)) return;
     const t = setTimeout(() => {
       if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open]')) dlg.abrir(<FormProntidao />);

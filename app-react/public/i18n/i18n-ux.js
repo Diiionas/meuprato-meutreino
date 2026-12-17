@@ -9,3 +9,17 @@ I18N.add({"11lco4j":"The meal and workout plans are suggestions calculated autom
 I18N.add({"12ma0em":"Trimester {n}","68800l":"In trimester {n}, there are no extra calories."});
 /* carregamento em partes (dez/2026) */
 I18N.add({"1xtljbz":"Could not load the app."});
+
+/* Datas e ações da tela Hoje. */
+const diasHoje = { seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', sáb: 'Sat', dom: 'Sun' };
+const mesesHoje = { jan: 'Jan', fev: 'Feb', mar: 'Mar', abr: 'Apr', mai: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', set: 'Sep', out: 'Oct', nov: 'Nov', dez: 'Dec' };
+I18N.pat([
+  [/^(Hoje\s+)?·\s*(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)$/i,
+    ([, hoje, dia, mes]) => (hoje ? 'Today ' : '') + '· ' + mesesHoje[mes.toLowerCase()] + ' ' + dia],
+  [/^(seg|ter|qua|qui|sex|sáb|dom): sem registro$/i,
+    ([, dia]) => diasHoje[dia.toLowerCase()] + ': No entry'],
+  [/^Registrar (.+)$/, ([, refeicao], _, parte) => {
+    const nome = parte(refeicao);
+    return nome ? 'Log ' + nome : null;
+  }],
+]);

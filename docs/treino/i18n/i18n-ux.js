@@ -14,3 +14,25 @@ I18N.add({"yctruz":"Do all the reps with the cable on one side, turn around and 
 I18N.add({"595217":"The app decides:","11lco4j":"The meal and workout plans are suggestions calculated automatically by rules and equations, from the information you provide and from published scientific recommendations. They are not a consultation, assessment or individual prescription, and they do not replace care from a dietitian, an exercise professional or a doctor. They are also not meant to diagnose or treat diseases.","13hw0iu":"Who it is for","lf7fdj":"For people aged {n} and over. When you report a special situation (pregnancy or breastfeeding, low weight, adolescence, over {n}, diseases, medicines or pain), the plans adapt with more careful rules and show their own warnings. People under {n} should use them with a parent or guardian's knowledge. In the first year after bariatric surgery, no automatic meal plan is created, because eating follows stages set by the care team.","fylete":"When to see a professional","1j7wzwa":"Before following the plans, see a professional if you have a disease, are pregnant or breastfeeding, take ongoing medication, are far below or far above a healthy weight, are under {n} or are unsure what to do. Stop exercising and get help if you feel {e} pain, unusual shortness of breath, dizziness or fainting.","1wv3sdu":"Questions: use the feedback form in your MeuPrato Profile. Last updated: December {n}, {n}.","f7z00y":"MeuTreino is an educational tool: it suggests workouts based on guidelines and scientific studies. It is not an assessment or a prescription and does not replace an exercise professional or a doctor. Your data stays in your account, and only you can access it.","s4iqsv":"MeuTreino is an educational tool: the workouts are automatic suggestions, not a prescription, and do not replace guidance from an exercise or health professional. Stop exercising if you feel {e} pain, unusual shortness of breath or dizziness.","1l8i6a":"Your workout is a suggestion built with the safest recommendations for your case, but it does not replace follow-up with an exercise professional and your doctor. Show this workout to them before you start and whenever you have questions.","1jvbws5":"Under {n}:","1m23thp":"strength training is safe and healthy in adolescence, as long as technique comes before load. That is why sets stay between {n} and {n} reps, always with reps in reserve, and without advanced techniques. Ideally, train with guidance from an exercise professional and with your parent or guardian's knowledge.","1csaf6q":"App recommendation","yvr9qe":"Set by the app","viohbe":"Suggested technique:","1khspin":"suggested","933lbt":"Keep the suggested pace.","19o4efl":"The workout split (full body, upper/lower, etc.) is set by the app according to your days; you can change it later on Home.","15e48hh":"Adjust the goal in the questionnaire so the suggestion changes with it.","18ue4b7":"The workout split is suggested by the app."});
 /* carregamento em partes (dez/2026) */
 I18N.add({"1xtljbz":"Could not load the app."});
+
+/* Textos da biblioteca e rótulos dos controles de treino. */
+const pitchExercises = 'Exercise library, with swaps for equivalents';
+I18N.add({
+  [I18N.h('Biblioteca de exercícios, com troca por equivalentes')]: pitchExercises,
+  [I18N.h('140 exercícios, com troca por equivalentes')]: pitchExercises,
+});
+const diasTreino = { segunda: 'Monday', terça: 'Tuesday', quarta: 'Wednesday', quinta: 'Thursday', sexta: 'Friday', sábado: 'Saturday', domingo: 'Sunday' };
+I18N.pat([
+  [/^Carga deste exercício em (kg|lb)\. Toque para trocar para (kg|lb)$/i,
+    ([, atual, outra]) => 'Weight for this exercise in ' + atual + '. Switch to ' + outra],
+  [/^Como fazer (.+)$/, ([, nome], traduzir) => 'How to do ' + traduzir(nome)],
+  [/^Abrir (.+)$/, ([, nome], _, parte) => {
+    const exercicio = parte(nome);
+    return exercicio ? 'Open ' + exercicio : null;
+  }],
+  [/^Ver a demonstração de (.+) em tela cheia$/, ([, nome], traduzir) => 'View the ' + traduzir(nome) + ' demonstration in full screen'],
+  [/^(segunda|terça|quarta|quinta|sexta|sábado|domingo): treino (\w+) (feito|hoje)$/i,
+    ([, dia, treino, quando]) => diasTreino[dia.toLowerCase()] + ': Workout ' + treino + (quando === 'feito' ? ' completed' : ' today')],
+  [/^(segunda|terça|quarta|quinta|sexta|sábado|domingo): dia de treino$/i,
+    ([, dia]) => diasTreino[dia.toLowerCase()] + ': Training day'],
+]);

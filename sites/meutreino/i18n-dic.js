@@ -53,3 +53,4 @@ I18N.pat([
 ]);
 
 })();
+I18N.add({ [I18N.h('Biblioteca de exercícios, com troca por equivalentes')]: 'Exercise library, with swaps for equivalents' });
