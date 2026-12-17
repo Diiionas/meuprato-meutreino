@@ -4,6 +4,7 @@
  * Mesma marcação do original; os botões de ação (começar, semana leve, pesagem, calendário) entram junto com as telas
  * que eles abrem.
  */
+import { enderecoApp } from '../../../shared/lib/enderecos';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useState, type ReactNode } from 'react';
 import { FormProntidaoBase } from '../../../features/prontidao/FormProntidao';
@@ -43,7 +44,6 @@ function ultimaVez(c: Parameters<typeof ultimo>[0], exId: string, u: UnidadePeso
 }
 
 const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const PRATO_URL = '../prato/#inicio';
 const f1 = (n: number) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const kgf = (n: number, u: UnidadePeso) => f1(u === 'lb' ? Math.round(paraTela(n, u) * 2) / 2 : n);
 
@@ -98,13 +98,13 @@ function CardPrato({ c }: { c: CtxHist }) {
       <div className="card prato">
         <div className="chead"><h3><IcoT k="prato" /> Sua alimentação</h3></div>
         <p className="note">Treino e dieta andam juntos. No MeuPrato você monta um plano alimentar com a mesma conta, e os dias de treino aumentam sua meta de água automaticamente.</p>
-        <a className="btn sec" href={PRATO_URL} target="_blank" rel="noopener">Abrir o MeuPrato <IcoT k="ext" /></a>
+        <a className="btn sec" href={enderecoApp('prato')} target="_blank" rel="noopener">Abrir o MeuPrato <IcoT k="ext" /></a>
       </div>
     );
   const pa = Math.min(1, r.agua / r.aguaMeta);
   return (
     <div className="card prato">
-      <div className="chead"><h3><IcoT k="prato" /> Hoje no MeuPrato</h3><a className="btn ghost sm" href={PRATO_URL} target="_blank" rel="noopener">Abrir <IcoT k="ext" /></a></div>
+      <div className="chead"><h3><IcoT k="prato" /> Hoje no MeuPrato</h3><a className="btn ghost sm" href={enderecoApp('prato')} target="_blank" rel="noopener">Abrir <IcoT k="ext" /></a></div>
       <div className="pr-l"><div><b>{`${n0(r.kcal)} kcal`}</b><span>no seu plano</span></div><div><b>{`${r.seg} de ${r.n}`}</b><span>refeições seguidas</span></div></div>
       <div className="pr-ag"><div><span>Água</span><span>{`${nf(r.agua / 1000)} de ${nf(r.aguaMeta / 1000)} L`}</span></div><div className="pr-tr"><i style={{ width: `${pa * 100}%` }} /></div></div>
       <p className="note mb0">{r.treino ? 'Treino de hoje registrado: sua meta de água já inclui o extra do exercício.' : 'Quando você concluir o treino, sua meta de água no MeuPrato sobe automaticamente.'}</p>
@@ -263,11 +263,11 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
   function okRdOuNao() { return pronto(c); }
   /* "Como você está hoje?": abre sozinha uma vez por dia, só se ainda não respondeu (rdPopAuto do original) */
   useEffect(() => {
-    if (!okRd || respondeu || !podeAbrirSozinha(c.hoje)) return;
+    if (s.estado.demo || !okRd || respondeu || !podeAbrirSozinha(c.hoje)) return;
     const t = setTimeout(() => { if ((location.hash.replace('#', '') || 'inicio') === 'inicio' && !lerAtivo(uid) && !document.querySelector('dialog[open]')) abrirRd(); }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [okRd, respondeu]);
+  }, [s.estado.demo, okRd, respondeu]);
   const hr = new Date().getHours(), saud = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   const ok = pronto(c);
   const r = ok ? rdDia({ integra: c.integra, pront }, c.hoje, 'treino') : null, sc = r ? rdScore(r) : null, nota = sc && sc.score != null ? Math.round(sc.score) : null;
