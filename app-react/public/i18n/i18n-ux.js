@@ -32,3 +32,14 @@ I18N.add({
   [I18N.h('Não foi possível salvar. Verifique o espaço disponível ou remova uma foto antiga.')]: 'Could not save. Check available space or remove an older photo.',
   [I18N.h('Não foi possível remover a foto.')]: 'Could not remove photo.'
 });
+
+
+I18N.add({
+  [I18N.h('Editar observação')]: 'Edit note',
+  [I18N.h('Salvar observação')]: 'Save note',
+  [I18N.h('Observação atualizada.')]: 'Note updated.',
+  [I18N.h('Não foi possível atualizar a observação.')]: 'Could not update the note.',
+  [I18N.h('Baixar foto')]: 'Download photo',
+  [I18N.h('Remover esta foto deste dispositivo?')]: 'Remove this photo from this device?',
+  [I18N.h('Confirmar remoção')]: 'Confirm removal'
+});
