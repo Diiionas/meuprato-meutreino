@@ -69,13 +69,13 @@ export function useNavegacao(view: string, mainRef: RefObject<HTMLElement | null
     anterior.current = view;
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // tocar na aba aberta (barra de baixo ou menu lateral) leva ao topo
+  // Preserva o hash da rota ao pular para o conteúdo ou tocar na aba aberta.
   useEffect(() => {
     const clique = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('nav.bottom a[href^="#"], nav.nav a[href^="#"]') as HTMLAnchorElement | null;
+      const a = (e.target as Element | null)?.closest?.('a.skip[href="#main"], nav.bottom a[href^="#"], nav.nav a[href^="#"]') as HTMLAnchorElement | null;
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const destino = a.getAttribute('href')!.slice(1);
-      if (destino === atual.current) { e.preventDefault(); irAoTopo(mainRef.current); }
+      if (a.classList.contains('skip') || destino === atual.current) { e.preventDefault(); irAoTopo(mainRef.current); }
     };
     document.addEventListener('click', clique);
     return () => document.removeEventListener('click', clique);
