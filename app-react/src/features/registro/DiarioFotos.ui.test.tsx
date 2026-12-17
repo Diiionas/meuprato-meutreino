@@ -27,7 +27,17 @@ describe('DiarioFotos interface', () => {
     fireEvent.click(screen.getByText('Salvar foto'));
     expect(screen.getByText('Foto salva neste dispositivo.')).toBeInTheDocument();
     expect(lerFotos('teste')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Baixar foto' })).toHaveAttribute('download');
+    fireEvent.click(screen.getByText('Editar observação'));
+    fireEvent.change(screen.getByLabelText('Editar observação'), { target: { value: 'Teste de anotação' } });
+    fireEvent.click(screen.getByText('Salvar observação'));
+    expect(lerFotos('teste')[0]!.nota).toBe('Teste de anotação');
     fireEvent.click(screen.getByText('Remover foto'));
+    expect(lerFotos('teste')).toHaveLength(1);
+    fireEvent.click(screen.getByText('Cancelar'));
+    expect(lerFotos('teste')).toHaveLength(1);
+    fireEvent.click(screen.getByText('Remover foto'));
+    fireEvent.click(screen.getByText('Confirmar remoção'));
     expect(lerFotos('teste')).toHaveLength(0);
   });
 
