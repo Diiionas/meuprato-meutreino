@@ -3,14 +3,14 @@ import { apagarFoto, guardarFoto, lerFotos, MAX_FOTOS, type FotoDiario } from '.
 
 const foto = (id = 'f1'): FotoDiario => ({
   id, criada: '2026-12-17T12:00:00Z',
-  imagem: 'data:image/jpeg;base64,AAAA', nota: '  almo�o  ',
+  imagem: 'data:image/jpeg;base64,AAAA', nota: '  almoço  ',
 });
 
-describe('di�rio fotogr�fico independente', () => {
+describe('diário fotográfico independente', () => {
   beforeEach(() => localStorage.clear());
   it('salva e recupera uma foto', () => {
     guardarFoto('a', foto());
-    expect(lerFotos('a')).toEqual([{ ...foto(), nota: 'almo�o' }]);
+    expect(lerFotos('a')).toEqual([{ ...foto(), nota: 'almoço' }]);
   });
   it('separa contas do mesmo navegador', () => {
     guardarFoto('a', foto());
@@ -27,12 +27,12 @@ describe('di�rio fotogr�fico independente', () => {
     expect(() => guardarFoto('a', { ...foto(), imagem: 'data:text/html;base64,AAAA' })).toThrow();
     expect(lerFotos('a')).toEqual([]);
   });
-  it('preserva as fotos quando o limite � atingido', () => {
+  it('preserva as fotos quando o limite é atingido', () => {
     for (let i = 0; i < MAX_FOTOS; i++) guardarFoto('a', foto(String(i)));
     expect(() => guardarFoto('a', foto('extra'))).toThrow();
     expect(lerFotos('a')).toHaveLength(MAX_FOTOS);
   });
-  it('nao modifica outras chaves do aplicativo', () => {
+  it('não modifica outras chaves do aplicativo', () => {
     localStorage.setItem('plano-teste', 'inalterado');
     guardarFoto('a', foto());
     apagarFoto('a', 'f1');
