@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { Icone } from '../../shared/ui/Icone';
-import { apagarFoto, guardarFoto, lerFotos, MAX_FOTOS, prepararFoto, type FotoDiario } from './fotosLocais';
+import { apagarFoto, editarNotaFoto, guardarFoto, lerFotos, MAX_FOTOS, prepararFoto, type FotoDiario } from './fotosLocais';
 import './diario-fotos.css';
 
 export function DiarioFotos({ uid }: { uid: string }) {
@@ -16,6 +16,9 @@ export function DiarioFotos({ uid }: { uid: string }) {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+  const [editando, setEditando] = useState('');
+  const [notaEditada, setNotaEditada] = useState('');
+  const [confirmarRemocao, setConfirmarRemocao] = useState('');
   const ativo = estado.usuario?.uid === uid && estado.modo === 'app';
 
   useEffect(() => {
@@ -46,8 +49,16 @@ export function DiarioFotos({ uid }: { uid: string }) {
 
   function remover(id: string) {
     setErro(''); setAviso('');
-    try { setFotos(apagarFoto(uid, id)); setAviso('Foto removida.'); }
+    try { setFotos(apagarFoto(uid, id)); setAviso('Foto removida.'); setConfirmarRemocao(''); }
     catch { setErro('Não foi possível remover a foto.'); }
+  }
+
+  function salvarNota(id: string) {
+    setErro(''); setAviso('');
+    try {
+      setFotos(editarNotaFoto(uid, id, notaEditada));
+      setEditando(''); setNotaEditada(''); setAviso('Observação atualizada.');
+    } catch { setErro('Não foi possível atualizar a observação.'); }
   }
 
   if (!ativo) return null;
@@ -74,13 +85,34 @@ export function DiarioFotos({ uid }: { uid: string }) {
       {erro && <p role="alert" className="err">{erro}</p>}
       {aviso && <p role="status">{aviso}</p>}
       {fotos.length > 0 && <div className="diario-fotos-historico">
-        <h4>Minhas fotos</h4>
+        <h4>Minhas fotos <small className="diario-fotos-contagem">{fotos.length}/{MAX_FOTOS}</small></h4>
         <ul>{fotos.map(f => <li key={f.id}>
           <img loading="lazy" src={f.imagem} alt="Fotografia salva" />
           <div>
             <time dateTime={f.criada}>{new Date(f.criada).toLocaleString()}</time>
-            {f.nota && <p>{f.nota}</p>}
-            <button type="button" className="btn ghost sm" onClick={() => remover(f.id)}>Remover foto</button>
+            {editando === f.id ? (
+              <div className="diario-fotos-editar">
+                <label className="f">Editar observação<input value={notaEditada} maxLength={200} onChange={e => setNotaEditada(e.target.value)} /></label>
+                <div className="diario-fotos-botoes">
+                  <button className="btn sec sm" type="button" onClick={() => { setEditando(''); setNotaEditada(''); }}>Cancelar</button>
+                  <button className="btn sm" type="button" onClick={() => salvarNota(f.id)}>Salvar observação</button>
+                </div>
+              </div>
+            ) : <>
+              {f.nota && <p>{f.nota}</p>}
+              <div className="diario-fotos-botoes">
+                <button type="button" className="btn ghost sm" onClick={() => { setEditando(f.id); setNotaEditada(f.nota); setConfirmarRemocao(''); }}>Editar observação</button>
+                <a className="btn ghost sm" href={f.imagem} download={`meuprato-foto-${f.id}.jpg`}>Baixar foto</a>
+                <button type="button" className="btn ghost sm" onClick={() => setConfirmarRemocao(f.id)}>Remover foto</button>
+              </div>
+              {confirmarRemocao === f.id && <div className="diario-fotos-confirmacao">
+                <p>Remover esta foto deste dispositivo?</p>
+                <div className="diario-fotos-botoes">
+                  <button className="btn sec sm" type="button" onClick={() => setConfirmarRemocao('')}>Cancelar</button>
+                  <button className="btn danger sm" type="button" onClick={() => remover(f.id)}>Confirmar remoção</button>
+                </div>
+              </div>}
+            </>}
           </div>
         </li>)}</ul>
       </div>}
