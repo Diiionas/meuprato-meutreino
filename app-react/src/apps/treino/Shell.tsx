@@ -94,6 +94,26 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
 
   const inferior = abasRedesignTreino(view);
   const ajustesRef = useRef<HTMLDialogElement>(null);
+  const destinoAjustes = useRef<'tema' | 'exportar-dados' | null>(null);
+  const irAoAjuste = () => {
+    if (!destinoAjustes.current) return;
+    const alvo = document.querySelector<HTMLElement>('#v-perfil [data-act="' + destinoAjustes.current + '"]');
+    if (!alvo) return;
+    destinoAjustes.current = null;
+    alvo.focus({ preventScroll: true });
+    alvo.closest('.card')?.scrollIntoView({ block: 'center' });
+  };
+  const abrirAjusteDireto = (destino: 'tema' | 'exportar-dados') => {
+    destinoAjustes.current = destino;
+    ajustesRef.current?.close();
+    if (view === 'perfil') irAoAjuste();
+    else location.hash = '#perfil';
+  };
+  useEffect(() => {
+    if (view !== 'perfil') return;
+    const id = requestAnimationFrame(() => { irAoAjuste(); destinoAjustes.current = null; });
+    return () => cancelAnimationFrame(id);
+  }, [view]);
   const abrirAjustes = () => {
     const dlg = ajustesRef.current;
     if (dlg && !dlg.open) {
@@ -145,7 +165,9 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
             <button type="button" className="mt-native-icon" onClick={fecharAjustes} aria-label="Fechar"><Ico k="fechar" /></button>
           </div>
           <div className="mt-settings-group">
-            <a href="#perfil" onClick={fecharAjustes}><Ico k="perfil" /><span>Perfil e configurações</span><Ico k="seta" /></a>
+            <a href="#perfil" onClick={fecharAjustes}><Ico k="perfil" /><span>Perfil</span><Ico k="seta" /></a>
+            <button type="button" onClick={() => abrirAjusteDireto('tema')}><Ico k="ajustes" /><span>Aparência</span><Ico k="seta" /></button>
+            <button type="button" onClick={() => abrirAjusteDireto('exportar-dados')}><Ico k="conta" /><span>Privacidade e dados</span><Ico k="seta" /></button>
             <button type="button" onClick={() => acaoAjustes('meu-plano')}><Ico k="conta" /><span>Meu plano</span><Ico k="seta" /></button>
           </div>
           <div className="mt-settings-group">
