@@ -1,0 +1,37 @@
+name: QA isolado — interface mobile MeuTreino
+on:
+  push:
+    branches: [redesign/meutreino-native-v13]
+    paths: ['app-react/treino/qa-mobile*', 'app-react/qa-mobile.mjs', 'app-react/src/apps/treino/Shell.tsx', 'app-react/src/styles/treino/**', '.github/workflows/redesign-mobile-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: app-react
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Testar interface em seis configurações
+        run: |
+          npm run dev:treino -- --host 127.0.0.1 --port 4175 --strictPort > /tmp/qa-vite.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4175/qa-mobile.html > /dev/null && break; sleep 1; done
+          node qa-mobile.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-mobile-isolado
+          path: app-react/qa-mobile-result/
+          if-no-files-found: ignore
+          retention-days: 7
