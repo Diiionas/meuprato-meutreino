@@ -38,13 +38,17 @@
 :root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) span {flex:1}
 :root[data-app=treino] .shell-redesign .mt-settings-group nav.prodsw {display:flex;margin:12px 0;max-width:100%;width:100%}
 @media(max-width:899px) {
+  /* Não distribui o espaço vazio das telas curtas entre topo e conteúdo. */
+  :root[data-app=treino] .shell-redesign {
+    grid-template-rows:auto minmax(0,1fr);align-content:start;
+  }
   :root[data-app=treino] .shell-redesign header.topbar.mt-native-top {
-    display:flex;align-items:center;justify-content:space-between;gap:4px;padding-inline:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:4px;padding-inline:12px;min-height:64px;align-self:start;
     background:var(--mt-chrome-bg);border-bottom:1px solid var(--mt-chrome-line);
     box-shadow:none;color:var(--mt-chrome-ink);
   }
   :root[data-app=treino] .shell-redesign header.mt-native-top .brand {
-    font:750 18px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.05em;gap:7px;white-space:nowrap;
+    display:flex;align-items:center;font:750 18px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.05em;gap:7px;white-space:nowrap;
     padding:0;color:var(--mt-chrome-ink);flex:0 1 auto;
   }
   :root[data-app=treino] .shell-redesign header.mt-native-top .brand .logo {width:30px;height:30px;border-radius:9px;background:#e8283c}
