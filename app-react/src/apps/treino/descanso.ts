@@ -6,6 +6,8 @@
  * sem redesenhar a tela.
  */
 import { ico } from '../../domain/treino/icones';
+import { atualizarTimerDom } from './timerDom';
+import { esc } from '../../shared/lib/format';
 import { trocarEmojis } from '../../shared/lib/emojisDom';
 
 /** descanso em andamento: fim (ms), total (s), rótulo ("Descanso", "Troca para A2") e restante quando pausado */
@@ -168,7 +170,7 @@ function restaurar(): void {
   if (timer) return;
   try {
     const x = JSON.parse(localStorage.getItem(LS_D) || 'null'), S = sessao();
-    if (x && S && x.ini === S.ini && x.fim && x.tot) { timer = { fim: x.fim, tot: x.tot, rot: x.rot || 'Descanso', ...(x.resta != null ? { resta: x.resta } : {}) }; agendarApito(); clearInterval(tInt); tInt = setInterval(tickTimer, 500); }
+    if (x && S && x.ini === S.ini && Number.isFinite(x.fim) && Number.isFinite(x.tot) && x.tot > 0 && (x.resta == null || (Number.isFinite(x.resta) && x.resta >= 0))) { timer = { fim: x.fim, tot: x.tot, rot: typeof x.rot === 'string' ? x.rot.slice(0, 100) : 'Descanso', ...(x.resta != null ? { resta: x.resta } : {}) }; agendarApito(); clearInterval(tInt); tInt = setInterval(tickTimer, 500); }
   } catch { /* sem armazenamento */ }
 }
 
@@ -180,7 +182,7 @@ export function barraHtml(agora = Date.now()): string {
   let desc = '';
   if (timer) {
     const r = timer.resta != null ? timer.resta : Math.max(0, timer.fim - agora), pct = Math.min(100, Math.max(0, 100 - (r / (timer.tot * 1000)) * 100));
-    desc = `<div class="tb-desc"><div class="tb-dl"><span>${timer.rot}</span><b>${mmss(r)}</b></div><div class="tb-track" role="progressbar" aria-label="${timer.rot}" aria-valuemin="0" aria-valuemax="${timer.tot}" aria-valuenow="${Math.round(timer.tot - r / 1000)}"><i style="width:${pct.toFixed(1)}%"></i></div></div><div class="tb-aj"><button type="button" class="tb-b" data-act="timer-menos" aria-label="Diminuir 15 segundos">−15</button><button type="button" class="tb-b" data-act="timer-mais" aria-label="Aumentar 15 segundos">+15</button><button type="button" class="tb-b tb-pular" data-act="timer-x">Pular</button></div>`;
+    desc = `<div class="tb-desc"><div class="tb-dl"><span>${esc(timer.rot)}</span><b>${mmss(r)}</b></div><div class="tb-track" role="progressbar" aria-label="${esc(timer.rot)}" aria-valuemin="0" aria-valuemax="${timer.tot}" aria-valuenow="${Math.min(timer.tot, Math.max(0, Math.round(timer.tot - r / 1000)))}"><i style="width:${pct.toFixed(1)}%"></i></div></div><div class="tb-aj"><button type="button" class="tb-b" data-act="timer-menos" aria-label="Diminuir 15 segundos">−15</button><button type="button" class="tb-b" data-act="timer-mais" aria-label="Aumentar 15 segundos">+15</button><button type="button" class="tb-b tb-pular" data-act="timer-x">Pular</button></div>`;
   }
   return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button>${botaoSom()}${botaoBloq()}</div>`;
 }
@@ -190,9 +192,18 @@ export function tickTimer(): void {
   if (!S) { if (b) b.hidden = true; if (!timer) clearInterval(tInt); return; }
   if (timer && timer.resta == null) {
     const r = Math.ceil((timer.fim - Date.now()) / 1000);
-    if (r <= 0) { const fim = timer.fim; timer = null; guardar(); fimDescanso(fim); avisar('Descanso terminado: próxima série!'); fimAviso(); }
+    if (r <= 0) { const fim = timer.fim; timer = null; guardar(); fimDescanso(fim); avisar('Descanso terminado.'); fimAviso(); }
   }
-  if (b) { b.hidden = false; b.classList.toggle('desc', !!timer); b.innerHTML = barraHtml(); trocarEmojis(b); }
+  if (b) {
+    b.hidden = false;
+    b.classList.toggle('desc', !!timer);
+    const agora = Date.now(), r = timer ? timer.resta ?? Math.max(0, timer.fim - agora) : 0;
+    const chave = JSON.stringify([timer?.rot ?? null, timer?.tot ?? null, pausado(), somLigado(), bloqLigado()]);
+    atualizarTimerDom(b, chave, () => barraHtml(agora), {
+      total: mmss(decorrido(agora)),
+      ...(timer ? { descanso: mmss(r), progresso: Math.min(100, Math.max(0, 100 - r / (timer.tot * 1000) * 100)), segundos: Math.min(timer.tot, Math.max(0, Math.round(timer.tot - r / 1000))) } : {}),
+    }, trocarEmojis);
+  }
   // tempo total no cabeçalho do layout "Mistura" (ambiente de teste)
   const tt = document.getElementById('mxTempo');
   if (tt) tt.textContent = mmss(decorrido());
@@ -243,14 +254,16 @@ export function somMudou(ligado: boolean): void {
   if (ligado) apito(true);
   if (timer) agendarApito(); else cancelarApitoAg();
   if (!ligado) pararTrilha();
-  document.querySelectorAll('.tsom').forEach((x) => { x.outerHTML = botaoSom(); });
-  document.querySelectorAll('.tbloq').forEach((x) => { x.outerHTML = botaoBloq(); });
+  document.querySelectorAll('.tsom').forEach((x) => { if (!x.closest('#timerBox')) x.outerHTML = botaoSom(); });
+  document.querySelectorAll('.tbloq').forEach((x) => { if (!x.closest('#timerBox')) x.outerHTML = botaoBloq(); });
+  tickTimer();
   document.querySelectorAll('.tbox').forEach((x) => trocarEmojis(x));
 }
 /** o modo tela bloqueada mudou (num toque): começa ou para a faixa do descanso em andamento */
 export function bloqMudou(ligado: boolean): void {
   if (ligado) tocarTrilha(); else pararTrilha();
-  document.querySelectorAll('.tbloq').forEach((x) => { x.outerHTML = botaoBloq(); });
+  document.querySelectorAll('.tbloq').forEach((x) => { if (!x.closest('#timerBox')) x.outerHTML = botaoBloq(); });
+  tickTimer();
 }
 export const _trilhaAtiva = (): boolean => abFim > 0;
 /** só para testes */
