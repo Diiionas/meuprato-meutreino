@@ -5,17 +5,17 @@
  * alongamentos entram com os diálogos que abrem (próximas etapas).
  */
 import { abrirTelaCheia } from '../telaCheia';
-import { COMPAT } from '../../../domain/treino/compat';
+import { validarRegistroManual } from '../registroManual';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
+import { EX, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
-import { rdAj, sugestao } from '../../../domain/treino/progressao';
+import { rdAj } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
 import { ciclo } from '../../../domain/treino/prescricao';
 import { respostaDor } from '../../../domain/treino/perguntasDor';
-import { depoisTreino, montarSessao, tecDe, tecPresc, treinoHtml, unEx, type TreinoAtivo } from '../../../domain/treino/telaTreino';
+import { depoisTreino, montarSessao, tecDe, tecPresc, treinoHtml, type TreinoAtivo } from '../../../domain/treino/telaTreino';
 import { descansoApos, grupoDe, rotuloGrupo, tecInfoHtml, TECNICAS, type TecK } from '../../../domain/treino/tecnicas';
 import { dlgResumoHtml, resumoTreino } from '../../../domain/treino/conquistas';
 import { abrirComo as abrirComoFazer } from '../comoFazer';
@@ -314,9 +314,16 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'som') { const lig = c.cfg.som === false; const cfg = { ...c.cfg, som: lig }; cfgRef.current = cfg; somMudou(lig); mudarCfg(cfg, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
+      const d = diaAtivo();
+      if (!d || !Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || !d.slots[i]) return;
+      const sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
+      if (!ex) return;
       const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
+      if (!r.ok) {
+        const erro = validarRegistroManual(r);
+        if (erro) { toast(erro, true); b.closest('.set')?.querySelector<HTMLInputElement>('[data-set="r"]')?.focus(); return; }
+      }
       r.ok = !r.ok;
-      const d = diaAtivo()!, sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
       if (b.dataset.x) {
         // minissérie da técnica: guarda o rótulo; com a mesma carga, copia a carga da última série
         const tc = ex ? tecDe(c, A, i, ex, sl, d.k) : '', E = tc ? TECNICAS[tc as Exclude<TecK, ''>].extras : [], k = Number(b.dataset.k || 0), et = E[k];
@@ -327,12 +334,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
         guardaAtivo(); redesenhar(); return;
       }
       if (r.ok) {
-        const sg = ex && sugestao(c, ex, sl, unEx(c, ex.id, u), A.data);
-        // sem carga escrita: repete a da série anterior deste exercício (o que aparece no campo) ou usa a sugestão
-        const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
-        if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
-        if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
-        if (r.r == null || r.r === '') r.r = String(ISO.has(ex?.id ?? '') ? 30 : sl.hi);
         const g = grupoDe(d, i), base = sl.d + (rdAj(c) ? 30 : 0);
         if (g) {
           // grupo: depois de A1 vem A2 (só a troca); depois do último, o descanso e de volta ao A1
