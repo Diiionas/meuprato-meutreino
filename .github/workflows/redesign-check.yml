@@ -1,0 +1,31 @@
+name: Validar redesign MeuTreino
+
+on:
+  push:
+    branches:
+      - redesign/meutreino-native-v13
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app-react
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Instalar dependências fixadas
+        run: npm ci --ignore-scripts
+      - name: Testar navegação e registros
+        run: npm run test -- src/apps/treino/navegacaoRedesign.test.ts src/apps/treino/telas/registrosInicio.test.ts
+      - name: Compilar MeuTreino (sem publicar)
+        run: npm run build:treino
