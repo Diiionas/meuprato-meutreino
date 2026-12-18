@@ -1,0 +1,81 @@
+/* MeuTreino — camada de interface nativa. Só a moldura React, sem efeitos nas regras ou no MeuPrato. */
+:root[data-app=treino] .shell-redesign {
+  --mt-chrome-bg: light-dark(#fafafc,#111216);
+  --mt-chrome-line: light-dark(#e3e3e8,#2a2c33);
+  --mt-chrome-ink: light-dark(#191a20,#f4f4f5);
+  --mt-chrome-muted: light-dark(#646670,#a5a8b2);
+  --mt-chrome-accent: light-dark(#c41d33,#ff5367);
+}
+:root[data-app=treino] .shell-redesign .mt-native-icon {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;
+  margin:0;padding:0;background:transparent;color:var(--mt-chrome-ink);border:0;border-radius:12px;cursor:pointer;
+}
+:root[data-app=treino] .shell-redesign .mt-native-icon svg {width:23px;height:23px;flex:none}
+:root[data-app=treino] .shell-redesign .mt-native-icon:focus-visible,
+:root[data-app=treino] .shell-redesign .mt-settings-group :is(a,button):focus-visible {
+  outline:2px solid var(--mt-chrome-accent);outline-offset:-2px;
+}
+:root[data-app=treino] .shell-redesign dialog.mt-native-settings {
+  border:1px solid var(--mt-chrome-line);color:var(--mt-chrome-ink);background:var(--mt-chrome-bg);
+  padding:0;width:min(440px,calc(100% - 24px));max-width:100%;max-height:min(80dvh,680px);border-radius:22px;
+  margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 14px 48px #0004;
+}
+:root[data-app=treino] .shell-redesign dialog.mt-native-settings:not([open]) {display:none}
+:root[data-app=treino] .shell-redesign dialog.mt-native-settings::backdrop {background:#0009}
+:root[data-app=treino] .shell-redesign .mt-settings-content {padding:14px 20px 20px}
+:root[data-app=treino] .shell-redesign .mt-settings-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+:root[data-app=treino] .shell-redesign .mt-settings-heading h2 {font-size:22px;letter-spacing:-.025em;margin:0;color:inherit}
+:root[data-app=treino] .shell-redesign .mt-settings-group {margin-top:16px;border-top:1px solid var(--mt-chrome-line)}
+:root[data-app=treino] .shell-redesign .mt-settings-group h3 {
+  text-transform:none;color:var(--mt-chrome-muted);line-height:1.4;font-size:12px;font-weight:600;margin:12px 0 4px;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) {
+  display:flex;align-items:center;gap:12px;width:100%;min-height:52px;
+  padding:8px 2px;border:0;border-bottom:1px solid var(--mt-chrome-line);background:none;
+  text-align:left;text-decoration:none;font:inherit;font-weight:600;color:var(--mt-chrome-ink);
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) svg {width:21px;height:21px;flex:none;color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) span {flex:1}
+:root[data-app=treino] .shell-redesign .mt-settings-group nav.prodsw {display:flex;margin:12px 0;max-width:100%;width:100%}
+@media(max-width:899px) {
+  :root[data-app=treino] .shell-redesign header.topbar.mt-native-top {
+    display:flex;align-items:center;justify-content:space-between;gap:4px;padding-inline:12px;
+    background:var(--mt-chrome-bg);border-bottom:1px solid var(--mt-chrome-line);
+    box-shadow:none;color:var(--mt-chrome-ink);
+  }
+  :root[data-app=treino] .shell-redesign header.mt-native-top .brand {
+    font:750 18px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.05em;gap:7px;white-space:nowrap;
+    padding:0;color:var(--mt-chrome-ink);flex:0 1 auto;
+  }
+  :root[data-app=treino] .shell-redesign header.mt-native-top .brand .logo {width:30px;height:30px;border-radius:9px;background:#e8283c}
+  :root[data-app=treino] .shell-redesign header.mt-native-top .brand .logo svg {width:19px;height:19px}
+  :root[data-app=treino] .shell-redesign header.mt-native-top .mt-native-actions {display:flex;gap:0;align-items:center;flex:none;margin:0;padding:0}
+  :root[data-app=treino] .shell-redesign header.mt-native-top .langbtn {min-height:44px;min-width:44px;padding:4px;gap:3px;font-size:11px}
+  :root[data-app=treino] .shell-redesign header.mt-native-top .langbtn svg {width:17px;height:17px}
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom {
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-inline:5px;
+    padding-top:5px;padding-bottom:max(6px,env(safe-area-inset-bottom));
+    border-radius:0;border-top:1px solid var(--mt-chrome-line);box-shadow:none;
+    background:var(--mt-chrome-bg);color:var(--mt-chrome-ink);
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a {
+    min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:3px 0;text-decoration:none;font:600 11px/1.2 system-ui,-apple-system,sans-serif;color:var(--mt-chrome-muted);
+    background:transparent;box-shadow:none;white-space:nowrap;border-radius:8px;
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a svg {
+    width:23px;height:23px;padding:0;background:none;border-radius:0;stroke-width:1.8;color:inherit;
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a[aria-current=page] {
+    color:var(--mt-chrome-accent);font-weight:750;background:transparent;
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a[aria-current=page] svg {color:inherit;background:none}
+  :root[data-app=treino] .shell-redesign dialog.mt-native-settings {
+    position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;border-radius:22px 22px 0 0;
+    border-bottom:0;max-height:calc(90dvh - env(safe-area-inset-top));
+  }
+  :root[data-app=treino] .shell-redesign .mt-settings-content {padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-app=treino] .shell-redesign :is(.mt-native-icon,.mt-native-settings,.mt-native-top,#navBottom) {transition:none!important;animation:none!important}
+}
