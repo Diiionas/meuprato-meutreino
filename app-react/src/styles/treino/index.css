@@ -44,3 +44,4 @@
 /* Camada da moldura nativa — vem por último para não alterar a ordem anterior. */
 @import './components/moldura-nativa.css';
 @import './components/telas-nativas.css';
+@import './components/sessao-nativa.css';
