@@ -1,0 +1,9 @@
+/* Refinamento exclusivamente visual das listas existentes. */
+#v-exercicios label.f:has(#exBusca) { margin-bottom:10px !important; }
+#v-exercicios .fil .chipsf { display:flex; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 6px; scrollbar-width:thin; }
+#v-exercicios .fil .cf { flex-shrink:0; min-height:38px; }
+#v-exercicios .exlib .sw-o { text-align:left; min-height:58px; }
+#v-exercicios .exlib .sw-n { min-width:0; }
+#v-progresso .hist li { gap:8px; padding-block:10px; }
+#v-progresso .hist .grow { min-width:0; overflow-wrap:anywhere; }
+#v-progresso .hist [data-act="ver-sess"] { min-height:44px; flex-shrink:0; }
