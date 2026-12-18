@@ -19,6 +19,11 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
         const nav = page.locator('#navBottom');
         const settings = page.locator('#mtAjustes');
         await nav.waitFor({state:'visible'});
+        const header = page.locator('header.mt-native-top');
+        const brand = header.locator('.brand');
+        await brand.waitFor({state:'visible'});
+        const topRect = await header.boundingBox();
+        assert.ok(topRect && topRect.height <= 88,engine+' '+size.width+' cabeçalho muito alto: '+JSON.stringify(topRect));
         const width = async () => page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
         for (const id of ['inicio','treino','exercicios','progresso']) {
           await nav.locator('a[href="#'+id+'"]').click();
