@@ -168,6 +168,12 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
           <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
           <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
         </div>
+        {(view === 'treino' || view === 'aerobio') && (
+          <nav className="mt14-training-nav" aria-label="Tipo de atividade">
+            <a href="#treino" aria-current={view === 'treino' ? 'page' : undefined}><Ico k="treino" />Fichas</a>
+            <a href="#aerobio" aria-current={view === 'aerobio' ? 'page' : undefined}><Ico k="aerobio" />Cardio</a>
+          </nav>
+        )}
         {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={avisoHtml ? { ...telasHtml[k], html: avisoHtml(k) + telasHtml[k].html } : telasHtml[k]} /> : (
           <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
             {k === view ? telas[k] : null}
