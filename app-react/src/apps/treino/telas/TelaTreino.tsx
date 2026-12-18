@@ -240,8 +240,19 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     guardaAtivo();
     redesenhar();
   }
-  const rolarPara = (i: number) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
-  const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('#v-treino .exc.foco'); if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
+  const rolarExercicio = (el: Element | undefined | null, focar = false) => {
+    if (!el) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
+    if (focar) {
+      const alvo = el.querySelector<HTMLElement>('[data-act="ex-foco"]');
+      if (alvo) alvo.focus({ preventScroll: true });
+    }
+  };
+  const rolarPara = (i: number, focar = false) => requestAnimationFrame(() => requestAnimationFrame(() =>
+    rolarExercicio(document.querySelectorAll('#v-treino .exc')[i], focar)));
+  const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() =>
+    rolarExercicio(document.querySelector('#v-treino .exc.foco'))));
   /** botões − e + da carga (modo foco): parte do que está escrito, da sugestão ou da série anterior */
   function passoCargaClique(b: HTMLElement) {
     const i = b.dataset.i!, j = Number(b.dataset.j), d = Number(b.dataset.d);
@@ -271,8 +282,11 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'ex-tela') abrirTelaCheia(b.dataset.id!, b);
     else if (a === 'ex-foco') {
       const i = Number(b.dataset.i);
+      if (!Number.isInteger(i) || i < 0 || i >= document.querySelectorAll('#v-treino .exc').length) return;
+      const lista = b.closest<HTMLDetailsElement>('.mt15-ex-list');
+      if (lista) lista.open = false;
       setExFoco(i);
-      requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); });
+      rolarPara(i, !!lista);
     }
     else if (a === 'kg-passo') { e.preventDefault(); passoCargaClique(b); }
     else if (a === 'timer-x') pularDescanso();
