@@ -6,6 +6,10 @@ on:
       - redesign/meutreino-native-v13
   workflow_dispatch:
 
+concurrency:
+  group: redesign-meutreino-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -26,6 +30,6 @@ jobs:
       - name: Instalar dependências fixadas
         run: npm ci --ignore-scripts
       - name: Testar navegação e registros
-        run: npm run test -- src/apps/treino/navegacaoRedesign.test.ts src/apps/treino/telas/registrosInicio.test.ts
+        run: npm run test -- src/apps/treino/navegacaoRedesign.test.ts src/apps/treino/telas/registrosInicio.test.ts src/domain/treino/sessaoNavegacao.test.ts
       - name: Compilar MeuTreino (sem publicar)
         run: npm run build:treino
