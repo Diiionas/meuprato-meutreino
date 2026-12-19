@@ -108,3 +108,51 @@
   }
   .shell-redesign #v-exercicios .exlib:not(.allist) .exth {width:48px;height:46px}
 }
+
+/* Detalhes ilustrados: leitura confortável e mídia contida na janela.
+   Não altera o conteúdo, os avisos ou os botões existentes. */
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) {
+  width:min(560px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg {
+  padding:16px;
+  overflow-wrap:anywhere;
+}
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg h3 {
+  font-size:clamp(20px,5vw,25px);
+  line-height:1.2;
+  letter-spacing:-.02em;
+  margin:0 0 12px;
+}
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg :is(.exfig,.exanim,.exdemo3) {
+  max-width:100%;
+  margin-inline:auto;
+  border-radius:12px;
+}
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg :is(img,video) {
+  max-width:100%;
+  object-fit:contain;
+}
+:root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg .dlgbtns .btn {
+  min-height:44px;
+}
+@media(max-width:599px) {
+  :root[data-app=treino] dialog:has(.exfig,.exanim,.exdemo3) .dlg {padding:14px}
+}
+/* Mais filtros: indicação visual aberta/fechada, sem alterar seu estado. */
+.shell-redesign #v-exercicios .maisf > summary::after {
+  content:"";width:7px;height:7px;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:5px;
+}
+.shell-redesign #v-exercicios .maisf[open] > summary::after {transform:rotate(225deg)}
+.shell-redesign #v-exercicios .maisf > summary:focus-visible,
+.shell-redesign #v-exercicios .cf:focus-visible {
+  outline:2px solid var(--acc);
+  outline-offset:-2px;
+}
