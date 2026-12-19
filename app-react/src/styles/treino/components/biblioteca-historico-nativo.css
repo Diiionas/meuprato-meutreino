@@ -156,3 +156,16 @@
   outline:2px solid var(--acc);
   outline-offset:-2px;
 }
+
+/* Posicionamento explícito: a ordem herdada da lista antiga não pode trocar
+   a miniatura e a coluna de texto quando o componente passa a usar grid. */
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o > .exth {
+  grid-column:1;grid-row:1;justify-self:start;align-self:center;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o > .sw-n {
+  grid-column:2;grid-row:1;justify-self:stretch;align-self:center;
+  width:auto;max-width:none;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o > .sw-q {
+  grid-column:3;grid-row:1;justify-self:end;align-self:center;
+}
