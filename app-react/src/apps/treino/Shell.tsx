@@ -19,6 +19,10 @@ const ICO: Record<string, ReactNode> = {
   progresso: <path d="M3 20h18M5 16l4-5 4 3 6-8" />,
   aerobio: <><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" /><path d="M5 12h3l2-3 3 6 2-3h4" /></>,
   ajustes: <><path d="M9.5 3h5l.6 2.5 2 .9 2.3-.9 2.5 4.3-1.8 1.8v2l1.8 1.8-2.5 4.3-2.3-.9-2 .9-.6 2.3h-5l-.6-2.3-2-.9-2.3.9-2.5-4.3 1.8-1.8v-2L2.1 9.8l2.5-4.3 2.3.9 2-.9z" /><circle cx="12" cy="12" r="3" /></>,
+  aparencia: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
+  privacidade: <><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></>,
+  montar: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" /></>,
+  alongamentos: <><circle cx="12" cy="4" r="2" /><path d="M4 10l8-3 8 3M12 7v7m0 0-6 7m6-7 6 7" /></>,
   fechar: <path d="m6 6 12 12M18 6 6 18" />,
   seta: <path d="m9 18 6-6-6-6" />,
   conta: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18" /></>,
@@ -166,14 +170,14 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
           </div>
           <div className="mt-settings-group">
             <a href="#perfil" onClick={fecharAjustes}><Ico k="perfil" /><span>Perfil</span><Ico k="seta" /></a>
-            <button type="button" onClick={() => abrirAjusteDireto('tema')}><Ico k="ajustes" /><span>Aparência</span><Ico k="seta" /></button>
-            <button type="button" onClick={() => abrirAjusteDireto('exportar-dados')}><Ico k="conta" /><span>Privacidade e dados</span><Ico k="seta" /></button>
+            <button type="button" onClick={() => abrirAjusteDireto('tema')}><Ico k="aparencia" /><span>Aparência</span><Ico k="seta" /></button>
+            <button type="button" onClick={() => abrirAjusteDireto('exportar-dados')}><Ico k="privacidade" /><span>Privacidade e dados</span><Ico k="seta" /></button>
             <button type="button" onClick={() => acaoAjustes('meu-plano')}><Ico k="conta" /><span>Meu plano</span><Ico k="seta" /></button>
           </div>
           <div className="mt-settings-group">
             <h3>Outras telas</h3>
             <a href="#aerobio" onClick={fecharAjustes}><Ico k="aerobio" /><span>Cardio</span><Ico k="seta" /></a>
-            <a href="#alongamentos" onClick={fecharAjustes}><Ico k="exercicios" /><span>Alongamentos</span><Ico k="seta" /></a>
+            <a href="#alongamentos" onClick={fecharAjustes}><Ico k="alongamentos" /><span>Alongamentos</span><Ico k="seta" /></a>
           </div>
           <div className="mt-settings-group">
             <h3>Aplicativo</h3>
