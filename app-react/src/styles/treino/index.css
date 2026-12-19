@@ -41,3 +41,11 @@
 @import './components/visual-2026-12.css';
 @import './components/tema-impact.css';
 @import './components/tema-mistura.css';
+/* Camada da moldura nativa — vem por último para não alterar a ordem anterior. */
+@import './components/moldura-nativa.css';
+@import './components/telas-nativas.css';
+@import './components/sessao-nativa.css';
+
+@import './components/biblioteca-historico-nativo.css';
+
+@import './components/tema-nativo-preferencia.css';

@@ -1,0 +1,101 @@
+/* MeuTreino — interface das telas Hoje e Treinos. Apenas apresentação; não altera dados ou ações. */
+:root[data-app=treino] .shell-redesign .mt14-home {display:grid;gap:16px;min-width:0;max-width:850px}
+:root[data-app=treino] .shell-redesign .mt14-home-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0;min-width:0}
+:root[data-app=treino] .shell-redesign .mt14-home-heading .mx-data {color:var(--mt-chrome-muted);font-size:12px;margin:0 0 3px;text-transform:capitalize}
+:root[data-app=treino] .shell-redesign .mt14-home-heading h1 {font:750 clamp(28px,6vw,36px)/1.1 system-ui,-apple-system,sans-serif;color:var(--mt-chrome-ink);letter-spacing:-.035em;margin:0}
+:root[data-app=treino] .shell-redesign .mt14-workout {
+  min-width:0;display:flex;flex-direction:column;gap:8px;border:1px solid var(--mt-chrome-line);
+  border-radius:17px;padding:16px;background:var(--mt-chrome-bg);color:var(--mt-chrome-ink);
+}
+:root[data-app=treino] .shell-redesign .mt14-workout-head,.shell-redesign .mt14-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+:root[data-app=treino] .shell-redesign .mt14-workout-head>span {font-size:13px;font-weight:650;color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign .mt14-link {
+  display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:44px;
+  border:0;background:none;padding:0 2px;text-decoration:none;font:600 13px/1.25 system-ui,-apple-system,sans-serif;color:var(--mt-chrome-accent);cursor:pointer;white-space:nowrap;
+}
+:root[data-app=treino] .shell-redesign .mt14-link svg {width:16px;height:16px}
+:root[data-app=treino] .shell-redesign .mt14-workout h2 {font:750 28px/1.12 system-ui,-apple-system,sans-serif;letter-spacing:-.035em;color:var(--mt-chrome-ink);margin:0}
+:root[data-app=treino] .shell-redesign .mt14-workout-meta {margin:0 0 4px;font-size:13px;color:var(--mt-chrome-muted);overflow-wrap:anywhere}
+:root[data-app=treino] .shell-redesign .mt14-exercises {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:2px 0 0;color:var(--mt-chrome-ink)}
+:root[data-app=treino] .shell-redesign .mt14-exercises th {font-size:11px;font-weight:600;color:var(--mt-chrome-muted);text-align:left;padding:8px 0}
+:root[data-app=treino] .shell-redesign .mt14-exercises :is(th,td):last-child {width:34%;text-align:right;padding-left:8px}
+:root[data-app=treino] .shell-redesign .mt14-exercises td {border-top:1px solid var(--mt-chrome-line);padding:10px 0;overflow-wrap:anywhere;font-weight:550;line-height:1.35}
+:root[data-app=treino] .shell-redesign .mt14-exercises td:last-child {font-variant-numeric:tabular-nums;font-weight:500;color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign .mt14-all {align-self:flex-start}
+:root[data-app=treino] .shell-redesign .mt14-primary {
+  width:100%;min-height:48px;justify-content:center;gap:8px;border:0;border-radius:12px;
+  background:#ce2034;color:#fff;box-shadow:none;font:700 15px/1.2 system-ui,-apple-system,sans-serif;margin:2px 0 0;
+}
+:root[data-app=treino] .shell-redesign .mt14-primary svg {width:20px;height:20px}
+:root[data-app=treino] .shell-redesign .mt14-rest {color:var(--mt-chrome-muted);font-size:12px;margin:4px 0}
+:root[data-app=treino] .shell-redesign .mt14-week {padding:0 2px;min-width:0}
+:root[data-app=treino] .shell-redesign .mt14-section-head h2 {margin:0;color:var(--mt-chrome-ink);font:700 18px/1.2 system-ui,-apple-system,sans-serif}
+:root[data-app=treino] .shell-redesign .mt14-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+:root[data-app=treino] .shell-redesign .mt14-day {display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:10px;padding:6px 0;min-height:60px;min-width:0;background:transparent;color:var(--mt-chrome-muted);font:500 12px/1.25 system-ui,-apple-system,sans-serif}
+:root[data-app=treino] .shell-redesign .mt14-day b {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:14px;color:var(--mt-chrome-ink);font-variant-numeric:tabular-nums}
+:root[data-app=treino] .shell-redesign .mt14-day.is-today b {background:#ce2034;color:#fff}
+:root[data-app=treino] .shell-redesign .mt14-day i {width:4px;height:4px;border-radius:50%;background:transparent}
+:root[data-app=treino] .shell-redesign .mt14-day i.has-record {background:var(--mt-chrome-accent)}
+:root[data-app=treino] .shell-redesign .mt14-week-note {color:var(--mt-chrome-muted);font-size:12px;margin:4px 0 0}
+:root[data-app=treino] .shell-redesign .mt14-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+:root[data-app=treino] .shell-redesign .mt14-shortcuts a {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 12px;border-radius:11px;border:1px solid var(--mt-chrome-line);background:var(--mt-chrome-bg);color:var(--mt-chrome-ink);text-decoration:none;font-weight:650;font-size:14px}
+:root[data-app=treino] .shell-redesign .mt14-shortcuts a span {font-size:20px;color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign #v-inicio .mt14-detail {margin-top:14px}
+:root[data-app=treino] .shell-redesign #v-inicio .mt14-detail summary {cursor:pointer;min-height:44px;align-content:center;font-weight:600}
+:root[data-app=treino] .shell-redesign #v-inicio .mt14-detail[open] summary {margin-bottom:10px}
+:root[data-app=treino] .shell-redesign .mt14-training-nav {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:380px;
+  padding:4px;margin:2px 0 15px;border:1px solid var(--mt-chrome-line);border-radius:12px;background:var(--mt-chrome-bg)
+}
+:root[data-app=treino] .shell-redesign #main:has(#v-treino .exl.ativa) > .mt14-training-nav {display:none}
+:root[data-app=treino] .shell-redesign .mt14-training-nav a {display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;border-radius:8px;text-decoration:none;font:650 14px/1.2 system-ui,-apple-system,sans-serif;color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign .mt14-training-nav a[aria-current=page] {background:light-dark(#fce8ec,#321b22);color:var(--mt-chrome-accent)}
+:root[data-app=treino] .shell-redesign .mt14-training-nav a svg {width:19px;height:19px;flex:none}
+:root[data-app=treino] .shell-redesign #v-treino .card.tc-hero {
+  background:var(--mt-chrome-bg);color:var(--mt-chrome-ink);border:1px solid var(--mt-chrome-line);box-shadow:none;border-radius:16px;
+  gap:10px;padding:16px;margin-bottom:14px
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-big {color:var(--mt-chrome-ink)!important;font:750 27px/1.12 system-ui,-apple-system,sans-serif;letter-spacing:-.035em;text-transform:none}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-sum h3 {color:var(--mt-chrome-muted)!important;font-size:15px;font-weight:600}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-sum .note,:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe .note,:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-tl {color:var(--mt-chrome-muted)!important;font-size:12px}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias {gap:6px;padding-bottom:10px!important;border-bottom:1px solid var(--mt-chrome-line)!important}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias button {min-width:44px;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--mt-chrome-line);background:transparent;color:var(--mt-chrome-muted);font:650 16px/1 system-ui,-apple-system,sans-serif}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias button[aria-pressed=true] {background:light-dark(#fce8ec,#321b22);color:var(--mt-chrome-accent);border-color:var(--mt-chrome-accent)}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-loc {color:var(--mt-chrome-muted)}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-loc select {background:transparent;color:var(--mt-chrome-ink);border:1px solid var(--mt-chrome-line);min-height:44px;font-size:16px}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-sum>.btn {min-height:48px;border-radius:12px;background:#ce2034;color:white;box-shadow:none;font:700 15px/1.2 system-ui,-apple-system,sans-serif}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe {padding-top:9px;border-top:1px solid var(--mt-chrome-line)}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe .btn.ghost {color:var(--mt-chrome-accent);min-height:44px}
+:root[data-app=treino] .shell-redesign :is(.mt14-link,.mt14-primary,.mt14-day,.mt14-training-nav a,.mt14-shortcuts a,.mt14-detail summary):focus-visible {outline:2px solid var(--mt-chrome-accent);outline-offset:2px}
+@media(max-width:360px) {
+  :root[data-app=treino] .shell-redesign .mt14-home {gap:12px}
+  :root[data-app=treino] .shell-redesign .mt14-workout {padding:12px}
+  :root[data-app=treino] .shell-redesign .mt14-exercises {font-size:13px}
+  :root[data-app=treino] .shell-redesign .mt14-home-heading {flex-wrap:wrap}
+}
+
+/* Fichas existentes: hierarquia tipográfica e encaixe de conteúdo longo.
+   Sem mudanças na geração, seleção ou execução de exercícios. */
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero {
+  min-width:0;
+  box-sizing:border-box;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero :is(.tc-sum,.tc-pe,.tc-big) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-big {
+  font-size:clamp(22px,5.5vw,27px);
+  line-height:1.2;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias {
+  display:flex;
+  flex-wrap:wrap;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-loc select {
+  max-width:100%;
+  min-width:0;
+}
+@media(max-width:360px) {
+  :root[data-app=treino] .shell-redesign #v-treino .card.tc-hero {padding:12px}
+}

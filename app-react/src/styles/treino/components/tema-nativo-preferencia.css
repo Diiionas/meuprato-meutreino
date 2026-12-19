@@ -1,0 +1,53 @@
+/* Paleta de interface do MeuTreino. Preserva a geometria do tema Mistura,
+   mas permite ao navegador respeitar a preferência escolhida pelo usuário. */
+:root[data-app=treino][data-tema=mistura][data-theme=light] {color-scheme:light}
+:root[data-app=treino][data-tema=mistura][data-theme=dark] {color-scheme:dark}
+:root[data-app=treino][data-tema=mistura][data-theme=auto] {color-scheme:light dark}
+:root[data-app=treino][data-tema=mistura] {
+  --bg:light-dark(#EFEBE4,#101114);
+  --surface:light-dark(#FFFFFF,#191B20);
+  --surface2:light-dark(#F6F4EF,#23252B);
+  --ink:light-dark(#1E2A24,#F2F3F5);
+  --mut:light-dark(#5E6863,#ADB0BA);
+  --line:light-dark(#E0DBD0,#33353E);
+  --brand:light-dark(#B83F27,#C82039);
+  --brand2:light-dark(#8F2F1C,#AE162F);
+  --brand-soft:light-dark(#FBEAE5,#351923);
+  --acc:light-dark(#B83F27,#FF6576);
+  --acc-soft:light-dark(#FBEAE5,#351923);
+  --mx-campo:light-dark(#EEF0EC,#25272E);
+  --sh:0 1px 2px rgba(0,0,0,.12);
+}
+:root[data-app=treino][data-tema=mistura] body {background:var(--bg);color:var(--ink)}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.card,.hist-card,.tcomp) {
+  background:var(--surface);color:var(--ink);border-color:var(--line);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.note,.sub,.help,.when,.lab,.sw-n small) {
+  color:var(--mut);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(input,select,textarea) {
+  background:var(--surface);color:var(--ink);border-color:var(--line);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(input,textarea)::placeholder {color:var(--mut)}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.btn.sec,.btn.lclaro,.segf button,.cf,.sw-o) {
+  background:var(--surface2);color:var(--ink);border-color:var(--line);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.btn.sec:hover,.btn.lclaro:hover,.sw-o:hover) {
+  background:var(--mx-campo);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.btn.ghost,.sw-o .sw-n b) {color:var(--mt-chrome-ink)}
+:root[data-app=treino][data-tema=mistura] .shell-redesign .btn.ghost[data-act="ver-sess"] {color:var(--mt-chrome-accent)}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.cf,.segf button)[aria-pressed=true] {
+  background:var(--brand-soft);color:var(--mt-chrome-accent);border-color:var(--mt-chrome-accent);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign :is(.mt14-training-nav,.mt-settings-group nav.prodsw) {
+  background:var(--surface2);border-color:var(--line);
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign .mt-settings-group nav.prodsw a[aria-current] {
+  background:var(--surface);color:var(--mt-chrome-accent);box-shadow:none;
+}
+:root[data-app=treino][data-tema=mistura] .shell-redesign header.mt-native-top .brand .logo svg {stroke:#fff}
+:root[data-app=treino][data-tema=mistura] .shell-redesign .mt-native-icon:focus-visible {outline-color:var(--mt-chrome-accent)}
+@media(min-width:900px) {
+  :root[data-app=treino][data-tema=mistura] .shell-redesign .side {background:var(--surface);border-color:var(--line)}
+}
