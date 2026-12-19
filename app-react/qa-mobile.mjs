@@ -66,10 +66,12 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
                 const r=row.getBoundingClientRect();
                 const title=row.querySelector('.sw-n b');
                 const tr=title.getBoundingClientRect();
-                return {height:r.height, inside:r.x>=lr.x-1 && r.right<=lr.right+1 && tr.right<=r.right+1, textFits:title.scrollWidth<=title.clientWidth+1};
+                const thumb=row.querySelector('.exth').getBoundingClientRect();
+                const indicator=row.querySelector('.sw-q').getBoundingClientRect();
+                return {height:r.height, inside:r.x>=lr.x-1 && r.right<=lr.right+1 && tr.right<=r.right+1, textFits:title.scrollWidth<=title.clientWidth+1, titleWidth:tr.width, ordered:thumb.right<=tr.left+1 && tr.right<=indicator.left+1};
               });
             });
-            assert.ok(checks.every(x=>x.height>=44 && x.inside && x.textFits),engine+' '+size.width+' catálogo: '+JSON.stringify(checks));
+            assert.ok(checks.every(x=>x.height>=44 && x.inside && x.textFits && x.ordered && x.titleWidth>=100),engine+' '+size.width+' catálogo: '+JSON.stringify(checks));
             const filters=page.locator('#v-exercicios .chipsf').first();
             assert.ok(await filters.evaluate(el=>el.scrollWidth>el.clientWidth),engine+' filtros não rolam horizontalmente');
             const more=page.locator('#v-exercicios .maisf');
