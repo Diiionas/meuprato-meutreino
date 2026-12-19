@@ -57,6 +57,12 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
             assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1),engine+' título de ficha não cabe');
           }
           if(id==='exercicios') {
+            assert.equal(await page.title(),'Exercícios · MeuTreino');
+            await page.evaluate(()=>{window.I18N.english=true;window.I18N.onChange.forEach(fn=>fn());});
+            assert.equal(await page.title(),'Exercises · MeuTreino');
+            assert.ok(page.url().endsWith('#exercicios'));
+            await page.evaluate(()=>{window.I18N.english=false;window.I18N.onChange.forEach(fn=>fn());});
+            assert.equal(await page.title(),'Exercícios · MeuTreino');
             await contrast('#exBusca');
             const list=page.locator('#v-exercicios .exlib');
             assert.equal(await list.locator('.sw-o').count(),7);
