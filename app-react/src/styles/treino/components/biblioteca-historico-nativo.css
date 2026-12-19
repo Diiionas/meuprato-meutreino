@@ -7,3 +7,104 @@
 #v-progresso .hist li { gap:8px; padding-block:10px; }
 #v-progresso .hist .grow { min-width:0; overflow-wrap:anywhere; }
 #v-progresso .hist [data-act="ver-sess"] { min-height:44px; flex-shrink:0; }
+
+/* Catálogo: uma lista contínua, sem caixas repetidas por exercício.
+   Escopo restrito à biblioteca; outras listas e fluxos não são alterados. */
+.shell-redesign #v-exercicios .card:has(#exBusca) {
+  padding:12px;
+  box-shadow:none;
+}
+.shell-redesign #v-exercicios #exBusca {
+  min-height:46px;
+  font-size:16px;
+  border-radius:12px;
+}
+.shell-redesign #v-exercicios .fil .chipsf {
+  max-width:100%;
+  gap:6px;
+  overscroll-behavior-x:contain;
+}
+.shell-redesign #v-exercicios .fil .cf {
+  min-height:44px;
+  padding-inline:12px;
+  white-space:nowrap;
+}
+.shell-redesign #v-exercicios .maisf > summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  cursor:pointer;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) {
+  display:block;
+  list-style:none;
+  margin:6px 0 12px;
+  padding:0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) > li {
+  margin:0;
+  padding:0;
+  min-width:0;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) > li + li {
+  border-top:1px solid var(--line);
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:60px minmax(0,1fr) auto;
+  align-items:center;
+  width:100%;
+  min-height:70px;
+  margin:0;
+  padding:9px 12px;
+  gap:11px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) li:first-child .sw-o {border-radius:13px 13px 0 0}
+.shell-redesign #v-exercicios .exlib:not(.allist) li:last-child .sw-o {border-radius:0 0 13px 13px}
+.shell-redesign #v-exercicios .exlib:not(.allist) li:only-child .sw-o {border-radius:13px}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o:hover {background:var(--surface2)}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-o:focus-visible {outline:2px solid var(--acc);outline-offset:-3px}
+.shell-redesign #v-exercicios .exlib:not(.allist) .exth {
+  width:60px;
+  height:48px;
+  object-fit:contain;
+  border-radius:8px;
+  overflow:hidden;
+  flex:none;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .exth img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n {
+  min-width:0;
+  display:grid;
+  gap:4px;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n :is(b,small) {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-overflow:clip;
+  line-height:1.35;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n b {font-size:14px;font-weight:650}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n small {font-size:12px}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-q {font-size:9px;white-space:nowrap}
+@media(max-width:360px) {
+  .shell-redesign #v-exercicios .exlib:not(.allist) .sw-o {
+    grid-template-columns:48px minmax(0,1fr) auto;
+    gap:8px;
+    padding-inline:9px;
+  }
+  .shell-redesign #v-exercicios .exlib:not(.allist) .exth {width:48px;height:46px}
+}
