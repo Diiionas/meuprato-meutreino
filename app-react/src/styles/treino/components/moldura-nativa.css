@@ -96,7 +96,7 @@
 :root[data-app=treino] .shell-redesign .mt-settings-group {
   margin-top:12px;
 }
-:root[data-app=treino] .shell-redesign .mt-settings-group:first-of-type {
+:root[data-app=treino] .shell-redesign .mt-settings-heading + .mt-settings-group {
   margin-top:0;
 }
 :root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) {
@@ -126,4 +126,14 @@
   :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a:not([aria-current=page])::after {
     content:"";width:14px;height:3px;
   }
+}
+
+/* Uma única divisória entre grupos; título e fechamento ficam acessíveis ao rolar a janela. */
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button):last-child {
+  border-bottom:0;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-heading {
+  position:sticky;top:0;z-index:1;
+  background:var(--mt-chrome-bg);
+  padding-block:2px;
 }
