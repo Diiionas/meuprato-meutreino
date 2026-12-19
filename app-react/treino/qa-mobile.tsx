@@ -42,4 +42,7 @@ const telasHtml: Partial<Record<ViewT, TelaHtml>> = {
   alongamentos: h('alongamentos','Alongamentos','<p>Área de teste da navegação.</p>'),
 };
 function Fixture(){const view = useViewT();return <ShellTreino view={view} demo={false} nome="Conta fictícia" email="" onAcao={() => {}} telas={{}} telasHtml={telasHtml}/>;}
+// Simula somente o contrato do seletor de idioma, sem carregar dados ou serviços.
+const qaIdioma = { english:false, onChange:[] as (()=>void)[], t:(s:string):string => qaIdioma.english ? (({'Hoje':'Today','Treino':'Workout','Exercícios':'Exercises','Progresso':'Progress'} as Record<string,string>)[s] ?? s) : s };
+(window as unknown as { I18N: typeof qaIdioma }).I18N=qaIdioma;
 createRoot(document.getElementById('root')!).render(<Fixture/>);
