@@ -52,7 +52,27 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
           await page.locator('#v-'+id).waitFor({state:'visible'});
           assert.equal(await nav.locator('a[aria-current="page"]').count(),1,engine+' '+id+' aba ativa');
           if(id!=='inicio') await contrast('#v-'+id+' .card');
-          if(id==='exercicios') await contrast('#exBusca');
+          if(id==='exercicios') {
+            await contrast('#exBusca');
+            const list=page.locator('#v-exercicios .exlib');
+            assert.equal(await list.locator('.sw-o').count(),7);
+            const checks=await list.evaluate(el=>{
+              const lr=el.getBoundingClientRect();
+              return [...el.querySelectorAll('.sw-o')].map(row=>{
+                const r=row.getBoundingClientRect();
+                const title=row.querySelector('.sw-n b');
+                const tr=title.getBoundingClientRect();
+                return {height:r.height, inside:r.x>=lr.x-1 && r.right<=lr.right+1 && tr.right<=r.right+1, textFits:title.scrollWidth<=title.clientWidth+1};
+              });
+            });
+            assert.ok(checks.every(x=>x.height>=44 && x.inside && x.textFits),engine+' '+size.width+' catálogo: '+JSON.stringify(checks));
+            const filters=page.locator('#v-exercicios .chipsf').first();
+            assert.ok(await filters.evaluate(el=>el.scrollWidth>el.clientWidth),engine+' filtros não rolam horizontalmente');
+            const more=page.locator('#v-exercicios .maisf');
+            await more.locator('summary').click();
+            assert.ok(await more.evaluate(el=>el.open));
+            await more.locator('summary').click();
+          }
           const w=await width();
           assert.ok(w.page <= w.viewport+1,engine+' '+size.width+' '+id+' overflow: '+JSON.stringify(w));
           const rect = await nav.boundingBox();
