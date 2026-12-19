@@ -83,3 +83,47 @@
 @media(prefers-reduced-motion:reduce) {
   :root[data-app=treino] .shell-redesign :is(.mt-native-icon,.mt-native-settings,.mt-native-top,#navBottom) {transition:none!important;animation:none!important}
 }
+
+/* Revisão de acessibilidade da navegação: rótulos, foco e alvos de toque.
+   Mantém os destinos e as ações originais. */
+:root[data-app=treino] .shell-redesign :is(#navBottom,#navSide) a:focus-visible {
+  outline:2px solid var(--mt-chrome-accent);
+  outline-offset:-3px;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-heading {
+  margin-bottom:4px;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group {
+  margin-top:12px;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group:first-of-type {
+  margin-top:0;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) {
+  min-height:48px;
+  line-height:1.35;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) span {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button):hover {
+  background:var(--surface2);
+}
+:root[data-app=treino] .shell-redesign .mt-settings-group > :is(a,button) svg:last-child {
+  width:16px;height:16px;
+}
+@media(max-width:360px) {
+  :root[data-app=treino] .shell-redesign .mt-settings-content {padding-inline:14px}
+}
+@media(max-width:899px) {
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a {
+    white-space:normal;text-align:center;overflow-wrap:anywhere;
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a[aria-current=page]::after {
+    content:"";width:14px;height:3px;border-radius:3px;background:currentColor;
+  }
+  :root[data-app=treino] .shell-redesign nav.bottom#navBottom > a:not([aria-current=page])::after {
+    content:"";width:14px;height:3px;
+  }
+}
