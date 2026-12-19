@@ -169,3 +169,17 @@
 .shell-redesign #v-exercicios .exlib:not(.allist) .sw-o > .sw-q {
   grid-column:3;grid-row:1;justify-self:end;align-self:center;
 }
+
+/* Acabamento: no tema escuro, o texto de ação usa o acento legível da moldura.
+   A barra de rolagem deixa mais evidente que os filtros continuam lateralmente. */
+.shell-redesign #v-exercicios .maisf > summary {
+  color:var(--mt-chrome-accent);
+  font-size:14px;
+  font-weight:650;
+}
+.shell-redesign #v-exercicios .fil .chipsf {
+  scrollbar-color:var(--mt-chrome-muted) transparent;
+  scroll-padding-inline:8px;
+}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n b {font-weight:600}
+.shell-redesign #v-exercicios .exlib:not(.allist) .sw-n small {color:var(--mt-chrome-muted)}
