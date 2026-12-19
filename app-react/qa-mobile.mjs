@@ -77,7 +77,8 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
             assert.ok(await more.evaluate(el=>el.open));
             await more.locator('summary').click();
             const catalogRow=list.locator('.sw-o').nth(1);
-            await catalogRow.click();
+            await catalogRow.focus();
+            await catalogRow.press('Enter');
             const detail=page.locator('#qaCatalogDetail');
             await detail.waitFor({state:'visible'});
             assert.equal(await detail.locator('h3').textContent(),'Cable or band woodchop (rotation)');
