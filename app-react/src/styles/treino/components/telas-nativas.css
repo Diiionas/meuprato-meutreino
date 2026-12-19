@@ -73,3 +73,29 @@
   :root[data-app=treino] .shell-redesign .mt14-exercises {font-size:13px}
   :root[data-app=treino] .shell-redesign .mt14-home-heading {flex-wrap:wrap}
 }
+
+/* Fichas existentes: hierarquia tipográfica e encaixe de conteúdo longo.
+   Sem mudanças na geração, seleção ou execução de exercícios. */
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero {
+  min-width:0;
+  box-sizing:border-box;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero :is(.tc-sum,.tc-pe,.tc-big) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-big {
+  font-size:clamp(22px,5.5vw,27px);
+  line-height:1.2;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias {
+  display:flex;
+  flex-wrap:wrap;
+}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-loc select {
+  max-width:100%;
+  min-width:0;
+}
+@media(max-width:360px) {
+  :root[data-app=treino] .shell-redesign #v-treino .card.tc-hero {padding:12px}
+}
