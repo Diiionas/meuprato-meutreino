@@ -52,6 +52,10 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
           await page.locator('#v-'+id).waitFor({state:'visible'});
           assert.equal(await nav.locator('a[aria-current="page"]').count(),1,engine+' '+id+' aba ativa');
           if(id!=='inicio') await contrast('#v-'+id+' .card');
+          if(id==='treino') {
+            const title=page.locator('#v-treino .tc-big');
+            assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1),engine+' título de ficha não cabe');
+          }
           if(id==='exercicios') {
             await contrast('#exBusca');
             const list=page.locator('#v-exercicios .exlib');
@@ -72,6 +76,18 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
             await more.locator('summary').click();
             assert.ok(await more.evaluate(el=>el.open));
             await more.locator('summary').click();
+            const catalogRow=list.locator('.sw-o').nth(1);
+            await catalogRow.click();
+            const detail=page.locator('#qaCatalogDetail');
+            await detail.waitFor({state:'visible'});
+            assert.equal(await detail.locator('h3').textContent(),'Cable or band woodchop (rotation)');
+            const dr=await detail.boundingBox();
+            assert.ok(dr && dr.x>=-1 && dr.y>=-1 && dr.x+dr.width<=size.width+1 && dr.y+dr.height<=size.height+1,engine+' detalhe fora da tela');
+            await contrast('#qaCatalogDetail');
+            if(size.width===390) await page.screenshot({path:'qa-mobile-result/'+engine+'-'+theme+'-390-detalhe.png'});
+            await detail.getByRole('button',{name:'Fechar',exact:true}).click();
+            assert.equal(await detail.evaluate(el=>el.open),false);
+            assert.ok(await catalogRow.evaluate(el=>document.activeElement===el),engine+' foco não retornou à lista');
           }
           const w=await width();
           assert.ok(w.page <= w.viewport+1,engine+' '+size.width+' '+id+' overflow: '+JSON.stringify(w));
@@ -88,6 +104,9 @@ for (const [engine, browserType, mobile] of [['chromium',chromium,false],['webki
         const r = await settings.boundingBox();
         assert.ok(r && r.x>=-1 && r.y>=-1 && r.x+r.width<=size.width+1 && r.y+r.height<=size.height+1,engine+' janela fora da tela');
         if(size.width===390) await page.screenshot({path:'qa-mobile-result/'+engine+'-'+theme+'-390-configuracoes.png'});
+        await page.keyboard.press('Escape');
+        assert.equal(await settings.evaluate(el=>el.open),false);
+        await page.getByRole('button',{name:'Configurações',exact:true}).click();
         await settings.getByRole('button',{name:'Aparência',exact:true}).click();
         await page.locator('#v-perfil').waitFor({state:'visible'});
         await page.waitForFunction(()=>document.activeElement?.getAttribute('data-act')==='tema');
