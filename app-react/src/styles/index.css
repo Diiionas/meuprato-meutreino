@@ -36,3 +36,7 @@
 @import './components/visual-2026-12.css';
 @import './components/tema-impact.css';
 @import './components/tema-mistura.css';
+/* Camada de aplicativo (dez/2026), a mesma do MeuTreino; vem por último para não mudar a ordem anterior. */
+@import './components/nativo-cores.css';
+@import './components/moldura-nativa.css';
+@import './components/nativo.css';

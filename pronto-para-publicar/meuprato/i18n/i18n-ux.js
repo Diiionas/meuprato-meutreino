@@ -31,3 +31,14 @@ I18N.pat([
     return nome ? 'Log ' + nome : null;
   }],
 ]);
+
+/* Janela de configurações da barra do topo (dez/2026). */
+I18N.add({[I18N.h("Configurações")]:"Settings"});
+
+/* Plano em lista e metas resumidas (dez/2026). */
+I18N.add({
+  [I18N.h('Trocar ou criar')]: 'Change or create',
+  [I18N.h('Metas')]: 'Targets',
+  [I18N.h('Entenda seus números')]: 'Understand your numbers',
+});
+I18N.pat([[/^([\d.]+) kcal · (\d+) refeiç(?:ão|ões)$/, ([, k, n]) => k.replace('.', ',') + ' kcal · ' + n + (n === '1' ? ' meal' : ' meals')]]);

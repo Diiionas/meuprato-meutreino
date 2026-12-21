@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { AjustesDieta } from './AjustesDieta';
 import { useSessao } from '../../app/sessao';
 import { lerTela, mudarTela, useTela } from '../../app/estadoTela';
@@ -49,12 +49,6 @@ export function alergNoPlano(p: Plano | null, B: Set<string>): string[] {
   return L;
 }
 
-const rolarAte = (mi: number) =>
-  setTimeout(() => {
-    const t = document.querySelector(`#v-dieta .meal[data-m="${mi}"]`);
-    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 60);
-
 export function TelaDieta() {
   const s = useSessao();
   const c = useContexto();
@@ -67,6 +61,8 @@ export function TelaDieta() {
   const ass = useAcoes();
   const { marcarRefeicao } = useAcoesDia();
   const focoTroca = useRef(false);
+  // alimento tocado: só ele mostra quantidade, macros, Trocar e Remover (um por vez)
+  const [itemAb, setItemAb] = useState<string | null>(null);
   const F = pl.F;
   const p = c.plano;
   const m = metas(c, c.agora);
@@ -83,8 +79,13 @@ export function TelaDieta() {
 
   const cabecalho = (
     <div className="vhead">
-      <div><h1 id="h-dieta">Seu plano</h1><p>Configure, gere e ajuste seu plano: troque alimentos, porções e horários.</p></div>
-      {p ? <button className="btn sec" onClick={() => { if (ass.exigir('Baixar o plano em PDF')) menuPdf(); }}><Icone nome="pdf" />Baixar PDF</button> : null}
+      <div><h1 id="h-dieta">Seu plano</h1>{p ? <p>{`${n0(tot(p).kcal)} kcal · ${p.refeicoes.length} ${p.refeicoes.length === 1 ? 'refeição' : 'refeições'}`}</p> : <p>Configure, gere e ajuste seu plano: troque alimentos, porções e horários.</p>}</div>
+      {p ? (
+        <div className="dt-acoes">
+          <button type="button" className="btn sec sm" aria-haspopup="dialog" onClick={() => dlg.abrir(<AjustesDieta />)}><Icone nome="troca" />Trocar ou criar</button>
+          <button type="button" className="btn sec sm dt-pdf" aria-label="Baixar PDF" title="Baixar PDF" onClick={() => { if (ass.exigir('Baixar o plano em PDF')) menuPdf(); }}><Icone nome="pdf" /></button>
+        </div>
+      ) : null}
     </div>
   );
   if (!essOk(c.cad)) return <>{cabecalho}<CardCompletar cad={c.cad} /></>;
@@ -102,40 +103,17 @@ export function TelaDieta() {
     pl.planoMudou(q, txt || undefined);
   }
 
-  /* "Trocar ou criar dieta" (dez/2026): mesmo formato do "Trocar ou criar treino" do MeuTreino. Abre a janela com o
-     objetivo, as refeições, as alergias e "Gerar novo plano" (o antigo cartão "Ajustes", que saiu da tela). */
+  /* sem plano: abre a janela com o objetivo, as refeições, as alergias e "Gerar novo plano". Com plano, a mesma janela
+     abre pelo botão "Trocar ou criar" do topo, como no MeuTreino. */
   const barraNova = (
     <button type="button" className="card montbar" aria-haspopup="dialog" onClick={() => dlg.abrir(<AjustesDieta />)}>
       <span className="mb-ico" aria-hidden="true"><Icone nome="troca" /></span>
-      <span className="mb-t"><b>{p ? 'Trocar ou criar dieta' : 'Criar minha dieta'}</b><small>{p ? <><span>{m ? `Atual: ${n0(m.meta)} kcal · ${p.refeicoes.length} refeições` : `Atual: ${p.refeicoes.length} refeições`}</span>{c.cad.objetivo ? <> · <span>{c.cad.objetivo}</span></> : null}</> : 'Com seu objetivo e o número de refeições'}</small></span>
+      <span className="mb-t"><b>Criar minha dieta</b><small>Com seu objetivo e o número de refeições</small></span>
       <span className="mb-seta" aria-hidden="true">›</span>
     </button>
   );
   // aviso de alimentos alérgicos no plano atual: continua na tela, com o botão para atualizar
   const cfg = algPlano.length ? <div className="alert"><b>Seu plano atual tem alimentos que você marcou:</b>{` ${algPlano.join(', ')}. `}<button type="button" className="btn sm" onClick={() => void pl.gerar(true)}>Atualizar o plano</button></div> : null;
-
-  // cartão da refeição selecionada (no topo)
-  let topo = null;
-  if (p) {
-    const i = [...ab][0] ?? 0;
-    const r = p.refeicoes[i];
-    if (r) {
-      const x = soma(r.itens);
-      const feita = !!((c.dias[hoje()] || {}).ref || [])[i];
-      topo = (
-        <div className="card pr-hero">
-          <div className="chead"><h2 className="pr-big">{r.nome}</h2></div>
-          <p className="pr-sub">{`${r.hora || ''}${r.hora ? ' · ' : ''}${n0(x.kcal)} kcal`}</p>
-          <p className="pr-mac">{`Proteína ${n0(x.p)} g · Carboidrato ${n0(x.c)} g · Gordura ${n0(x.g)} g`}</p>
-          <p className="pr-itens">{r.itens.map((z) => z.a).join(' · ') || 'Sem alimentos'}</p>
-          <div className="hj-acts">
-            {feita ? <span className="pill ok"><Icone nome="ok" />Feita hoje</span> : <button type="button" className="btn pr-go" onClick={() => void marcarRefeicao(i, true, 'Refeição marcada.')}><Icone nome="ok" />Marcar como feita</button>}
-            <button type="button" className="btn sec pr-ver" onClick={() => { mudarTela({ mealAb: new Set([i]) }); rolarAte(i); }}>Ver e trocar alimentos</button>
-          </div>
-        </div>
-      );
-    }
-  }
 
   const comparar = (
     <div className="card dt-cmp" data-cortado="" data-dobra="">
@@ -201,8 +179,9 @@ export function TelaDieta() {
   const refeicoes = p.refeicoes.map((r, mi) => {
     const sm = soma(r.itens);
     const abr = aberta(mi);
+    const feita = !!((c.dias[hoje()] || {}).ref || [])[mi];
     return (
-      <article key={mi} className="card meal" data-m={mi} aria-label={r.nome}>
+      <article key={mi} className={`card meal${abr ? ' ab' : ''}`} data-m={mi} aria-label={r.nome}>
         <header>
           <h3>{r.nome}</h3>
           {tags[mi] ? <span className="tag">{tags[mi]}</span> : null}
@@ -221,7 +200,7 @@ export function TelaDieta() {
         </header>
         {abr ? null : (
           <button type="button" className="msum" onClick={() => { const n = new Set(abertas(p)); n.add(mi); mudarTela({ mealAb: n }); }}>
-            <b>{`${n0(sm.kcal)} kcal`}</b>{`${tags[mi] ? ` · ${tags[mi]}` : ''} · ${r.itens.map((x) => x.a).join(', ') || 'Sem alimentos'}`}
+            {`${r.hora ? `${r.hora} · ` : ''}${r.itens.map((x) => x.a).join(', ') || 'Sem alimentos'}`}
           </button>
         )}
         <div className="mbody" hidden={!abr}>
@@ -229,12 +208,18 @@ export function TelaDieta() {
             const f = it.f ? F[it.f] : undefined;
             const bt = bebidaTag(F, it);
             const chave = `${mi}_${ii}`;
+            const itAb = itemAb === chave || tela.troca === chave;
+            const unidades = f && f.u && it.qtd % f.u === 0 ? `= ${it.qtd / f.u} ${it.qtd / f.u > 1 ? f.up : f.us}` : '';
             return (
               <Fragment key={`${ii}-${it.f}-${it.qtd}`}>
-                <div className={`item${f && f.t === 'b' ? ' beb' : ''}`}>
+                <button type="button" className="itlin" aria-expanded={itAb} onClick={() => { if (itAb) { setItemAb(null); if (tela.troca === chave) mudarTela({ troca: null }); } else setItemAb(chave); }}>
+                  <span className="it-n"><b>{it.a}</b><small><span>{f ? `${it.qtd} ${f.ml ? 'ml' : 'g'}` : it.q}</span>{unidades ? <>{' '}<span>{unidades}</span></> : null}</small></span>
+                  <span className="it-k">{`${n0(f && f.z ? 0 : it.kcal)} kcal`}</span>
+                  <Icone nome="chev" className="chev" />
+                </button>
+                {itAb ? <div className={`item${f && f.t === 'b' ? ' beb' : ''}`}>
                   <div className="info">
-                    <div className="nm">{it.a}{bt ? <>{' '}<span className={`btag ${bt.acucar ? 'acu' : ''}`}>{bt.texto}</span></> : null}</div>
-                    <div className="mc">{f && f.z ? <span className="kc">0 kcal</span> : <><span className="kc">{`${n0(it.kcal)} kcal`}</span><Mps o={it} /></>}</div>
+                    <div className="mc">{f && f.z ? null : <Mps o={it} />}{bt ? <span className={`btag ${bt.acucar ? 'acu' : ''}`}>{bt.texto}</span> : null}</div>
                   </div>
                   <div className="qty">
                     {f ? (
@@ -242,15 +227,15 @@ export function TelaDieta() {
                         <label className="sr" htmlFor={`q${chave}`}>{`Quantidade de ${it.a}`}</label>
                         <input type="text" inputMode="numeric" id={`q${chave}`} defaultValue={it.qtd} min="1" max="2000" step={f.u && f.u >= 40 ? f.u : 5} onBlur={(e) => mudarQtd(e.currentTarget, mi, ii, it)} onKeyDown={(e) => { if (e.key === 'Enter') mudarQtd(e.currentTarget, mi, ii, it); }} />
                         <small>{f.ml ? 'ml' : 'g'}</small>
-                        {f.u && it.qtd % f.u === 0 ? <small>{`= ${it.qtd / f.u} ${it.qtd / f.u > 1 ? f.up : f.us}`}</small> : null}
+                        {unidades ? <small>{unidades}</small> : null}
                       </>
                     ) : <span className="qtxt">{it.q}</span>}
                   </div>
                   <div className="acts">
                     <button className="btn sec sm troca" aria-label={`Trocar ${it.a}`} aria-expanded={tela.troca === chave} title="Trocar por outro alimento" onClick={() => { const nv = tela.troca === chave ? null : chave; focoTroca.current = !!nv; mudarTela({ troca: nv }); }}><Icone nome="troca" />Trocar</button>
-                    <button className="btn ghost sm" aria-label={`Remover ${it.a}`} title="Remover" onClick={() => { editar((q) => { q.refeicoes[mi]!.itens.splice(ii, 1); return `Removido de ${q.refeicoes[mi]!.nome}: ${it.a}`; }); toast('Alimento removido.'); }}><Icone nome="lixo" /></button>
+                    <button className="btn ghost sm" aria-label={`Remover ${it.a}`} title="Remover" onClick={() => { editar((q) => { q.refeicoes[mi]!.itens.splice(ii, 1); return `Removido de ${q.refeicoes[mi]!.nome}: ${it.a}`; }); setItemAb(null); toast('Alimento removido.'); }}><Icone nome="lixo" /></button>
                   </div>
-                </div>
+                </div> : null}
                 {tela.troca === chave ? (
                   <PainelTroca
                     F={F}
@@ -269,6 +254,9 @@ export function TelaDieta() {
             );
           })}
           <div className="mtot"><MStack o={sm} /><div className="row"><b>{`Total ${n0(sm.kcal)} kcal`}</b><Mps o={sm} longo /></div></div>
+          <div className="dt-feita">
+            {feita ? <span className="pill ok"><Icone nome="ok" />Feita hoje</span> : <button type="button" className="btn" onClick={() => void marcarRefeicao(mi, true, 'Refeição marcada.')}><Icone nome="ok" />Marcar como feita</button>}
+          </div>
           <footer>
             <button className="btn sec sm" onClick={() => adicionar(mi)}><Icone nome="mais" />Adicionar alimento</button>
             <button className="btn sec sm" onClick={() => adicionar(mi, true)}><Emo e="🥤" /> Adicionar bebida</button>
@@ -283,9 +271,6 @@ export function TelaDieta() {
   return (
     <>
       {cabecalho}
-      {topo}
-      <div className="dt-agua"><CardAgua dobra /></div>
-      {barraNova}
       {cfg}
       <div className="grid gmain">
         <div className="grid dt-col">
@@ -330,6 +315,7 @@ export function TelaDieta() {
           </div>
         </div>
       </div>
+      <div className="dt-agua"><CardAgua dobra /></div>
       <HistoricoDietas dobra />
       {comparar}
     </>

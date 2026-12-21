@@ -1,0 +1,136 @@
+/* Moldura de aplicativo dos dois apps: barra do topo, barra de baixo e janela de configurações. */
+:root[data-app] .shell-redesign {
+  --mt-chrome-bg:var(--surface);--mt-chrome-line:var(--line);--mt-chrome-ink:var(--ink);
+  --mt-chrome-muted:var(--mut);--mt-chrome-accent:var(--brand);
+}
+:root[data-app] .shell-redesign .mt-native-icon {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;
+  margin:0;padding:0;background:transparent;color:var(--mt-chrome-ink);border:0;border-radius:12px;cursor:pointer;
+}
+:root[data-app] .shell-redesign .mt-native-icon svg {width:23px;height:23px;flex:none}
+:root[data-app] .shell-redesign .mt-native-icon:focus-visible,
+:root[data-app] .shell-redesign .mt-settings-group :is(a,button):focus-visible {
+  outline:2px solid var(--mt-chrome-accent);outline-offset:-2px;
+}
+:root[data-app] .shell-redesign dialog.mt-native-settings {
+  border:1px solid var(--mt-chrome-line);color:var(--mt-chrome-ink);background:var(--mt-chrome-bg);
+  padding:0;width:min(440px,calc(100% - 24px));max-width:100%;max-height:min(80dvh,680px);border-radius:22px;
+  margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 14px 48px #0004;
+}
+:root[data-app] .shell-redesign dialog.mt-native-settings:not([open]) {display:none}
+:root[data-app] .shell-redesign dialog.mt-native-settings::backdrop {background:#0009}
+:root[data-app] .shell-redesign .mt-settings-content {padding:14px 20px 20px}
+:root[data-app] .shell-redesign .mt-settings-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+:root[data-app] .shell-redesign .mt-settings-heading h2 {font-size:22px;letter-spacing:-.025em;margin:0;color:inherit}
+:root[data-app] .shell-redesign .mt-settings-group {margin-top:16px;border-top:1px solid var(--mt-chrome-line)}
+:root[data-app] .shell-redesign .mt-settings-group h3 {
+  text-transform:none;color:var(--mt-chrome-muted);line-height:1.4;font-size:12px;font-weight:600;margin:12px 0 4px;
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) {
+  display:flex;align-items:center;gap:12px;width:100%;min-height:52px;
+  padding:8px 2px;border:0;border-bottom:1px solid var(--mt-chrome-line);background:none;
+  text-align:left;text-decoration:none;font:inherit;font-weight:600;color:var(--mt-chrome-ink);
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) svg {width:21px;height:21px;flex:none;color:var(--mt-chrome-muted)}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) span {flex:1}
+:root[data-app] .shell-redesign .mt-settings-group nav.prodsw {display:flex;margin:12px 0;max-width:100%;width:100%}
+@media(max-width:899px) {
+  /* Não distribui o espaço vazio das telas curtas entre topo e conteúdo. */
+  :root[data-app] .shell-redesign {
+    grid-template-rows:auto minmax(0,1fr);align-content:start;
+  }
+  :root[data-app] .shell-redesign header.topbar.mt-native-top {
+    display:flex;align-items:center;justify-content:space-between;gap:4px;padding-inline:12px;min-height:64px;align-self:start;
+    background:var(--mt-chrome-bg);border-bottom:1px solid var(--mt-chrome-line);
+    box-shadow:none;color:var(--mt-chrome-ink);
+  }
+  :root[data-app] .shell-redesign header.mt-native-top .brand {
+    display:flex;align-items:center;font:750 18px/1.1 var(--fonte);letter-spacing:-.05em;gap:7px;white-space:nowrap;
+    padding:0;color:var(--mt-chrome-ink);flex:0 1 auto;
+  }
+  :root[data-app] .shell-redesign header.mt-native-top .brand .logo {width:30px;height:30px;border-radius:9px;background:var(--acao)}
+  :root[data-app] .shell-redesign header.mt-native-top .brand .logo svg {width:19px;height:19px}
+  :root[data-app] .shell-redesign header.mt-native-top .mt-native-actions {display:flex;gap:0;align-items:center;flex:none;margin:0;padding:0}
+  :root[data-app] .shell-redesign header.mt-native-top .langbtn {min-height:44px;min-width:44px;padding:4px;gap:3px;font-size:11px}
+  :root[data-app] .shell-redesign header.mt-native-top .langbtn svg {width:17px;height:17px}
+  :root[data-app] .shell-redesign nav.bottom#navBottom {
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-inline:5px;
+    padding-top:5px;padding-bottom:max(6px,env(safe-area-inset-bottom));
+    border-radius:0;border-top:1px solid var(--mt-chrome-line);box-shadow:none;
+    background:var(--mt-chrome-bg);color:var(--mt-chrome-ink);
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a {
+    min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:3px 0;text-decoration:none;font:600 11px/1.2 var(--fonte);color:var(--mt-chrome-muted);
+    background:transparent;box-shadow:none;white-space:nowrap;border-radius:8px;
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a svg {
+    width:23px;height:23px;padding:0;background:none;border-radius:0;stroke-width:1.8;color:inherit;
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a[aria-current=page] {
+    color:var(--mt-chrome-accent);font-weight:750;background:transparent;
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a[aria-current=page] svg {color:inherit;background:none}
+  :root[data-app] .shell-redesign dialog.mt-native-settings {
+    position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;border-radius:22px 22px 0 0;
+    border-bottom:0;max-height:calc(90dvh - env(safe-area-inset-top));
+  }
+  :root[data-app] .shell-redesign .mt-settings-content {padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-app] .shell-redesign :is(.mt-native-icon,.mt-native-settings,.mt-native-top,#navBottom) {transition:none!important;animation:none!important}
+}
+
+/* Revisão de acessibilidade da navegação: rótulos, foco e alvos de toque.
+   Mantém os destinos e as ações originais. */
+:root[data-app] .shell-redesign :is(#navBottom,#navSide) a:focus-visible {
+  outline:2px solid var(--mt-chrome-accent);
+  outline-offset:-3px;
+}
+:root[data-app] .shell-redesign .mt-settings-heading {
+  margin-bottom:4px;
+}
+:root[data-app] .shell-redesign .mt-settings-group {
+  margin-top:12px;
+}
+:root[data-app] .shell-redesign .mt-settings-heading + .mt-settings-group {
+  margin-top:0;
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) {
+  min-height:48px;
+  line-height:1.35;
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) span {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button):hover {
+  background:var(--surface2);
+}
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button) svg:last-child {
+  width:16px;height:16px;
+}
+@media(max-width:360px) {
+  :root[data-app] .shell-redesign .mt-settings-content {padding-inline:14px}
+}
+@media(max-width:899px) {
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a {
+    white-space:normal;text-align:center;overflow-wrap:anywhere;
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a[aria-current=page]::after {
+    content:"";width:14px;height:3px;border-radius:3px;background:currentColor;
+  }
+  :root[data-app] .shell-redesign nav.bottom#navBottom > a:not([aria-current=page])::after {
+    content:"";width:14px;height:3px;
+  }
+}
+
+/* Uma única divisória entre grupos; título e fechamento ficam acessíveis ao rolar a janela. */
+:root[data-app] .shell-redesign .mt-settings-group > :is(a,button):last-child {
+  border-bottom:0;
+}
+:root[data-app] .shell-redesign .mt-settings-heading {
+  position:sticky;top:0;z-index:1;
+  background:var(--mt-chrome-bg);
+  padding-block:2px;
+}

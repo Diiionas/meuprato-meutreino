@@ -36,3 +36,19 @@ I18N.pat([
   [/^(segunda|terça|quarta|quinta|sexta|sábado|domingo): dia de treino$/i,
     ([, dia]) => diasTreino[dia.toLowerCase()] + ': Training day'],
 ]);
+
+/* Rótulos das molduras e telas nativas (redesign). */
+I18N.add({"ojqc5j":"Settings","1bva6v4":"Profile and settings","8yrewa":"Other screens","5tygvf":"App","1pj53jw":"Next routine","14gy4c5":"Last record","1oz660h":"Open session","1yw3r4g":"View routines","n02dme":"No workout is scheduled for today.","1mjlxdr":"Your week","obcx6f":"Calendar","1ez2k5d":"Shortcuts","f4puif":"Recovery estimate","1j2al3z":"Routines","1vw8zhr":"Activity type","1ry7e0v":"Workouts","1458g97":"{n} session recorded","1ow7nmj":"{n} sessions recorded","lv71nt":"{n} exercises"});
+
+/* Rótulos de navegação da sessão nativa. */
+I18N.add({"c9g6c4":"Session in progress","z875gt":"Sets recorded","1u6xw84":"Session exercises","rcwxyr":"Exercise {n} of {n}","348oo4":"Current · {n} record","jth779":"Current · {n} records","b0x6u0":"{n} record","fti7u9":"{n} records"});
+
+/* Contagem da biblioteca quando a busca acha um só. */
+I18N.pat([[/^(\d+) exercício$/, ([, n]) => n + " exercise"]]);
+
+/* Lista de fichas e de exercícios (dez/2026). */
+I18N.add({
+  [I18N.h('Treinos')]: 'Workouts',
+  [I18N.h('Trocar ou criar')]: 'Change or create',
+});
+I18N.pat([[/^Descanso: (?:(troca) )?(.+)$/, ([, troca, t]) => (troca ? 'Switch: ' : 'Rest: ') + t.replace(',', '.')]]);

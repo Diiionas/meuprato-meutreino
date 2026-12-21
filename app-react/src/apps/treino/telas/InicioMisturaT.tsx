@@ -1,14 +1,13 @@
 /**
  * Tela Hoje do MeuTreino no layout "Mistura" (dez/2026), igual à prévia aprovada:
- * semana em bolinhas, cartão do treino com a tabela "última vez / hoje", recuperação por músculo
- * e o botão "Começar" preso embaixo. Os avisos (saúde, pesagem, semana leve...) continuam abaixo.
+ * ficha em destaque, calendário compacto e registros anteriores. Os detalhes existentes continuam abaixo.
  */
 import type { ReactNode } from 'react';
 import { EX } from '../../../domain/treino/dados/biblioteca';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
 import { fmtR, grupoEx, kgf, sugestao, ultimo } from '../../../domain/treino/progressao';
-import { sessL, type CtxHist } from '../../../domain/treino/sessoes';
 import { tempoDia } from '../../../domain/treino/montagem';
+import { sessL, type CtxHist } from '../../../domain/treino/sessoes';
 import { addD, nf } from '../../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../../shared/lib/unidades';
 import { IcoT } from '../icones';
@@ -43,15 +42,6 @@ const letra = (d: string): string => {
 };
 const NOMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 
-/** "60 kg × 8": melhor série da última vez */
-function ultimaTxt(c: CtxHist, exId: string, u: UnidadePeso): string {
-  const l = ultimo(c, exId);
-  if (!l || !l.ser.length) return '—';
-  const kg = (z: { kg?: unknown }) => Number(String(z.kg ?? '').replace(',', '.')) || 0;
-  const m = l.ser.reduce((a, z) => (kg(z) > kg(a) ? z : a), l.ser[0]!);
-  return kg(m) > 0 ? `${nf(paraTela(kg(m), u), 1).replace(/,0$/, '')} × ${m.r ?? '?'}` : `${m.r ?? '?'} reps`;
-}
-
 /** recuperação estimada de cada grupo: 0% logo após treinar, 100% depois de 72 h (ou se nunca treinou) */
 function recuperacao(c: CtxHist, hoje: string): Record<string, number> {
   const agora = new Date(hoje + 'T12:00:00').getTime(), o: Record<string, number> = {};
@@ -67,6 +57,15 @@ function recuperacao(c: CtxHist, hoje: string): Record<string, number> {
   return o;
 }
 
+/** "60 × 8": melhor série da última vez */
+function ultimaTxt(c: CtxHist, exId: string, u: UnidadePeso): string {
+  const l = ultimo(c, exId);
+  if (!l || !l.ser.length) return '—';
+  const kg = (z: { kg?: unknown }) => Number(String(z.kg ?? '').replace(',', '.')) || 0;
+  const m = l.ser.reduce((a, z) => (kg(z) > kg(a) ? z : a), l.ser[0]!);
+  return kg(m) > 0 ? `${nf(paraTela(kg(m), u), 1).replace(/,0$/, '')} × ${m.r ?? '?'}` : `${m.r ?? '?'} reps`;
+}
+
 export function InicioMisturaT(P: Props) {
   const { c, u, px } = P;
   const brutos = exsDoDia(c as never, px, P.loc);
@@ -77,58 +76,66 @@ export function InicioMisturaT(P: Props) {
   const mostrar = [...gruposHoje, ...outros].slice(0, 4);
   const pct = (g: string) => rec[g] ?? 100;
   const cansados = gruposHoje.filter((g) => pct(g) < 70);
-  const sessDia = new Map(sessL(c).map((s) => [s.data, s]));
+  const sessoes = sessL(c);
+  const sessDia = new Map(sessoes.map((s) => [s.data, s]));
   const diasSem = (c.cfg.diasSem as number[] | undefined) || [];
 
   return (
     <>
-      <div className="mx-topo mx-topo-t">
+    <div className="mt14-home">
+      <div className="mx-topo mx-topo-t mt14-home-heading">
         <div>
           <p className="mx-data">{new Date(c.hoje + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1 id="h-inicio">{P.ehDia ? 'Treino de hoje' : 'Próximo treino'}</h1>
+          <h1 id="h-inicio">Hoje</h1>
         </div>
         {P.prontidao}
       </div>
 
-      <section className="mx-semt" aria-label="Sua semana">
-        <div className="mx-bolas">
+      {P.feito ?? (
+        <section className="mt14-workout">
+          <div className="mt14-workout-head">
+            <span>{P.ehDia ? 'Treino de hoje' : 'Próxima ficha'}</span>
+            {P.leve ? <span className="mx-selo">semana leve</span> : null}
+          </div>
+          <h2>{`Treino ${px.k}`}</h2>
+          <p className="mt14-workout-meta">{`${px.nome ? px.nome + ' · ' : ''}${linhas.length} exercícios · ${tempoDia(px)} min`}</p>
+          {linhas.length > 0 && (
+            <table className="mt14-exercises">
+              <thead><tr><th scope="col">Exercício</th><th scope="col">Última vez</th><th scope="col">Hoje</th></tr></thead>
+              <tbody>
+                {linhas.slice(0, 3).map(({ sl, ex }, i) => {
+                  const sg = sugestao(c, ex!, sl, u);
+                  return <tr key={ex!.id + i}><td>{ex!.n}</td><td>{ultimaTxt(c, ex!.id, u)}</td><td>{sg && sg.kg ? `${kgf(sg.kg, u)} × ${sl.hi ?? fmtR(ex!, sl)}` : fmtR(ex!, sl)}</td></tr>;
+                })}
+              </tbody>
+            </table>
+          )}
+          {linhas.length > 3 ? <a className="mt14-link mt14-all" href="#treino">{`Ver os ${linhas.length} exercícios`}</a> : null}
+          {P.ehDia ? null : <p className="mt14-rest">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
+          <button type="button" className="btn mt14-primary" data-act="comecar" data-k={px.k} onClick={P.comecar}><IcoT k="play" />{P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}</button>
+        </section>
+      )}
+
+      <section className="mt14-week" aria-label="Sua semana">
+        <div className="mt14-section-head"><h2>Sua semana</h2><button type="button" className="mt14-link" onClick={P.abrirMes}><IcoT k="cal" />Ver mês</button></div>
+        <div className="mt14-days">
           {Array.from({ length: 7 }, (_, i) => {
-            const d = addD(P.seg, i), s = sessDia.get(d), hoje = d === c.hoje, plan = diasSem.includes((i + 1) % 7);
-            const tipo = s ? 'feito' : hoje && plan ? 'hoje' : plan && d > c.hoje ? 'plan' : '';
+            const d = addD(P.seg, i), s = sessDia.get(d), hoje = d === c.hoje, plan = !s && d >= c.hoje && diasSem.includes((i + 1) % 7);
             return (
-              <button type="button" key={d} className={'mx-bola ' + tipo + (hoje ? ' eh-hoje' : '')} onClick={() => P.abrirDia(d)}
-                aria-label={`${NOMES[i]}${s ? `: treino ${s.dia ?? ''} feito` : tipo === 'hoje' ? `: treino ${px.k} hoje` : plan ? ': dia de treino' : ''}`}>
-                <span className="mx-dl" data-l={letra(d)} aria-hidden="true" />
-                <i>{s ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg> : tipo === 'hoje' ? px.k : ''}</i>
+              <button type="button" key={d} className={'mt14-day' + (hoje ? ' is-today' : '')} onClick={() => P.abrirDia(d)}
+                aria-current={hoje ? 'date' : undefined} aria-label={`${NOMES[i]}, ${new Date(d + 'T12:00:00').getDate()}${s ? `: treino ${s.dia ?? ''} feito` : plan ? ': dia de treino' : ''}`}>
+                <span className="mt14-day-letter" data-i18n-off="">{letra(d)}</span>
+                <b>{new Date(d + 'T12:00:00').getDate()}</b>
+                <i aria-hidden="true" className={s ? 'has-record' : plan ? 'is-plan' : ''} />
               </button>
             );
           })}
         </div>
-        <button type="button" className="mx-semt-r" onClick={P.abrirMes}>
-          <span><b>{`${P.feitosSemana} de ${P.alvo}`}</b>{` treinos · ${P.minSemana} min`}</span>
-          <span className="mx-link"><IcoT k="cal" />Ver mês</span>
-        </button>
+        <p className="mt14-week-note"><b>{`${P.feitosSemana} de ${P.alvo}`}</b>{` treinos · ${P.minSemana} min`}</p>
       </section>
 
-      {P.feito ?? (
-        <section className="mx-card mx-treino">
-          <div className="mx-treino-h">
-            <div><h2>{`Treino ${px.k}`}</h2><p>{`${px.nome ? px.nome + ' · ' : ''}${linhas.length} exercícios · ${tempoDia(px)} min`}</p></div>
-            {P.leve ? <span className="mx-selo">semana leve</span> : null}
-          </div>
-          <table className="mx-tab">
-            <thead><tr><th scope="col">Exercício</th><th scope="col">Última vez</th><th scope="col">Hoje</th></tr></thead>
-            <tbody>
-              {linhas.slice(0, 3).map(({ sl, ex }, i) => {
-                const sg = sugestao(c, ex!, sl, u);
-                return <tr key={ex!.id + i}><td>{ex!.n}</td><td>{ultimaTxt(c, ex!.id, u)}</td><td>{sg && sg.kg ? `${kgf(sg.kg, u)} × ${sl.hi ?? fmtR(ex!, sl)}` : fmtR(ex!, sl)}</td></tr>;
-              })}
-            </tbody>
-          </table>
-          {linhas.length > 3 ? <a className="mx-link mx-vertodos" href="#treino">{`Ver os ${linhas.length} exercícios`}</a> : null}
-          {P.ehDia ? null : <p className="mx-nota">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
-        </section>
-      )}
+    </div>
+      {P.children}
 
       {mostrar.length ? (
         <section className="mx-card mx-rec" aria-label="Recuperação">
@@ -145,18 +152,6 @@ export function InicioMisturaT(P: Props) {
         </section>
       ) : null}
 
-      {P.children}
-
-      {P.feito ? null : (
-        <div className="mx-busca mx-comecar">
-          <button type="button" className="btn mx-comecar-b" data-act="comecar" data-k={px.k} onClick={P.comecar}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>{P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}
-          </button>
-          <a className="mx-busca-cod" href="#exercicios" aria-label="Buscar exercício">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          </a>
-        </div>
-      )}
     </>
   );
 }

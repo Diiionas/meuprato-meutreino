@@ -49,7 +49,6 @@ export function TelaProgresso() {
       <Cabecalho
         id="progresso"
         titulo="Progresso"
-        sub="Registre peso e cintura e acompanhe a tendência real, não as oscilações do dia a dia."
         acoes={<div className="pg-acoes"><button className="btn" data-act="peso-modal" onClick={() => dlg.abrir(<RegistroPeso />)}><Icone nome="mais" />Registrar medidas</button><button className="btn sec" onClick={() => dlg.abrir(<Relatorio />)}><Icone nome="pdf" />Relatório</button></div>}
       />
       <CardIntegrado D={painelDados(c)} dobra />
