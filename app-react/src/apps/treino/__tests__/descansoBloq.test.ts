@@ -5,7 +5,7 @@ const tocadas: { src: string; play: number; pause: number }[] = [];
 class AudioFalso {
   src = ''; paused = true; preload = ''; muted = false; currentTime = 0;
   constructor(src?: string) { if (src) this.src = src; tocadas.push(this as unknown as { src: string; play: number; pause: number }); (this as unknown as { play_: number }).play_ = 0; }
-  setAttribute() {} removeAttribute() { this.src = ''; } load() {}
+  setAttribute() {} addEventListener() {} removeAttribute() { this.src = ''; } load() {}
   play() { this.paused = false; (this as unknown as { n: number }).n = ((this as unknown as { n: number }).n || 0) + 1; return Promise.resolve(); }
   pause() { this.paused = true; }
 }
@@ -44,7 +44,8 @@ describe('apito com a tela bloqueada', () => {
     expect(D._trilhaAtiva()).toBe(false);
     D.encerrarRelogio();
   });
-  it('o botão aparece na barra do treino', () => {
-    expect(D.barraHtml()).toContain('data-act="som-bloq"');
+  it('a opção fica nos ajustes de som, abertos pela barra do treino', () => {
+    expect(D.barraHtml()).toContain('data-act="som-descanso"');
+    expect(D.somDescansoHtml()).toContain('data-act="som-bloq"');
   });
 });
