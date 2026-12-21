@@ -1,0 +1,9 @@
+body{min-height:100dvh;background:var(--bg)}
+.preview{max-width:520px;margin:auto;padding:24px 16px 48px}
+.preview header{display:flex;flex-direction:column;gap:4px;margin-bottom:22px}
+.preview header b{font-size:26px;color:var(--brand)}
+.preview header small{color:var(--mut)}
+.preview-card{padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--surface);display:grid;gap:14px}
+.preview-card h1{font-size:24px}
+.preview-card .btn{white-space:normal}
+.preview-card .dlgbtns{display:flex;gap:8px;flex-wrap:wrap}

@@ -51,6 +51,12 @@ export const soma = (items: readonly (Partial<Macros> | null | undefined)[]): Ma
 
 export const tot = (p: Plano | null | undefined): Macros => soma((p?.refeicoes || []).flatMap((r) => r.itens));
 
+/** Consumo do dia: refeições seguidas e alimentos registrados separadamente. */
+export function consumoDoDia(plano: Plano | null, marcadas?: readonly boolean[], alimentos?: readonly ItemRefeicao[]): Macros {
+  const refeicoes = plano?.refeicoes.flatMap((refeicao, i) => marcadas?.[i] ? refeicao.itens : []) ?? [];
+  return soma(refeicoes.concat(alimentos ?? []));
+}
+
 /** Etiqueta das bebidas (sem calorias / com açúcar / sem açúcar adicionado). '' se não for bebida. */
 export function bebidaTag(F: Catalogo, it: ItemRefeicao | null | undefined): { texto: string; acucar: boolean } | null {
   const f = it && it.f ? F[it.f] : undefined;

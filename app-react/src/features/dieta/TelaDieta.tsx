@@ -22,7 +22,6 @@ import { useAcoesDia } from '../dia/useAcoesDia';
 import { CardCompletar } from '../inicio/TelaInicio';
 import { diasDoPlano, usePlano } from '../plano/usePlano';
 import { AdicionarAlimento } from './AdicionarAlimento';
-import { consumirBusca, ouvirBusca } from './atalhoBusca';
 import { Comparar } from './Comparar';
 import { HistoricoDietas, useHistorico } from './HistoricoDietas';
 import { useMenuPdf } from './MenuPdf';
@@ -164,7 +163,7 @@ export function TelaDieta() {
   const tags = tagsTreino(c.cad.horaTreino, p);
   const dd = diasDoPlano(p);
 
-  function adicionar(mi: number, bebida?: boolean, camera?: boolean) {
+  function adicionar(mi: number, bebida?: boolean) {
     const nome = p!.refeicoes[mi]?.nome || '';
     dlg.abrir(
       <AdicionarAlimento
@@ -172,7 +171,6 @@ export function TelaDieta() {
         R={R}
         nomeRef={nome}
         bebida={bebida}
-        camera={camera}
         onAdicionar={(it, produto) => {
           dlg.fechar();
           editar((q) => {
@@ -185,18 +183,6 @@ export function TelaDieta() {
       />,
     );
   }
-  // atalho "Buscar alimento" da tela Hoje (dez/2026): abre a busca na refeição da vez
-  const adicionarRef = useRef(adicionar);
-  adicionarRef.current = adicionar;
-  useEffect(() => {
-    const abrir = () => {
-      const b = consumirBusca();
-      if (!b || !p || !p.refeicoes.length) return;
-      adicionarRef.current(Math.min(b.mi, p.refeicoes.length - 1), undefined, b.camera);
-    };
-    abrir();
-    return ouvirBusca(abrir);
-  }, [!!p]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function mudarQtd(el: HTMLInputElement, mi: number, ii: number, it: ItemRefeicao) {
     const q = num(el.value);

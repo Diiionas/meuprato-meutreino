@@ -34,7 +34,7 @@ export function criarRepositorio(banco: Banco, c: Caminhos) {
     },
     salvarPlano: (plano: Dados) => gravarComRetentativa(() => banco.gravar(c.plano, limpa(plano))),
     salvarRegistro: (data: string, r: Dados) => gravarComRetentativa(() => banco.gravar(`${c.registros}/${data}`, r)),
-    salvarDia: (data: string, d: Dados) => gravarComRetentativa(() => banco.gravar(`${c.dias}/${data}`, d)),
+    salvarDia: (data: string, d: Dados) => gravarComRetentativa(() => banco.gravar(`${c.dias}/${data}`, d, { mergeFields: Object.keys(d) })),
     salvarUnidade: (u: 'kg' | 'lb') => banco.gravar(c.perfil, { unid: u }, { merge: true }),
   };
 }

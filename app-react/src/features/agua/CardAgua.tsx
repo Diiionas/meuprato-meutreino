@@ -53,7 +53,7 @@ export function CardAgua({ dobra = false }: { dobra?: boolean }) {
         <button className="btn ghost" disabled={!ml} aria-label="Desfazer 250 ml" onClick={() => void agua(-250)}>Desfazer</button>
       </div>
       <label className="ag-treino">
-        <input type="checkbox" checked={!!dd.treino} onChange={async (e) => { if (!(await gravarDia(d, { ...dd, data: d, treino: e.target.checked }))) toast('Não consegui salvar.', true); }} />
+        <input type="checkbox" checked={!!dd.treino} onChange={async (e) => { if (!(await gravarDia(d, { treino: e.target.checked }))) toast('Não consegui salvar.', true); }} />
         <span>Treinei hoje <small>{`+${n0(M.ex)} ml na meta`}</small></span>
       </label>
     </div>
