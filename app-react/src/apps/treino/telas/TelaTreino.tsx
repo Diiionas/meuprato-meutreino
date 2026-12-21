@@ -30,7 +30,7 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { ajustarDescanso, bloqMudou, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somMudou, tickTimer, type PausaTreino } from '../descanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -97,7 +97,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      som: () => cfgRef.current.som !== false, bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
+      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
@@ -306,13 +306,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       });
     }
     else if (a === 'tec-auto' && A) mudaTec(Number(b.dataset.i), null);
-    else if (a === 'som-bloq') {
-      const lig = (c.cfg as Record<string, unknown>).somBloq !== true;
-      if (lig && !(await dlg.confirmar('Apito com a tela bloqueada', 'Durante o descanso, o app toca um áudio silencioso que termina no apito, para ele tocar mesmo com a tela bloqueada. Como todo áudio, isso pausa a música de outros apps (Spotify, YouTube…) até o fim de cada descanso. No iPhone, funciona melhor pelo Safari do que pelo app instalado na tela de início.', 'Ligar'))) return;
-      const cfg = { ...c.cfg, somBloq: lig }; cfgRef.current = cfg; bloqMudou(lig);
-      mudarCfg(cfg, lig ? 'Apito com a tela bloqueada ligado.' : 'Apito com a tela bloqueada desligado.');
-    }
-    else if (a === 'som') { const lig = c.cfg.som === false; const cfg = { ...c.cfg, som: lig }; cfgRef.current = cfg; somMudou(lig); mudarCfg(cfg, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
       const d = diaAtivo();

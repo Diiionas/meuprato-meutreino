@@ -52,3 +52,16 @@ I18N.add({
   [I18N.h('Trocar ou criar')]: 'Change or create',
 });
 I18N.pat([[/^Descanso: (?:(troca) )?(.+)$/, ([, troca, t]) => (troca ? 'Switch: ' : 'Rest: ') + t.replace(',', '.')]]);
+
+/* Ajustes de som do descanso (dez/2026). */
+I18N.add({
+  [I18N.h('Som do descanso')]: 'Rest sound',
+  [I18N.h('Volume do apito')]: 'Beep volume',
+  [I18N.h('Alto')]: 'High',
+  [I18N.h('Normal')]: 'Normal',
+  [I18N.h('Baixo')]: 'Low',
+  [I18N.h('Desligado')]: 'Off',
+  [I18N.h('O apito toca junto com a sua música. No iPhone em modo silencioso, ele não faz som.')]: 'The beep plays along with your music. On an iPhone in silent mode, it makes no sound.',
+  [I18N.h('Apitar com a tela bloqueada')]: 'Beep with the screen locked',
+  [I18N.h('Pausa a música de outros apps durante o descanso.')]: 'Pauses music from other apps during rest.',
+});

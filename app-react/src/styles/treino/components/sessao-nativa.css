@@ -140,3 +140,31 @@
 :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .set .tk[aria-pressed=true] {background:light-dark(#237A49,#2B8A57);border-color:transparent;color:#fff}
 :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .set.on {background:light-dark(#e6f0e9,#1c2d27);border-radius:10px}
 :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .set.sethd > span:is(.snh,.ant) {font-size:9px;letter-spacing:0;overflow:visible}
+
+/* Descanso: progresso em cima, tempo grande no centro, −15 e +15 dos lados e Pular em destaque */
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-desc {order:-1;flex:1 0 100%;gap:10px}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-linha {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-linha .tb-b {min-width:56px;font-size:15px}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-linha .tb-pular {min-width:72px;background:var(--acao);border-color:transparent;color:#fff}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-dl {flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;text-align:center}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-dl b {font-size:32px;line-height:1.05}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-dl span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-tot b {font-size:16px}
+@media(max-width:360px) {
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-linha {gap:5px}
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox .tb-linha .tb-b {min-width:48px;padding:0 6px}
+}
+
+/* Seção "Som do descanso" das Configurações */
+.sd h3 {margin:18px 4px 0;font:600 13px/1.3 var(--fonte);color:var(--mut)}
+:root[data-app=treino] .shell-redesign .sd .mt-settings-group {margin-top:8px}
+:root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 0}
+.sd small {display:block;font-size:13px;line-height:1.35;font-weight:400;color:var(--mut)}
+.sd-bloq b {display:block;font-weight:500}
+.sd-bloq:disabled {opacity:.5;cursor:default}
+.sd-bloq i {flex:none;width:46px;height:28px;border-radius:99px;background:var(--mut);position:relative}
+.sd-bloq i::after {content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sd-bloq[aria-checked=true] i {background:var(--acao)}
+.sd-bloq[aria-checked=true] i::after {transform:translateX(18px)}
+@media(max-width:360px) {:root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce) {.sd-bloq i::after {transition:none}}

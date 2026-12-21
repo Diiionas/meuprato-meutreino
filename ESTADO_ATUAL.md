@@ -11,19 +11,20 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   já reunidos aqui com os planos por período. A versão montada está em `pronto-para-publicar/`, ainda não publicada.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 
+- Redesign dos dois apps (PR 7), já montado em `pronto-para-publicar/`, ainda não publicado. Falta testar em aparelhos reais.
+- Descanso do MeuTreino (PR 8): o apito toca junto com a música de outros apps; volume e tela bloqueada ficam em
+  Configurações, "Som do descanso". Está no site de testes e em `pronto-para-publicar/meutreino/`. Falta conferir num
+  iPhone com música tocando.
+
 ## Em andamento (pull requests abertos)
-- PR 1: diário fotográfico do MeuPrato (rascunho).
-- PR 2: nova interface do MeuTreino (rascunho). Substituído pelo PR do redesign dos dois apps, que já o inclui.
-- Redesign dos dois apps (branch `claude/project-thread-350f05`): mesma moldura, cores e lista de ajustes no MeuPrato e no
-  MeuTreino, clara e escura; fichas, plano e metas em lista, com os detalhes ao tocar. O build já está em
-  `pronto-para-publicar/` nesse branch. Falta mesclar e testar em iPhone e Android de verdade.
+- PR 2: nova interface do MeuTreino (rascunho). Substituído pelo redesign, já mesclado (PR 7).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 
 ## Pendente
 - Publicar as funções do Netlify e as páginas do Firebase, cada passo com a confirmação do Johnny.
 - Duas correções de CSS que não chegaram ao repositório: primeira letra das datas e quebra de linha na tela de
   recuperação de senha.
-- MeuTreino: "Trocar ou criar" foi para o topo de Treinos no PR do redesign. Falta conferir a escolha do tipo de treino.
+- MeuTreino: "Trocar ou criar" foi para o topo de Treinos no redesign. Falta conferir a escolha do tipo de treino.
 - A cobrança continua desligada até decisão do Johnny.
 
 ## Atenção
