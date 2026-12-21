@@ -1,3 +1,6 @@
+> **Documento histórico** (até 13/12/2026). Para a situação de hoje, veja `../ESTADO_ATUAL.md`. A função `mp-pix`, citada
+> abaixo como inexistente, foi criada em 14/12/2026 e está em `pronto-para-publicar/meuprato/netlify/functions/`.
+
 # Resumo final para o Johnny (revisão final, 13/12/2026)
 
 **Estado:** os dois apps (MeuPrato e MeuTreino) estão migrados para React + TypeScript em `app-react/`, no branch
