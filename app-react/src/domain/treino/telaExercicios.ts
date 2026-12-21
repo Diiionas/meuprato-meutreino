@@ -75,7 +75,10 @@ const exThumb = (x: Exercicio): string => (ANIMS[x.id] && !DEMOS[x.id] ? `<span 
 export function exerciciosHtml(c: CtxHist, sec: SecaoEx, F: FiltrosEx, u: UnidadePeso): string {
   if (sec === 'rec') return vhead('exercicios', 'Recordes', 'Sua melhor série em cada exercício') + exSeg('rec') + recordesHtml(c, u);
   const q = norm(F.busca), g = F.fGrupo, l = F.fLocal, tp = F.fTipo || '', nv = F.fNivel || 0, ob = F.fObj || '', lim = F.exLim || 24;
-  const L = EXL_IDS.map((x) => EX[x]!).filter((x) => (!g || grupoEx(x) === g) && (!l || temEq(x, eqDe(c, l))) && (!q || norm(x.n + ' ' + (PAD[x.pd] || [''])[0]).includes(q)) && (!tp || tipoEx(x) === tp) && (!nv || x.lv === nv) && (!ob || objEx(x) === ob));
+  // em inglês, a pessoa pesquisa pelo nome traduzido que vê na lista (o português continua valendo)
+  const I = (globalThis as { I18N?: { lang?: string; t?: (s: string) => string } }).I18N, en = I?.lang === 'en' && I.t ? I.t : null;
+  const texto = (x: Exercicio) => norm(x.n + ' ' + (en ? en(x.n) + ' ' : '') + (PAD[x.pd] || [''])[0]);
+  const L = EXL_IDS.map((x) => EX[x]!).filter((x) => (!g || grupoEx(x) === g) && (!l || temEq(x, eqDe(c, l))) && (!q || texto(x).includes(q)) && (!tp || tipoEx(x) === tp) && (!nv || x.lv === nv) && (!ob || objEx(x) === ob));
   const nf = [tp, nv, ob, l].filter(Boolean).length;
   const h = vhead('exercicios', 'Exercícios', `${EXL_IDS.length} exercícios para academia, casa, praça e viagem`) + exSeg('lib') + `<div class="card" style="margin-bottom:16px"><label class="f" style="margin:0 0 12px">Buscar<input type="search" id="exBusca" value="${esc(F.busca)}" placeholder="Ex.: agachamento, remada, elástico"></label>
    <div class="fil"><span class="lab">Grupo</span><div class="chipsf">${['', ...GRUPOS].map((x) => `<button class="cf" aria-pressed="${x === g}" data-act="f-grupo" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>

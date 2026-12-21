@@ -144,7 +144,7 @@ export function CardPrivacidade() {
   const pv = usePrivacidade({ app: 'prato', banco: s.banco, usuario: s.estado.usuario, demo: s.estado.demo });
   const cs = s.estado.dados.consent as { em?: string } | null;
   return (
-    <div className="card">
+    <div className="card" id="cardPrivacidade" tabIndex={-1}>
       <div className="chead"><h3>Privacidade e dados</h3></div>
       <p className="note mt-n0">O MeuPrato é uma ferramenta educativa e não substitui o acompanhamento de um profissional. Seus dados são seus: veja os termos, baixe uma cópia ou apague sua conta.</p>
       {cs && cs.em ? <p className="note">{`Consentimento dado em ${br(cs.em.slice(0, 10))}.`}</p> : null}

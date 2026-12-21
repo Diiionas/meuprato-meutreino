@@ -13,7 +13,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 
 ## Em andamento (pull requests abertos)
 - PR 1: diário fotográfico do MeuPrato (rascunho).
-- PR 2: nova interface do MeuTreino (rascunho).
+- PR 2: nova interface do MeuTreino (rascunho). Substituído pelo PR do redesign dos dois apps, que já o inclui.
+- Redesign dos dois apps (branch `claude/project-thread-350f05`): mesma moldura, cores e lista de ajustes no MeuPrato e no
+  MeuTreino, clara e escura. Falta a aprovação do Johnny e o teste em iPhone e Android de verdade. Depois de mesclar,
+  refaça o build e copie para `pronto-para-publicar/`.
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 
 ## Pendente
@@ -24,6 +27,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - A cobrança continua desligada até decisão do Johnny.
 
 ## Atenção
+- `npm run dev:treino` abre em branco (o caminho do `main.tsx` não é servido). Para ver o MeuTreino, use `npm run build` e
+  `npm run preview:treino`. Um teste de planos também precisa que a pasta `/tmp/visual` exista.
 - Os sites no ar (17/12/2026) saíram de uma pasta do Codex no PC, não deste repositório. A cópia dela está no branch
   `backup/pc-codex-2026-12-21`. Não junte esse branch direto no `main`: ele remove a tela de planos por período.
 - `hospedagem/publicar.sh` publica o branch `nova-versao`, não o `main`. Atualize esse branch antes de publicar.

@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode, Fragment } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { enderecoApp } from '../../shared/lib/enderecos';
 import { LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
 import { SECOES_T, VIEWS_T, type ViewT } from './rotas';
 import { useNavegacao } from '../../shared/ui/navegacao';
+import { BotoesTopo, JanelaAjustes, type AcoesAjustes } from '../../shared/ui/JanelaAjustes';
+import { abasRedesignTreino } from './navegacaoRedesign';
 
 /** Nome de cada tela na aba do navegador. */
 const TITULOS_T: Record<string, string> = { inicio: 'Hoje', treino: 'Treino', aerobio: 'Cardio', exercicios: 'Exercícios', progresso: 'Progresso', perfil: 'Perfil', montar: 'Montar treino', alongamentos: 'Alongamentos' };
@@ -85,15 +87,11 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
   // A tela de treino cuida da própria rolagem (vai ao exercício da vez), então não volta à posição antiga.
   useNavegacao(view, mainRef, 'MeuTreino', TITULOS_T, ['treino', 'montar']);
 
-  const inferior: [string, string, boolean][] = [
-    ['inicio', 'Hoje', view === 'inicio'],
-    ['treino', 'Treinos', ['treino', 'aerobio', 'exercicios', 'montar', 'alongamentos'].includes(view)],
-    ['progresso', 'Progresso', view === 'progresso'],
-    ['perfil', 'Perfil', view === 'perfil'],
-  ];
+  const inferior = abasRedesignTreino(view);
+  const ajustes = useRef<AcoesAjustes>(null);
 
   return (
-    <div className="shell" id="app">
+    <div className="shell shell-redesign" id="app">
       <a className="skip" href="#main">Pular para o conteúdo</a>
       <aside className="side" aria-label="Menu principal">
         <a className="brand" href="#inicio"><LogoTreino /><span>MeuTreino<small>treino baseado em evidências</small></span></a>
@@ -114,14 +112,12 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
           <button className="btn ghost sm me-acao" onClick={() => onAcao('sair')}>Sair da conta</button>
         </div>
       </aside>
-      <header className="topbar">
+      <header className="topbar mt-native-top">
         <a className="brand" href="#inicio"><LogoTreino />MeuTreino</a>
-        <TrocaProduto />
-        <div className="acts">
-          <button type="button" className="btn ghost sm plchip" aria-label="Meu plano e pagamento" title="Meu plano e pagamento" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span></button>
-          <SeletorIdioma id="langSlot" as="span" />
-        </div>
+        <BotoesTopo ajustes={() => ajustes.current?.abrir()} registrar={<button type="button" className="mt-native-icon" data-act="b-reg" aria-haspopup="dialog" aria-label="Registrar" title="Registrar"><Ico k="mais" /></button>} />
       </header>
+      <JanelaAjustes ref={ajustes} view={view} chaveTema="tema_treino" seletorDados='#v-perfil [data-act="exportar-dados"]' produto={<TrocaProduto />} onAcao={onAcao}
+        telas={[{ href: '#perfil', nome: 'Perfil', icone: 'perfil' }, { href: '#aerobio', nome: 'Cardio', icone: 'aerobio' }, { href: '#alongamentos', nome: 'Alongamentos', icone: 'alongamentos' }]} />
       <main id="main" tabIndex={-1} ref={mainRef}>
         {bloqueio}
         <div id="demoBar" className="demobar" hidden={!demo}>
@@ -129,6 +125,12 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
           <span className="demobar-txt">Dados fictícios; nada fica salvo.</span>
           <button className="btn sec sm demobar-sair" onClick={() => onAcao('sair')}>Sair</button>
         </div>
+        {(view === 'treino' || view === 'aerobio') && (
+          <nav className="mt14-training-nav" aria-label="Tipo de atividade">
+            <a href="#treino" aria-current={view === 'treino' ? 'page' : undefined}><Ico k="treino" />Fichas</a>
+            <a href="#aerobio" aria-current={view === 'aerobio' ? 'page' : undefined}><Ico k="aerobio" />Cardio</a>
+          </nav>
+        )}
         {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={avisoHtml ? { ...telasHtml[k], html: avisoHtml(k) + telasHtml[k].html } : telasHtml[k]} /> : (
           <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
             {k === view ? telas[k] : null}
@@ -136,11 +138,8 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
         )))}
       </main>
       <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(([k, n, ativo], i) => (
-          <Fragment key={k}>
-            {i === 2 ? <button type="button" className="navreg" data-act="b-reg" aria-haspopup="dialog" aria-label="Registrar treino, cardio ou peso"><span className="navreg-c"><Ico k="mais" /></span><span>Registrar</span></button> : null}
-            <a href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
-          </Fragment>
+        {inferior.map(({ k, nome: n, ativo }) => (
+          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
         ))}
       </nav>
     </div>

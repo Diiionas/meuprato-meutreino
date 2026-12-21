@@ -1,0 +1,28 @@
+/* Cores dos dois apps, clara e escura, num lugar só (dez/2026).
+   MeuPrato verde, MeuTreino vermelho; fundos, textos e linhas são os mesmos.
+   --brand: cor de destaque legível em texto e ícones · --acao: fundo dos botões principais (texto branco). */
+:root[data-app]{
+  --fonte:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+  --mx-campo:light-dark(#EBEEEB,#23252B);
+  --acao:light-dark(#1F5C43,#1F7655);--acao2:light-dark(#174A35,#1A6549);
+}
+:root[data-app=treino]{--mx-campo:light-dark(#ECECF0,#23252B);--acao:#CE2034;--acao2:#AE162F}
+:root[data-tema=mistura][data-theme=light]{color-scheme:light}
+:root[data-tema=mistura][data-theme=dark]{color-scheme:dark}
+:root[data-tema=mistura][data-theme=auto]{color-scheme:light dark}
+:root[data-tema=mistura]{
+  --bg:light-dark(#F2F3F1,#111216);--surface:light-dark(#FFFFFF,#191B20);--surface2:light-dark(#F6F8F6,#23252B);
+  --ink:light-dark(#1E2A24,#F2F3F5);--mut:light-dark(#58645E,#ADB0BA);--line:light-dark(#DCE3DF,#30333B);
+  --brand:light-dark(#1F5C43,#54C59B);--brand2:light-dark(#174A35,#7AD6B4);--brand-soft:light-dark(#E4F1E9,#17302A);
+  --on-brand:light-dark(#FFFFFF,#0C140F);
+  --acc:var(--brand);--acc-soft:var(--brand-soft);--vivo:var(--acao);--vivo-ink:#FFFFFF;
+  --ok:light-dark(#237A49,#6FCF97);--bad:light-dark(#B3261E,#FF8A7A);
+  --pc:light-dark(#2F6FD6,#7AA8F0);--cc:light-dark(#B87309,#F0B75A);--gc:light-dark(#C04A64,#EE8AA0);
+  --r:14px;--sh:none;
+}
+:root[data-tema=mistura][data-app=treino]{
+  --bg:light-dark(#F3F3F5,#111216);--surface2:light-dark(#F7F7F9,#23252B);
+  --ink:light-dark(#191A20,#F2F3F5);--mut:light-dark(#5F616B,#ADB0BA);--line:light-dark(#E1E1E7,#30333B);
+  --brand:light-dark(#C41D33,#FF5367);--brand2:light-dark(#A3162A,#FF7A8A);--brand-soft:light-dark(#FCE8EC,#351923);
+  --laranja:var(--brand);
+}

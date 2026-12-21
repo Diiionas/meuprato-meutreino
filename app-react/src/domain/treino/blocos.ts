@@ -18,6 +18,8 @@ import type { Dor, Exercicio } from './tipos';
 
 /* ----- cabeçalho (o "Registrar" saiu das sub-abas em dez/2026: fica no centro da barra de baixo e no menu lateral) ----- */
 export function subAbas(v: string): string {
+  // Fichas/Cardio ficam no alternador da moldura (Shell) e Exercícios é uma aba da barra de baixo
+  if (!COMPAT.original) return '';
   const g = [['treino', 'Treino'], ['aerobio', 'Cardio'], ['exercicios', 'Exercícios']];
   if (!g.some(([k]) => k === v) && v !== 'alongamentos') return '';
   return `<div class="subrow"><nav class="subtabs" aria-label="Seções de treino">${g.map(([k, n]) => `<a href="#${k}" ${k === v || (k === 'exercicios' && v === 'alongamentos') ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>${COMPAT.original ? `<button type="button" class="btn sec sm subreg" data-act="b-reg" aria-label="Registrar treino, cardio ou peso">${ico('mais')}<span>Registrar</span></button>` : ''}</div>`;

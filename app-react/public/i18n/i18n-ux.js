@@ -31,3 +31,6 @@ I18N.pat([
     return nome ? 'Log ' + nome : null;
   }],
 ]);
+
+/* Janela de configurações da barra do topo (dez/2026). */
+I18N.add({[I18N.h("Configurações")]:"Settings"});

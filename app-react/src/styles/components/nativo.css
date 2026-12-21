@@ -1,0 +1,98 @@
+/* Aparência de aplicativo nos dois apps (dez/2026): fonte do próprio celular, listas contínuas em vez de cartões
+   empilhados, cantos menores, sem sombras. Só apresentação: nenhuma regra, texto ou ação muda aqui. */
+:root[data-tema=mistura] body{background:var(--bg);color:var(--ink);font-family:var(--fonte);-webkit-tap-highlight-color:transparent}
+:root[data-tema=mistura][data-app] :is(h1,h2,h3,h4,button,input,select,textarea,.btn,.val,.pr-big,.tc-big){font-family:var(--fonte)}
+:root[data-tema=mistura][data-app] .shell-redesign .vhead h1,
+:root[data-tema=mistura][data-app] .shell-redesign .mx-topo h1{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.15}
+:root[data-tema=mistura][data-app] .shell-redesign .vhead{margin-bottom:14px;gap:10px}
+:root[data-tema=mistura][data-app] .shell-redesign .vhead p{font-size:14px;color:var(--mut)}
+:root[data-tema=mistura][data-app] .shell-redesign :is(b,span,div,p,small,td,th,label,select){font-family:var(--fonte)}
+:root[data-tema=mistura][data-app] .shell-redesign h3{font-weight:650;letter-spacing:-.01em}
+
+/* superfícies: planas, uma borda fina */
+:root[data-tema=mistura][data-app] .shell-redesign :is(.card,.kpi,.meal,.hist-card,.tcomp,.mx-card,.mx-ref,.pr-hero,.advice){
+  border:1px solid var(--line);border-radius:14px;box-shadow:none}
+:root[data-tema=mistura][data-app] .shell-redesign .card.montbar{border-style:solid;background:var(--surface)}
+:root[data-tema=mistura][data-app] .shell-redesign .montbar .mb-ico{background:var(--brand-soft);color:var(--brand);border-radius:10px}
+
+/* botões e campos: 12 px de canto, altura de toque de 44 px ou mais */
+:root[data-tema=mistura][data-app] .btn:not(.dobra-b){border-radius:12px;font-weight:650;font-size:15px}
+:root[data-tema=mistura][data-app] .btn.sm:not(.dobra-b){font-size:14px}
+:root[data-tema=mistura][data-app] :is(.seg,nav.subtabs,nav.prodsw){background:var(--mx-campo);border-radius:12px}
+:root[data-tema=mistura][data-app] :is(.seg button,nav.subtabs a,nav.subtabs button,nav.prodsw a){border-radius:9px}
+:root[data-tema=mistura][data-app] .shell-redesign nav.subtabs{display:flex;width:100%}
+:root[data-tema=mistura][data-app] .shell-redesign nav.subtabs a{flex:1;justify-content:center;text-align:center}
+:root[data-tema=mistura][data-app] :is(input,select,textarea){border-radius:12px;font-size:16px}
+:root[data-tema=mistura][data-app] .segf button{border-radius:10px}
+
+/* aviso da demonstração numa linha */
+:root[data-tema=mistura][data-app] .shell-redesign #demoBar.demobar{background:var(--surface);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:0 4px 0 12px;margin-bottom:14px;font-size:13px;line-height:1.3}
+:root[data-tema=mistura][data-app] .shell-redesign #demoBar .demobar-txt{color:var(--mut)}
+:root[data-tema=mistura][data-app] .shell-redesign #demoBar.demobar b{color:var(--ink)}
+:root[data-tema=mistura][data-app] .shell-redesign #demoBar.demobar .btn{background:transparent;color:var(--brand)}
+
+/* cartões recolhidos em sequência viram uma lista só, como nos ajustes do celular */
+:root[data-tema=mistura][data-app] .shell-redesign :is(.grid:not(.g4),.pg-col,.dt-col){gap:12px}
+:root[data-tema=mistura][data-app] .shell-redesign section>:is(.card,.grid){margin-top:0;margin-bottom:12px}
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]:not(.aberta){padding-block:4px}
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]+.card[data-dobra]{margin-top:0}
+/* [data-cortado] é o cartão que a tela esconde: a emenda precisa pular por cima dele */
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]:not(.aberta):not([data-cortado]):has(+.card[data-dobra]:not(.aberta):not([data-cortado]),+.card[data-cortado]+.card[data-dobra]:not(.aberta):not([data-cortado])){border-bottom-left-radius:0;border-bottom-right-radius:0}
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]:not(.aberta):not([data-cortado])+.card[data-dobra]:not(.aberta):not([data-cortado]),
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]:not(.aberta):not([data-cortado])+.card[data-cortado]+.card[data-dobra]:not(.aberta):not([data-cortado]){border-top-left-radius:0;border-top-right-radius:0;margin-top:-13px}
+:root[data-tema=mistura][data-app] .shell-redesign .dobra-b{color:var(--mut);background:transparent;margin-right:-10px}
+
+/* barra do topo com o fundo da página; o recorte da câmera do iPhone fica livre */
+@media(max-width:899px){
+  :root[data-tema=mistura][data-app] .shell-redesign header.topbar.mt-native-top{background:var(--bg);border-bottom:0;min-height:56px;padding-top:env(safe-area-inset-top)}
+
+  :root[data-tema=mistura][data-app] .shell-redesign nav.bottom#navBottom>a[aria-current=page] svg{background:none;color:inherit;fill:color-mix(in srgb,currentColor 18%,transparent)}
+}
+:root[data-tema=mistura][data-app] .shell-redesign .side{background:var(--surface);border-color:var(--line)}
+:root[data-tema=mistura][data-app] .shell-redesign nav.nav{background:transparent;border:0}
+:root[data-tema=mistura][data-app] .shell-redesign nav.nav a[aria-current]{background:var(--brand-soft);color:var(--brand);box-shadow:none}
+
+/* janelas: nas telas pequenas sobem de baixo, como no celular */
+:root[data-tema=mistura][data-app] dialog{background:var(--surface);color:var(--ink);border-radius:18px;border:1px solid var(--line)}
+:root[data-tema=mistura][data-app] .toast{background:light-dark(#1E2A24,#2E3139);color:#fff;border-radius:14px}
+
+/* configurações */
+:root[data-app] .shell-redesign .mt-settings-group{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+:root[data-app] .shell-redesign dialog.mt-native-settings{background:var(--surface)}
+:root[data-app] .shell-redesign .mt-settings-group>:is(a,button),
+:root[data-app] .shell-redesign .mt-settings-row{padding:8px 14px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+:root[data-app] .shell-redesign .mt-settings-group>:last-child{border-bottom:0}
+:root[data-app] .shell-redesign .mt-settings-row{display:flex;align-items:center;gap:12px;min-height:52px;flex-wrap:wrap}
+:root[data-app] .shell-redesign .mt-settings-row>svg{width:21px;height:21px;flex:none;color:var(--mut)}
+:root[data-app] .shell-redesign .mt-settings-row>span:first-of-type{flex:1}
+:root[data-app] .shell-redesign .mt-settings-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;padding:3px;border-radius:11px;background:var(--mx-campo);margin-bottom:4px}
+:root[data-app] .shell-redesign .mt-settings-seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font:600 14px var(--fonte);cursor:pointer}
+:root[data-app] .shell-redesign .mt-settings-seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px #0003}
+:root[data-app] .shell-redesign .mt-settings-seg button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+:root[data-app] .shell-redesign .mt-settings-content nav.prodsw{display:flex;margin-top:14px;padding:3px}
+:root[data-app] .shell-redesign .mt-settings-content nav.prodsw a{flex:1;justify-content:center;min-height:44px}
+
+/* ===== MeuPrato ===== */
+/* conta do dia: o que resta é o número principal */
+:root[data-tema=mistura][data-app=prato] .mx-eq b{font-size:20px}
+:root[data-tema=mistura][data-app=prato] .mx-eq-r b{font-size:30px}
+:root[data-tema=mistura][data-app=prato] .mx-mac.p .mx-barra i{background:var(--pc)}
+:root[data-tema=mistura][data-app=prato] .mx-mac.c .mx-barra i{background:var(--cc)}
+:root[data-tema=mistura][data-app=prato] .mx-mac.g .mx-barra i{background:var(--gc)}
+:root[data-tema=mistura][data-app=prato] .mx-mac .mx-barra{background:var(--mx-campo)}
+/* refeições do dia: uma lista contínua */
+:root[data-tema=mistura][data-app=prato] .shell-redesign .mx-refs{gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .mx-ref{border:0;border-radius:0;background:transparent}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .mx-ref+.mx-ref{border-top:1px solid var(--line)}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .mx-ref-agora{box-shadow:inset 3px 0 0 var(--brand)}
+/* plano: refeições também em lista */
+:root[data-tema=mistura][data-app=prato] .shell-redesign .card.meal:has(+.card.meal){border-bottom-left-radius:0;border-bottom-right-radius:0}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .card.meal+.card.meal{border-top-left-radius:0;border-top-right-radius:0;margin-top:-13px}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .dt-agua{margin-bottom:12px}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .dt-agua>.card{margin:0}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .pr-hero{border:1px solid var(--line);padding:16px}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .pr-hero .pr-big{font-size:24px;font-weight:750}
+:root[data-tema=mistura][data-app=prato] .shell-redesign .card.meal>header{background:transparent}
+/* cartão fechado mostra só o título: os seletores aparecem ao abrir */
+:root[data-tema=mistura][data-app] .shell-redesign .card[data-dobra]:not(.aberta)>.chead .seg{display:none}
+:root[data-tema=mistura][data-app] .shell-redesign .brand .logo svg{color:#fff;stroke:#fff}
