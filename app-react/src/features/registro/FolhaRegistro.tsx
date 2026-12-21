@@ -9,6 +9,7 @@ import { useAcoesDia } from '../dia/useAcoesDia';
 import { proximaRefeicao } from '../inicio/TelaInicio';
 import { fecharRegistro } from '../progresso/Cabecalho';
 import { RegistroPeso } from './RegistroPeso';
+import { BarraRegistroAlimento } from './RegistroAlimento';
 
 /** Folha "O que você quer registrar?" (abre pelo botão Registrar das sub-abas). */
 export function FolhaRegistro() {
@@ -46,6 +47,7 @@ function Folha() {
       <div className="rsheet" id="rsSheet" role="dialog" aria-modal="true" aria-labelledby="rsTit" ref={ref}>
         <div className="pega" />
         <h3 id="rsTit">O que você quer registrar?</h3>
+        <BarraRegistroAlimento antesDeAbrir={fecharRegistro} />
         <div className="rs-op">
           {op('balanca', 'Peso de hoje', 'Leva poucos segundos', () => dlg.abrir(<RegistroPeso />))}
           {r ? op('ok', 'Segui a próxima refeição', `${r.nome}${r.hora ? ' · ' + r.hora : ''}`, () => void marcarRefeicao(k, true, `${r.nome} marcada como seguida.`)) : null}

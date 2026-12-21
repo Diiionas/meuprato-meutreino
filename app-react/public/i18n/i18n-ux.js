@@ -13,6 +13,14 @@ I18N.add({"1xtljbz":"Could not load the app."});
 /* Datas e ações da tela Hoje. */
 const diasHoje = { seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', sáb: 'Sat', dom: 'Sun' };
 const mesesHoje = { jan: 'Jan', fev: 'Feb', mar: 'Mar', abr: 'Apr', mai: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', set: 'Sep', out: 'Oct', nov: 'Nov', dez: 'Dec' };
+I18N.add({
+  [I18N.h('Registrar alimento')]: 'Log food',
+  [I18N.h('No registro de hoje')]: 'In today’s log',
+  [I18N.h('Alimentos registrados hoje')]: 'Food logged today',
+  [I18N.h('Alimento registrado.')]: 'Food logged.',
+  [I18N.h('Não consegui salvar o alimento.')]: 'Could not save the food.',
+  [I18N.h('Não consegui salvar a remoção.')]: 'Could not remove the food.',
+});
 I18N.pat([
   [/^(Hoje\s+)?·\s*(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)$/i,
     ([, hoje, dia, mes]) => (hoje ? 'Today ' : '') + '· ' + mesesHoje[mes.toLowerCase()] + ' ' + dia],
