@@ -7,6 +7,13 @@ Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netli
 - `meutreino/`: site completo do MeuTreino (as 2.195 imagens em `ex/` são as mesmas de hoje).
 - `../firebase/firestore.rules`: regras novas do Firestore.
 
+## Atualização de 21/12/2026: redesign dos dois apps
+- Trocados nas duas pastas: `index.html`, `assets/`, `i18n/`, `sw.js` e `pwa-build.js`.
+- Iguais ao que já estava aqui: funções de pagamento (`netlify/`), `netlify.toml`, `_headers`, imagens (`ex/`) e regras do
+  Firestore. O redesign não pede nenhuma configuração nova.
+- Antes de publicar: mescle no `main` e deixe o branch `nova-versao` igual a ele, porque o `publicar.sh` lê esse branch.
+- As telas mudaram de propósito: a comparação pixel a pixel descrita abaixo vale para a versão anterior.
+
 ## O que mudou em relação ao site de hoje
 1. **Versão React** dos dois apps: mesmas telas e mesmos cálculos. Conferido com 79 testes automáticos e
    comparação das telas pixel a pixel com a versão de hoje.

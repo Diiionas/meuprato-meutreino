@@ -119,3 +119,33 @@
 :root[data-tema=mistura][data-app=treino] .shell-redesign #v-progresso .pg-acts .btn {background:var(--mx-campo);color:var(--ink);justify-content:center;width:100%;margin:0}
 :root[data-tema=mistura][data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias button[aria-pressed=true] {background:var(--brand-soft)!important;color:var(--brand)!important;border-color:var(--brand)!important}
 :root[data-tema=mistura][data-app=treino] .shell-redesign .cf[aria-pressed=true] {background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+
+/* Treinos: uma linha por exercício (foto, nome, séries). Tocar na linha abre a execução e os detalhes */
+:root[data-app=treino] .shell-redesign #v-treino .vhead {display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+:root[data-app=treino] .shell-redesign #v-treino .vhead > div {min-width:0;flex:1}
+:root[data-app=treino] .shell-redesign #v-treino .vhead p {display:block;margin:3px 0 0;font-size:13px}
+:root[data-app=treino] .shell-redesign #v-treino .vhead .btn {flex:none;width:auto;min-height:44px;background:var(--mx-campo);color:var(--ink)}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exl:not(.ativa) .card.exc.linha {position:relative;padding:0}
+:root[data-app=treino] .shell-redesign .linha details.exd {margin:0;padding:0;border:0;background:none}
+:root[data-app=treino] .shell-redesign .linha details.exd > summary {display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 60px 10px 12px;margin:0;list-style:none;cursor:pointer;color:var(--ink);font:inherit}
+:root[data-app=treino] .shell-redesign .linha details.exd > summary::-webkit-details-marker {display:none}
+:root[data-app=treino] .shell-redesign .linha details.exd > summary::after {content:none}
+:root[data-app=treino] .shell-redesign .linha summary > .exth {width:56px;height:48px;border-radius:9px;background:#fff;object-fit:contain;flex:none}
+:root[data-app=treino] .shell-redesign .linha .exl-t {display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+:root[data-app=treino] .shell-redesign .linha .exl-t b {font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+:root[data-app=treino] .shell-redesign .linha .exl-g {color:var(--brand)}
+:root[data-app=treino] .shell-redesign .linha .exl-m {display:flex;flex-wrap:wrap;column-gap:10px;font-size:13px;font-weight:400;color:var(--mut)}
+:root[data-app=treino] .shell-redesign .linha .exl-m > span:first-child {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:root[data-app=treino] .shell-redesign .linha > .exl-x {position:absolute;top:12px;right:6px;min-width:44px;min-height:44px;padding:0;justify-content:center;color:var(--mut);background:transparent}
+:root[data-app=treino] .shell-redesign .linha .exl-d {padding:2px 14px 14px}
+:root[data-app=treino] .shell-redesign .linha > :is(.tecr,.sug,p,.dorx) {margin:0 12px 12px}
+:root[data-app=treino] .shell-redesign .linha summary:focus-visible {outline:2px solid var(--brand);outline-offset:-2px;border-radius:12px}
+/* seletor de fichas: letra e nome, para escolher sem abrir uma por uma */
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-dias.tc-fichas {display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;width:100%;background:none;padding:0 0 12px!important}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-fichas button {position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;height:auto;min-height:54px;padding:8px 12px;text-align:left;font:650 15px/1.2 var(--fonte);color:var(--ink)}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-fichas button small {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12.5px/1.25 var(--fonte);color:var(--mut)!important}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-fichas .prox {position:absolute;top:9px;right:9px}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe {display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between}
+:root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe .btn {width:auto;flex:none}
+/* Exercícios: busca e grupos direto na página, sem cartão em volta */
+:root[data-tema=mistura][data-app=treino] .shell-redesign #v-exercicios .card:has(>label>#exBusca) {border:0;background:transparent;padding:0;overflow:visible}

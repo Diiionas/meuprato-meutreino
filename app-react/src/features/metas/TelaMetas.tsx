@@ -113,7 +113,7 @@ export function TelaMetas() {
   const dbEst = useDobra(m ? `Estratégia para ${m.obj.toLowerCase()}` : '');
   const dbRefs = useDobra('Referências');
   const dbAdo = useDobra('Ajuste manual');
-  const cab = <Cabecalho id="metas" titulo="Metas e metodologia" sub="Como seus números são calculados, o que é estimativa e o que vem da literatura científica." />;
+  const cab = <Cabecalho id="metas" titulo="Metas" />;
   if (!m) return <>{cab}<CardCompletar cad={c.cad} /></>;
   const R = (t: string) => (verRefs ? t : semRefs(t));
   const U = c.unid;
@@ -165,6 +165,7 @@ export function TelaMetas() {
             <p className="mt-imc"><b>{`IMC ${nf(m.imc)} kg/m²`}</b>{` (${classeImc(m)}). O IMC não diferencia músculo de gordura e serve só como referência.`}</p>
             {m.ajustado ? <div className="alert info">Você ajustou manualmente algum valor. Para voltar ao cálculo automático, use o painel ao lado.</div> : null}
           </div>
+          <h2 className="mt-ent">Entenda seus números</h2>
           <div {...dbFluxo.card('card')}>
             <div className="chead" onClick={dbFluxo.onClickTitulo}><h3>De onde vêm os números</h3>{dbFluxo.botao}</div>
             <p className="note mt-n0">Quatro passos, do seu corpo até a sua meta.</p>

@@ -45,3 +45,10 @@ I18N.add({"c9g6c4":"Session in progress","z875gt":"Sets recorded","1u6xw84":"Ses
 
 /* Contagem da biblioteca quando a busca acha um só. */
 I18N.pat([[/^(\d+) exercício$/, ([, n]) => n + " exercise"]]);
+
+/* Lista de fichas e de exercícios (dez/2026). */
+I18N.add({
+  [I18N.h('Treinos')]: 'Workouts',
+  [I18N.h('Trocar ou criar')]: 'Change or create',
+});
+I18N.pat([[/^Descanso: (?:(troca) )?(.+)$/, ([, troca, t]) => (troca ? 'Switch: ' : 'Rest: ') + t.replace(',', '.')]]);
