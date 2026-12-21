@@ -24,10 +24,11 @@ function filtrar(grupos: Grupos, t: string): Grupos {
 }
 
 /** "Adicionar alimento" / "Adicionar bebida" (com busca e leitura de código de barras). */
-export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }: {
+export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onAdicionar }: {
   F: Catalogo; R: Restricoes; nomeRef: string; bebida?: boolean;
   /** abre já lendo o código de barras pela câmera (botão de código da tela Hoje) */
   camera?: boolean;
+  registro?: boolean;
   onAdicionar(it: ItemRefeicao, produto?: { k: string; d: ProdutoUsuario }): void;
 }) {
   const dlg = useDialogo();
@@ -149,6 +150,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }
 
   function enviar(e: FormEvent) {
     e.preventDefault();
+    if (!kAtual) return;
     const qq = num(q);
     if (!qq || qq < 1 || qq > 2000) return setErroQ('Use uma quantidade entre 1 e 2000.');
     parar.current();
@@ -157,16 +159,16 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }
 
   return (
     <>
-      <h3 id="dlgTit">{bebida ? 'Adicionar bebida' : 'Adicionar alimento'}</h3>
+      <h3 id="dlgTit">{registro ? 'Registrar alimento' : bebida ? 'Adicionar bebida' : 'Adicionar alimento'}</h3>
       {bebida ? <p className="note">Bebidas sem açúcar e sem calorias não mudam o total do dia. Sucos e bebidas com açúcar entram nas calorias e nos carboidratos.</p> : null}
-      <p className="note">{`Em ${nomeRef}`}</p>
+      <p className="note">{registro ? 'No registro de hoje' : `Em ${nomeRef}`}</p>
       <form id="fAdd" noValidate onSubmit={enviar}>
         {bebida ? null : (
           <div className="cbx">
             <div className="cbx-h"><b>Produto embalado?</b><span className="note">Busque pelo código de barras.</span></div>
             <div className="cbx-r">
               <button type="button" className="btn sec sm" onClick={() => void lerCamera()}><Icone nome="camera" />Ler com a câmera</button>
-              <input type="text" id="cbCod" inputMode="numeric" placeholder="ou digite os números" aria-label="Código de barras" maxLength={14} value={cod} onChange={(e) => setCod(e.target.value)} />
+              <input type="text" id="cbCod" inputMode="numeric" placeholder="ou digite os números" aria-label="Código de barras" maxLength={14} value={cod} data-autofocus={registro && camera ? '' : undefined} onChange={(e) => setCod(e.target.value)} />
               <button type="button" className="btn sm" onClick={() => void buscar(cod)}>Buscar</button>
             </div>
             <div id="cbCam" hidden={!cam}>
@@ -184,7 +186,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }
         )}
         {bebida ? null : (
           <label className="f">Buscar alimento
-            <input type="search" id="aBusca" placeholder="Ex.: salmão, picanha, queijo" autoComplete="off" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" id="aBusca" placeholder="Ex.: salmão, picanha, queijo" autoComplete="off" value={busca} data-autofocus={registro && !camera ? '' : undefined} onChange={(e) => setBusca(e.target.value)} />
             <span className="help" id="aBuscaN">{ajudaBusca}</span>
           </label>
         )}
@@ -201,7 +203,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, onAdicionar }
         </label>
         <div className="dlgbtns">
           <button type="button" className="btn sec" onClick={() => { parar.current(); dlg.fechar(); }}>Cancelar</button>
-          <button className="btn" type="submit">Adicionar</button>
+          <button className="btn" type="submit" disabled={!kAtual}>{registro ? 'Registrar' : 'Adicionar'}</button>
         </div>
       </form>
     </>

@@ -7,7 +7,8 @@ function Moldura({ view }: { view: string }) {
   useNavegacao(view, main, 'MeuPrato', { inicio: 'Hoje', dieta: 'Plano' });
   return (
     <>
-      <main ref={main} tabIndex={-1}>conteúdo</main>
+      <a className="skip" href="#main">Pular para o conteúdo</a>
+      <main id="main" ref={main} tabIndex={-1}>conteúdo</main>
       <nav className="bottom"><a href="#inicio">Hoje</a><a href="#dieta">Plano</a></nav>
     </>
   );
@@ -43,5 +44,15 @@ describe('navegação entre as telas', () => {
     const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
     act(() => { (container.querySelector('a[href="#inicio"]') as HTMLAnchorElement).dispatchEvent(ev); });
     expect(ev.defaultPrevented).toBe(false);
+  });
+
+  it('pula para o conteúdo sem alterar a rota do app', () => {
+    const { container, getByRole } = render(<Moldura view="dieta" />);
+    const link = getByRole('link', { name: 'Pular para o conteúdo' });
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+    act(() => { link.dispatchEvent(ev); });
+    expect(ev.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(container.querySelector('main'));
+    expect(document.title).toBe('Plano · MeuPrato');
   });
 });

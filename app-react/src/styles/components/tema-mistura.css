@@ -287,6 +287,14 @@
 :root[data-tema=mistura] .mx-busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 :root[data-tema=mistura] .mx-busca-c svg{stroke:var(--brand)}
 :root[data-tema=mistura] .mx-busca button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:root .rsheet .mx-busca{display:flex;position:static;gap:8px;margin:12px 0;padding:0;max-width:none;background:none}
+:root .rsheet .mx-busca-c{min-height:48px;flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
+:root .rsheet .mx-busca-cod{flex:none;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--brand);color:#fff;cursor:pointer}
+.rsheet .mx-busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.rsheet .mx-busca-c svg{color:var(--brand)}
+.rsheet .mx-busca button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.registro-alimentos ul{list-style:none;padding:0;margin:0}
+.registro-alimentos li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
 :root[data-tema=mistura][data-app=prato] #v-inicio:has(.mx-busca){padding-bottom:84px}
 @media (min-width:900px){:root[data-tema=mistura] .mx-busca{bottom:16px;background:none}}
 /* ===== MeuTreino · Hoje (prévia Mistura) ===== */

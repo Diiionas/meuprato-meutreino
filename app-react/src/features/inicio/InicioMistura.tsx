@@ -5,15 +5,16 @@
  * Os cartões de água, avisos e revisões continuam abaixo, sem mudar o que fazem.
  */
 import type { ReactNode } from 'react';
-import { soma } from '../../domain/alimentos/itens';
+import { consumoDoDia, soma } from '../../domain/alimentos/itens';
 import type { Plano } from '../../domain/alimentos/tipos';
+import type { Dia } from '../../domain/contexto';
 import { tendencia } from '../../domain/metas/acompanhamento';
 import { regs } from '../../domain/metas/calculo';
 import type { Metas, Registro } from '../../domain/metas/tipos';
 import { mudarTela } from '../../app/estadoTela';
 import { n0, nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
-import { pedirBusca } from '../dieta/atalhoBusca';
+import { AlimentosRegistrados, BarraRegistroAlimento } from '../registro/RegistroAlimento';
 
 interface Props {
   m: Metas | null;
@@ -23,7 +24,7 @@ interface Props {
   k: number;
   hoje: string;
   semana: string[];
-  dias: Record<string, { ref?: boolean[] } | undefined>;
+  dias: Record<string, Dia | undefined>;
   reg: Record<string, Registro>;
   unid: UnidadePeso;
   prontidao: ReactNode;
@@ -34,11 +35,6 @@ interface Props {
   /** cartões que continuam embaixo (água, avisos, revisões) */
   children?: ReactNode;
 }
-
-const kcalDia = (p: Plano | null, ref: boolean[] | undefined): number | null => {
-  if (!p || !Array.isArray(ref) || !ref.some(Boolean)) return null;
-  return p.refeicoes.reduce((t, r, i) => t + (ref[i] ? soma(r.itens).kcal : 0), 0);
-};
 
 /** ícone e cor de cada refeição pelo nome (café, almoço, lanche, jantar/ceia) */
 function iconeRefeicao(nome: string): { cl: string; svg: ReactNode } {
@@ -55,12 +51,7 @@ const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 export function InicioMistura(P: Props) {
   const { m, p, marcadas, k } = P;
   const meta = m ? m.meta : 0;
-  const c = { kcal: 0, p: 0, c: 0, g: 0 };
-  p?.refeicoes.forEach((r, i) => {
-    if (!marcadas[i]) return;
-    const x = soma(r.itens);
-    c.kcal += x.kcal; c.p += x.p; c.c += x.c; c.g += x.g;
-  });
+  const c = consumoDoDia(p, marcadas, P.dias[P.hoje]?.alimentos);
   const rest = Math.max(0, meta - c.kcal);
   const mac = (cl: string, n: string, v: number, a: number) => (
     <div className={'mx-mac ' + cl}>
@@ -71,7 +62,10 @@ export function InicioMistura(P: Props) {
 
   // semana: barra de cada dia = kcal das refeições marcadas ÷ meta; a linha tracejada é a meta
   const barras = P.semana.map((d, i) => {
-    const kc = kcalDia(p, P.dias[d]?.ref), fr = kc != null && meta ? kc / meta : null;
+    const dia = P.dias[d];
+    const registrado = !!(dia?.alimentos?.length || (p && dia?.ref?.some(Boolean)));
+    const kc = registrado ? consumoDoDia(p, dia?.ref, dia?.alimentos).kcal : null;
+    const fr = kc != null && meta ? kc / meta : null;
     const tipo = d > P.hoje ? 'fut' : fr == null ? 'vazio' : d === P.hoje ? 'hoje' : fr > 1.1 ? 'alto' : fr >= 0.9 ? 'ok' : 'baixo';
     return { d, i, fr, tipo, kc };
   });
@@ -167,19 +161,9 @@ export function InicioMistura(P: Props) {
         </div>
       )}
 
+      <AlimentosRegistrados />
       {P.children}
-
-      {p ? (
-        <div className="mx-busca">
-          <button type="button" className="mx-busca-c" onClick={() => pedirBusca(k < 0 ? 0 : k)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            <span>Buscar alimento</span>
-          </button>
-          <button type="button" className="mx-busca-cod" aria-label="Ler código de barras" onClick={() => pedirBusca(k < 0 ? 0 : k, true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12" /></svg>
-          </button>
-        </div>
-      ) : null}
+      <BarraRegistroAlimento />
     </>
   );
 }

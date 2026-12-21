@@ -5,9 +5,9 @@
 <!-- Idiomas: núcleo compartilhado com o MeuPrato (traduz a interface já desenhada). Mantido como script clássico, igual ao original,
      com os mesmos dicionários e na mesma ordem (o i18n-v3.js, que o original carregava 7 vezes, agora entra uma vez só: é o mesmo arquivo). -->
 <script>/* tema visual (dez/2026): "mistura" é o padrão em todos os sites; ?tema=padrao volta ao visual anterior, ?tema=mistura|impact troca */(function(){try{var q=/[?&]tema=(\w+)/.exec(location.search),t,F={mistura:'family=Figtree:wght@400;500;600;700;800',impact:'family=Barlow+Condensed:wght@700;800;900&family=Space+Grotesk:wght@400;500;700'};if(q){t=q[1];localStorage.setItem('tema',t)}else{t=localStorage.getItem('tema')||'mistura'}if(F[t]){document.documentElement.setAttribute('data-tema',t);var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+F[t]+'&display=swap';document.head.appendChild(l)}}catch(e){}})()</script>
-<script src="./i18n/core.js?v=6c5e9ceb37"></script>
+<script src="./i18n/core.js?v=06fcccf168"></script>
 <!-- dicionários: só baixados para quem usa o app em inglês (o português é o texto-fonte) -->
-<script>I18N.dic(['./i18n/i18n-dic.js?v=1f9b400324','./i18n/i18n-plano.js?v=56200330d5','./i18n/i18n-pix.js?v=6c2b173068','./i18n/i18n-ux.js?v=882ba4a5f6','./i18n/i18n-v3.js?v=276b101559','./i18n/i18n-ex2.js?v=9cffed7831','./i18n/i18n-along.js?v=669ecdaa83','./i18n/i18n-sessao.js?v=8faffcbe42','./i18n/i18n-sinc.js?v=ca7d2bf368'])</script>
+<script>I18N.dic(['./i18n/i18n-dic.js?v=dd596a8612','./i18n/i18n-plano.js?v=4daf9976d7','./i18n/i18n-pix.js?v=f7f6762241','./i18n/i18n-ux.js?v=c1c3a6c4d0','./i18n/i18n-v3.js?v=b9d0c795e8','./i18n/i18n-ex2.js?v=8037bcecd1','./i18n/i18n-along.js?v=473d9a5e44','./i18n/i18n-sessao.js?v=ce1f3638ba','./i18n/i18n-sinc.js?v=79db920126'])</script>
 <!-- Tema antes da primeira pintura (evita piscar) -->
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tema_treino')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -34,12 +34,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DpvmW2JU.js"></script>
+  <script type="module" crossorigin src="./assets/index-B9bx_ecn.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DRW34idl.js">
   <link rel="modulepreload" crossorigin href="./assets/react-pqtjdUG8.js">
   <link rel="modulepreload" crossorigin href="./assets/firebase-BXw94pxv.js">
   <link rel="stylesheet" crossorigin href="./assets/index-QmULp1zI.css">
-<script>/* quem já entrou neste aparelho: baixa as telas junto com o resto (ver src/shared/ui/Partes.tsx) */try{if(localStorage.getItem('conta_entrou')==='1')for(const h of ["./assets/Telas-CEw0Wtq5.js","./assets/montagem-JiF0vYAm.js"]){const l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* quem já entrou neste aparelho: baixa as telas junto com o resto (ver src/shared/ui/Partes.tsx) */try{if(localStorage.getItem('conta_entrou')==='1')for(const h of ["./assets/Telas-B-iWvRKO.js","./assets/montagem-DQ9NxzTo.js"]){const l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)}}catch(e){}</script>
 </head>
 <body>
 <div id="root"><div class="loading" role="status" aria-live="polite"><div class="esq esq-tela" aria-hidden="true"><i class="esq-titulo"></i><i class="esq-sub"></i><i class="esq-grafico"></i><div class="esq-grade"><i class="esq-mini"></i><i class="esq-mini"></i><i class="esq-mini"></i></div><i class="esq-bloco"></i></div><p class="sr">Carregando…</p></div></div>

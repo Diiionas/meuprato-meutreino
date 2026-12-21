@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { gruposBibliotecas, partes } from './vite-partes.ts';
+import { pwaOffline } from './vite-pwa.ts';
 
 /**
  * MeuTreino: mesmo projeto e mesmo código compartilhado do MeuPrato, com página, arquivos públicos (ícones, manifesto,
@@ -14,7 +15,7 @@ export default defineConfig({
   root: r('./treino'),
   base: './',
   publicDir: r('./public-treino'),
-  plugins: [react(), partes(/[\\/]apps[\\/]treino[\\/]Telas\.tsx$/)],
+  plugins: [react(), partes(/[\\/]apps[\\/]treino[\\/]Telas\.tsx$/), pwaOffline()],
   resolve: { alias: { '@': r('./src') } },
   // mesmo motivo do MeuPrato: o CSS original usa light-dark() e color-mix(), que o minificador não pode "rebaixar"
   // CSS sem minificar: o CSS original tem declarações que o navegador ignora (ex.: ".unbtn{font:600 11px inherit;

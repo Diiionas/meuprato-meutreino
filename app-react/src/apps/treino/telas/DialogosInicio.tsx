@@ -2,6 +2,7 @@
  * Diálogos abertos pelo Início do MeuTreino: calendário do mês (dlgMesT) e detalhes do dia (dlgDiaI), com a mesma
  * marcação do original.
  */
+import { enderecoApp } from '../../../shared/lib/enderecos';
 import { ACAD, AERO, MODS } from '../../../domain/treino/dados/aerobio';
 import { aeroL, diaInfo, nRefPlano, integ, seriesSess, sessL, volSess, type CtxHist } from '../../../domain/treino/sessoes';
 import { dt, iso, n0, nf } from '../../../shared/lib/format';
@@ -10,7 +11,6 @@ import { Emo } from '../../../shared/ui/Emo';
 import { IcoT } from '../icones';
 import { BotaoDiaT, LEGENDA_CAL } from './TelaInicio';
 
-const PRATO_URL = '../prato/#inicio';
 const maiuscula = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 export const nomeMod = (k: unknown): string => (AERO.find((a) => a.id === k) || ACAD.find((a) => a.id === k) || { n: (MODS.find((m) => m[0] === k) || [, k])[1] }).n as string;
 export const intLabel = (pse: unknown): string => (Number(pse) >= 7 ? 'intenso' : Number(pse) >= 4 ? 'moderado' : 'leve');
@@ -69,7 +69,7 @@ export function DlgDiaI({ c, d, u, acoes }: { c: CtxHist; d: string; u: UnidadeP
       </ul>
       <div className="dlgbtns">
         {d <= h ? <button type="button" className="btn sec" data-act="aq-abrir" data-d={d} onClick={() => acoes.aq?.(d)}>Registrar aeróbio</button> : null}
-        <a className="btn sec" href={PRATO_URL} target="_blank" rel="noopener">Abrir no MeuPrato <IcoT k="ext" /></a>
+        <a className="btn sec" href={enderecoApp('prato')} target="_blank" rel="noopener">Abrir no MeuPrato <IcoT k="ext" /></a>
         <button type="button" className="btn" data-act="dlg-no" onClick={acoes.fechar}>Fechar</button>
       </div>
     </>

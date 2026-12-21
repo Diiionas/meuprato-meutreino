@@ -7,6 +7,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Os dois apps migrados para React e TypeScript, em `app-react/`.
 - Páginas no Firebase Hosting: meuprato-app.web.app e meutreino-br.web.app.
 - Funções de pagamento (cartão e Pix) no código, em `pronto-para-publicar/meuprato/netlify/`. Rodam no Netlify.
+- Correções feitas pelo Codex em 16 e 17/12 (uso sem internet, navegação, traduções) e registro rápido de alimento,
+  já reunidos aqui com os planos por período. A versão montada está em `pronto-para-publicar/`, ainda não publicada.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 
 ## Em andamento (pull requests abertos)
@@ -22,8 +24,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - A cobrança continua desligada até decisão do Johnny.
 
 ## Atenção
-- `hospedagem/publicar.sh` publica o branch `nova-versao`, não o `main`. Em 21/12/2026 ele estava 3 commits atrás.
-  Confira os dois antes de publicar.
+- Os sites no ar (17/12/2026) saíram de uma pasta do Codex no PC, não deste repositório. A cópia dela está no branch
+  `backup/pc-codex-2026-12-21`. Não junte esse branch direto no `main`: ele remove a tela de planos por período.
+- `hospedagem/publicar.sh` publica o branch `nova-versao`, não o `main`. Atualize esse branch antes de publicar.
+- Se o PR 3 entrar, refaça o build e copie para `pronto-para-publicar/` antes de publicar.
 
 ## Onde achar detalhes
 - Publicação e configuração: `pronto-para-publicar/PUBLICAR.md` e `hospedagem/LEIA.md`
