@@ -30,7 +30,7 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { ajustarDescanso, apito, bloqMudou, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somDescansoHtml, somMudou, tickTimer, volumeApito, type PausaTreino } from '../descanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -306,26 +306,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       });
     }
     else if (a === 'tec-auto' && A) mudaTec(Number(b.dataset.i), null);
-    else if (a === 'som-descanso') {
-      const abrir = () => dlg.abrirHtml(somDescansoHtml(), (ev) => {
-        const x = (ev.target as Element).closest<HTMLElement>('[data-act="som-vol"],[data-act="som-bloq"]');
-        if (!x) return;
-        const cfg = { ...cfgRef.current } as typeof c.cfg & Record<string, unknown>;
-        if (x.dataset.act === 'som-bloq') { cfg.somBloq = cfg.somBloq !== true; cfgRef.current = cfg; bloqMudou(cfg.somBloq === true); }
-        else {
-          const v = x.dataset.v, lig = v !== 'off', mudou = lig !== (cfg.som !== false);
-          cfg.som = lig; if (lig) cfg.somVol = volumeApito(v);
-          cfgRef.current = cfg;
-          if (mudou) somMudou(lig); else if (lig) apito(true);
-        }
-        mudarCfg(cfg);
-        abrir();
-        // o conteúdo é redesenhado: o foco volta para a opção tocada
-        const alvo = x.dataset.act === 'som-bloq' ? '[data-act="som-bloq"]' : `[data-v="${x.dataset.v}"]`;
-        dlg.aposAbrir(() => document.querySelector<HTMLElement>('#dlgBody ' + alvo)?.focus({ preventScroll: true }));
-      });
-      abrir();
-    }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
       const d = diaAtivo();

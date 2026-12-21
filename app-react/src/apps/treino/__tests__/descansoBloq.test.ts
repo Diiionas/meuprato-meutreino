@@ -44,8 +44,9 @@ describe('apito com a tela bloqueada', () => {
     expect(D._trilhaAtiva()).toBe(false);
     D.encerrarRelogio();
   });
-  it('a opção fica nos ajustes de som, abertos pela barra do treino', () => {
-    expect(D.barraHtml()).toContain('data-act="som-descanso"');
-    expect(D.somDescansoHtml()).toContain('data-act="som-bloq"');
+  it('os ajustes de som ficam nas Configurações, fora da barra do treino', () => {
+    const h = D.barraHtml();
+    expect(h).toContain('data-act="treino-pausa"');
+    expect(h).not.toContain('som');
   });
 });

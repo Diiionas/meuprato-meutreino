@@ -146,15 +146,6 @@ function agendarApito(): void {
   if (bloqLigado() && somLigado()) tocarTrilha();
   apTO = setTimeout(() => { if (timer && timer.fim === fim) fimDescanso(fim); }, ms);
 }
-/** na barra: abre os ajustes de som do descanso */
-const botaoSomBarra = (): string => `<button type="button" class="tb-b tb-som" data-act="som-descanso" aria-haspopup="dialog" aria-label="Som do descanso" title="Som do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
-/** ajustes de som do descanso: volume e tela bloqueada */
-export function somDescansoHtml(): string {
-  const at = somLigado() ? volume() : 'off';
-  const op = ([['alto', 'Alto'], ['normal', 'Normal'], ['baixo', 'Baixo'], ['off', 'Desligado']] as const)
-    .map(([k, t]) => `<button type="button" data-act="som-vol" data-v="${k}" aria-pressed="${at === k}">${t}</button>`).join('');
-  return `<h3 id="dlgTit">Som do descanso</h3><div class="sd-vol" role="group" aria-label="Volume do apito">${op}</div><p class="note">O apito toca junto com a sua música. No iPhone em modo silencioso, ele não faz som.</p><button type="button" class="sd-bloq" data-act="som-bloq" role="switch" aria-checked="${bloqLigado()}"${somLigado() ? '' : ' disabled'}><span><b>Apitar com a tela bloqueada</b><small>Pausa a música de outros apps durante o descanso.</small></span><i aria-hidden="true"></i></button><div class="dlgbtns"><button type="button" class="btn" data-act="dlg-no">Pronto</button></div>`;
-}
 export const botaoSom = (): string => `<button type="button" class="tb-b tsom" data-act="som" aria-pressed="${somLigado()}" aria-label="${somLigado() ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
 
 /* ----- tempo do treino (com pausas) ----- */
@@ -190,7 +181,7 @@ export function barraHtml(agora = Date.now()): string {
     const r = timer.resta != null ? timer.resta : Math.max(0, timer.fim - agora), pct = Math.min(100, Math.max(0, 100 - (r / (timer.tot * 1000)) * 100));
     desc = `<div class="tb-desc"><div class="tb-track" role="progressbar" aria-label="${esc(timer.rot)}" aria-valuemin="0" aria-valuemax="${timer.tot}" aria-valuenow="${Math.min(timer.tot, Math.max(0, Math.round(timer.tot - r / 1000)))}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="tb-linha"><button type="button" class="tb-b" data-act="timer-menos" aria-label="Diminuir 15 segundos">−15</button><div class="tb-dl"><b>${mmss(r)}</b><span>${esc(timer.rot)}</span></div><button type="button" class="tb-b" data-act="timer-mais" aria-label="Aumentar 15 segundos">+15</button><button type="button" class="tb-b tb-pular" data-act="timer-x">Pular</button></div></div>`;
   }
-  return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button>${botaoSomBarra()}</div>`;
+  return `<div class="tb-tot${p ? ' pz' : ''}"><span class="tb-rel">${ico('timer')}</span><b aria-label="Tempo de treino">${tot}</b>${p ? '<span class="tb-pz">pausado</span>' : ''}</div>${desc}<div class="tb-ctl"><button type="button" class="tb-b" data-act="treino-pausa" aria-pressed="${p}" aria-label="${p ? 'Retomar o treino' : 'Pausar o treino'}">${p ? '▶' : '❚❚'}</button></div>`;
 }
 export function tickTimer(): void {
   const b = document.getElementById('timerBox');
@@ -204,7 +195,7 @@ export function tickTimer(): void {
     b.hidden = false;
     b.classList.toggle('desc', !!timer);
     const agora = Date.now(), r = timer ? timer.resta ?? Math.max(0, timer.fim - agora) : 0;
-    const chave = JSON.stringify([timer?.rot ?? null, timer?.tot ?? null, pausado(), somLigado()]);
+    const chave = JSON.stringify([timer?.rot ?? null, timer?.tot ?? null, pausado()]);
     atualizarTimerDom(b, chave, () => barraHtml(agora), {
       total: mmss(decorrido(agora)),
       ...(timer ? { descanso: mmss(r), progresso: Math.min(100, Math.max(0, 100 - r / (timer.tot * 1000) * 100)), segundos: Math.min(timer.tot, Math.max(0, Math.round(timer.tot - r / 1000))) } : {}),

@@ -44,12 +44,14 @@ export interface PropsAjustes {
   telas: { href: string; nome: string; icone: string }[];
   /** onde fica o cartão "Privacidade e dados" na tela Perfil */
   seletorDados: string;
+  /** seção própria do app, depois de aparência e idioma */
+  extra?: ReactNode;
   /** troca entre os dois apps */
   produto: ReactNode;
   onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
 }
 
-export function JanelaAjustes({ ref, view, chaveTema, telas, seletorDados, produto, onAcao }: PropsAjustes) {
+export function JanelaAjustes({ ref, view, chaveTema, telas, seletorDados, extra, produto, onAcao }: PropsAjustes) {
   const dlg = useRef<HTMLDialogElement>(null);
   const irDados = useRef(false);
   const [tema, setTema] = useState<string>('auto');
@@ -102,6 +104,7 @@ export function JanelaAjustes({ ref, view, chaveTema, telas, seletorDados, produ
           </div>
           <div className="mt-settings-row"><IconeAjuste k="idioma" /><span>Idioma</span><SeletorIdioma id="langSlot" as="span" /></div>
         </div>
+        {extra}
         <div className="mt-settings-group">
           {linha('conta', 'Meu plano', () => acao('meu-plano'))}
           {linha('privacidade', 'Privacidade e dados', () => {

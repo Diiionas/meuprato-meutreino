@@ -12,12 +12,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 
 - Redesign dos dois apps (PR 7), já montado em `pronto-para-publicar/`, ainda não publicado. Falta testar em aparelhos reais.
+- Descanso do MeuTreino (PR 8): o apito toca junto com a música de outros apps; volume e tela bloqueada ficam em
+  Configurações, "Som do descanso". Está no site de testes e em `pronto-para-publicar/meutreino/`. Falta conferir num
+  iPhone com música tocando.
 
 ## Em andamento (pull requests abertos)
-- Descanso do MeuTreino (branch `claude/project-thread-735gt0`): o apito toca junto com a música de outros apps, e a barra
-  e os ajustes de som mudaram. O build está em `docs/treino/` (site de testes) e em `pronto-para-publicar/meutreino/`.
-  Mesclar no `main` atualiza o site de testes. Falta conferir num iPhone com música tocando.
-- PR 1: diário fotográfico do MeuPrato (rascunho).
 - PR 2: nova interface do MeuTreino (rascunho). Substituído pelo redesign, já mesclado (PR 7).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 
