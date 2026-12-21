@@ -24,6 +24,41 @@ const PRODUTOS: { k: Produto; nome: string; frase: string }[] = [
   { k: 'treino', nome: 'MeuTreino', frase: 'Seus treinos acompanhados' },
 ];
 const rs = (v: number) => fmtRS(Math.round(v * 100) / 100);
+/** Cupom de colaborador aplicado na tela (dez/2026). Os preços vêm do servidor, que confere de novo na hora de pagar. */
+export interface CupomAp { codigo: string; desconto: number; precos: Record<string, number> }
+
+/** Campo "Tem um cupom?": confere o código na função cupom-validar e mostra os preços com desconto. */
+export function CampoCupom({ planos, cupom, setCupom }: { planos: string[]; cupom: CupomAp | null; setCupom(c: CupomAp | null): void }) {
+  const [txt, setTxt] = useState('');
+  const [msg, setMsg] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  if (cupom) return (
+    <div className="pl2-cupom" role="status">
+      <span>{`Cupom ${cupom.codigo} aplicado: ${cupom.desconto}% de desconto no 1º período. Não vale junto com a oferta de lançamento.`}</span>
+      <button type="button" className="btn ghost sm" data-act="cupom-tirar" onClick={() => { setCupom(null); setMsg(''); }}>Remover</button>
+    </div>
+  );
+  const aplicar = async (e: FormEvent) => {
+    e.preventDefault();
+    const c = txt.trim().toUpperCase();
+    if (!c) return;
+    setOcupado(true); setMsg('');
+    try {
+      const j = await chamarFn<{ ok: boolean; erro?: string; codigo?: string; desconto?: number; precos?: Record<string, number> }>('cupom-validar', { cupom: c, planos });
+      if (j.ok && j.codigo) { setCupom({ codigo: j.codigo, desconto: j.desconto || 10, precos: j.precos || {} }); void registrarEvento('cupom_aplicado'); }
+      else setMsg(j.erro || 'Cupom inválido.');
+    } catch (x) { setMsg((x as Error).message); }
+    setOcupado(false);
+  };
+  return (
+    <form className="pl2-cupom" onSubmit={(e) => void aplicar(e)}>
+      <label htmlFor="cupomCod">Tem um cupom?</label>
+      <input id="cupomCod" value={txt} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="CÓDIGO" onChange={(e) => setTxt(e.target.value)} />
+      <button className="btn sm sec" data-act="cupom-aplicar" disabled={ocupado || !txt.trim()}>{ocupado ? 'Conferindo…' : 'Aplicar'}</button>
+      {msg ? <p className="note" role="alert">{msg}</p> : null}
+    </form>
+  );
+}
 
 /** Lista de planos com os botões de compra (planosHtml no original). */
 export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
@@ -33,17 +68,19 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
   const teste = E.vendas && E.vendas.teste, ja = assAtiva(E, app, hj), pr = promoAtiva(E, hj), pp = pr ? L.find((p) => p.id === pr.plano) : undefined;
   const mp = gatewayMP(E), pix = mp && E.vendas!.pix !== false;
   const pixOk = (id: string) => !ja || (ja.tipo === 'pix' && ja.plano === id);
+  const [cupom, setCupom] = useState<CupomAp | null>(null);
+  const cp = (promo?: boolean) => (promo || !cupom ? undefined : cupom); // o cupom não vale junto com a oferta
   const bt = (id: string, promo?: boolean): ReactNode =>
     mp ? (
       <div className="pagbts">
-        <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
-        {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo)}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
+        <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
+        {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
     ) : <span className="note">Assinatura disponível em breve.</span>;
   const f = fimTeste(E);
-  if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} />;
+  if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} cupom={mp && !ja ? { valor: cupom, mudar: setCupom } : undefined} />;
   return (
     <>
       {pp && pr ? (
@@ -78,7 +115,7 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
  * (MeuPrato, MeuTreino e os dois juntos), com o preço por mês, o total cobrado e a economia. A oferta de lançamento
  * aparece no topo com as vagas que restam (o servidor conta e decide; aqui só mostra).
  */
-export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste }: { L: PlanoPub[]; pr: { preco: number; meses?: number; vagas?: number } | null; pp?: PlanoPub; bt(id: string, promo?: boolean): ReactNode; mp: boolean; pix: boolean; teste: boolean }) {
+export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste, cupom }: { L: PlanoPub[]; pr: { preco: number; meses?: number; vagas?: number } | null; pp?: PlanoPub; bt(id: string, promo?: boolean): ReactNode; mp: boolean; pix: boolean; teste: boolean; cupom?: { valor: CupomAp | null; mudar(c: CupomAp | null): void } }) {
   const ativos = L.filter((p) => p.ativo !== false && +(p.preco ?? 0) > 0);
   const periodos = PERIODOS.filter((x) => ativos.some((p) => mesesPlano(p) === x.m));
   const [per, setPer] = useState(() => (periodos.some((x) => x.m === 1) ? 1 : periodos[0]?.m ?? 1));
@@ -124,12 +161,14 @@ export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste }: { L: PlanoPu
               <p className="note">{p.recursos || frase}</p>
               <div className="pl2-preco"><b>{rs(preco / m)}</b><span>por mês</span></div>
               <p className="pl2-total">{m > 1 ? `${rs(preco)} ${ACADA[m]}` : 'Cobrado todo mês'}{desc > 0 ? <span className="pl2-desc">{`−${desc}%`}</span> : null}</p>
+              {cupom?.valor?.precos[p.id] != null ? <p className="pl2-total pl2-comcupom">{`Com o cupom ${cupom.valor.codigo}: ${rs(cupom.valor.precos[p.id]!)} no 1º ${m > 1 ? 'período' : 'mês'}`}</p> : null}
               {somaSep > preco ? <p className="note pl2-eco">{`Economia de ${rs(somaSep - preco)} em relação aos dois separados.`}</p> : null}
               {bt(p.id)}
             </div>
           );
         })}
       </div>
+      {cupom ? <CampoCupom planos={ativos.map((p) => p.id)} cupom={cupom.valor} setCupom={cupom.mudar} /> : null}
       {mp ? <p className="note as-n10"><b>Cartão:</b>{` renova sozinho no mesmo período; cancele quando quiser no Perfil.${pix ? ' ' : ''}`}{pix ? <><b>Pix:</b> paga um período por vez, sem renovação automática; para continuar, pague de novo.</> : null}</p>
         : teste ? <p className="note as-n10">Modo de testes: nenhum valor é cobrado e a assinatura fica marcada como teste.</p> : null}
     </div>
@@ -344,28 +383,29 @@ export function useAcoes() {
       if (!a || !a.pixCodigo) { toast('Este Pix não está mais disponível. Gere outro.', true); return; }
       void abrirPix({ id, codigo: a.pixCodigo, img: a.pixImg, expira: a.pixExpira, valor: a.valor, plano: a.plano });
     },
-    async pagarPix(id: string, comPromo: boolean) {
+    async pagarPix(id: string, comPromo: boolean, cupom?: CupomAp) {
       const p = await vd.planoPub(id);
       if (!p) return;
       if (!(await garantirCpf())) return; // CPF obrigatório para pagar
       dlg.abrir(<><h3 id="dlgTit">Pagar com Pix</h3><p className="note">Gerando o QR Code…</p></>);
       try {
         const pr = comPromo ? promoAtiva(E, hj) : null;
-        const j = await chamarFn<PixResp>('mp-pix', { plano: id, promo: !!(pr && pr.plano === id), app: APP }, E.admin);
+        const j = await chamarFn<PixResp>('mp-pix', { plano: id, promo: !!(pr && pr.plano === id), app: APP, ...(cupom ? { cupom: cupom.codigo } : {}) }, E.admin);
         j.plano = id;
         void registrarEvento('pix_gerado', { plano: p.nome });
         await abrirPix(j);
       } catch (e) { dlg.abrir(<><h3 id="dlgTit">Pagar com Pix</h3><p>{(e as Error).message}</p><div className="dlgbtns"><button className="btn sec" data-act="dlg-no" onClick={() => dlg.fechar()}>Fechar</button></div></>); }
     },
-    async assinarMP(id: string, comPromo: boolean) {
+    async assinarMP(id: string, comPromo: boolean, cupom?: CupomAp) {
       dlg.fechar();
       const p = await vd.planoPub(id);
       if (!p) return;
       if (!(await garantirCpf())) return; // CPF obrigatório para pagar
-      const pr = comPromo ? promoAtiva(E, hj) : null, valor = pr && pr.plano === id ? +pr.preco : +(p.preco ?? 0) || 0;
-      if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar'))) return;
+      const pr = comPromo ? promoAtiva(E, hj) : null, comCupom = !pr && cupom && cupom.precos[id] != null ? cupom : null;
+      const valor = pr && pr.plano === id ? +pr.preco : comCupom ? comCupom.precos[id]! : +(p.preco ?? 0) || 0;
+      if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}${comCupom ? ` com o cupom ${comCupom.codigo} no 1º período (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar'))) return;
       toast('Abrindo o Mercado Pago…');
-      try { const j = await chamarFn<{ url: string }>('mp-assinar', { plano: id, promo: !!pr, app: APP }, E.admin); void registrarEvento('checkout_iniciado', { plano: p.nome }); location.href = j.url; } catch (e) { toast((e as Error).message, true); }
+      try { const j = await chamarFn<{ url: string }>('mp-assinar', { plano: id, promo: !!pr, app: APP, ...(comCupom ? { cupom: comCupom.codigo } : {}) }, E.admin); void registrarEvento('checkout_iniciado', { plano: p.nome }); location.href = j.url; } catch (e) { toast((e as Error).message, true); }
     },
     async assinarTeste(id: string, comPromo: boolean) {
       dlg.fechar();

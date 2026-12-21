@@ -165,12 +165,22 @@ export async function aplicarCobranca(a, c, f = fetch) {
   if (!(ja && ja.status === 'aprovado'))
     await fsSet('pagamentos/' + gid, { uid: a.uid, assinatura: a.id, plano: a.plano, valor: +c.transaction_amount || 0, status, data, simulado: false, gateway: 'mercadopago', mpPagamento: String(pg.id || ''), motivo: String(pg.status_detail || ''), criado: ja ? ja.criado : new Date().toISOString() }, false, f);
   const hj = hojeBR();
+  // estorno ou contestação no cartão: cancela a comissão do cupom daquela compra (se houver)
+  if (['refunded', 'charged_back'].includes(pg.status)) await estornarComissao(a, f);
   if (aprovado) {
     if (!await fsCriarSeNovo('mp_concessoes/' + gid, { assinatura: a.id, uid: a.uid, em: new Date().toISOString() }, f)) return 'repetido';
     const p = await fsGet('planos/' + a.plano, f) || {}, base = a.vencimento && a.vencimento > hj ? a.vencimento : hj;
     const novo = diasDepois(base, diasPlano(p));
     await fsSet('assinaturas/' + a.id, { ...(a.status === 'cancelada' ? {} : { status: 'ativa' }), vencimento: novo, ultimoPagamento: data }, true, f);
     await logAdmin('Pagamento aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
+    // cupom de colaborador: comissão só depois da confirmação do Mercado Pago, e só uma por cliente
+    await registrarComissao(a, +c.transaction_amount || 0, gid, f);
+    // o desconto do cupom vale só para o 1º período: as próximas cobranças voltam ao preço normal
+    if (a.cupom && !a.promo && a.precoNormal > 0 && a.valor !== a.precoNormal) {
+      await mp('/preapproval/' + a.mpId, 'PUT', { auto_recurring: { transaction_amount: a.precoNormal } }, f);
+      await fsSet('assinaturas/' + a.id, { valor: a.precoNormal }, true, f);
+      await logAdmin('Fim do desconto do cupom', `${a.email}: próximas cobranças pelo preço normal`, f);
+    }
     // fim da oferta: depois dos meses promocionais, o Mercado Pago passa a cobrar o preço normal
     if (a.promo && a.promoMeses) {
       const pagos = (await fsQuery('pagamentos', 'assinatura', a.id, f)).filter(x => x.status === 'aprovado').length;
@@ -286,8 +296,10 @@ export async function aplicarPix(a, ord, f = fetch) {
       await fsSet('assinaturas/' + a.id, { status: 'ativa', inicio: base, vencimento: novo, ultimoPagamento: hj, pixCodigo: '', pixImg: '', mpStatus: st }, true, f);
       await logAdmin('Pix aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
     }
+    await registrarComissao(a, +ord.total_amount || 0, gid, f); // idempotente: nunca cria duas
     return ja ? 'repetido' : 'aprovado';
   }
+  if (['refunded', 'charged_back'].includes(st)) await estornarComissao(a, f);
   if (['refunded', 'charged_back'].includes(st) && a.status === 'ativa') {
     // dinheiro devolvido: o período pago deixa de valer
     await fsSet('assinaturas/' + a.id, { status: 'cancelada', canceladaEm: hj, motivoCancel: st === 'refunded' ? 'Pix devolvido' : 'Pix contestado', vencimento: diasDepois(hj, -1), mpStatus: st }, true, f);
@@ -313,4 +325,49 @@ export const ERRO_CPF = 'Para pagar, informe seu CPF.';
 export async function cpfDaConta(uid, f = fetch) {
   const priv = await fsGet('privado/' + uid, f).catch(() => null);
   return priv && cpfValido(priv.cpf) ? String(priv.cpf) : null;
+}
+
+/* ---------- 5. Cupons de colaboradores (dez/2026) ---------- */
+// cupons/{CODIGO}: { colaborador, colaboradorUid, ativo, desconto (%), comissao (%), criado } (só o admin grava; o servidor lê)
+// comissoes/{uid do cliente}: no máximo UMA por cliente (1ª compra), criada só quando o Mercado Pago confirma o pagamento.
+// Status da comissão: a_pagar -> paga (o admin marca depois do Pix manual) | estornada (dinheiro devolvido ao cliente).
+export const CUPOM_DESCONTO = 10, CUPOM_COMISSAO = 20;
+export const normCupom = c => String(c || '').trim().toUpperCase();
+export const cupomFormatoOk = c => /^[A-Z0-9_-]{3,20}$/.test(c);
+const centavos = v => Math.round(v * 100) / 100;
+// Confere o cupom para esta pessoa. Devolve { ok, cupom } ou { ok: false, erro }. Nunca confia no navegador.
+// Regras: código ativo; só na 1ª compra (quem já pagou algum plano não usa); colaborador não usa o próprio código.
+export async function conferirCupom(codigo, uid, minhas, f = fetch) {
+  const c = normCupom(codigo);
+  if (!cupomFormatoOk(c)) return { ok: false, erro: 'Cupom inválido.' };
+  const d = await fsGet('cupons/' + c, f);
+  if (!d || d.ativo === false) return { ok: false, erro: 'Cupom inválido ou desativado.' };
+  if (d.colaboradorUid && d.colaboradorUid === uid) return { ok: false, erro: 'Você não pode usar o seu próprio cupom.' };
+  if ((minhas || []).some(a => !a.simulada && a.gateway === 'mercadopago' && a.ultimoPagamento)) return { ok: false, erro: 'O cupom vale só para a primeira compra.' };
+  const desconto = +d.desconto > 0 && +d.desconto < 100 ? +d.desconto : CUPOM_DESCONTO;
+  const comissao = +d.comissao > 0 && +d.comissao < 100 ? +d.comissao : CUPOM_COMISSAO;
+  return { ok: true, cupom: { codigo: c, desconto, comissao, colaboradorUid: String(d.colaboradorUid || '') } };
+}
+export const comDesconto = (preco, desconto) => centavos(+preco * (1 - desconto / 100));
+// Chamada quando um pagamento é APROVADO pelo Mercado Pago (cartão ou Pix). Idempotente: a comissão tem o id do cliente,
+// então avisos repetidos, renovações e novas compras nunca criam uma segunda comissão.
+export async function registrarComissao(a, valorPago, pagamentoId, f = fetch) {
+  if (!a || !a.cupom || a.simulada) return false;
+  const pct = +a.cupomComissao > 0 ? +a.cupomComissao : CUPOM_COMISSAO;
+  const criou = await fsCriarSeNovo('comissoes/' + a.uid, {
+    cupom: a.cupom, colaboradorUid: a.cupomColaborador || '', assinatura: a.id, pagamento: pagamentoId, plano: a.plano,
+    valorPago: centavos(+valorPago || 0), percentual: pct, valor: centavos((+valorPago || 0) * pct / 100), status: 'a_pagar', data: hojeBR(), criado: new Date().toISOString()
+  }, f);
+  if (criou) await logAdmin('Venda com cupom', `${a.cupom} · comissão de ${pct}% sobre ${valorPago}`, f);
+  return criou;
+}
+// Dinheiro devolvido ao cliente (estorno ou contestação): a comissão daquela compra deixa de valer.
+// Se o admin já tinha pago, marca para ele resolver com o colaborador (não some do histórico).
+export async function estornarComissao(a, f = fetch) {
+  if (!a || !a.cupom) return false;
+  const c = await fsGet('comissoes/' + a.uid, f);
+  if (!c || c.assinatura !== a.id || c.status === 'estornada' || c.status === 'estornada_apos_pagar') return false;
+  await fsSet('comissoes/' + a.uid, { status: c.status === 'paga' ? 'estornada_apos_pagar' : 'estornada', estornadaEm: hojeBR() }, true, f);
+  await logAdmin('Comissão cancelada por estorno', `${a.cupom}${c.status === 'paga' ? ' · já tinha sido paga: combinar com o colaborador' : ''}`, f);
+  return true;
 }

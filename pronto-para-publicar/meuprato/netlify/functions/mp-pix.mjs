@@ -2,14 +2,14 @@
 // Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
 // o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
 // (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
 
 export async function gerarPix(req, f = fetch, agora = Date.now()) {
   const h = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
   try {
-    const { idToken, plano: planoId, promo, app } = await req.clone().json().catch(() => ({}));
+    const { idToken, plano: planoId, promo, app, cupom: cupomPedido } = await req.clone().json().catch(() => ({}));
     let u; try { u = await verificarToken(idToken, f) } catch (_) { return json({ erro: 'Entre de novo na sua conta e tente outra vez.' }, 401, h) }
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(planoId || ''))) return json({ erro: 'Plano indisponível.' }, 400, h);
     if (app != null && !['prato', 'treino'].includes(app)) return json({ erro: 'Pedido inválido.' }, 400, h);
@@ -27,7 +27,7 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     const ativas = minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj));
     if (ativas.some(a => a.tipo !== 'pix' || a.plano !== planoId)) return json({ erro: 'Você já tem um plano ativo.' }, 409, h);
     // clique duplo ou reabrir a tela: reaproveita o Pix pendente do mesmo plano que ainda vale por mais de 5 minutos
-    const aberto = minhas.find(a => a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
+    const aberto = minhas.find(a => a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
     if (aberto) return json({ id: aberto.id, codigo: aberto.pixCodigo, img: aberto.pixImg || '', expira: aberto.pixExpira, valor: aberto.valor, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca usou a oferta, dentro do prazo depois do teste (mesma regra do cartão)
     let valor = +plano.preco, ehPromo = false;
@@ -36,6 +36,14 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
       const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
       if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f)) { valor = +pr.preco; ehPromo = true; }
     }
+    // cupom de colaborador: não acumula com a oferta de lançamento (vale o que for mais barato para o cliente)
+    let cp = null;
+    if (cupomPedido) {
+      const r = await conferirCupom(cupomPedido, u.uid, minhas, f);
+      if (!r.ok) return json({ erro: r.erro, cupom: true }, 400, h);
+      const v = comDesconto(plano.preco, r.cupom.desconto);
+      if (!ehPromo || v < valor) { cp = r.cupom; valor = v; ehPromo = false; }
+    }
     valor = Math.round(valor * 100) / 100;
     const sid = 'px' + u.uid.slice(0, 6) + agora.toString(36);
     const pagador = { email: u.email };
@@ -43,7 +51,7 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     if (env('MP_TESTE_NOME')) pagador.first_name = env('MP_TESTE_NOME'); // só nos testes (APRO aprova o Pix de teste); nunca no Netlify
     const ord = await mp('/v1/orders', 'POST', {
       type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),
-      description: `${plano.nome} · ${nomePeriodo(plano)}${ehPromo ? ' (oferta)' : ''}`.slice(0, 150),
+      description: `${plano.nome} · ${nomePeriodo(plano)}${ehPromo ? ' (oferta)' : cp ? ' (cupom ' + cp.codigo + ')' : ''}`.slice(0, 150),
       payer: pagador,
       // aviso do Mercado Pago quando o Pix for pago, mesmo com o app fechado (dez/2026). Vem assinado com a mesma
       // assinatura secreta da aplicação (MP_WEBHOOK_SECRET), então dispensa configurar o evento "Order" no painel.
@@ -56,7 +64,8 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     await fsSet('assinaturas/' + sid, {
       uid: u.uid, email: u.email, plano: planoId, status: 'pendente', tipo: 'pix', inicio: hj, vencimento: null, canceladaEm: null, motivoCancel: '',
       simulada: false, gateway: 'mercadopago', mpOrder: String(ord.id), mpPagamento: String(pg.id || ''), app: app || 'prato', criado: new Date(agora).toISOString(),
-      valor, promo: ehPromo, precoNormal: +plano.preco, pixCodigo: pm.qr_code, pixImg: pm.qr_code_base64 || '', pixExpira: expira, pixLink: pm.ticket_url || ''
+      valor, promo: ehPromo, precoNormal: +plano.preco, pixCodigo: pm.qr_code, pixImg: pm.qr_code_base64 || '', pixExpira: expira, pixLink: pm.ticket_url || '',
+      cupom: cp ? cp.codigo : '', cupomColaborador: cp ? cp.colaboradorUid : '', cupomComissao: cp ? cp.comissao : 0
     }, false, f);
     return json({ id: sid, codigo: pm.qr_code, img: pm.qr_code_base64 || '', expira, valor }, 200, h);
   } catch (e) {

@@ -9,20 +9,20 @@ import { useToast } from '../../shared/ui/Toasts';
 import { useVendas } from '../assinaturas/Vendas';
 import { lerAdmin, mudarAdmin, redesenharAdmin } from './estado';
 
-/** planos recomendados (dez/2026): cada app sozinho e os dois juntos, em 1, 3, 6 e 12 meses (pesquisa de preços de dez/2026) */
+/** planos recomendados (tabela aprovada em 17/12/2026): cada app sozinho e os dois juntos, em 1, 3, 6 e 12 meses */
 const PLANOS_RECOMENDADOS: PlanoBI[] = [
-  { id: 'prato_mensal', nome: 'MeuPrato', preco: 19.9, periodo: 'mensal', meses: 1, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
-  { id: 'prato_trimestral', nome: 'MeuPrato', preco: 53.9, periodo: 'trimestral', meses: 3, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
-  { id: 'prato_semestral', nome: 'MeuPrato', preco: 95.9, periodo: 'semestral', meses: 6, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
-  { id: 'prato_anual', nome: 'MeuPrato', preco: 149.9, periodo: 'anual', meses: 12, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
-  { id: 'treino_mensal', nome: 'MeuTreino', preco: 19.9, periodo: 'mensal', meses: 1, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
-  { id: 'treino_trimestral', nome: 'MeuTreino', preco: 53.9, periodo: 'trimestral', meses: 3, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
-  { id: 'treino_semestral', nome: 'MeuTreino', preco: 95.9, periodo: 'semestral', meses: 6, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
-  { id: 'treino_anual', nome: 'MeuTreino', preco: 149.9, periodo: 'anual', meses: 12, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
-  { id: 'combo_mensal', nome: 'MeuPrato + MeuTreino', preco: 29.9, periodo: 'mensal', meses: 1, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
-  { id: 'combo_trimestral', nome: 'MeuPrato + MeuTreino', preco: 79.9, periodo: 'trimestral', meses: 3, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
-  { id: 'combo_semestral', nome: 'MeuPrato + MeuTreino', preco: 143.9, periodo: 'semestral', meses: 6, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
-  { id: 'combo_anual', nome: 'MeuPrato + MeuTreino', preco: 219.9, periodo: 'anual', meses: 12, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'prato_mensal', nome: 'MeuPrato', preco: 39.9, periodo: 'mensal', meses: 1, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_trimestral', nome: 'MeuPrato', preco: 111, periodo: 'trimestral', meses: 3, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_semestral', nome: 'MeuPrato', preco: 210, periodo: 'semestral', meses: 6, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'prato_anual', nome: 'MeuPrato', preco: 379, periodo: 'anual', meses: 12, apps: ['prato'], recursos: 'Plano alimentar, trocas de alimentos, revisões e relatórios' },
+  { id: 'treino_mensal', nome: 'MeuTreino', preco: 39.9, periodo: 'mensal', meses: 1, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_trimestral', nome: 'MeuTreino', preco: 111, periodo: 'trimestral', meses: 3, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_semestral', nome: 'MeuTreino', preco: 210, periodo: 'semestral', meses: 6, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'treino_anual', nome: 'MeuTreino', preco: 379, periodo: 'anual', meses: 12, apps: ['treino'], recursos: 'Treino montado por objetivo, progressão de carga, histórico e relatórios' },
+  { id: 'combo_mensal', nome: 'MeuPrato + MeuTreino', preco: 59.9, periodo: 'mensal', meses: 1, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_trimestral', nome: 'MeuPrato + MeuTreino', preco: 167, periodo: 'trimestral', meses: 3, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_semestral', nome: 'MeuPrato + MeuTreino', preco: 316, periodo: 'semestral', meses: 6, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
+  { id: 'combo_anual', nome: 'MeuPrato + MeuTreino', preco: 569, periodo: 'anual', meses: 12, apps: ['prato', 'treino'], recursos: 'Os dois apps integrados: o treino ajusta a dieta' },
 ];
 
 /** CSV que abre no Excel: separador ";" e acentos preservados (BOM). */

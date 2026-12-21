@@ -6,6 +6,7 @@ import { Emo } from '../../shared/ui/Emo';
 import { Icone } from '../../shared/ui/Icone';
 import { useVendas } from '../assinaturas/Vendas';
 import { useAcoesAdmin } from './acoes';
+import { CuponsAdmin } from './CuponsAdmin';
 
 const nomeP = (B: DadosBI, id: string) => (planoDe(B, id) || { nome: id }).nome || id;
 
@@ -113,6 +114,7 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
           </table>
         </div>
       </div>
+      <CuponsAdmin B={B} />
     </>
   );
 }

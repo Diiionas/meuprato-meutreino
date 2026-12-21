@@ -166,6 +166,22 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Cupons de colaboradores (dez/2026): só o administrador cria, lê e desativa. As funções do Netlify leem com a conta de serviço.
+    match /cupons/{codigo} {
+      allow read, write: if isAdmin();
+    }
+
+    // Comissões dos cupons: criadas SÓ pelas funções do Netlify quando o Mercado Pago confirma o pagamento.
+    // O administrador lê e só pode marcar como paga (depois do Pix manual) ou voltar para "a pagar"; ninguém cria ou apaga pelo app.
+    match /comissoes/{uid} {
+      allow read: if isAdmin();
+      allow create, delete: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','pagaEm','pagaPor'])
+        && request.resource.data.status in ['a_pagar','paga']
+        && resource.data.status in ['a_pagar','paga'];
+    }
+
     // Registro de ações administrativas: só o administrador cria e lê; ninguém edita ou apaga
     match /adminlog/{id} {
       allow read, create: if isAdmin();
