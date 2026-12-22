@@ -64,9 +64,16 @@ I18N.add({
   [I18N.h('O apito toca junto com a sua música, sem parar a música. No iPhone em modo silencioso ou com a tela bloqueada, ele não faz som.')]: 'The beep plays along with your music without stopping it. On an iPhone in silent mode or with the screen locked, it makes no sound.',
 });
 
-/* Botões − e + acima do teclado (dez/2026). */
-I18N.add({ [I18N.h('Ajustar a carga')]: 'Adjust the weight' });
-I18N.pat([[/^(Diminuir|Aumentar) ([\d.,]+) (kg|lb)$/, ([, a, n, u]) => (a === 'Diminuir' ? 'Decrease' : 'Increase') + ' by ' + n.replace(',', '.') + ' ' + u]]);
+/* Teclado do treino, com − e + (dez/2026). */
+I18N.add({
+  [I18N.h('Teclado da série')]: 'Set keypad',
+  [I18N.h('Fechar teclado')]: 'Close keypad',
+  [I18N.h('Vírgula')]: 'Decimal point',
+  [I18N.h('Apagar')]: 'Delete',
+  [I18N.h('Próximo')]: 'Next',
+  [I18N.h('Feita')]: 'Done',
+});
+I18N.pat([[/^(Diminuir|Aumentar) ([\d.,]+)( kg| lb)?$/, ([, a, n, u]) => (a === 'Diminuir' ? 'Decrease' : 'Increase') + ' by ' + n.replace(',', '.') + (u || '')]]);
 
 /* Sugestão de cardio do dia por nível (dez/2026). */
 I18N.add({

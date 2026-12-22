@@ -12,7 +12,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 - Redesign dos dois apps (PR 7), já montado em `pronto-para-publicar/`, ainda não publicado. Falta testar em aparelhos reais.
 - Descanso do MeuTreino (PR 8 e ajuste de 22/12): o apito toca junto com a música e nunca a para; a opção de apitar com a
-  tela bloqueada saiu, porque parava a música. No celular, os botões − e + da carga ficam acima do teclado. Montado em
+  tela bloqueada saiu, porque parava a música. No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
   `docs/treino/` e `pronto-para-publicar/meutreino/`, não publicado no Firebase. Falta conferir num iPhone com música tocando.
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
   pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a

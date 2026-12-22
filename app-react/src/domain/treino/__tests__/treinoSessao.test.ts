@@ -306,7 +306,7 @@ describe('modo foco no treino em andamento', () => {
     expect(st[0]!.querySelector('input[data-set="kg"]')!.getAttribute('data-j')).toBe('1');
     expect(Number(st[0]!.querySelector('.kgb:not([data-d^="-"])')!.getAttribute('data-d'))).toBe(passoCarga(E[0]!, 'kg'));
   });
-  it('todo campo de carga informa o passo para a barra acima do teclado', () => {
+  it('todo campo de carga informa o passo para o teclado do treino', () => {
     const A: TreinoAtivo = { dia: d.k, local: 'academia', ini: Date.now(), data: hoje(), itens: [] };
     const L = [...doc(A).querySelectorAll('.exc.foco .sets > .set input[data-set="kg"]')];
     expect(L.length).toBeGreaterThan(1);
