@@ -19,7 +19,6 @@ describe('regras de período e oferta com vagas', () => {
 });
 
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { writeFileSync } from 'node:fs';
 vi.mock('../../../services/pagamentos/funcoes', () => ({ chamarFn: vi.fn(async () => ({ restantes: 7 })) }));
 import { PlanosPorPeriodo } from '../Planos';
 import type { PlanoPub } from '../Vendas';
@@ -44,9 +43,7 @@ describe('tela de planos por período', () => {
     expect(combo).toContain('R$ 18,33'); expect(combo).toContain('R$ 219,90 por ano'); expect(combo).toContain('−39%');
     expect(combo).toContain('Economia de R$ 79,90');
     expect(screen.getByText('combo_anual')).toBeTruthy();
-    writeFileSync('/tmp/visual/planos-anual.html', container.innerHTML);
     fireEvent.click(screen.getByRole('radio', { name: 'Mensal' }));
-    writeFileSync('/tmp/visual/planos-mensal.html', container.innerHTML);
   });
   it('vagas esgotadas escondem a oferta', async () => {
     const m = await import('../../../services/pagamentos/funcoes');

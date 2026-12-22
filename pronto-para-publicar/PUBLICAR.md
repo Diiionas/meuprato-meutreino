@@ -1,6 +1,10 @@
 # Nova versão (React) pronta para publicar
 
-Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netlify nem no Firebase.
+> **Situação em 22/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
+> branch `nova-versao`); o Netlify fica só com as funções de pagamento. No ar está a versão de 17/12, que não saiu deste
+> repositório. O que está nesta pasta ainda não foi publicado. As seções mais abaixo são o histórico de cada mudança.
+
+Preparada em 14/12/2026 no branch `nova-versao`.
 
 ## O que tem aqui
 - `meuprato/`: site completo do MeuPrato, com `_headers`, `netlify.toml` e as funções de pagamento (`netlify/`).
@@ -140,12 +144,11 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 ## Como publicar (ordem)
 1. **Regras do Firestore:** console do Firebase › Firestore › Regras › colar o conteúdo de `firebase/firestore.rules`
    › Publicar. São compatíveis com o site de hoje e com o novo, então podem ir antes.
-2. **MeuPrato:** Netlify › projeto do MeuPrato › Deploys › arrastar a pasta `meuprato/` › Publish.
-3. **MeuTreino:** Netlify › projeto do MeuTreino › Deploys › arrastar a pasta `meutreino/` › Publish.
+2. **Funções de pagamento:** Netlify, projeto do MeuPrato. Gasta créditos. Antes de publicar, confirme como a versão
+   atual das funções foi enviada: não está confirmado que arrastar a pasta `meuprato/` também publica as funções.
+3. **Páginas dos dois apps:** deixe `nova-versao` igual ao `main` e rode `hospedagem/publicar.sh` no Cloud Shell.
 4. Testar com a sua conta: entrar, sair (e entrar de novo), consentimento numa conta nova, um registro de refeição,
    um treino, o painel Admin.
-5. Depois de alguns dias sem problemas: copiar estas pastas para `sites/` no GitHub (para `sites/` continuar igual
-   ao que está no ar) e juntar o branch `nova-versao` no `main`.
 
 ## Se algo der errado
 - Netlify: em Deploys, abrir o deploy anterior e clicar em "Publish deploy".

@@ -2,7 +2,8 @@
 /** MeuTreino: a sugestão de cardio do dia muda com o nível (perfil ou abas do cartão), sem perder as travas de segurança. */
 import { describe, expect, it } from 'vitest';
 import { semearDemoTreino } from '../../../apps/treino/demo';
-import { cardCardioDia, cdEscolha, ESTADO_CARDIO0, type EstadoCardio } from '../cardio';
+import { METODOS } from '../dados/aerobio';
+import { cardCardioDia, cdEscolha, crSemana, dlgCardioHtml, ESTADO_CARDIO0, prescrever, type EstadoCardio } from '../cardio';
 import type { CtxHist } from '../sessoes';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -55,12 +56,22 @@ describe('Sugestão de cardio do dia por nível', () => {
       for (const x of h) expect(x).toContain('Hoje é dia de recuperação');
     }
   });
-  it('gestante e pressão alta continuam no treino de iniciante nas máquinas, com o motivo no cartão', () => {
-    for (const esp of ['g', 'h']) for (const id of ['bike', 'eliptico', 'ciclismo']) {
-      const h = cartoes(id, 'continuo', [esp]);
-      expect(new Set(h.map(treino)).size, id).toBe(1);
-      expect(treino(h[2]!)).toBe(treino(cartoes(id, 'continuo')[0]!));
-      expect(h[2]).toContain('Pelos cuidados de saúde do seu perfil');
+  it('gestante e pressão alta: nenhum trecho forte, em nenhuma atividade, nível ou tipo de dia', () => {
+    const FORTE = /class="int (forte|max)"/;
+    for (const esp of ['g', 'h']) for (const nivel of NIVEIS) for (const tipo of ['continuo', 'longo', 'leve']) for (const id of TODAS) {
+      const c = ctx(id, nivel, tipo, [esp]), onde = `${esp} ${nivel} ${tipo} ${id}`;
+      const e = cdEscolha(c, ESTADO_CARDIO0, AGORA);
+      if (e) { const h = cardCardioDia(c, ESTADO_CARDIO0, AGORA); expect(h, onde).not.toMatch(FORTE); if (tipo !== 'leve') expect(h, onde).toContain('Pelos cuidados de saúde do seu perfil'); }
+      expect(dlgCardioHtml(c, ESTADO_CARDIO0, id), onde).not.toMatch(FORTE);
+      for (const met of Object.keys(METODOS)) for (const x of ['corrida', 'esteira']) expect(prescrever(c, x, 2, met).L.some((y) => ['forte', 'max'].includes(y.int)), `${onde} ${met}`).toBe(false);
     }
+  });
+  it('pressão alta: corda e escadas não são sugeridas, e o plano de corrida não tem treino forte', () => {
+    for (const id of ['corda', 'escadas']) expect(cdEscolha(ctx(id, 'Iniciante', 'continuo', ['h']), ESTADO_CARDIO0, AGORA)?.top.id).not.toBe(id);
+    for (const nivel of [1, 2]) for (const dias of [3, 4, 5]) for (let w = 1; w <= 10; w++) {
+      const cr = { meta: '10k', nivel, dias, ini: HOJE } as never;
+      expect(crSemana(cr, w, true).S.some((x) => /fortes/.test(x.txt) || x.t === 'Intervalado')).toBe(false);
+    }
+    expect(crSemana({ meta: '10k', nivel: 2, dias: 5, ini: HOJE } as never, 1).S.some((x) => x.t === 'Intervalado')).toBe(true);
   });
 });

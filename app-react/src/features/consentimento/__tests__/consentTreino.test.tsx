@@ -48,7 +48,7 @@ describe('consentimento e privacidade do MeuTreino', () => {
         if (!html) throw new Error(qual + ': o original não abriu');
         const dl = document.querySelector('dialog h3')!.closest('dialog')!;
         // mudanças de texto feitas de propósito depois da migração (14/12/2026): local do banco e data dos termos
-        html = html.replace('Os dados ficam no Firebase, serviço de banco de dados e login do Google, cujos servidores podem estar fora do Brasil', 'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil').replace('Última atualização: 9 de dezembro de 2026.', 'Última atualização: 14 de dezembro de 2026.');
+        html = html.replace('Os dados ficam no Firebase, serviço de banco de dados e login do Google, cujos servidores podem estar fora do Brasil', 'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil').replace('Última atualização: 9 de dezembro de 2026.', 'Última atualização: 22 de dezembro de 2026.').replace('Os apps são hospedados na Netlify e os pagamentos são processados pelo Mercado Pago.', 'As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.');
         if (norm(dl) !== texto(html)) throw new Error(qual + '\nR: ' + norm(dl) + '\nO: ' + texto(html));
         r.unmount();
       }

@@ -21,7 +21,7 @@ Comece por `ESTADO_ATUAL.md` (o que está pronto e o que falta). As regras para 
 
 ## Ambiente de testes (GitHub Pages)
 
-- `docs/treino/` e `docs/prato/`: versões novas (modelo A), para testar antes de ir ao Netlify. Não gastam créditos.
+- `docs/treino/` e `docs/prato/`: versões novas, para testar antes de publicar. Não gastam créditos.
 - Endereço: https://diiionas.github.io/meuprato-meutreino/ (depois de ativar o Pages em Settings › Pages, branch `main`, pasta `/docs`).
 - Login: o domínio `diiionas.github.io` precisa estar em Firebase › Authentication › Settings › Authorized domains.
 - Pagamentos não funcionam aqui (dependem da função do Netlify).

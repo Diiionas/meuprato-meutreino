@@ -10,19 +10,22 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Correções feitas pelo Codex em 16 e 17/12 (uso sem internet, navegação, traduções) e registro rápido de alimento,
   já reunidos aqui com os planos por período. A versão montada está em `pronto-para-publicar/`, ainda não publicada.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
-
 - Redesign dos dois apps (PR 7), já montado em `pronto-para-publicar/`, ainda não publicado. Falta testar em aparelhos reais.
 - Descanso do MeuTreino (PR 8): o apito toca junto com a música de outros apps; volume e tela bloqueada ficam em
   Configurações, "Som do descanso". Está no site de testes e em `pronto-para-publicar/meutreino/`. Falta conferir num
   iPhone com música tocando.
 
 ## Em andamento (pull requests abertos)
-- MeuTreino: sugestão de cardio do dia por nível nas máquinas e no ciclismo. Falta o ok do Johnny; depois, refazer o build e
-  copiar para `docs/treino/` e `pronto-para-publicar/meutreino/`.
-- PR 2: nova interface do MeuTreino (rascunho). Substituído pelo redesign, já mesclado (PR 7).
+- Correções do diagnóstico de 22/12 (inclui o PR 9, cardio por nível): cardio sem trechos fortes para gestantes e
+  pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a
+  abertura das vendas em 4 de janeiro. Já montado em `docs/` (site de testes, os dois apps) e em `pronto-para-publicar/`.
+- PR 1: diário fotográfico (rascunho).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 
 ## Pendente
+- Pagamento, antes de abrir as vendas: comprar o segundo app ou o Combo tendo um plano ativo, estorno no cartão e limite
+  de vagas da oferta. Precisa da confirmação do Johnny.
+- Depois de mesclar: igualar `nova-versao` ao `main` (o `publicar.sh` lê esse branch).
 - Publicar as funções do Netlify e as páginas do Firebase, cada passo com a confirmação do Johnny.
 - Duas correções de CSS que não chegaram ao repositório: primeira letra das datas e quebra de linha na tela de
   recuperação de senha.
@@ -31,7 +34,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 
 ## Atenção
 - `npm run dev:treino` abre em branco (o caminho do `main.tsx` não é servido). Para ver o MeuTreino, use `npm run build` e
-  `npm run preview:treino`. Um teste de planos também precisa que a pasta `/tmp/visual` exista.
+  `npm run preview:treino`.
 - Os sites no ar (17/12/2026) saíram de uma pasta do Codex no PC, não deste repositório. A cópia dela está no branch
   `backup/pc-codex-2026-12-21`. Não junte esse branch direto no `main`: ele remove a tela de planos por período.
 - `hospedagem/publicar.sh` publica o branch `nova-versao`, não o `main`. Atualize esse branch antes de publicar.
