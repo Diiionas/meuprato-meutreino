@@ -6,6 +6,7 @@
  * (S.aq, S.aeNv, S.crEst, S.aeroOff, S.crOff, S.local) vem em `EstadoCardio`.
  */
 import { addD, br, dt, esc, iso, n0, nf, num } from '../../shared/lib/format';
+import { COMPAT } from './compat';
 import { minEq } from './conquistas';
 import { ACAD, AERO, CD_DICA, CD_FAM, CD_ICO, CR_META, CR_NIV, CR_WR, INT_T, INTS, METODOS, MODS, AQ_MODS, ZDESC } from './dados/aerobio';
 import { EX } from './dados/biblioteca';
@@ -147,6 +148,12 @@ function prescMaquina(c: CtxHist, mod: string, nv: number): { L: Etapa[]; obs: s
   if (mod === 'escada_erg') P[0] = [E('Aquecimento', 3, 'leve', k('leve')), E('Subida', 2, 'mod', k('mod'), 0, 5), E('Pausa', 1, 'leve', 'andando no plano', 0, 5), E('Volta à calma', 3, 'leve', k('leve'))];
   return { L: P[nv]!, obs };
 }
+/** máquina em dia de ritmo moderado: mesma intensidade para todos (sem trechos fortes), com carga e duração do nível */
+function prescMaquinaContinua(c: CtxHist, mod: string, nv: number): Etapa[] {
+  const k = (x: string) => maqConf(c, mod, nv, x), aq = E('Aquecimento', [5, 5, 8][nv]!, 'leve', k('leve')), vc = E('Volta à calma', 5, 'leve', k('leve'));
+  if (mod === 'escada_erg') return [aq, E('Subida', [2, 3, 4][nv]!, 'mod', k('mod'), 0, 6), E('Pausa', 1, 'leve', 'andando no plano', 0, 6), vc];
+  return [aq, E('Contínuo', [15, 25, 30][nv]!, 'mod', k('mod')), vc];
+}
 function prescBlocos(a: AtivAero, nv: number): Etapa[] {
   const aq = E('Aquecimento', [5, 5, 8][nv]!, 'leve', 'movimentos leves e mobilidade'), vc = E('Volta à calma', 5, 'leve', 'ritmo bem leve e alongamento');
   const tot = a.dur ? Math.round(a.dur[0] + (a.dur[1] - a.dur[0]) * [0, 0.5, 1][nv]!) : [20, 30, 40][nv]!;
@@ -284,22 +291,28 @@ export function cdEscolha(c: CtxHist, st: EstadoCardio, agora = Date.now()): Esc
   if (int.k === 'longo' && top.id !== 'corrida') int = { ...int, mot: int.mot.replace('hoje a sessão é um pouco mais longa, em ritmo moderado.', 'se puder, estenda a sessão em 10 a 15 minutos, no mesmo ritmo.') };
   return { c: k, top, alt, int };
 }
-function cdPresc(c: CtxHist, st: EstadoCardio, id: string, int: Intensidade, nvBase: number, agora: number): { p: Prescricao; met: string; idReg: string; nv: number } {
+function cdPresc(c: CtxHist, st: EstadoCardio, id: string, int: Intensidade, nvBase: number, agora: number): { p: Prescricao; met: string; idReg: string; nv: number; igual: string } {
   const est = st.crEst === true;
-  let nv = nvBase, met = '', p: Prescricao, idReg = id;
-  if (int.k === 'leve') nv = 0;
+  let nv = nvBase, met = '', p: Prescricao, idReg = id, igual = '';
+  if (int.k === 'leve') { nv = 0; igual = 'Hoje é dia de recuperação: o treino leve é o mesmo para todos os níveis.'; }
   if (id === 'corrida') {
     met = int.k === 'intervalado' ? (corridaDoDia(c, st, agora).met === 'continuo' ? 'intervalado' : corridaDoDia(c, st, agora).met) : int.k === 'longo' ? 'longo' : 'continuo';
     if (!QUAL.includes(met) && !['continuo', 'longo'].includes(met)) met = 'continuo';
     p = prescrever(c, est ? 'esteira' : 'corrida', nv, met, est); idReg = est ? 'esteira' : 'corrida';
   } else if (id === 'caminhada') { p = prescrever(c, est ? 'esteira' : 'caminhada', nv, est ? 'caminhada' : '', est); idReg = est ? 'esteira' : 'caminhada'; met = est ? 'caminhada' : ''; }
-  else { if (CD_MAQ.has(id) || id === 'ciclismo') { if (int.k !== 'intervalado') nv = Math.min(nv, int.k === 'longo' ? 1 : 0); } p = prescrever(c, id, nv, '', false); }
-  return { p, met: met || (int.k === 'intervalado' ? 'intervalado' : 'continuo'), idReg, nv };
+  else {
+    const moderado = (CD_MAQ.has(id) || id === 'ciclismo') && int.k !== 'intervalado' && int.k !== 'leve', cuidado = temEsp(c, 'g') || temEsp(c, 'h');
+    // gestante ou pressão alta: continua no treino de iniciante, por segurança
+    if (moderado && (COMPAT.original || cuidado)) { nv = Math.min(nv, int.k === 'longo' ? 1 : 0); if (int.k !== 'longo') igual = 'Pelos cuidados de saúde do seu perfil, o treino de hoje é o mesmo para todos os níveis.'; }
+    p = prescrever(c, id, nv, '', false);
+    if (moderado && !COMPAT.original && !cuidado && nv > 0) { const L = prescMaquinaContinua(c, id, nv); p = { ...p, L, tot: Math.round(blocosTot(L)), km: distTot(L) }; }
+  }
+  return { p, met: met || (int.k === 'intervalado' ? 'intervalado' : 'continuo'), idReg, nv, igual };
 }
 export function cardCardioDia(c: CtxHist, st: EstadoCardio, agora = Date.now()): string {
   const E0 = cdEscolha(c, st, agora);
   if (!E0) return '<div class="card"><p>Nenhuma atividade combina com suas preferências e limitações. <button class="btn sec sm" data-act="ae-pref">Ajustar preferências</button></p></div>';
-  const { top, int, c: k } = E0, id = top.id, nvKey = id === 'corrida' ? 'cr' : 'cd_' + id, nv = nvDe(c, st, nvKey), { p, met, idReg } = cdPresc(c, st, id, int, nv, agora), nome = nomeMod(id);
+  const { top, int, c: k } = E0, id = top.id, nvKey = id === 'corrida' ? 'cr' : 'cd_' + id, nv = nvDe(c, st, nvKey), { p, met, idReg, igual } = cdPresc(c, st, id, int, nv, agora), nome = nomeMod(id);
   const intTxt = ({ leve: 'leve, de recuperação', continuo: 'moderado e contínuo', longo: id === 'corrida' ? 'moderado, mais longo' : 'moderado (estenda se puder)', intervalado: 'intervalado (intenso)' } as Record<string, string>)[int.k]!;
   const mot = [...top.mot.slice(0, 3), int.mot].filter(Boolean);
   if (!mot.length) mot.push('Variar a atividade ao longo da semana distribui o esforço entre músculos e articulações diferentes.');
@@ -309,7 +322,7 @@ export function cardCardioDia(c: CtxHist, st: EstadoCardio, agora = Date.now()):
   const vh = vHist(c);
   return `<div class="card crdia sugc"><div class="chead"><h3>Sugestão de cardio do dia</h3><span class="pill">${esc(nome)}</span></div>
    <p class="sug1"><b>${esc(nome)}</b> · ${p.tot} min · ${esc(intTxt)}</p>
-   <div class="cdgrp"><span class="lab">Seu nível nesta atividade</span>${nvTabs(nvKey, nv)}</div>${onde}
+   <div class="cdgrp"><span class="lab">Seu nível nesta atividade</span>${nvTabs(nvKey, nv)}</div>${igual && !COMPAT.original ? `<p class="note">${esc(igual)}</p>` : ''}${onde}
    ${prescHtml(p)}${id === 'corrida' ? (vh ? `<p class="note">Velocidades calculadas a partir das suas últimas corridas contínuas (≈ ${kmh(vh)}).</p>` : '<p class="note">Registre a distância das suas corridas para as velocidades ficarem sob medida.</p>') : CD_DICA[id] ? `<p class="note">${esc(CD_DICA[id])}</p>` : a ? `<p class="note">${esc(a.ex)}</p>` : ''}
    <div class="acts2"><button type="button" class="btn sm" data-act="ae-reg" data-mod="${idReg}" data-met="${met}" data-min="${p.tot}" data-km="${p.km > 0.3 ? r1(p.km) : ''}">Registrar este cardio</button><button type="button" class="btn sec sm" data-act="ae-outra">Trocar sugestão</button><button type="button" class="btn ghost sm" data-act="ae-pref">Preferências</button></div></div>`;
 }

@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 21/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 22/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## Pronto
@@ -17,6 +17,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   iPhone com música tocando.
 
 ## Em andamento (pull requests abertos)
+- MeuTreino: sugestão de cardio do dia por nível nas máquinas e no ciclismo. Falta o ok do Johnny; depois, refazer o build e
+  copiar para `docs/treino/` e `pronto-para-publicar/meutreino/`.
 - PR 2: nova interface do MeuTreino (rascunho). Substituído pelo redesign, já mesclado (PR 7).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 

@@ -65,3 +65,9 @@ I18N.add({
   [I18N.h('Apitar com a tela bloqueada')]: 'Beep with the screen locked',
   [I18N.h('Pausa a música de outros apps durante o descanso.')]: 'Pauses music from other apps during rest.',
 });
+
+/* Sugestão de cardio do dia por nível (dez/2026). */
+I18N.add({
+  [I18N.h('Hoje é dia de recuperação: o treino leve é o mesmo para todos os níveis.')]: 'Today is a recovery day: the easy workout is the same for every level.',
+  [I18N.h('Pelos cuidados de saúde do seu perfil, o treino de hoje é o mesmo para todos os níveis.')]: 'Because of the health precautions in your profile, today\'s workout is the same for every level.',
+});
