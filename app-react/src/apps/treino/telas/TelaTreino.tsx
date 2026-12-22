@@ -31,6 +31,7 @@ import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
 import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
+import { conferirBarraCarga, ligarBarraCarga } from '../barraCarga';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -97,12 +98,15 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
+      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
     if (ativo.current) ligarRelogio();
   }, [toast]); // eslint-disable-line react-hooks/exhaustive-deps
+  const passoRef = useRef(passoCarga);
+  passoRef.current = passoCarga;
+  useEffect(() => ligarBarraCarga((inp, d) => passoRef.current(inp, d)), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const html = useMemo(() => treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html, [c, dia, local, u, exFoco, alFeito, versao]);
@@ -255,14 +259,13 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() =>
     rolarExercicio(document.querySelector('#v-treino .exc.foco'))));
   /** botões − e + da carga (modo foco): parte do que está escrito, da sugestão ou da série anterior */
-  function passoCargaClique(b: HTMLElement) {
-    const i = b.dataset.i!, j = Number(b.dataset.j), d = Number(b.dataset.d);
-    const campo = (k: number) => document.querySelector<HTMLInputElement>(`#v-treino input[data-set="kg"][data-i="${i}"][data-j="${k}"]`);
-    const inp = campo(j);
+  const campoCarga = (i: string, j: number) => document.querySelector<HTMLInputElement>(`#v-treino input[data-set="kg"][data-i="${i}"][data-j="${j}"]`);
+  function passoCarga(inp: HTMLInputElement | null, d: number) {
     if (!inp || !isFinite(d)) return;
+    const i = inp.dataset.i!, j = Number(inp.dataset.j);
     let base = num(inp.value) ?? num(inp.placeholder);
-    for (let k = j - 1; base == null && k >= 0; k--) base = num(campo(k)?.value ?? '');
-    const ini = Number(b.dataset.ini || 0), nv = base == null && d > 0 && ini ? ini : Math.max(0, Math.round(((base ?? 0) + d) * 100) / 100);
+    for (let k = j - 1; base == null && k >= 0; k--) base = num(campoCarga(i, k)?.value ?? '');
+    const ini = Number(inp.dataset.ini || 0), nv = base == null && d > 0 && ini ? ini : Math.max(0, Math.round(((base ?? 0) + d) * 100) / 100);
     inp.value = (window.I18N?.lang === 'en' ? String(nv) : String(nv).replace('.', ','));
     onInput({ target: inp } as unknown as Event);
   }
@@ -289,7 +292,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       setExFoco(i);
       rolarPara(i, !!lista);
     }
-    else if (a === 'kg-passo') { e.preventDefault(); passoCargaClique(b); }
+    else if (a === 'kg-passo') { e.preventDefault(); passoCarga(campoCarga(b.dataset.i!, Number(b.dataset.j)), Number(b.dataset.d)); }
     else if (a === 'timer-x') pularDescanso();
     else if (a === 'timer-mais') ajustarDescanso(15);
     else if (a === 'timer-menos') ajustarDescanso(-15);
@@ -408,5 +411,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); conferirBarraCarga(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
 }
