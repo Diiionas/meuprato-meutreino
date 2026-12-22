@@ -31,7 +31,7 @@ import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
 import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
-import { conferirBarraCarga, ligarBarraCarga } from '../barraCarga';
+import { conferirTecladoTreino, ligarTecladoTreino } from '../tecladoTreino';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -104,9 +104,12 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     });
     if (ativo.current) ligarRelogio();
   }, [toast]); // eslint-disable-line react-hooks/exhaustive-deps
-  const passoRef = useRef(passoCarga);
-  passoRef.current = passoCarga;
-  useEffect(() => ligarBarraCarga((inp, d) => passoRef.current(inp, d)), []);
+  const tecladoRef = useRef({ passoCarga, onInput });
+  tecladoRef.current = { passoCarga, onInput };
+  useEffect(() => ligarTecladoTreino({
+    carga: (inp, d) => tecladoRef.current.passoCarga(inp, d),
+    mudou: (inp) => tecladoRef.current.onInput({ target: inp } as unknown as Event),
+  }), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const html = useMemo(() => treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html, [c, dia, local, u, exFoco, alFeito, versao]);
@@ -411,5 +414,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); conferirBarraCarga(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); conferirTecladoTreino(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
 }
