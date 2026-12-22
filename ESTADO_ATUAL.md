@@ -23,6 +23,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 ## Em andamento (pull requests abertos)
 - PR 1: diário fotográfico (rascunho).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
+- Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Falta
+  o Johnny criar a conta, publicar e medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
 
 ## Pendente
 - Antes de abrir as vendas (4 de janeiro): ligar o evento "Pagamentos" nos webhooks do Mercado Pago e testar compra e
