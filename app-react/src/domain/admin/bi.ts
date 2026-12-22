@@ -3,6 +3,7 @@
  * original). Usuário ativo = abriu o MeuPrato ou o MeuTreino no período (evento "acesso"). Retenção em N dias = conta
  * criada há pelo menos N dias que voltou no dia N ou depois. Pagamentos simulados nunca entram como receita recebida.
  */
+import { COMPAT } from '../treino/compat';
 import { diasPlano, mesesPlano } from '../assinaturas/regras';
 import { dt, iso } from '../../shared/lib/format';
 
@@ -40,7 +41,7 @@ export function biDemo(hj: string): DadosBI {
   let s = 7;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const contas: Conta[] = [], eventos: Evento[] = [], assin: AssBI[] = [], pag: PagBI[] = [];
-  const planos: PlanoBI[] = [{ id: 'p1', nome: 'Mensal Prato + Treino', preco: 29.9, periodo: 'mensal', ativo: true, apps: ['prato', 'treino'], recursos: 'Dieta, treino, aeróbio e avaliações', criado: somaDias(hj, -120) }, { id: 'p2', nome: 'Anual Prato + Treino', preco: 239.9, periodo: 'anual', ativo: true, apps: ['prato', 'treino'], recursos: 'Tudo do mensal com 33% de desconto', criado: somaDias(hj, -120) }, { id: 'p3', nome: 'Só MeuPrato', preco: 19.9, periodo: 'mensal', ativo: true, apps: ['prato'], recursos: 'Dieta e avaliações', criado: somaDias(hj, -90) }];
+  const planos: PlanoBI[] = [{ id: 'p1', nome: 'Mensal Prato + Treino', preco: COMPAT.original ? 29.9 : 59.9, periodo: 'mensal', ativo: true, apps: ['prato', 'treino'], recursos: 'Dieta, treino, aeróbio e avaliações', criado: somaDias(hj, -120) }, { id: 'p2', nome: 'Anual Prato + Treino', preco: COMPAT.original ? 239.9 : 569, periodo: 'anual', ativo: true, apps: ['prato', 'treino'], recursos: COMPAT.original ? 'Tudo do mensal com 33% de desconto' : 'Tudo do mensal com 21% de desconto', criado: somaDias(hj, -120) }, { id: 'p3', nome: 'Só MeuPrato', preco: COMPAT.original ? 19.9 : 39.9, periodo: 'mensal', ativo: true, apps: ['prato'], recursos: 'Dieta e avaliações', criado: somaDias(hj, -90) }];
   for (let i = 0; i < 140; i++) {
     const c = Math.floor(r() * 180), cri = somaDias(hj, -c), uid = 'u' + i, dur = Math.floor(r() * c);
     contas.push({ id: uid, uid, email: `pessoa${i}@exemplo.com`, nome: 'Pessoa ' + i, criado: cri + 'T10:00:00', ultimo: somaDias(cri, dur) + 'T10:00:00', minutos: Math.floor(r() * 400) });

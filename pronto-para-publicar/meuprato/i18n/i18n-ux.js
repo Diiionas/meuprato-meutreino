@@ -42,3 +42,11 @@ I18N.add({
   [I18N.h('Entenda seus números')]: 'Understand your numbers',
 });
 I18N.pat([[/^([\d.]+) kcal · (\d+) refeiç(?:ão|ões)$/, ([, k, n]) => k.replace('.', ',') + ' kcal · ' + n + (n === '1' ? ' meal' : ' meals')]]);
+
+/* Correções de 22/12/2026: planos por período, termos e unidades. */
+I18N.add({
+  [I18N.h('Assinaturas a partir de 4 de janeiro.')]: 'Subscriptions open on January 4.',
+  [I18N.h('As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.')]: 'The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
+  [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
+});
+I18N.pat([[/^([−+-]?[\d.,]+) (kg|lb)\/sem$/, ([, n, u]) => n.replace(',', '.') + ' ' + u + '/wk']]);

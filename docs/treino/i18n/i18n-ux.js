@@ -65,3 +65,32 @@ I18N.add({
   [I18N.h('Apitar com a tela bloqueada')]: 'Beep with the screen locked',
   [I18N.h('Pausa a música de outros apps durante o descanso.')]: 'Pauses music from other apps during rest.',
 });
+
+/* Sugestão de cardio do dia por nível (dez/2026). */
+I18N.add({
+  [I18N.h('Hoje é dia de recuperação: o treino leve é o mesmo para todos os níveis.')]: 'Today is a recovery day: the easy workout is the same for every level.',
+  [I18N.h('Pelos cuidados de saúde do seu perfil, o treino é o mesmo para todos os níveis, em ritmo leve a moderado.')]: 'Because of the health precautions in your profile, the workout is the same for every level, at an easy to moderate pace.',
+  [I18N.h('devagar, num ritmo em que dá para conversar')]: 'slowly, at a pace where you can still talk',
+});
+
+/* Correções de 22/12/2026: planos por período, termos e unidades. */
+I18N.add({
+  [I18N.h('Assinaturas a partir de 4 de janeiro.')]: 'Subscriptions open on January 4.',
+  [I18N.h('As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.')]: 'The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
+  [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
+});
+I18N.pat([[/^([−+-]?[\d.,]+) (kg|lb)\/sem$/, ([, n, u]) => n.replace(',', '.') + ' ' + u + '/wk']]);
+
+/* Carga das máquinas de cardio. */
+I18N.pat([
+  [/^(\d+) W \(≈ nível (\d+) de 20\) · (.+) rpm$/, ([, w, n, r]) => w + ' W (≈ level ' + n + ' of 20) · ' + r + ' rpm'],
+  [/^resistência (.+) · rampa (.+) · (.+) passadas\/min$/, ([, a, b, d]) => 'resistance ' + a + ' · ramp ' + b + ' · ' + d + ' strides/min'],
+  [/^(.+) degraus\/min \(velocidade (.+) de 20\)$/, ([, a, b]) => a + ' steps/min (speed ' + b + ' of 20)'],
+  [/^(.+) por 500 m · (.+) remadas\/min$/, ([, a, b]) => a + ' per 500 m · ' + b + ' strokes/min'],
+  [/^(.+) km\/h no plano · (.+) rpm$/, ([, a, b]) => a + ' km/h on flat ground · ' + b + ' rpm'],
+]);
+
+/* Plano de corrida com pressão alta. */
+I18N.add({
+  [I18N.h('Aumente o volume aos poucos (cerca de 10% por semana), com uma semana mais leve a cada 4. Por causa da pressão alta, este plano não tem treinos fortes: converse com seu médico antes de aumentar a intensidade. Força de pernas 2 vezes por semana ajuda a economia de corrida.'.replace(/\d+/g, '{n}'))]: 'Increase volume gradually (about {n}% per week), with an easier week every {n}. Because of high blood pressure, this plan has no hard workouts: talk to your doctor before increasing intensity. Leg strength training {n} times a week helps running economy.',
+});
