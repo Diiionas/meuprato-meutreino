@@ -11,6 +11,13 @@ Preparada em 14/12/2026 no branch `nova-versao`.
 - `meutreino/`: site completo do MeuTreino (as 2.195 imagens em `ex/` são as mesmas de hoje).
 - `../firebase/firestore.rules`: regras novas do Firestore.
 
+## Atualização de 22/12/2026: cupons de colaboradores (PR 3)
+- Trocados nas duas pastas: `index.html`, `assets/`, `i18n/`, `sw.js` e `pwa-build.js` (campo de cupom, painel do colaborador e cupons no admin).
+- Funções novas em `meuprato/netlify/functions/`: `cupom-validar.mjs` e `colaborador-painel.mjs`. Mudadas: `mp-assinar`, `mp-pix` e `lib/pagamentos.mjs`.
+- Regras do Firestore: coleções novas `cupons` e `comissoes` (só o admin lê; comissão só é criada pelo servidor).
+- Publicar juntos: funções no Netlify, regras do Firestore e as páginas. Antes, testar uma compra real de valor baixo com cupom.
+- Depois de publicar: no admin, "Criar planos recomendados" aplica a tabela nova de preços.
+
 ## Atualização de 21/12/2026: redesign dos dois apps
 - Trocados nas duas pastas: `index.html`, `assets/`, `i18n/`, `sw.js` e `pwa-build.js`.
 - Iguais ao que já estava aqui: funções de pagamento (`netlify/`), `netlify.toml`, `_headers`, imagens (`ex/`) e regras do
