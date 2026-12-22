@@ -107,9 +107,9 @@ export async function fsSet(caminho, obj, merge = true, f = fetch) {
     body: JSON.stringify({ fields: paraFs(obj).mapValue.fields }) });
   if (!r.ok) throw new Error('Firestore ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
-export async function fsQuery(colecao, campo, valor, f = fetch) {
+export async function fsQuery(colecao, campo, valor, f = fetch, limite = 50) {
   const r = await f(BASE().replace(/documents\/$/, 'documents:runQuery'), { method: 'POST', headers: { authorization: 'Bearer ' + await tokenServico(f), 'content-type': 'application/json' },
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: colecao }], where: { fieldFilter: { field: { fieldPath: campo }, op: 'EQUAL', value: paraFs(valor) } }, limit: 50 } }) });
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: colecao }], where: { fieldFilter: { field: { fieldPath: campo }, op: 'EQUAL', value: paraFs(valor) } }, limit: limite } }) });
   if (!r.ok) throw new Error('Firestore ' + r.status);
   return (await r.json()).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...deFs({ mapValue: { fields: x.document.fields || {} } }) }));
 }
@@ -155,6 +155,20 @@ export async function sincronizarAssinatura(a, pre, f = fetch) {
   if (mud.status) await logAdmin('Assinatura ' + mud.status, `${a.email} · Mercado Pago ${pre.id}`, f);
   return { ...a, ...mud };
 }
+// Dinheiro devolvido ou contestado no cartão: o período daquela cobrança deixa de valer (as outras cobranças pagas continuam).
+// A trava guarda o novo vencimento, então avisos repetidos nunca descontam duas vezes.
+export const ESTORNO = ['refunded', 'charged_back'];
+export async function estornarCobranca(pag, a, motivo, f = fetch) {
+  if (pag.status === 'estornado') return 'estornado';
+  const hj = hojeBR(), trava = 'mp_concessoes/est' + pag.id, p = await fsGet('planos/' + a.plano, f) || {};
+  let novo = a.vencimento ? diasDepois(a.vencimento, -diasPlano(p)) : null;
+  if (!novo || novo <= hj) novo = diasDepois(hj, -1);
+  if (!await fsCriarSeNovo(trava, { assinatura: a.id, uid: a.uid, vencimento: novo, em: new Date().toISOString() }, f)) novo = (await fsGet(trava, f)).vencimento;
+  await fsSet('assinaturas/' + a.id, { vencimento: novo }, true, f);
+  await fsSet('pagamentos/' + pag.id, { status: 'estornado', motivo }, true, f);
+  await logAdmin(motivo === 'charged_back' ? 'Cartão contestado' : 'Cartão estornado', `${a.email} · acesso até ${novo}`, f);
+  return 'estornado';
+}
 // Registra uma cobrança recorrente (authorized_payment) com os dados oficiais. Idempotente:
 // o pagamento tem id fixo (mp<id>) e a liberação de acesso passa por uma trava que só existe uma vez por cobrança aprovada.
 export async function aplicarCobranca(a, c, f = fetch) {
@@ -162,6 +176,8 @@ export async function aplicarCobranca(a, c, f = fetch) {
   const status = aprovado ? 'aprovado' : recusado ? 'recusado' : 'pendente';
   const data = String(c.debit_date || c.date_created || new Date().toISOString()).slice(0, 10), gid = 'mp' + c.id;
   const ja = await fsGet('pagamentos/' + gid, f);
+  if (ja && ja.status === 'estornado') return 'estornado';
+  if (ja && ja.status === 'aprovado' && ESTORNO.includes(pg.status)) return estornarCobranca({ id: gid, ...ja }, a, pg.status, f);
   if (!(ja && ja.status === 'aprovado'))
     await fsSet('pagamentos/' + gid, { uid: a.uid, assinatura: a.id, plano: a.plano, valor: +c.transaction_amount || 0, status, data, simulado: false, gateway: 'mercadopago', mpPagamento: String(pg.id || ''), motivo: String(pg.status_detail || ''), criado: ja ? ja.criado : new Date().toISOString() }, false, f);
   const hj = hojeBR();
@@ -230,6 +246,20 @@ export async function logAdmin(acao, det, f = fetch) {
   try { await fsSet('adminlog/l' + Date.now() + Math.random().toString(36).slice(2, 6), { acao, det: String(det).slice(0, 300), por: 'Mercado Pago (automático)', uid: 'sistema', em: new Date().toISOString() }, false, f); } catch (_) {}
 }
 
+/* ---------- Plano ativo e nova compra ---------- */
+const appsDoPlano = p => (p && p.apps && p.apps.length ? p.apps : ['prato', 'treino']);
+// Pode comprar outro plano? Só se ele for de um app que a pessoa ainda não tem (nunca paga duas vezes pelo mesmo app).
+// Devolve a mensagem de erro, ou null quando pode. `ativas`: planos em dia que não são renovação do mesmo Pix.
+export async function conflitoPlano(ativas, plano, f = fetch) {
+  const novos = appsDoPlano(plano);
+  for (const a of ativas) {
+    const tem = appsDoPlano(await fsGet('planos/' + encodeURIComponent(a.plano), f));
+    if (!novos.some(x => tem.includes(x))) continue;
+    return novos.length > tem.length ? 'Você já tem um plano ativo de um dos apps. Para mudar para o plano com os dois, espere o plano atual terminar.' : 'Você já tem um plano ativo.';
+  }
+  return null;
+}
+
 /* ---------- Períodos e oferta de lançamento (dez/2026) ---------- */
 // Planos de 1, 3, 6 ou 12 meses. Planos antigos só têm periodo 'mensal' ou 'anual'.
 export const mesesPlano = p => ([1, 3, 6, 12].includes(+(p && p.meses)) ? +p.meses : p && p.periodo === 'anual' ? 12 : 1);
@@ -238,17 +268,21 @@ export const nomePeriodo = p => ({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: 
 // Oferta com vagas: vale para as primeiras N pessoas que PAGAREM o plano da oferta.
 // Conta as assinaturas com oferta que já tiveram um pagamento aprovado (não conta Pix abandonado nem checkout sem pagar).
 export const promoPaga = a => !!(a && a.promo && !a.simulada && (a.ultimoPagamento || (a.status === 'ativa' && a.vencimento)));
-export async function vagasPromo(pr, f = fetch) {
+// Quem está pagando agora também segura a vaga: o Pix até o QR Code vencer, o cartão por 30 minutos.
+const promoReservada = (a, agora) => !!(a && a.promo && !a.simulada && a.status === 'pendente'
+  && (a.tipo === 'pix' ? Date.parse(a.pixExpira || 0) > agora : agora - Date.parse(a.criado || 0) < 30 * 60e3));
+export async function vagasPromo(pr, f = fetch, uid = null, agora = Date.now()) {
   if (!pr || !(+pr.vagas > 0)) return null;
-  const usadas = (await fsQuery('assinaturas', 'promo', true, f)).filter(promoPaga).length;
+  // conta pessoas, não tentativas; a reserva da própria pessoa não a impede de pagar
+  const usadas = new Set((await fsQuery('assinaturas', 'promo', true, f, 1000)).filter(a => promoPaga(a) || (a.uid !== uid && promoReservada(a, agora))).map(a => a.uid)).size;
   return Math.max(0, +pr.vagas - usadas);
 }
 // A pessoa tem direito ao preço da oferta? (o navegador só pede; quem decide é o servidor)
-export async function temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f = fetch) {
+export async function temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj, uid }, f = fetch) {
   if (!pr || pr.plano !== planoId || !(+pr.preco > 0)) return false;
   if (+pr.vagas > 0) {
     if (minhas.some(promoPaga)) return false; // já usou a oferta
-    return (await vagasPromo(pr, f)) > 0;
+    return (await vagasPromo(pr, f, uid)) > 0;
   }
   // oferta sem vagas (regra antiga): quem nunca usou, dentro do prazo depois do teste
   if (minhas.some(a => a.promo)) return false;

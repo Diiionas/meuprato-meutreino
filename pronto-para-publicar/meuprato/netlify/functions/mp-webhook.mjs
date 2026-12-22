@@ -1,7 +1,7 @@
 // Recebe os avisos do Mercado Pago. Nunca confia no conteúdo do aviso: confere a assinatura secreta (x-signature)
 // e busca o estado oficial na API do Mercado Pago antes de mudar qualquer coisa.
 // Responde 200 rápido para avisos já tratados ou que não interessam; 500 em falha temporária (o Mercado Pago tenta de novo).
-import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, aplicarPix, atualizarAcesso } from '../lib/pagamentos.mjs';
+import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, aplicarPix, atualizarAcesso, ESTORNO, estornarCobranca } from '../lib/pagamentos.mjs';
 
 async function acharAssinatura(mpId, ref, f) {
   const L = await fsQuery('assinaturas', 'mpId', mpId, f);
@@ -35,6 +35,17 @@ export async function tratarOrder(id, f) {
   await atualizarAcesso(a.uid, f);
   return r;
 }
+// Estorno ou contestação de uma cobrança do cartão (tópico payment). Outros avisos de pagamento são ignorados aqui.
+export async function tratarPagamento(id, f) {
+  const pg = await mp('/v1/payments/' + encodeURIComponent(id), 'GET', null, f);
+  if (!ESTORNO.includes(pg.status)) return 'ignorado';
+  const pag = (await fsQuery('pagamentos', 'mpPagamento', String(pg.id), f)).find(x => x.tipo !== 'pix' && ['aprovado', 'estornado'].includes(x.status));
+  const a = pag && await fsGet('assinaturas/' + pag.assinatura, f);
+  if (!a) return 'pagamento desconhecido';
+  const r = await estornarCobranca(pag, { id: pag.assinatura, ...a }, pg.status, f);
+  await atualizarAcesso(a.uid, f);
+  return r;
+}
 export async function receber(req, f = fetch) {
   if (req.method !== 'POST') return json({ ok: true });
   const url = new URL(req.url); let corpo = {};
@@ -49,6 +60,7 @@ export async function receber(req, f = fetch) {
     if (tipo === 'subscription_preapproval' || tipo === 'preapproval') r = await tratarAssinatura(id, f);
     else if (tipo === 'subscription_authorized_payment' || tipo === 'authorized_payment') r = await tratarCobranca(id, f);
     else if (tipo === 'order') r = await tratarOrder(id, f);
+    else if (tipo === 'payment') r = await tratarPagamento(id, f);
     return json({ ok: true, r });
   } catch (e) {
     if (e.status === 404) return json({ ok: true, r: 'não encontrado no Mercado Pago' }); // aviso de outro ambiente ou removido: não repetir

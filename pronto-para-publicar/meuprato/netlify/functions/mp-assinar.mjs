@@ -1,6 +1,6 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta, conflitoPlano } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
@@ -19,8 +19,8 @@ export async function criar(req, f = fetch) {
     // CPF obrigatório para pagar (cartão e Pix)
     if (!(await cpfDaConta(u.uid, f))) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
     const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
-    if (minhas.some(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj)))
-      return json({ erro: 'Você já tem um plano ativo.' }, 409, h);
+    const conflito = await conflitoPlano(minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj)), plano, f);
+    if (conflito) return json({ erro: conflito }, 409, h);
     // clique duplo ou volta do navegador: reaproveita o checkout pendente criado há menos de 30 minutos
     const recente = minhas.find(a => a.gateway === 'mercadopago' && a.status === 'pendente' && a.plano === planoId && a.url && Date.now() - Date.parse(a.criado || 0) < 30 * 60e3);
     if (recente) return json({ url: recente.url, id: recente.id, reaproveitado: true }, 200, h);
@@ -29,7 +29,7 @@ export async function criar(req, f = fetch) {
     const pr = vendas.promo;
     if (promo && pr && pr.plano === planoId) {
       const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
-      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f)) { valor = +pr.preco; ehPromo = true; }
+      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj, uid: u.uid }, f)) { valor = +pr.preco; ehPromo = true; }
     }
     const volta = siteDeVolta(req, app) + '/#perfil';
     const sid = 'mp' + u.uid.slice(0, 6) + Date.now().toString(36);
