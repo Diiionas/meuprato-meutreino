@@ -2488,20 +2488,9 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 }
 @media(max-width:600px) {
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .set.comrir:not(.xset) {
-    grid-template-columns:23px minmax(36px,.65fr) minmax(65px,1.5fr) minmax(36px,.65fr) 44px;
+    grid-template-columns:23px minmax(56px,1fr) minmax(60px,1.25fr) minmax(36px,.7fr) 44px;
     padding:4px 0;gap:4px
   }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel {
-    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:44px 34px;gap:1px;padding:0;
-    background:var(--mx-campo)
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel label {
-    grid-column:1/-1;grid-row:1;min-width:0;width:100%
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel .kgb {
-    grid-row:2;width:100%;min-width:0;min-height:34px;height:34px;border-radius:8px;padding:0;position:static;box-shadow:none
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel .kgb::after {content:none}
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-tot {flex:0 1 auto}
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-desc {flex:1 1 90px}
 }
@@ -2540,14 +2529,39 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 :root[data-app=treino] .shell-redesign .sd .mt-settings-group {margin-top:8px}
 :root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 0}
 .sd small {display:block;font-size:13px;line-height:1.35;font-weight:400;color:var(--mut)}
-.sd-bloq b {display:block;font-weight:500}
-.sd-bloq:disabled {opacity:.5;cursor:default}
-.sd-bloq i {flex:none;width:46px;height:28px;border-radius:99px;background:var(--mut);position:relative}
-.sd-bloq i::after {content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
-.sd-bloq[aria-checked=true] i {background:var(--acao)}
-.sd-bloq[aria-checked=true] i::after {transform:translateX(18px)}
 @media(max-width:360px) {:root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce) {.sd-bloq i::after {transition:none}}
+
+/* Textos do exercício: cada parte fica inteira na linha e o separador nunca abre a linha de baixo */
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm {gap:2px 5px}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span:not(.warn) {white-space:nowrap}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span + span::before {content:none}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span:not(:last-child)::after {content:' ·';color:var(--mt-chrome-muted)}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exc .sug.sug1 {text-wrap:pretty}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exc .sug.sug1 > span {display:block;margin-bottom:2px}
+
+@media(max-width:600px) {
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exa {gap:0}
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exh {gap:10px}
+  /* usa a folga vazia ao lado dos ícones, para grupo, séries e descanso caberem numa linha */
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm {margin-right:-18px}
+}
+
+/* Botões − e + da carga: no celular ficam numa barra acima do teclado (barraCarga.ts), não dentro da série */
+@media(max-width:600px),(pointer:coarse) {
+  :root[data-app=treino] .shell-redesign .mt15-session .exc .kgcel {display:contents}
+  :root[data-app=treino] .shell-redesign .mt15-session .exc .kgcel .kgb {display:none}
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .kgcel input {background:var(--mx-campo)}
+}
+.barra-carga {
+  position:fixed;left:0;right:0;top:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:8px 12px;background:var(--surface);border-top:1px solid var(--line)
+}
+.barra-carga[hidden] {display:none}
+.barra-carga button {
+  min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);
+  font:700 17px/1 var(--fonte);touch-action:manipulation;cursor:pointer
+}
+.barra-carga button:active {opacity:.7}
 /* Refinamento exclusivamente visual das listas existentes. */
 #v-exercicios label.f:has(#exBusca) { margin-bottom:10px !important; }
 #v-exercicios .fil .chipsf { display:flex; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 6px; scrollbar-width:thin; }

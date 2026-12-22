@@ -8,7 +8,7 @@ vi.mock('../sessao', () => ({
 }));
 vi.mock('../descanso', async (original) => ({
   ...(await original<typeof import('../descanso')>()),
-  apito: () => h.chamadas.push('apito'), somMudou: (v: boolean) => h.chamadas.push('som ' + v), bloqMudou: (v: boolean) => h.chamadas.push('bloq ' + v),
+  apito: () => h.chamadas.push('apito'), somMudou: (v: boolean) => h.chamadas.push('som ' + v),
 }));
 const { SomDescanso } = await import('../SomDescanso');
 
@@ -25,15 +25,11 @@ describe('som do descanso nas Configurações', () => {
     rerender(<SomDescanso />);
     expect(botao('Alto')).toHaveAttribute('aria-pressed', 'true');
   });
-  it('desligado bloqueia a opção da tela bloqueada', () => {
-    const { rerender } = render(<SomDescanso />);
-    fireEvent.click(screen.getByRole('switch'));
-    expect(h.cfg.somBloq).toBe(true);
-    rerender(<SomDescanso />);
+  it('desligar salva e não há mais opção que pare a música', () => {
+    render(<SomDescanso />);
     fireEvent.click(botao('Desligado'));
-    rerender(<SomDescanso />);
     expect(h.cfg.som).toBe(false);
-    expect(screen.getByRole('switch')).toBeDisabled();
-    expect(h.chamadas).toEqual(['bloq true', 'som false']);
+    expect(h.chamadas).toEqual(['som false']);
+    expect(screen.queryByRole('switch')).toBeNull();
   });
 });
