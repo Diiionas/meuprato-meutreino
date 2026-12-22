@@ -11,9 +11,9 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   já reunidos aqui com os planos por período. A versão montada está em `pronto-para-publicar/`, ainda não publicada.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 - Redesign dos dois apps (PR 7), já montado em `pronto-para-publicar/`, ainda não publicado. Falta testar em aparelhos reais.
-- Descanso do MeuTreino (PR 8): o apito toca junto com a música de outros apps; volume e tela bloqueada ficam em
-  Configurações, "Som do descanso". Está no site de testes e em `pronto-para-publicar/meutreino/`. Falta conferir num
-  iPhone com música tocando.
+- Descanso do MeuTreino (PR 8 e ajuste de 22/12): o apito toca junto com a música e nunca a para; a opção de apitar com a
+  tela bloqueada saiu, porque parava a música. No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
+  `docs/treino/` e `pronto-para-publicar/meutreino/`, não publicado no Firebase. Falta conferir num iPhone com música tocando.
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
   pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a
   abertura das vendas em 4 de janeiro. Já montado em `docs/` (site de testes, os dois apps) e em `pronto-para-publicar/`. Ainda não publicado.
@@ -23,6 +23,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 ## Em andamento (pull requests abertos)
 - PR 1: diário fotográfico (rascunho).
 - PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
+- Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Falta
+  o Johnny criar a conta, publicar e medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
 
 ## Pendente
 - Antes de abrir as vendas (4 de janeiro): ligar o evento "Pagamentos" nos webhooks do Mercado Pago e testar compra e

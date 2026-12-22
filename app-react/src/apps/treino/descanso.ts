@@ -2,7 +2,7 @@
  * Cronômetro de descanso do treino em andamento, apito e tela ligada (iniciaTimer, tickTimer, agendarApito, apito,
  * fimDescanso, botaoSom, audioOn e wlSync do original). Os navegadores só liberam áudio depois de um toque do
  * usuário: o contexto é criado e "destravado" num toque durante o treino e reaproveitado. O apito é sintetizado, sem
- * arquivo para baixar, e funciona offline. Ele toca junto com a música de outros apps (veja usarSessao). Como no original, a caixa do cronômetro (#timerBox) é atualizada direto na página,
+ * arquivo para baixar, e funciona offline. Ele toca junto com a música de outros apps (veja misturarSom). Como no original, a caixa do cronômetro (#timerBox) é atualizada direto na página,
  * sem redesenhar a tela.
  */
 import { ico } from '../../domain/treino/icones';
@@ -23,18 +23,15 @@ let AC: AudioContext | null = null;
 /** apito ligado (S.cfg.som !== false) e o aviso de fim (toast), fornecidos pela tela */
 let somLigado = () => true;
 let volume: () => VolumeApito = () => 'normal';
-/** apito com a tela bloqueada (S.cfg.somBloq): o descanso vira uma faixa de áudio que termina no apito */
-let bloqLigado = () => false;
 let avisar: (t: string) => void = () => {};
 let temAtivo = () => false;
 /** treino em andamento: início e pausas (guardados junto com o treino, no aparelho) */
 let sessao: () => { ini: number; pausa?: PausaTreino } | null = () => null;
 let salvarPausa: (p: PausaTreino) => void = () => {};
 let fimAviso: () => void = () => {};
-export function configurarDescanso(o: { som(): boolean; volume?(): VolumeApito; bloq?(): boolean; toast(t: string): void; ativo(): boolean; sessao?(): { ini: number; pausa?: PausaTreino } | null; salvarPausa?(p: PausaTreino): void; fimDescanso?(): void }): void {
+export function configurarDescanso(o: { som(): boolean; volume?(): VolumeApito; toast(t: string): void; ativo(): boolean; sessao?(): { ini: number; pausa?: PausaTreino } | null; salvarPausa?(p: PausaTreino): void; fimDescanso?(): void }): void {
   somLigado = o.som; avisar = o.toast; temAtivo = o.ativo;
   if (o.volume) volume = o.volume;
-  if (o.bloq) bloqLigado = o.bloq;
   if (o.sessao) sessao = o.sessao;
   if (o.salvarPausa) salvarPausa = o.salvarPausa;
   if (o.fimDescanso) fimAviso = o.fimDescanso;
@@ -42,26 +39,21 @@ export function configurarDescanso(o: { som(): boolean; volume?(): VolumeApito; 
 }
 export const descansoAtivo = (): boolean => !!timer;
 
-function wav(n: number, sr: number, amostra?: (i: number) => number): string {
-  const b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
-  if (amostra) for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, amostra(i), true);
-  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-}
 /** notas do apito: início (s), duração (s) e frequência (Hz) */
 const NOTAS = [[0, 0.18, 2000], [0.28, 0.18, 2000], [0.56, 0.42, 2500]] as const;
 /**
  * Diz ao iPhone como o som do app convive com o dos outros. 'ambient' toca junto com a música e respeita o modo
- * silencioso; 'playback' para a música (só na faixa da tela bloqueada). Sem essa API (iOS antigo, Android), o Web Audio
- * já se mistura. Por isso o apito comum nunca usa <audio>, que o iPhone trata como um tocador de música.
+ * silencioso. Sem essa API (iOS antigo, Android), o Web Audio já se mistura. O apito nunca usa <audio> nem o modo
+ * 'playback': o iPhone os trata como um tocador de música, para a música da pessoa e não a retoma depois. Por isso não há
+ * apito com a tela bloqueada (a opção que existia parava a música e saiu em 22/12/2026).
  */
-function usarSessao(type: 'ambient' | 'playback'): void {
-  try { const n = navigator as Navigator & { audioSession?: { type: string } }; if (n.audioSession && n.audioSession.type !== type) n.audioSession.type = type; } catch { /* sem sessão de áudio */ }
+function misturarSom(): void {
+  try { const n = navigator as Navigator & { audioSession?: { type: string } }; if (n.audioSession && n.audioSession.type !== 'ambient') n.audioSession.type = 'ambient'; } catch { /* sem sessão de áudio */ }
 }
 /** libera o som do apito; só mexe no áudio durante um treino e com o apito ligado, nunca ao abrir o app */
 function audioOn(forcar = false): void {
   if (!forcar && (!somLigado() || !(timer || temAtivo()))) return;
-  if (!abFim) usarSessao('ambient');
+  misturarSom();
   try {
     if (!AC || AC.state === 'closed') { const C = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!C) return; AC = new C(); }
     // no iPhone, uma ligação ou a tela bloqueada deixam o áudio "interrupted"
@@ -89,52 +81,19 @@ export function apito(forcar = false): void {
     else ac.resume().then(() => { if (Date.now() - pedido < 2000) tocarNotas(ac); }).catch(() => { /* sem áudio: fica o aviso na tela */ });
   } catch { /* sem áudio */ }
 }
-/* ----- apito com a tela bloqueada (dez/2026) -----
-   Com a tela bloqueada, o celular congela os relógios da página e o apito comum não toca. Um áudio que já está tocando
-   continua: então, ao começar o descanso (sempre num toque, o que libera o áudio), o app toca uma faixa de silêncio do
-   tamanho do descanso que termina no apito. Pular, pausar ou mudar o tempo refaz ou para a faixa. Efeito colateral:
-   como qualquer áudio, pausa a música de outros apps durante o descanso (por isso é opcional). */
-let AB: HTMLAudioElement | null = null, abUrl = '', abFim = 0;
-const SR_T = 8000;
-function trilhaUrl(seg: number): string {
-  const ini = Math.max(0, seg), v = GANHO[volume()], n = Math.ceil(SR_T * (ini + 1.1));
-  return wav(n, SR_T, (i) => {
-    const t = i / SR_T - ini;
-    if (t < 0) return 0;
-    let a = 0;
-    for (const [o, d, f] of NOTAS) if (t >= o && t < o + d) { const e = Math.min(1, (t - o) / 0.012, (o + d - t) / 0.04); a += Math.sin(2 * Math.PI * f * t) * v * e; }
-    return Math.max(-1, Math.min(1, a)) * 32767;
-  });
+/* Durante o descanso, um som mudo mantém o áudio acordado no modo que se mistura: sem isso, com a música de outro app
+   tocando, o iPhone pode deixar o áudio da página parado e o apito não sai. */
+let mudo: ConstantSourceNode | null = null;
+function manterAcordado(): void {
+  if (mudo || !AC || !timer || timer.resta != null || !somLigado()) return;
+  try { const g = AC.createGain(); g.gain.value = 0; mudo = AC.createConstantSource(); mudo.connect(g); g.connect(AC.destination); mudo.start(); } catch { mudo = null; }
 }
-function pararTrilha(): void {
-  abFim = 0;
-  if (AB) usarSessao('ambient');
-  try { if (AB) { AB.pause(); AB.removeAttribute('src'); AB.load(); } } catch { /* */ }
-  if (abUrl) { try { URL.revokeObjectURL(abUrl); } catch { /* */ } abUrl = ''; }
-}
-/** toca a faixa até o fim do descanso; devolve false se o navegador não deixou (então vale o apito comum) */
-function tocarTrilha(): void {
-  pararTrilha();
-  if (!timer || timer.resta != null || !somLigado() || !bloqLigado()) return;
-  const fim = timer.fim, seg = (fim - Date.now()) / 1000;
-  if (seg <= 0.5) return;
-  try {
-    if (!AB) { AB = new Audio(); AB.setAttribute('playsinline', ''); AB.preload = 'auto'; AB.addEventListener('ended', pararTrilha); }
-    usarSessao('playback');
-    abUrl = trilhaUrl(seg); AB.src = abUrl;
-    const ms = navigator.mediaSession as MediaSession | undefined;
-    try { if (ms && typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: (timer.rot || 'Descanso') + ' · MeuTreino', artist: 'Apito no fim do descanso' }); } catch { /* */ }
-    abFim = fim;
-    const p = AB.play();
-    if (p && p.catch) p.catch(() => { if (abFim === fim) pararTrilha(); });
-  } catch { pararTrilha(); }
-}
-/** a faixa vai apitar neste fim? (aí o apito comum não toca, para não apitar duas vezes) */
-const trilhaCobre = (fim: number): boolean => abFim === fim && !!AB && !AB.paused;
+function soltarAudio(): void { try { mudo?.stop(); mudo?.disconnect(); } catch { /* já parado */ } mudo = null; }
 function fimDescanso(fim: number): void {
   if (apUlt === fim) return;
   apUlt = fim;
-  if (!trilhaCobre(fim)) apito();
+  apito();
+  soltarAudio();
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch { /* */ }
 }
 /* agenda o apito para o fim do descanso */
@@ -143,7 +102,7 @@ function agendarApito(): void {
   if (!timer || timer.resta != null) return;
   const fim = timer.fim, ms = fim - Date.now();
   if (ms <= 0) return;
-  if (bloqLigado() && somLigado()) tocarTrilha();
+  manterAcordado();
   apTO = setTimeout(() => { if (timer && timer.fim === fim) fimDescanso(fim); }, ms);
 }
 export const botaoSom = (): string => `<button type="button" class="tb-b tsom" data-act="som" aria-pressed="${somLigado()}" aria-label="${somLigado() ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado() ? '🔔' : '🔕'}</button>`;
@@ -225,14 +184,14 @@ export function ajustarDescanso(delta: number): void {
   agendarApito();
   tickTimer();
 }
-export function pularDescanso(): void { timer = null; guardar(); clearTimeout(apTO); pararTrilha(); tickTimer(); }
+export function pularDescanso(): void { timer = null; guardar(); clearTimeout(apTO); soltarAudio(); tickTimer(); }
 /** pausa o treino inteiro (o tempo total e o descanso param) */
 export function pausar(): void {
   const S = sessao();
   if (!S || pausado()) return;
   const agora = Date.now();
   salvarPausa({ tot: pausaDe().tot, em: agora });
-  if (timer && timer.resta == null) { timer.resta = Math.max(0, timer.fim - agora); clearTimeout(apTO); pararTrilha(); }
+  if (timer && timer.resta == null) { timer.resta = Math.max(0, timer.fim - agora); clearTimeout(apTO); soltarAudio(); }
   guardar();
   tickTimer();
 }
@@ -246,22 +205,16 @@ export function retomar(): void {
   tickTimer();
 }
 /** o treino terminou ou foi cancelado */
-export function encerrarRelogio(): void { timer = null; guardar(); clearTimeout(apTO); pararTrilha(); clearInterval(tInt); tickTimer(); }
+export function encerrarRelogio(): void { timer = null; guardar(); clearTimeout(apTO); soltarAudio(); clearInterval(tInt); tickTimer(); }
 /** o som mudou: refaz o agendamento e a caixa */
 export function somMudou(ligado: boolean): void {
   if (ligado) apito(true);
   if (timer) agendarApito();
-  if (!ligado) pararTrilha();
+  if (!ligado) soltarAudio();
   document.querySelectorAll('.tsom').forEach((x) => { if (!x.closest('#timerBox')) x.outerHTML = botaoSom(); });
   tickTimer();
   document.querySelectorAll('.tbox').forEach((x) => trocarEmojis(x));
 }
-/** o modo tela bloqueada mudou (num toque): começa ou para a faixa do descanso em andamento */
-export function bloqMudou(ligado: boolean): void {
-  if (ligado) tocarTrilha(); else pararTrilha();
-  tickTimer();
-}
-export const _trilhaAtiva = (): boolean => abFim > 0;
 /** só para testes */
 export const _estadoDescanso = (): Timer | null => (timer ? { ...timer } : null);
 

@@ -1,0 +1,10 @@
+{
+  // Teste da notificação do fim do descanso (veja LEIA.md). Plano grátis da Cloudflare.
+  "name": "teste-notificacao",
+  "main": "servidor.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./publico" },
+  "durable_objects": { "bindings": [{ "name": "CHAVE", "class_name": "Chave" }, { "name": "AVISO", "class_name": "Aviso" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Chave", "Aviso"] }]
+}

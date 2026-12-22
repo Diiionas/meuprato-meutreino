@@ -1,13 +1,13 @@
-/** Seção "Som do descanso" das Configurações do MeuTreino: volume do apito e apito com a tela bloqueada. */
+/** Seção "Som do descanso" das Configurações do MeuTreino: volume do apito. */
 import { flushSync } from 'react-dom';
-import { apito, bloqMudou, somMudou, volumeApito } from './descanso';
+import { apito, somMudou, volumeApito } from './descanso';
 import { useSessaoTreino } from './sessao';
 
 const VOLUMES = [['alto', 'Alto'], ['normal', 'Normal'], ['baixo', 'Baixo'], ['off', 'Desligado']] as const;
 
 export function SomDescanso() {
   const s = useSessaoTreino(), cfg = s.estado.dados.cfg;
-  const ligado = cfg.som !== false, bloq = cfg.somBloq === true;
+  const ligado = cfg.som !== false;
   const atual = ligado ? volumeApito(cfg.somVol) : 'off';
   // a tela é atualizada na hora: o apito de exemplo já toca com a escolha nova, ainda dentro do toque
   const mudar = (parcial: Record<string, unknown>) => {
@@ -28,11 +28,8 @@ export function SomDescanso() {
           <div className="mt-settings-seg sd-vol" role="group" aria-label="Volume do apito">
             {VOLUMES.map(([k, n]) => <button key={k} type="button" aria-pressed={atual === k} onClick={() => escolher(k)}>{n}</button>)}
           </div>
-          <small>O apito toca junto com a sua música. No iPhone em modo silencioso, ele não faz som.</small>
+          <small>O apito toca junto com a sua música, sem parar a música. No iPhone em modo silencioso ou com a tela bloqueada, ele não faz som.</small>
         </div>
-        <button type="button" className="sd-bloq" role="switch" aria-checked={bloq} disabled={!ligado} onClick={() => { mudar({ somBloq: !bloq }); bloqMudou(!bloq); }}>
-          <span><b>Apitar com a tela bloqueada</b><small>Pausa a música de outros apps durante o descanso.</small></span><i aria-hidden="true" />
-        </button>
       </div>
     </section>
   );

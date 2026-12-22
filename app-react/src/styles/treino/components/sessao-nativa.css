@@ -108,20 +108,9 @@
 }
 @media(max-width:600px) {
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .set.comrir:not(.xset) {
-    grid-template-columns:23px minmax(36px,.65fr) minmax(65px,1.5fr) minmax(36px,.65fr) 44px;
+    grid-template-columns:23px minmax(56px,1fr) minmax(60px,1.25fr) minmax(36px,.7fr) 44px;
     padding:4px 0;gap:4px
   }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel {
-    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:44px 34px;gap:1px;padding:0;
-    background:var(--mx-campo)
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel label {
-    grid-column:1/-1;grid-row:1;min-width:0;width:100%
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel .kgb {
-    grid-row:2;width:100%;min-width:0;min-height:34px;height:34px;border-radius:8px;padding:0;position:static;box-shadow:none
-  }
-  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc.foco .kgcel .kgb::after {content:none}
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-tot {flex:0 1 auto}
   :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-dock #timerBox.desc .tb-desc {flex:1 1 90px}
 }
@@ -160,11 +149,44 @@
 :root[data-app=treino] .shell-redesign .sd .mt-settings-group {margin-top:8px}
 :root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 0}
 .sd small {display:block;font-size:13px;line-height:1.35;font-weight:400;color:var(--mut)}
-.sd-bloq b {display:block;font-weight:500}
-.sd-bloq:disabled {opacity:.5;cursor:default}
-.sd-bloq i {flex:none;width:46px;height:28px;border-radius:99px;background:var(--mut);position:relative}
-.sd-bloq i::after {content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
-.sd-bloq[aria-checked=true] i {background:var(--acao)}
-.sd-bloq[aria-checked=true] i::after {transform:translateX(18px)}
 @media(max-width:360px) {:root[data-app=treino] .shell-redesign .sd .sd-vol {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce) {.sd-bloq i::after {transition:none}}
+
+/* Textos do exercício: cada parte fica inteira na linha e o separador nunca abre a linha de baixo */
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm {gap:2px 5px}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span:not(.warn) {white-space:nowrap}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span + span::before {content:none}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm > span:not(:last-child)::after {content:' ·';color:var(--mt-chrome-muted)}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exc .sug.sug1 {text-wrap:pretty}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exc .sug.sug1 > span {display:block;margin-bottom:2px}
+
+@media(max-width:600px) {
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exa {gap:0}
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exh {gap:10px}
+  /* usa a folga vazia ao lado dos ícones, para grupo, séries e descanso caberem numa linha */
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .exm {margin-right:-18px}
+}
+
+/* Carga e repetições no celular: teclado próprio com − e + (tecladoTreino.ts), sem botões dentro da série */
+@media(pointer:coarse) {
+  :root[data-app=treino] .shell-redesign .mt15-session .exc .kgcel {display:contents}
+  :root[data-app=treino] .shell-redesign .mt15-session .exc .kgcel .kgb {display:none}
+  :root[data-tema=mistura][data-app=treino] .shell-redesign .mt15-session .exc .kgcel input {background:var(--mx-campo)}
+  :root[data-app=treino] #v-treino .sets label:has(> input:is([data-set=kg],[data-set=r])) {cursor:pointer;touch-action:manipulation}
+  :root[data-app=treino] #v-treino .sets input:is([data-set=kg],[data-set=r]) {pointer-events:none}
+}
+:root[data-app=treino] #v-treino .sets input.tt-alvo {outline:2px solid var(--mt-chrome-accent);outline-offset:0}
+.tt {
+  position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr);gap:6px;
+  padding:8px 8px max(8px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px #0003;user-select:none;-webkit-user-select:none
+}
+.tt[hidden] {display:none}
+.tt button {
+  min-height:52px;padding:0 4px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);
+  font:600 22px/1 var(--fonte);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.tt button:is([data-k=mais],[data-k=menos]) {font-size:17px;font-weight:700;border:1px solid var(--line)}
+.tt button[data-k=ok] {background:var(--acao);color:#fff;font-size:16px;font-weight:700}
+.tt button:active {filter:brightness(1.25)}
+.tt button:disabled {opacity:.3}
+.tt-aberto body {padding-bottom:300px}
