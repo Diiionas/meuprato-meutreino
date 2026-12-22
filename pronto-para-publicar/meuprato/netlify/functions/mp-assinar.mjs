@@ -1,13 +1,13 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta, conflitoPlano } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta, conflitoPlano, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   if (req.method !== 'POST') return json({ erro: 'Método não permitido' }, 405, h);
   try {
-    const { idToken, plano: planoId, promo, app } = await req.clone().json().catch(() => ({}));
+    const { idToken, plano: planoId, promo, app, cupom: cupomPedido } = await req.clone().json().catch(() => ({}));
     let u; try { u = await verificarToken(idToken, f) } catch (_) { return json({ erro: 'Entre de novo na sua conta e tente outra vez.' }, 401, h) }
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(planoId || ''))) return json({ erro: 'Plano indisponível.' }, 400, h);
     if (app != null && !['prato', 'treino'].includes(app)) return json({ erro: 'Pedido inválido.' }, 400, h);
@@ -22,7 +22,7 @@ export async function criar(req, f = fetch) {
     const conflito = await conflitoPlano(minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj)), plano, f);
     if (conflito) return json({ erro: conflito }, 409, h);
     // clique duplo ou volta do navegador: reaproveita o checkout pendente criado há menos de 30 minutos
-    const recente = minhas.find(a => a.gateway === 'mercadopago' && a.status === 'pendente' && a.plano === planoId && a.url && Date.now() - Date.parse(a.criado || 0) < 30 * 60e3);
+    const recente = minhas.find(a => a.gateway === 'mercadopago' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.url && Date.now() - Date.parse(a.criado || 0) < 30 * 60e3);
     if (recente) return json({ url: recente.url, id: recente.id, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca assinou, dentro do prazo depois do teste
     let valor = +plano.preco, ehPromo = false;
@@ -31,10 +31,18 @@ export async function criar(req, f = fetch) {
       const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
       if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj, uid: u.uid }, f)) { valor = +pr.preco; ehPromo = true; }
     }
+    // cupom de colaborador: não acumula com a oferta de lançamento (vale o que for mais barato para o cliente)
+    let cp = null;
+    if (cupomPedido) {
+      const r = await conferirCupom(cupomPedido, u.uid, minhas, f);
+      if (!r.ok) return json({ erro: r.erro, cupom: true }, 400, h);
+      const v = comDesconto(plano.preco, r.cupom.desconto);
+      if (!ehPromo || v < valor) { cp = r.cupom; valor = v; ehPromo = false; }
+    }
     const volta = siteDeVolta(req, app) + '/#perfil';
     const sid = 'mp' + u.uid.slice(0, 6) + Date.now().toString(36);
     const pre = await mp('/preapproval', 'POST', {
-      reason: `${plano.nome}${ehPromo ? ' (oferta)' : ''}`.slice(0, 120),
+      reason: `${plano.nome}${ehPromo ? ' (oferta)' : cp ? ' (cupom ' + cp.codigo + ')' : ''}`.slice(0, 120),
       external_reference: sid,
       payer_email: u.email,
       back_url: volta,
@@ -44,7 +52,8 @@ export async function criar(req, f = fetch) {
     await fsSet('assinaturas/' + sid, {
       uid: u.uid, email: u.email, plano: planoId, status: 'pendente', inicio: hj, vencimento: null, canceladaEm: null, motivoCancel: '',
       simulada: false, gateway: 'mercadopago', mpId: pre.id, url: pre.init_point, app: app || 'prato', criado: new Date().toISOString(), valor, promo: ehPromo,
-      promoMeses: ehPromo ? +pr.meses || 1 : 0, precoNormal: +plano.preco, promoAte: ehPromo ? diasDepois(hj, 30 * (+pr.meses || 1)) : null
+      promoMeses: ehPromo ? +pr.meses || 1 : 0, precoNormal: +plano.preco, promoAte: ehPromo ? diasDepois(hj, 30 * (+pr.meses || 1)) : null,
+      cupom: cp ? cp.codigo : '', cupomColaborador: cp ? cp.colaboradorUid : '', cupomComissao: cp ? cp.comissao : 0
     }, false, f);
     return json({ url: pre.init_point, id: sid }, 200, h);
   } catch (e) {

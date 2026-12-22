@@ -87,6 +87,11 @@ dialog.exzoom::backdrop{background:#0E0F0E}
 .pl2-preco span{font-size:13px;color:var(--mut)}
 .pl2-total{margin:0;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pl2-desc{padding:2px 8px;border-radius:999px;background:var(--brand-soft,rgba(46,125,87,.12));color:var(--brand);font-weight:700;font-size:12px}
+.pl2-cupom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border:1px dashed var(--brand);border-radius:12px}
+.pl2-cupom label{font-weight:600}
+.pl2-cupom input{flex:1 1 120px;min-width:0;text-transform:uppercase;letter-spacing:.04em}
+.pl2-cupom .note{flex-basis:100%;margin:0;color:var(--coral,#C9482F)}
+.pl2-comcupom{color:var(--brand);font-weight:700}
 .pl2-eco{color:var(--brand)!important;font-weight:600}
 .pl2-card .pagbts{margin-top:auto;padding-top:6px}
 .pl2-oferta{padding:16px;border-radius:var(--r,16px);background:var(--brand-soft,rgba(46,125,87,.12));border:1px solid var(--brand)}

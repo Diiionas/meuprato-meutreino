@@ -19,10 +19,12 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   abertura das vendas em 4 de janeiro. Já montado em `docs/` (site de testes, os dois apps) e em `pronto-para-publicar/`. Ainda não publicado.
 - Pagamento (PR 11): compra do segundo app, estorno no cartão e vagas da oferta. Testado só em simulação; as funções
   ainda não foram publicadas no Netlify.
+- Cupons de colaboradores (PR 3, no `main` e montado em `pronto-para-publicar/`): 10% de desconto no 1º período,
+  comissão de 20% só na 1ª compra confirmada pelo Mercado Pago, estorno cancela, painel no admin e no Perfil.
+  Ainda não publicado: precisa das funções no Netlify, das regras do Firestore e de um teste de compra real com cupom.
 
 ## Em andamento (pull requests abertos)
 - PR 1: diário fotográfico (rascunho).
-- PR 3: planos e cupons de colaboradores. Mexe em pagamento e nas regras do Firestore.
 - Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Falta
   o Johnny criar a conta, publicar e medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
 
@@ -41,7 +43,6 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Os sites no ar (17/12/2026) saíram de uma pasta do Codex no PC, não deste repositório. A cópia dela está no branch
   `backup/pc-codex-2026-12-21`. Não junte esse branch direto no `main`: ele remove a tela de planos por período.
 - `hospedagem/publicar.sh` publica o branch `nova-versao`, não o `main`. Atualize esse branch antes de publicar.
-- O PR 3 tem conflito com o PR 11 em `mp-pix.mjs` e `mp-assinar.mjs`. Se ele entrar, refaça o build e copie para `pronto-para-publicar/` antes de publicar.
 
 ## Onde achar detalhes
 - Publicação e configuração: `pronto-para-publicar/PUBLICAR.md` e `hospedagem/LEIA.md`
