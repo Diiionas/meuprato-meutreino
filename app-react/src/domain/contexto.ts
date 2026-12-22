@@ -2,7 +2,7 @@
  * Dados do usuário que as regras precisam (o que no original ficava no objeto global S).
  * As telas montam este objeto a partir da sessão; as regras nunca leem estado global.
  */
-import type { Plano } from './alimentos/tipos';
+import type { ItemRefeicao, Plano } from './alimentos/tipos';
 import type { Cadastro } from './cadastro/questoes';
 import type { DiaRefeicoes } from './metas/acompanhamento';
 import type { AjustesMetas, Avaliacao, Registro } from './metas/tipos';
@@ -10,6 +10,7 @@ import type { UnidadePeso } from '../shared/lib/unidades';
 
 /** Dia do MeuPrato (users/{uid}/dias/{data}): refeições marcadas, água, treino. */
 export interface Dia extends DiaRefeicoes {
+  alimentos?: (ItemRefeicao & { id: string })[];
   agua?: number;
   treino?: boolean;
   treinoMin?: number;

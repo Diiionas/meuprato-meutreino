@@ -2,7 +2,7 @@
 // Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
 // o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
 // (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo, conflitoPlano, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
 
 export async function gerarPix(req, f = fetch, agora = Date.now()) {
   const h = cors(req);
@@ -23,9 +23,10 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     const cpf = await cpfDaConta(u.uid, f);
     if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
     const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
-    // Pix renova o mesmo plano pago com Pix; cartão ativo ou outro plano ativo bloqueiam (igual à tela)
+    // Pix renova o mesmo plano pago com Pix; outro plano ativo do mesmo app bloqueia
     const ativas = minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj));
-    if (ativas.some(a => a.tipo !== 'pix' || a.plano !== planoId)) return json({ erro: 'Você já tem um plano ativo.' }, 409, h);
+    const conflito = await conflitoPlano(ativas.filter(a => a.tipo !== 'pix' || a.plano !== planoId), plano, f);
+    if (conflito) return json({ erro: conflito }, 409, h);
     // clique duplo ou reabrir a tela: reaproveita o Pix pendente do mesmo plano que ainda vale por mais de 5 minutos
     const aberto = minhas.find(a => a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
     if (aberto) return json({ id: aberto.id, codigo: aberto.pixCodigo, img: aberto.pixImg || '', expira: aberto.pixExpira, valor: aberto.valor, reaproveitado: true }, 200, h);
@@ -34,7 +35,7 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     const pr = vendas.promo;
     if (promo && pr && pr.plano === planoId) {
       const conta = await fsGet('contas/' + u.uid, f) || {}, teste = await fsGet('testes/' + u.uid, f) || {};
-      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj }, f)) { valor = +pr.preco; ehPromo = true; }
+      if (await temDireitoPromo({ pr, planoId, minhas, vendas, conta, teste, hj, uid: u.uid }, f)) { valor = +pr.preco; ehPromo = true; }
     }
     // cupom de colaborador: não acumula com a oferta de lançamento (vale o que for mais barato para o cliente)
     let cp = null;

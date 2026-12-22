@@ -8,6 +8,7 @@ import type { UnidadePeso } from '../../shared/lib/unidades';
 import { AL_DIN, AL_EST, AL_MO, alDe, alDose, alMin, alSugestao, alThumb, mobNotasHtml, mobPlano } from './alongamentos';
 import { anSvg, figSvg } from './animacao';
 import { vhead } from './blocos';
+import { COMPAT } from './compat';
 import { EX, EXL_IDS, GRUPOS, ISO, LOCAIS, PAD } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
 import { ANIMS, DEMOS, FIG, IMG } from './dados/midia';
@@ -68,17 +69,21 @@ export function cardMetodos(c: CtxHist): string {
 /* ----- Biblioteca ----- */
 export interface FiltrosEx { busca: string; fGrupo: string; fLocal: string; fTipo: string; fNivel: number; fObj: string; exLim: number }
 export const FILTROS_EX0: FiltrosEx = { busca: '', fGrupo: '', fLocal: '', fTipo: '', fNivel: 0, fObj: '', exLim: 24 };
-const exThumb = (x: Exercicio): string => (ANIMS[x.id] && !DEMOS[x.id] ? `<span class="exth fg anfig" aria-hidden="true">${anSvg(ANIMS[x.id]!, false)}</span>`
+/** miniatura parada do exercício (biblioteca e lista de exercícios da ficha) */
+export const exThumb = (x: Exercicio): string => (ANIMS[x.id] && !DEMOS[x.id] ? `<span class="exth fg anfig" aria-hidden="true">${anSvg(ANIMS[x.id]!, false)}</span>`
   : DEMOS[x.id] ? `<span class="exth dm" aria-hidden="true"><img src="demo/f${DEMOS[x.id]!.f}-0.svg" alt="" loading="lazy" width="43" height="43"></span>`
     : FIG[x.id] && !IMG.has(x.id) ? `<span class="exth fg" aria-hidden="true">${figSvg(FIG[x.id]!, false)}</span>`
       : IMG.has(x.id) ? `<img class="exth" src="ex/${thumbEx(x.id)}" alt="" loading="lazy" width="64" height="43">` : '<span class="exth vazio" aria-hidden="true"></span>');
 export function exerciciosHtml(c: CtxHist, sec: SecaoEx, F: FiltrosEx, u: UnidadePeso): string {
   if (sec === 'rec') return vhead('exercicios', 'Recordes', 'Sua melhor série em cada exercício') + exSeg('rec') + recordesHtml(c, u);
   const q = norm(F.busca), g = F.fGrupo, l = F.fLocal, tp = F.fTipo || '', nv = F.fNivel || 0, ob = F.fObj || '', lim = F.exLim || 24;
-  const L = EXL_IDS.map((x) => EX[x]!).filter((x) => (!g || grupoEx(x) === g) && (!l || temEq(x, eqDe(c, l))) && (!q || norm(x.n + ' ' + (PAD[x.pd] || [''])[0]).includes(q)) && (!tp || tipoEx(x) === tp) && (!nv || x.lv === nv) && (!ob || objEx(x) === ob));
+  // em inglês, a pessoa pesquisa pelo nome traduzido que vê na lista (o português continua valendo)
+  const I = (globalThis as { I18N?: { lang?: string; t?: (s: string) => string } }).I18N, en = I?.lang === 'en' && I.t ? I.t : null;
+  const texto = (x: Exercicio) => norm(x.n + ' ' + (en ? en(x.n) + ' ' : '') + (PAD[x.pd] || [''])[0]);
+  const L = EXL_IDS.map((x) => EX[x]!).filter((x) => (!g || grupoEx(x) === g) && (!l || temEq(x, eqDe(c, l))) && (!q || texto(x).includes(q)) && (!tp || tipoEx(x) === tp) && (!nv || x.lv === nv) && (!ob || objEx(x) === ob));
   const nf = [tp, nv, ob, l].filter(Boolean).length;
-  const h = vhead('exercicios', 'Exercícios', `${EXL_IDS.length} exercícios para academia, casa, praça e viagem`) + exSeg('lib') + `<div class="card" style="margin-bottom:16px"><label class="f" style="margin:0 0 12px">Buscar<input type="search" id="exBusca" value="${esc(F.busca)}" placeholder="Ex.: agachamento, remada, elástico"></label>
-   <div class="fil"><span class="lab">Grupo</span><div class="chipsf">${['', ...GRUPOS].map((x) => `<button class="cf" aria-pressed="${x === g}" data-act="f-grupo" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>
+  const h = vhead('exercicios', 'Exercícios', `${EXL_IDS.length} exercícios para academia, casa, praça e viagem`) + exSeg('lib') + `<div class="card" style="margin-bottom:16px"><label class="f" style="margin:0 0 12px">${COMPAT.original ? 'Buscar' : '<span class="sr">Buscar</span>'}<input type="search" id="exBusca" value="${esc(F.busca)}" placeholder="Ex.: agachamento, remada, elástico"></label>
+   <div class="fil"><span class="lab${COMPAT.original ? '' : ' sr'}">Grupo</span><div class="chipsf">${['', ...GRUPOS].map((x) => `<button class="cf" aria-pressed="${x === g}" data-act="f-grupo" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>
    <details class="maisf"${tp || nv || ob || l ? ' open' : ''}><summary>${ico('filtro')}Mais filtros${nf ? ` (${nf})` : ''}</summary>
    <div class="fil"><span class="lab">Equipamento</span><div class="chipsf">${['', ...TIPOS_EX].map((x) => `<button class="cf" aria-pressed="${x === tp}" data-act="f-tipo" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>
    <div class="fil"><span class="lab">Objetivo</span><div class="chipsf">${['', ...OBJ_EX].map((x) => `<button class="cf" aria-pressed="${x === ob}" data-act="f-obj" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>

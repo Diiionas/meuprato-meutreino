@@ -1,11 +1,22 @@
 # Nova versão (React) pronta para publicar
 
-Preparada em 14/12/2026 no branch `nova-versao`. **Nada foi publicado** no Netlify nem no Firebase.
+> **Situação em 22/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
+> branch `nova-versao`); o Netlify fica só com as funções de pagamento. No ar está a versão de 17/12, que não saiu deste
+> repositório. O que está nesta pasta ainda não foi publicado. As seções mais abaixo são o histórico de cada mudança.
+
+Preparada em 14/12/2026 no branch `nova-versao`.
 
 ## O que tem aqui
 - `meuprato/`: site completo do MeuPrato, com `_headers`, `netlify.toml` e as funções de pagamento (`netlify/`).
 - `meutreino/`: site completo do MeuTreino (as 2.195 imagens em `ex/` são as mesmas de hoje).
 - `../firebase/firestore.rules`: regras novas do Firestore.
+
+## Atualização de 21/12/2026: redesign dos dois apps
+- Trocados nas duas pastas: `index.html`, `assets/`, `i18n/`, `sw.js` e `pwa-build.js`.
+- Iguais ao que já estava aqui: funções de pagamento (`netlify/`), `netlify.toml`, `_headers`, imagens (`ex/`) e regras do
+  Firestore. O redesign não pede nenhuma configuração nova.
+- Antes de publicar: mescle no `main` e deixe o branch `nova-versao` igual a ele, porque o `publicar.sh` lê esse branch.
+- As telas mudaram de propósito: a comparação pixel a pixel descrita abaixo vale para a versão anterior.
 
 ## O que mudou em relação ao site de hoje
 1. **Versão React** dos dois apps: mesmas telas e mesmos cálculos. Conferido com 79 testes automáticos e
@@ -133,12 +144,11 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 ## Como publicar (ordem)
 1. **Regras do Firestore:** console do Firebase › Firestore › Regras › colar o conteúdo de `firebase/firestore.rules`
    › Publicar. São compatíveis com o site de hoje e com o novo, então podem ir antes.
-2. **MeuPrato:** Netlify › projeto do MeuPrato › Deploys › arrastar a pasta `meuprato/` › Publish.
-3. **MeuTreino:** Netlify › projeto do MeuTreino › Deploys › arrastar a pasta `meutreino/` › Publish.
+2. **Funções de pagamento:** Netlify, projeto do MeuPrato. Gasta créditos. Antes de publicar, confirme como a versão
+   atual das funções foi enviada: não está confirmado que arrastar a pasta `meuprato/` também publica as funções.
+3. **Páginas dos dois apps:** deixe `nova-versao` igual ao `main` e rode `hospedagem/publicar.sh` no Cloud Shell.
 4. Testar com a sua conta: entrar, sair (e entrar de novo), consentimento numa conta nova, um registro de refeição,
    um treino, o painel Admin.
-5. Depois de alguns dias sem problemas: copiar estas pastas para `sites/` no GitHub (para `sites/` continuar igual
-   ao que está no ar) e juntar o branch `nova-versao` no `main`.
 
 ## Se algo der errado
 - Netlify: em Deploys, abrir o deploy anterior e clicar em "Publish deploy".

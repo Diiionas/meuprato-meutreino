@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, Fragment } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { enderecoApp } from '../../shared/lib/enderecos';
 import { abrirRegistro } from '../../features/progresso/Cabecalho';
 import { Icone, Logo } from '../../shared/ui/Icone';
@@ -6,6 +6,7 @@ import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
 import { ASSIST, EXTRAS, VIEWS, type View } from '../rotas';
 import { useNavegacao } from '../../shared/ui/navegacao';
+import { BotoesTopo, JanelaAjustes, type AcoesAjustes } from '../../shared/ui/JanelaAjustes';
 
 /** Nome de cada tela na aba do navegador. */
 const TITULOS: Record<string, string> = { inicio: 'Hoje', dieta: 'Plano', avaliacao: 'Avaliação', progresso: 'Progresso', metas: 'Metas', perfil: 'Perfil', assistente: 'Assistente', admin: 'Administração' };
@@ -50,6 +51,8 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
   // troca de tela: título da aba, foco, posição de cada tela, toque na aba aberta e barra do topo (dez/2026)
   useNavegacao(view, mainRef, 'MeuPrato', TITULOS);
 
+  const ajustes = useRef<AcoesAjustes>(null);
+
   const lateral = [...VIEWS, ...EXTRAS.filter(([k]) => (k !== 'admin' || admin) && (k !== 'assistente' || ASSIST))];
   const inferior: [View, string, boolean][] = [
     ['inicio', 'Hoje', view === 'inicio'],
@@ -59,7 +62,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
   ];
 
   return (
-    <div className="shell" id="app">
+    <div className="shell shell-redesign" id="app">
       <a className="skip" href="#main">Pular para o conteúdo</a>
       <aside className="side" aria-label="Menu principal">
         <a className="brand" href="#inicio"><Logo /><span>MeuPrato<small>nutrição baseada em evidências</small></span></a>
@@ -80,14 +83,12 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
           <button className="btn ghost sm me-acao" onClick={() => onAcao('sair')}>Sair da conta</button>
         </div>
       </aside>
-      <header className="topbar">
+      <header className="topbar mt-native-top">
         <a className="brand" href="#inicio"><Logo />MeuPrato</a>
-        <TrocaProduto />
-        <div className="acts">
-          <button type="button" className="btn ghost sm plchip" aria-label="Meu plano e pagamento" title="Meu plano e pagamento" onClick={() => onAcao('meu-plano')}><span aria-hidden="true"><Emo e="💳" /></span></button>
-          <SeletorIdioma id="langSlot" as="span" />
-        </div>
+        <BotoesTopo ajustes={() => ajustes.current?.abrir()} registrar={<button type="button" className="mt-native-icon" aria-haspopup="dialog" aria-label="Registrar peso, refeição ou água" title="Registrar" onClick={(e) => abrirRegistro(e.currentTarget)}><Icone nome="mais" /></button>} />
       </header>
+      <JanelaAjustes ref={ajustes} view={view} chaveTema="tema_prato" seletorDados="#cardPrivacidade" produto={<TrocaProduto />} onAcao={onAcao}
+        telas={[{ href: '#perfil', nome: 'Perfil', icone: 'perfil' }, { href: '#avaliacao', nome: 'Avaliação', icone: 'avaliacao' }, { href: '#metas', nome: 'Metas', icone: 'metas' }]} />
       <main id="main" tabIndex={-1} ref={mainRef}>
         {bloqueio}
         <div id="demoBar" className="demobar" hidden={!demo}>
@@ -102,11 +103,8 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
         ))}
       </main>
       <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(([k, n, ativo], i) => (
-          <Fragment key={k}>
-            {i === 2 ? <button type="button" className="navreg" aria-haspopup="dialog" aria-label="Registrar peso, refeição ou água" onClick={(e) => abrirRegistro(e.currentTarget)}><span className="navreg-c"><Icone nome="mais" /></span><span>Registrar</span></button> : null}
-            <a href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
-          </Fragment>
+        {inferior.map(([k, n, ativo]) => (
+          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
         ))}
       </nav>
       <a className="fab" id="fab" href="#assistente" hidden={!ASSIST || view === 'assistente'}>

@@ -6,6 +6,7 @@
  */
 import { abrirTelaCheia } from '../telaCheia';
 import { COMPAT } from '../../../domain/treino/compat';
+import { validarRegistroManual } from '../registroManual';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
@@ -29,7 +30,7 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { ajustarDescanso, bloqMudou, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, somMudou, tickTimer, type PausaTreino } from '../descanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 
@@ -96,7 +97,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      som: () => cfgRef.current.som !== false, bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
+      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), bloq: () => (cfgRef.current as Record<string, unknown>).somBloq === true, toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
@@ -240,8 +241,19 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     guardaAtivo();
     redesenhar();
   }
-  const rolarPara = (i: number) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
-  const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('#v-treino .exc.foco'); if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }));
+  const rolarExercicio = (el: Element | undefined | null, focar = false) => {
+    if (!el) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
+    if (focar) {
+      const alvo = el.querySelector<HTMLElement>('[data-act="ex-foco"]');
+      if (alvo) alvo.focus({ preventScroll: true });
+    }
+  };
+  const rolarPara = (i: number, focar = false) => requestAnimationFrame(() => requestAnimationFrame(() =>
+    rolarExercicio(document.querySelectorAll('#v-treino .exc')[i], focar)));
+  const rolarFoco = () => requestAnimationFrame(() => requestAnimationFrame(() =>
+    rolarExercicio(document.querySelector('#v-treino .exc.foco'))));
   /** botões − e + da carga (modo foco): parte do que está escrito, da sugestão ou da série anterior */
   function passoCargaClique(b: HTMLElement) {
     const i = b.dataset.i!, j = Number(b.dataset.j), d = Number(b.dataset.d);
@@ -271,8 +283,11 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'ex-tela') abrirTelaCheia(b.dataset.id!, b);
     else if (a === 'ex-foco') {
       const i = Number(b.dataset.i);
+      if (!Number.isInteger(i) || i < 0 || i >= document.querySelectorAll('#v-treino .exc').length) return;
+      const lista = b.closest<HTMLDetailsElement>('.mt15-ex-list');
+      if (lista) lista.open = false;
       setExFoco(i);
-      requestAnimationFrame(() => { const el = document.querySelectorAll('#v-treino .exc')[i]; if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); });
+      rolarPara(i, !!lista);
     }
     else if (a === 'kg-passo') { e.preventDefault(); passoCargaClique(b); }
     else if (a === 'timer-x') pularDescanso();
@@ -291,18 +306,26 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       });
     }
     else if (a === 'tec-auto' && A) mudaTec(Number(b.dataset.i), null);
-    else if (a === 'som-bloq') {
-      const lig = (c.cfg as Record<string, unknown>).somBloq !== true;
-      if (lig && !(await dlg.confirmar('Apito com a tela bloqueada', 'Durante o descanso, o app toca um áudio silencioso que termina no apito, para ele tocar mesmo com a tela bloqueada. Como todo áudio, isso pausa a música de outros apps (Spotify, YouTube…) até o fim de cada descanso. No iPhone, funciona melhor pelo Safari do que pelo app instalado na tela de início.', 'Ligar'))) return;
-      const cfg = { ...c.cfg, somBloq: lig }; cfgRef.current = cfg; bloqMudou(lig);
-      mudarCfg(cfg, lig ? 'Apito com a tela bloqueada ligado.' : 'Apito com a tela bloqueada desligado.');
-    }
-    else if (a === 'som') { const lig = c.cfg.som === false; const cfg = { ...c.cfg, som: lig }; cfgRef.current = cfg; somMudou(lig); mudarCfg(cfg, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'set-ok' && A) {
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
+      const d = diaAtivo();
+      if (!d || !Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || !d.slots[i]) return;
+      const sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
+      if (!ex) return;
       const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
+      // campo em branco ao tocar no ✓: repete a carga da série anterior ou usa a sugestão, que é o que aparece no campo
+      if (!r.ok && !b.dataset.x) {
+        const sg = sugestao(c, ex, sl, unEx(c, ex.id, u), A.data);
+        const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
+        if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
+        if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
+        if (r.r == null || r.r === '') r.r = String(ISO.has(ex.id) ? 30 : sl.hi);
+      }
+      if (!r.ok && (!b.dataset.x || (r.r != null && r.r !== ''))) {
+        const erro = validarRegistroManual(r);
+        if (erro) { toast(erro, true); b.closest('.set')?.querySelector<HTMLInputElement>('[data-set="r"]')?.focus(); return; }
+      }
       r.ok = !r.ok;
-      const d = diaAtivo()!, sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
       if (b.dataset.x) {
         // minissérie da técnica: guarda o rótulo; com a mesma carga, copia a carga da última série
         const tc = ex ? tecDe(c, A, i, ex, sl, d.k) : '', E = tc ? TECNICAS[tc as Exclude<TecK, ''>].extras : [], k = Number(b.dataset.k || 0), et = E[k];
@@ -313,12 +336,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
         guardaAtivo(); redesenhar(); return;
       }
       if (r.ok) {
-        const sg = ex && sugestao(c, ex, sl, unEx(c, ex.id, u), A.data);
-        // sem carga escrita: repete a da série anterior deste exercício (o que aparece no campo) ou usa a sugestão
-        const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
-        if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
-        if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
-        if (r.r == null || r.r === '') r.r = String(ISO.has(ex?.id ?? '') ? 30 : sl.hi);
         const g = grupoDe(d, i), base = sl.d + (rdAj(c) ? 30 : 0);
         if (g) {
           // grupo: depois de A1 vem A2 (só a troca); depois do último, o descanso e de volta ao A1

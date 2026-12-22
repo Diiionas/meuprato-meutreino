@@ -19,7 +19,8 @@ import { VendasCtxTeste, type CtxVendas, type PlanoPub } from '../Vendas';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let O: any;
 beforeAll(() => { O = carregarOriginal().__O; const D = HTMLDialogElement.prototype as any; D.showModal ??= function (this: any) { this.open = true; }; D.close ??= function (this: any) { this.open = false; }; });
-const texto = (h: string) => { const d = document.createElement('div'); d.innerHTML = h; return norm(d); };
+// texto mudado de propósito em 22/12/2026: data de abertura das vendas
+const texto = (h: string) => { const d = document.createElement('div'); d.innerHTML = h.replaceAll('Assinatura disponível em breve.', 'Assinaturas a partir de 4 de janeiro.'); return norm(d); };
 const norm = (el: Element) => {
   // nós só de espaço entre blocos (quebras de linha do template do original) não aparecem na tela
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const vazios: Node[] = []; while (w.nextNode()) if (!w.currentNode.textContent!.trim()) vazios.push(w.currentNode); vazios.forEach((n) => n.parentNode!.removeChild(n));

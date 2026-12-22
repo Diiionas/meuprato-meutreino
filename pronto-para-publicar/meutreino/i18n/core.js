@@ -10,13 +10,13 @@
    - Os dados guardados não mudam (pesos, refeições, treinos): só a apresentação. As unidades (kg, cm) continuam as do app.
    - Fallback: sem tradução, aparece o texto original; em modo de coleta, o texto ausente é registrado.
    - Preferência: local para visitantes; na conta (users/{uid}.idioma) para quem entra, compartilhada pelos dois apps;
-     os links entre os apps levam o idioma junto (?lang=). Padrão para novos usuários e visitantes: inglês. */
+     os links entre os apps levam o idioma junto (?lang=). Padrão para novos usuários e visitantes: o idioma do aparelho (português ou, nos demais, inglês). */
 (function(){
 const I={lang:'en',D:Object.create(null),E:Object.create(null),P:[],onChange:[],coletar:false,falta:new Set(),nomes:{en:'English','pt-BR':'Português (Brasil)'},curto:{en:'EN','pt-BR':'PT'}};
 window.I18N=I;
 const norm=l=>/^pt/i.test(l||'')?'pt-BR':'en';
 (function inicial(){let q=null;try{const u=new URL(location.href);q=u.searchParams.get('lang')||((location.hash.match(/[?&]lang=([a-zA-Z-]+)/)||[])[1])}catch(_){}
-  try{if(q){localStorage.setItem('idioma',norm(q))}I.lang=norm(localStorage.getItem('idioma')||'en');I.escolhido=!!localStorage.getItem('idioma')}catch(_){I.lang='en'}
+  try{if(q){localStorage.setItem('idioma',norm(q))}I.lang=norm(localStorage.getItem('idioma')||navigator.language||'en');I.escolhido=!!localStorage.getItem('idioma')}catch(_){I.lang='en'}
   if(q){try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+location.hash.replace(/[?&]lang=[a-zA-Z-]+/,''))}catch(_){}}})();
 document.documentElement.lang=I.lang;
 /* hash FNV-1a 32 bits (chave compacta do dicionário) */

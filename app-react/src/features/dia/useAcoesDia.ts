@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useSessao } from '../../app/sessao';
 import { aguaMeta } from '../../domain/rotina/agua';
 import type { Dia } from '../../domain/contexto';
+import type { ItemRefeicao } from '../../domain/alimentos/tipos';
 import { hoje } from '../../shared/lib/format';
 import { useToast } from '../../shared/ui/Toasts';
 import { registrarEvento } from '../../services/uso';
@@ -14,9 +15,11 @@ export function useAcoesDia() {
   const toast = useToast();
 
   const gravarDia = useCallback(
-    async (d: string, novo: Dia) => {
-      s.mudar({ dias: { ...s.estado.dados.dias, [d]: novo } });
-      return s.repo ? s.repo.salvarDia(d, novo) : false;
+    async (d: string, campos: Dia) => {
+      const dias = s.dadosAtuais().dias;
+      const alteracoes = { ...campos, data: d };
+      s.mudar({ dias: { ...dias, [d]: { ...dias[d], ...alteracoes } } });
+      return s.repo ? s.repo.salvarDia(d, alteracoes) : false;
     },
     [s],
   );
@@ -29,29 +32,47 @@ export function useAcoesDia() {
       void registrarEvento('registro_dia');
       const d = hoje();
       const n = p.refeicoes.length;
-      const atual = c.dias[d];
+      const atual = s.dadosAtuais().dias[d];
       const cur = atual && Array.isArray(atual.ref) ? atual.ref.slice(0, n) : [];
       while (cur.length < n) cur.push(false);
       cur[i] = feita;
       if (aviso) toast(aviso);
-      if (!(await gravarDia(d, { ...(atual || {}), data: d, ref: cur }))) toast('Não consegui salvar.', true);
+      if (!(await gravarDia(d, { ref: cur }))) toast('Não consegui salvar.', true);
     },
-    [c, gravarDia, toast],
+    [c, s, gravarDia, toast],
   );
 
   /** Soma (ou tira) água de hoje, entre 0 e 8000 ml. */
   const agua = useCallback(
     async (ml: number) => {
       const d = hoje();
-      const cur = +((c.dias[d] || {}).agua || 0);
+      const atual = s.dadosAtuais().dias[d];
+      const cur = +(atual?.agua || 0);
       const v = Math.max(0, Math.min(8000, cur + ml));
-      const ok = await gravarDia(d, { ...(c.dias[d] || {}), data: d, agua: v });
+      const ok = await gravarDia(d, { agua: v });
       const meta = aguaMeta(c, d).total;
       if (!ok) toast('Não consegui salvar.', true);
       else if (cur < meta && v >= meta) toast('Meta de água batida! 💧');
     },
-    [c, gravarDia, toast],
+    [c, s, gravarDia, toast],
   );
 
-  return { marcarRefeicao, agua, gravarDia };
+  async function registrarAlimento(item: ItemRefeicao) {
+    const d = hoje();
+    const dia = s.dadosAtuais().dias[d];
+    const alimentos = [...(dia?.alimentos ?? []), { ...item, id: crypto.randomUUID() }];
+    const ok = await gravarDia(d, { alimentos });
+    if (ok) toast('Alimento registrado.');
+    else toast('Não consegui salvar o alimento.', true);
+  }
+
+  async function removerAlimento(id: string) {
+    const d = hoje();
+    const dia = s.dadosAtuais().dias[d];
+    if (!dia?.alimentos?.some((it) => it.id === id)) return;
+    const alimentos = dia.alimentos.filter((it) => it.id !== id);
+    if (!(await gravarDia(d, { alimentos }))) toast('Não consegui salvar a remoção.', true);
+  }
+
+  return { marcarRefeicao, agua, gravarDia, registrarAlimento, removerAlimento };
 }

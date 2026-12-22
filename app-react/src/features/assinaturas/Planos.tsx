@@ -78,7 +78,7 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
-    ) : <span className="note">Assinatura disponível em breve.</span>;
+    ) : <span className="note">Assinaturas a partir de 4 de janeiro.</span>;
   const f = fimTeste(E);
   if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} cupom={mp && !ja ? { valor: cupom, mudar: setCupom } : undefined} />;
   return (
@@ -263,7 +263,7 @@ function DlgMeuPlano() {
   useLayoutEffect(() => { if (L) dlg.refocar(); }, [L]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!L) return <><h3 id="dlgTit">Meu plano e pagamento</h3><p className="note">Carregando planos…</p></>;
   const temCartao = !!assDoCartao(E.minhas, hj) || !!(E.vendas && (E.vendas.teste || E.vendas.bloquear || gatewayMP(E)));
-  const forma = !a ? '' : a.tipo === 'pix' ? 'Pix pelo Mercado Pago: cada pagamento libera um período (1 mês ou 1 ano), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.' : a.gateway === 'mercadopago' ? 'Cartão pelo Mercado Pago, com renovação automática. Para trocar o cartão, use sua conta do Mercado Pago ou cancele e assine de novo com o cartão novo.' : a.simulada ? 'Assinatura de teste: nada é cobrado.' : '';
+  const forma = !a ? '' : a.tipo === 'pix' ? 'Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.' : a.gateway === 'mercadopago' ? 'Cartão pelo Mercado Pago, com renovação automática. Para trocar o cartão, use sua conta do Mercado Pago ou cancele e assine de novo com o cartão novo.' : a.simulada ? 'Assinatura de teste: nada é cobrado.' : '';
   return (
     <>
       <h3 id="dlgTit">Meu plano e pagamento</h3>

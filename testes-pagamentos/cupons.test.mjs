@@ -65,8 +65,13 @@ test('cupom: cartão tem desconto só no 1º período; comissão sobre o valor p
   assert.equal(comissao().valor, 10.78);
   assert.equal(db.get('assinaturas/' + r.j.id).valor, 59.9, 'próximas cobranças pelo preço normal');
   // renovação: não gera outra comissão
-  await receber(avisoWebhook('subscription_authorized_payment', cobrarCartao(a.mpId)), F);
+  const renov = cobrarCartao(a.mpId);
+  await receber(avisoWebhook('subscription_authorized_payment', renov), F);
   assert.equal([...db.keys()].filter(k => k.startsWith('comissoes/')).length, 1);
+  // estorno só da renovação: a comissão da 1ª compra continua
+  mpFalso.cobr.get(renov).payment.status = 'refunded';
+  await receber(avisoWebhook('subscription_authorized_payment', renov), F);
+  assert.equal(comissao().status, 'a_pagar');
   // estorno da 1ª cobrança
   mpFalso.cobr.get(cob).payment.status = 'refunded';
   await receber(avisoWebhook('subscription_authorized_payment', cob), F);

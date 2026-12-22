@@ -1,87 +1,80 @@
 /* ===== Tema "Mistura" (dez/2026): mistura de Nórdico + Painel + Caderno, em avaliação no ambiente de teste.
    Liga com <html data-tema="mistura"> (padrão no github.io, ou ?tema=mistura). Fonte Figtree, fundo creme,
    cartões brancos bem arredondados, botões em pílula. Verde no MeuPrato, coral no MeuTreino. ===== */
-:root[data-tema=mistura]{color-scheme:light;
-  --bg:#ECE8E0;--surface:#FFFFFF;--surface2:#F6F4EF;--ink:#1E2A24;--mut:#5E6863;--line:#E6E2DA;
-  --brand:#2E7D57;--brand2:#1F5C3F;--on-brand:#FFFFFF;--brand-soft:#E6F2EB;
-  --acc:#2E7D57;--acc-soft:#E6F2EB;--ok:#2E7D57;--bad:#B3261E;
-  --vivo:#2E7D57;--vivo-ink:#FFFFFF;--r:22px;
-  --sh:0 1px 2px rgba(30,42,36,.06),0 4px 14px rgba(30,42,36,.08);
-  --mx-campo:#EEF0EC}
-:root[data-tema=mistura][data-app=treino]{--brand:#B83F27;--brand2:#8F2F1C;--brand-soft:#FBEAE5;--acc:#B83F27;--acc-soft:#FBEAE5;
-  --vivo:#C9482F;--laranja:#B83F27}
+/* As cores (clara e escura) dos dois apps ficam em components/nativo-cores.css. */
+:root[data-tema=mistura]{--r:14px}
 
 /* tipografia */
-:root[data-tema=mistura] body{background:#ECE8E0;color:#1E2A24;font-family:'Figtree',system-ui,sans-serif}
-:root[data-tema=mistura][data-app] h1,:root[data-tema=mistura][data-app] h2,:root[data-tema=mistura][data-app] h3{font-family:'Figtree',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-tema=mistura] body{background:var(--bg);color:var(--ink);font-family:var(--fonte)}
+:root[data-tema=mistura][data-app] h1,:root[data-tema=mistura][data-app] h2,:root[data-tema=mistura][data-app] h3{font-family:var(--fonte);font-weight:800;letter-spacing:-.02em}
 :root[data-tema=mistura][data-app] .pr-big,:root[data-tema=mistura][data-app] .tc-big,:root[data-tema=mistura][data-app] .kpi .val{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-:root[data-tema=mistura][data-app] .note,:root[data-tema=mistura][data-app] .sub,:root[data-tema=mistura][data-app] .help{color:#5E6863}
+:root[data-tema=mistura][data-app] .note,:root[data-tema=mistura][data-app] .sub,:root[data-tema=mistura][data-app] .help{color:var(--mut)}
 
 /* cartões */
 :root[data-tema=mistura][data-app] .card,:root[data-tema=mistura][data-app] .kpi,:root[data-tema=mistura][data-app] .meal,
-:root[data-tema=mistura][data-app] .hist-card,:root[data-tema=mistura][data-app] .hj-res,:root[data-tema=mistura][data-app] .tcomp{background:#FFFFFF;border:1px solid #E0DBD0;border-radius:22px;box-shadow:var(--sh)}
-:root[data-tema=mistura][data-app] .alert,:root[data-tema=mistura][data-app] .advice{border-radius:18px;border:1px solid #ECE8E0;background:#FBFAF6;box-shadow:none}
+:root[data-tema=mistura][data-app] .hist-card,:root[data-tema=mistura][data-app] .hj-res,:root[data-tema=mistura][data-app] .tcomp{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh)}
+:root[data-tema=mistura][data-app] .alert,:root[data-tema=mistura][data-app] .advice{border-radius:18px;border:1px solid var(--line);background:var(--surface2);box-shadow:none}
 :root[data-tema=mistura][data-app] .hj-hero,:root[data-tema=mistura][data-app] .tc-hero,:root[data-tema=mistura][data-app] .pr-hero,:root[data-tema=mistura][data-app] .hj-ref{
-  background:#FFFFFF;color:#1E2A24;border:2px solid var(--brand);border-radius:22px;box-shadow:var(--sh);background-image:none}
+  background:var(--surface);color:var(--ink);border:2px solid var(--brand);border-radius:22px;box-shadow:var(--sh);background-image:none}
 :root[data-tema=mistura][data-app] .hj-hero *,:root[data-tema=mistura][data-app] .tc-hero *,:root[data-tema=mistura][data-app] .pr-hero *,:root[data-tema=mistura][data-app] .hj-ref *{color:inherit;text-shadow:none}
-:root[data-tema=mistura][data-app] .hj-ref .note,:root[data-tema=mistura][data-app] .tc-hero .note,:root[data-tema=mistura][data-app] .hj-hero .note{color:#5E6863}
-:root[data-tema=mistura][data-app] .tcomp .tc-hero{border:0;box-shadow:none;border-radius:22px 22px 0 0;border-bottom:1px solid #ECE8E0}
-:root[data-tema=mistura][data-app] .montbar{border:1.5px dashed #D9D4CA;border-radius:18px;background:transparent;box-shadow:none}
+:root[data-tema=mistura][data-app] .hj-ref .note,:root[data-tema=mistura][data-app] .tc-hero .note,:root[data-tema=mistura][data-app] .hj-hero .note{color:var(--mut)}
+:root[data-tema=mistura][data-app] .tcomp .tc-hero{border:0;box-shadow:none;border-radius:22px 22px 0 0;border-bottom:1px solid var(--line)}
+:root[data-tema=mistura][data-app] .montbar{border:1.5px dashed var(--line);border-radius:18px;background:transparent;box-shadow:none}
 
 /* botões em pílula */
-:root[data-tema=mistura][data-app] .btn{border-radius:999px;background:var(--brand);color:#FFFFFF;border:0;box-shadow:none;font-family:'Figtree',system-ui,sans-serif;font-weight:700;letter-spacing:0;text-transform:none}
-:root[data-tema=mistura][data-app] .btn:hover{background:var(--brand2)}
-:root[data-tema=mistura][data-app] .btn.sec,:root[data-tema=mistura][data-app] .btn.lclaro{background:var(--mx-campo);color:#1E2A24;border:0}
-:root[data-tema=mistura][data-app] .btn.sec:hover{background:#E4E7E2}
+:root[data-tema=mistura][data-app] .btn{border-radius:999px;background:var(--acao);color:#FFFFFF;border:0;box-shadow:none;font-family:var(--fonte);font-weight:700;letter-spacing:0;text-transform:none}
+:root[data-tema=mistura][data-app] .btn:hover{background:var(--acao2)}
+:root[data-tema=mistura][data-app] .btn.sec,:root[data-tema=mistura][data-app] .btn.lclaro{background:var(--mx-campo);color:var(--ink);border:0}
+:root[data-tema=mistura][data-app] .btn.sec:hover{background:var(--mx-campo)}
 :root[data-tema=mistura][data-app] .btn.ghost{background:transparent;color:var(--brand)}
-:root[data-tema=mistura][data-app] .btn.danger{background:#FCEDEC;color:#B3261E}
+:root[data-tema=mistura][data-app] .btn.danger{background:light-dark(#FCEDEC,#351B22);color:var(--bad)}
 :root[data-tema=mistura][data-app] .hj-hero .hj-go,:root[data-tema=mistura][data-app] .tc-hero .tc-sum > .btn,
-:root[data-tema=mistura][data-app] .pr-go,:root[data-tema=mistura][data-app] .hj-ref .hj-go{background:var(--brand);color:#FFFFFF;border:0;border-radius:999px;box-shadow:none}
-:root[data-tema=mistura][data-app] .hj-ref .btn.sec,:root[data-tema=mistura][data-app] .tc-hero .btn.sec{background:var(--mx-campo);color:#1E2A24}
+:root[data-tema=mistura][data-app] .pr-go,:root[data-tema=mistura][data-app] .hj-ref .hj-go{background:var(--acao);color:#FFFFFF;border:0;border-radius:999px;box-shadow:none}
+:root[data-tema=mistura][data-app] .hj-ref .btn.sec,:root[data-tema=mistura][data-app] .tc-hero .btn.sec{background:var(--mx-campo);color:var(--ink)}
 
 /* campos, chips, segmentados */
-:root[data-tema=mistura][data-app] input,:root[data-tema=mistura][data-app] select,:root[data-tema=mistura][data-app] textarea{border:1px solid #E1DDD4;border-radius:14px;background:#FFFFFF;color:#1E2A24}
+:root[data-tema=mistura][data-app] input,:root[data-tema=mistura][data-app] select,:root[data-tema=mistura][data-app] textarea{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
 :root[data-tema=mistura][data-app] input:focus-visible,:root[data-tema=mistura][data-app] select:focus-visible,:root[data-tema=mistura][data-app] textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
-:root[data-tema=mistura][data-app] .chip,:root[data-tema=mistura][data-app] .pill,:root[data-tema=mistura][data-app] .plchip,:root[data-tema=mistura][data-app] .tag{border-radius:999px;border:1px solid #E1DDD4;background:#FFFFFF}
+:root[data-tema=mistura][data-app] .chip,:root[data-tema=mistura][data-app] .pill,:root[data-tema=mistura][data-app] .plchip,:root[data-tema=mistura][data-app] .tag{border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 :root[data-tema=mistura][data-app] .chip[aria-pressed=true],:root[data-tema=mistura][data-app] .plchip[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand2)}
-:root[data-tema=mistura][data-app] .seg,:root[data-tema=mistura][data-app] nav.subtabs{background:#ECEAE4;border:0;border-radius:999px;padding:4px;gap:2px;box-shadow:none}
-:root[data-tema=mistura][data-app] .seg button,:root[data-tema=mistura][data-app] nav.subtabs a,:root[data-tema=mistura][data-app] nav.subtabs button{border-radius:999px;background:transparent;color:#5E6863;box-shadow:none;border:0}
+:root[data-tema=mistura][data-app] .seg,:root[data-tema=mistura][data-app] nav.subtabs{background:var(--mx-campo);border:0;border-radius:999px;padding:4px;gap:2px;box-shadow:none}
+:root[data-tema=mistura][data-app] .seg button,:root[data-tema=mistura][data-app] nav.subtabs a,:root[data-tema=mistura][data-app] nav.subtabs button{border-radius:999px;background:transparent;color:var(--mut);box-shadow:none;border:0}
 :root[data-tema=mistura][data-app] .seg button[aria-pressed=true],:root[data-tema=mistura][data-app] nav.subtabs [aria-current],
-:root[data-tema=mistura][data-app] nav.subtabs [aria-selected=true]{background:#FFFFFF;color:#1E2A24;box-shadow:0 1px 3px rgba(30,42,36,.12)}
-:root[data-tema=mistura][data-app] .segf button{border-radius:999px;border:1px solid #E1DDD4;background:#FFFFFF;color:#1E2A24;box-shadow:none}
-:root[data-tema=mistura][data-app] .segf button[aria-pressed=true],:root[data-tema=mistura][data-app] .segf button[aria-checked=true]{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+:root[data-tema=mistura][data-app] nav.subtabs [aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(30,42,36,.12)}
+:root[data-tema=mistura][data-app] .segf button{border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:none}
+:root[data-tema=mistura][data-app] .segf button[aria-pressed=true],:root[data-tema=mistura][data-app] .segf button[aria-checked=true]{background:var(--acao);border-color:var(--brand);color:#FFFFFF}
 
 /* topo, faixa da demonstração, troca de app */
-:root[data-tema=mistura][data-app] header.topbar{background:rgba(236,232,224,.94);border-bottom:1px solid transparent;backdrop-filter:blur(10px)}
-:root[data-tema=mistura][data-app] .demobar{background:#FFFFFF;border:1px solid #ECE8E0;border-radius:16px;box-shadow:none}
-:root[data-tema=mistura][data-app] nav.prodsw{background:#ECEAE4;border:0;border-radius:999px;padding:3px}
+:root[data-tema=mistura][data-app] header.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid transparent;backdrop-filter:blur(10px)}
+:root[data-tema=mistura][data-app] .demobar{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:none}
+:root[data-tema=mistura][data-app] nav.prodsw{background:var(--mx-campo);border:0;border-radius:999px;padding:3px}
 :root[data-tema=mistura][data-app] nav.prodsw a{border-radius:999px}
-:root[data-tema=mistura][data-app] nav.prodsw a[aria-current]{background:#FFFFFF;color:var(--brand2);box-shadow:0 1px 3px rgba(30,42,36,.12)}
-:root[data-tema=mistura][data-app] .logo{background:var(--brand);border-radius:12px}
+:root[data-tema=mistura][data-app] nav.prodsw a[aria-current]{background:var(--surface);color:var(--brand2);box-shadow:0 1px 3px rgba(30,42,36,.12)}
+:root[data-tema=mistura][data-app] .logo{background:var(--acao);border-radius:12px}
 
 /* barra de baixo branca, arredondada em cima */
-:root[data-tema=mistura][data-app] nav.bottom#navBottom{background:#FFFFFF;border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(30,42,36,.08);backdrop-filter:none}
-:root[data-tema=mistura][data-app] nav.bottom#navBottom > a{color:#7A847F;font-weight:600}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom{background:var(--surface);border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(30,42,36,.08);backdrop-filter:none}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom > a{color:var(--mut);font-weight:600}
 :root[data-tema=mistura][data-app] nav.bottom#navBottom > a[aria-current]{color:var(--brand2);background:transparent}
 :root[data-tema=mistura][data-app] nav.bottom#navBottom > a[aria-current] svg{background:var(--brand-soft);color:var(--brand2);border-radius:999px}
-:root[data-tema=mistura][data-app] nav.bottom#navBottom .navreg .navreg-c{background:var(--brand);color:#FFFFFF;border-radius:999px;box-shadow:0 6px 16px rgba(30,42,36,.18)}
+:root[data-tema=mistura][data-app] nav.bottom#navBottom .navreg .navreg-c{background:var(--acao);color:#FFFFFF;border-radius:999px;box-shadow:0 6px 16px rgba(30,42,36,.18)}
 :root[data-tema=mistura][data-app] nav.bottom#navBottom .navreg>span:last-child{color:var(--brand2)}
 
 /* menu lateral (computador) */
-:root[data-tema=mistura][data-app] nav.nav{background:#ECE8E0;border-right:1px solid #ECE8E0}
+:root[data-tema=mistura][data-app] nav.nav{background:var(--bg);border-right:1px solid var(--line)}
 :root[data-tema=mistura][data-app] nav.nav a{border-radius:999px}
-:root[data-tema=mistura][data-app] nav.nav a[aria-current]{background:#FFFFFF;color:var(--brand2);box-shadow:var(--sh)}
+:root[data-tema=mistura][data-app] nav.nav a[aria-current]{background:var(--surface);color:var(--brand2);box-shadow:var(--sh)}
 
 /* janelas, avisos, entrar */
 :root[data-tema=mistura][data-app] dialog{border:0;border-radius:24px;box-shadow:0 20px 60px rgba(30,42,36,.22)}
 :root[data-tema=mistura][data-app] .toast{background:#1E2A24;color:#FFFFFF;border-radius:999px}
-:root[data-tema=mistura][data-app] .login .art{background:var(--brand2);color:#F6F4EF}
+:root[data-tema=mistura][data-app] .login .art{background:var(--acao2);color:#F6F4EF}
 :root[data-tema=mistura][data-app] .login .art *{color:inherit}
-:root[data-tema=mistura][data-app] .login .art .logo{background:#FFFFFF;color:var(--brand2)}
-:root[data-tema=mistura][data-app] .login .art .logo svg{color:var(--brand2);stroke:var(--brand2)}
-:root[data-tema=mistura][data-app] .login .art .lctas .btn:not(.lclaro){background:#FFFFFF;color:var(--brand2)}
-:root[data-tema=mistura][data-app] .login .formside{background:#ECE8E0}
-:root[data-tema=mistura][data-app] .login .lgoogle{border-radius:999px;background:#FFFFFF;color:#1E2A24;border:1px solid #E1DDD4}
+:root[data-tema=mistura][data-app] .login .art .logo{background:#FFFFFF;color:var(--acao2)}
+:root[data-tema=mistura][data-app] .login .art .logo svg{color:var(--acao2);stroke:var(--acao2)}
+:root[data-tema=mistura][data-app] .login .art .lctas .btn:not(.lclaro){background:#FFFFFF;color:var(--acao2)}
+:root[data-tema=mistura][data-app] .login .formside{background:var(--bg)}
+:root[data-tema=mistura][data-app] .login .lgoogle{border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 :root[data-tema=mistura][data-app] .cd{border-radius:12px}
 :root[data-tema=mistura][data-app] .cd.hoje,:root[data-tema=mistura][data-app] .cd[aria-current]{outline:2px solid var(--brand);outline-offset:1px}
 
@@ -92,9 +85,9 @@
 :root[data-tema=mistura][data-app=prato] .hj-res .anel{display:none}
 :root[data-tema=mistura][data-app=prato] .b-eq{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin:0 0 14px}
 :root[data-tema=mistura] .b-eq > div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-:root[data-tema=mistura] .b-eq b{font-size:clamp(24px,7vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#1E2A24}
-:root[data-tema=mistura] .b-eq span{font-size:12px;font-weight:600;color:#5E6863;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
-:root[data-tema=mistura] .b-eq i{font-style:normal;font-size:22px;font-weight:600;color:#A7ADA9;padding-bottom:20px}
+:root[data-tema=mistura] .b-eq b{font-size:clamp(24px,7vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+:root[data-tema=mistura] .b-eq span{font-size:12px;font-weight:600;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+:root[data-tema=mistura] .b-eq i{font-style:normal;font-size:22px;font-weight:600;color:var(--mut);padding-bottom:20px}
 :root[data-tema=mistura] .b-eq .b-eq-r b{color:var(--brand)}
 :root[data-tema=mistura][data-app=prato] .hj-res .b-mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 
@@ -103,84 +96,84 @@
 :root[data-tema=mistura][data-app=prato] #v-inicio > .hj-res{order:-2}
 :root[data-tema=mistura][data-app=prato] #v-inicio > .busca-rodape{order:-1}
 :root[data-tema=mistura][data-app=prato] .busca-rodape{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 14px;padding:0 18px;
-  border:1px solid #E0DBD0;border-radius:16px;background:#FFFFFF;color:#5E6863;font:500 16px 'Figtree',system-ui,sans-serif;text-align:left;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--mut);font:500 16px var(--fonte);text-align:left;
   box-shadow:var(--sh);cursor:pointer}
 :root[data-tema=mistura][data-app=prato] .busca-rodape:hover{border-color:var(--brand)}
 :root[data-tema=mistura] .busca-rodape svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linecap:round}
 :root[data-tema=mistura] .busca-rodape:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 
 /* ===== MeuTreino · sessão: séries como tabela ===== */
-:root[data-tema=mistura][data-app=treino] .serie,:root[data-tema=mistura][data-app=treino] .srow{border-radius:14px;background:#FBFAF6;border:1px solid #EFEBE3}
-:root[data-tema=mistura][data-app=treino] .serie.feita,:root[data-tema=mistura][data-app=treino] .srow.feita{background:var(--brand-soft);border-color:#F2CFC6}
+:root[data-tema=mistura][data-app=treino] .serie,:root[data-tema=mistura][data-app=treino] .srow{border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+:root[data-tema=mistura][data-app=treino] .serie.feita,:root[data-tema=mistura][data-app=treino] .srow.feita{background:var(--brand-soft);border-color:var(--line)}
 
 /* ajustes depois de ver as telas */
 :root[data-tema=mistura][data-app] .login .art .lctas .btn.lclaro{background:transparent;color:#FFFFFF;border:1.5px solid rgba(255,255,255,.7)}
-:root[data-tema=mistura][data-app] .hj-hero h2,:root[data-tema=mistura][data-app] .tc-hero h2{text-transform:none;font-family:'Figtree',system-ui,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:38px;line-height:1.05}
+:root[data-tema=mistura][data-app] .hj-hero h2,:root[data-tema=mistura][data-app] .tc-hero h2{text-transform:none;font-family:var(--fonte);font-weight:800;letter-spacing:-.03em;font-size:38px;line-height:1.05}
 :root[data-tema=mistura][data-app] .hj-hero .hj-nome{color:var(--brand)}
 :root[data-tema=mistura][data-app=prato] #v-inicio > .hj-res{padding:18px 18px 16px}
 :root[data-tema=mistura] .b-eq b{font-size:clamp(22px,6.4vw,30px)}
 
 /* Plano: cabeçalho das refeições branco, separado por uma linha (antes sumia no fundo) */
-:root[data-tema=mistura][data-app] .card.meal > header{background:#FFFFFF;border-bottom:1px solid #ECE8E0}
+:root[data-tema=mistura][data-app] .card.meal > header{background:var(--surface);border-bottom:1px solid var(--line)}
 :root[data-tema=mistura][data-app] .card.meal{overflow:hidden}
 
 /* ===== MeuTreino · cartão do treino na tela Hoje: tabela "última vez" ===== */
 :root[data-tema=mistura][data-app=treino] .hj-exs{display:table;width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px}
-:root[data-tema=mistura] .hj-exs th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A847F;text-align:left;padding:0 0 6px}
+:root[data-tema=mistura] .hj-exs th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:0 0 6px}
 :root[data-tema=mistura] .hj-exs th:last-child,:root[data-tema=mistura] .hj-exs td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
-:root[data-tema=mistura] .hj-exs td{padding:9px 0;border-top:1px solid #EFEBE3;color:#1E2A24}
-:root[data-tema=mistura] .hj-exs td:last-child{color:#5E6863;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .hj-exs td{padding:9px 0;border-top:1px solid var(--line);color:var(--ink)}
+:root[data-tema=mistura] .hj-exs td:last-child{color:var(--mut);font-variant-numeric:tabular-nums}
 
 /* ===== MeuTreino · modo foco no estilo Hevy ===== */
 /* barra de progresso */
-:root[data-tema=mistura][data-app=treino] .tprog{background:#FFFFFF;border:1px solid #E0DBD0;border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
-:root[data-tema=mistura][data-app=treino] .tprog .track{height:8px;border-radius:99px;background:#F1E4E0}
-:root[data-tema=mistura][data-app=treino] .tprog .track i{border-radius:99px;background:var(--vivo)}
+:root[data-tema=mistura][data-app=treino] .tprog{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
+:root[data-tema=mistura][data-app=treino] .tprog .track{height:8px;border-radius:99px;background:var(--mx-campo)}
+:root[data-tema=mistura][data-app=treino] .tprog .track i{border-radius:99px;background:var(--acao)}
 /* exercício da vez: foto pequena e redonda ao lado do nome */
 :root[data-tema=mistura][data-app=treino] .exl.ativa .card.exc{border-radius:20px;padding:16px 14px}
 :root[data-tema=mistura][data-app=treino] .card.exc.foco{outline:0;border:2px solid var(--vivo)}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:start}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > *{grid-column:1/-1;min-width:0}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exh{grid-column:2;grid-row:1;align-self:center}
-:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exfoto{grid-column:1;grid-row:1;margin:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#F6F4EF;border:1px solid #E0DBD0;display:block}
+:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exfoto{grid-column:1;grid-row:1;margin:0;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--surface2);border:1px solid var(--line);display:block}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exanim,:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exfig{width:64px;height:64px;max-width:none;margin:0;border-radius:0}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto img,:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto svg,:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto video{width:100%;height:100%;object-fit:cover}
 :root[data-tema=mistura][data-app=treino] .exc .exh b{font-size:18px;font-weight:800;letter-spacing:-.01em}
 :root[data-tema=mistura][data-app=treino] .exc.foco .exh b{color:var(--brand)}
 :root[data-tema=mistura][data-app=treino] .exc .exn{border-radius:999px}
 /* notas e aquecimento discretos */
-:root[data-tema=mistura][data-app=treino] .exc .sug,:root[data-tema=mistura][data-app=treino] .exc .tecv{font-size:14px;color:#5E6863}
-:root[data-tema=mistura][data-app=treino] .exc .aq,:root[data-tema=mistura][data-app=treino] .exc .aqdob,:root[data-tema=mistura][data-app=treino] .exc [class*="aquec"]{background:#F6F4EF;border:0;border-radius:14px;font-size:14px}
+:root[data-tema=mistura][data-app=treino] .exc .sug,:root[data-tema=mistura][data-app=treino] .exc .tecv{font-size:14px;color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .aq,:root[data-tema=mistura][data-app=treino] .exc .aqdob,:root[data-tema=mistura][data-app=treino] .exc [class*="aquec"]{background:var(--surface2);border:0;border-radius:14px;font-size:14px}
 /* séries em tabela: SÉRIE · ANTERIOR · KG · REPS · FOLGA · ✓ */
 :root[data-tema=mistura][data-app=treino] .exc .sets{margin-top:10px;display:flex;flex-direction:column;gap:4px}
 :root[data-tema=mistura][data-app=treino] .exc .set.comrir:not(.xset),:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .set.comrir:not(.xset){
   grid-template-columns:30px minmax(56px,.9fr) minmax(0,1.6fr) minmax(0,1fr) 52px 44px;gap:6px;align-items:center;padding:4px 6px;border-radius:12px;background:transparent;border:0}
-:root[data-tema=mistura][data-app=treino] .exc .set .ant{display:block;font-size:13px;color:#7A847F;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura][data-app=treino] .exc .set .ant{display:block;font-size:13px;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 :root[data-tema=mistura][data-app=treino] .exc .set.sethd{padding-bottom:0}
-:root[data-tema=mistura][data-app=treino] .exc .set.sethd > span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A847F;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px}
+:root[data-tema=mistura][data-app=treino] .exc .set.sethd > span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:center;display:flex;align-items:center;justify-content:center;gap:4px}
 :root[data-tema=mistura][data-app=treino] .exc .set.sethd .snh{font-size:11px}
 :root[data-tema=mistura][data-app=treino] .exc .set.sethd .unbtn{font-size:11px;padding:2px 8px;min-height:28px;border-radius:999px;text-transform:none;letter-spacing:0}
-:root[data-tema=mistura][data-app=treino] .exc .set .sn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#F1EFEA;font-weight:800;font-size:14px;color:#1E2A24}
-:root[data-tema=mistura][data-app=treino] .exc .set input,:root[data-tema=mistura][data-app=treino] .exc .set select{min-height:44px;border:0;background:#F1EFEA;border-radius:10px;text-align:center;font-weight:700;font-size:16px}
+:root[data-tema=mistura][data-app=treino] .exc .set .sn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--mx-campo);font-weight:800;font-size:14px;color:var(--ink)}
+:root[data-tema=mistura][data-app=treino] .exc .set input,:root[data-tema=mistura][data-app=treino] .exc .set select{min-height:44px;border:0;background:var(--mx-campo);border-radius:10px;text-align:center;font-weight:700;font-size:16px}
 :root[data-tema=mistura][data-app=treino] .exc .set label small{display:none}
-:root[data-tema=mistura][data-app=treino] .exc .set .tk{min-width:44px;width:44px;min-height:44px;height:44px;border-radius:10px;border:0;background:#F1EFEA;color:#7A847F}
+:root[data-tema=mistura][data-app=treino] .exc .set .tk{min-width:44px;width:44px;min-height:44px;height:44px;border-radius:10px;border:0;background:var(--mx-campo);color:var(--mut)}
 /* série feita: linha verde, como no Hevy */
-:root[data-tema=mistura][data-app=treino] .exc .set.on{background:#DFF3E5}
+:root[data-tema=mistura][data-app=treino] .exc .set.on{background:light-dark(#DFF3E5,#163026)}
 :root[data-tema=mistura][data-app=treino] .exc .set.on input,:root[data-tema=mistura][data-app=treino] .exc .set.on select,:root[data-tema=mistura][data-app=treino] .exc .set.on .sn{background:transparent}
 :root[data-tema=mistura][data-app=treino] .exc .set .tk[aria-pressed=true]{background:#2E9E5B;color:#FFFFFF}
 /* − e + da carga: pequenos e redondos, dentro da célula */
-:root[data-tema=mistura][data-app=treino] .exc .kgcel{grid-template-columns:28px minmax(0,1fr) 28px;gap:2px;background:#F1EFEA;border-radius:10px;padding:0 2px}
+:root[data-tema=mistura][data-app=treino] .exc .kgcel{grid-template-columns:28px minmax(0,1fr) 28px;gap:2px;background:var(--mx-campo);border-radius:10px;padding:0 2px}
 :root[data-tema=mistura][data-app=treino] .exc .kgcel input{background:transparent}
-:root[data-tema=mistura][data-app=treino] .exc .kgb{position:relative;width:28px;height:28px;min-height:28px;padding:0;border-radius:999px;border:0;background:#FFFFFF;color:#1E2A24;font-weight:700;box-shadow:0 1px 2px rgba(30,42,36,.12)}
+:root[data-tema=mistura][data-app=treino] .exc .kgb{position:relative;width:28px;height:28px;min-height:28px;padding:0;border-radius:999px;border:0;background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(30,42,36,.12)}
 :root[data-tema=mistura][data-app=treino] .exc .kgb::after{content:'';position:absolute;inset:-8px}
 /* próximos exercícios recolhidos */
-:root[data-tema=mistura][data-app=treino] .exc.mini{background:#FFFFFF;box-shadow:none}
+:root[data-tema=mistura][data-app=treino] .exc.mini{background:var(--surface);box-shadow:none}
 :root[data-tema=mistura][data-app=treino] .exc.feito{opacity:.7}
 /* barra do fim: cronômetro escuro (descanso com −/+ e Pular), Cancelar e Concluir */
-:root[data-tema=mistura][data-app=treino] .fimbar{background:#FFFFFF;border:1px solid #E0DBD0;border-radius:22px;box-shadow:0 10px 30px rgba(30,42,36,.18)}
+:root[data-tema=mistura][data-app=treino] .fimbar{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(30,42,36,.18)}
 :root[data-tema=mistura][data-app=treino] .tbox{background:#1E2A24;color:#FFFFFF;border-radius:16px;padding:8px 10px 8px 14px}
 :root[data-tema=mistura][data-app=treino] .tbox.desc{background:#1E2A24}
-:root[data-tema=mistura][data-app=treino] .tbox .tb-tot b,:root[data-tema=mistura][data-app=treino] .tbox .tb-dl b{font-family:'Figtree',system-ui,sans-serif;font-weight:800;color:#FFFFFF}
+:root[data-tema=mistura][data-app=treino] .tbox .tb-tot b,:root[data-tema=mistura][data-app=treino] .tbox .tb-dl b{font-family:var(--fonte);font-weight:800;color:#FFFFFF}
 :root[data-tema=mistura][data-app=treino] .tbox .tb-rel svg{color:rgba(255,255,255,.7)}
 :root[data-tema=mistura][data-app=treino] .tbox .tb-dl{color:#F4B4A6}
 :root[data-tema=mistura][data-app=treino] .tbox .tb-track{background:rgba(255,255,255,.18)}
@@ -206,154 +199,161 @@
 /* ===================================================================================
    Layout da prévia "Mistura" (dez/2026) — telas montadas pelo InicioMistura e companhia
    =================================================================================== */
-:root[data-tema=mistura]{--bg:#EFEBE4}
-:root[data-tema=mistura] body{background:#EFEBE4}
-:root[data-tema=mistura][data-app] header.topbar{background:rgba(239,235,228,.94)}
+:root[data-tema=mistura] body{background:var(--bg)}
+:root[data-tema=mistura][data-app] header.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .mx-topo,.mx-card,.mx-duo,.mx-h2,.mx-refs,.mx-busca{display:none}
 :root[data-tema=mistura] .mx-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 12px}
 :root[data-tema=mistura] .mx-topo h1{margin:0;white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:-.02em}
-:root[data-tema=mistura] .mx-topo h1 span{color:#6B7570;font-weight:500}
-:root[data-tema=mistura] .mx-card{display:block;background:#FFFFFF;border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(30,42,36,.05),0 4px 14px rgba(30,42,36,.06);border:1px solid #E6E1D7}
+:root[data-tema=mistura] .mx-topo h1 span{color:var(--mut);font-weight:500}
+:root[data-tema=mistura] .mx-card{display:block;background:var(--surface);border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(30,42,36,.05),0 4px 14px rgba(30,42,36,.06);border:1px solid var(--line)}
 /* conta do dia */
 :root[data-tema=mistura] .mx-eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center}
 :root[data-tema=mistura] .mx-eq b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
-:root[data-tema=mistura] .mx-eq span{font-size:12px;color:#6B7570}
-:root[data-tema=mistura] .mx-eq i{font-style:normal;color:#9AA29E;font-size:18px}
+:root[data-tema=mistura] .mx-eq span{font-size:12px;color:var(--mut)}
+:root[data-tema=mistura] .mx-eq i{font-style:normal;color:var(--mut);font-size:18px}
 :root[data-tema=mistura] .mx-eq-r b{font-size:26px;font-weight:800;color:var(--brand)}
 :root[data-tema=mistura] .mx-macs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 :root[data-tema=mistura] .mx-mac > div:first-child{display:flex;justify-content:space-between;font-size:12px;gap:4px}
 :root[data-tema=mistura] .mx-mac b{font-variant-numeric:tabular-nums}
 :root[data-tema=mistura] .mx-barra{height:6px;border-radius:3px;margin-top:5px;overflow:hidden}
 :root[data-tema=mistura] .mx-barra i{display:block;height:100%;border-radius:3px}
-:root[data-tema=mistura] .mx-mac.p .mx-barra{background:#EAEFF8}:root[data-tema=mistura] .mx-mac.p .mx-barra i{background:#4A78D8}
-:root[data-tema=mistura] .mx-mac.c .mx-barra{background:#FBF1DE}:root[data-tema=mistura] .mx-mac.c .mx-barra i{background:#C98A12}
-:root[data-tema=mistura] .mx-mac.g .mx-barra{background:#FBE8EC}:root[data-tema=mistura] .mx-mac.g .mx-barra i{background:#C2456B}
+:root[data-tema=mistura] .mx-mac.p .mx-barra{background:light-dark(#EAEFF8,#1C2740)}:root[data-tema=mistura] .mx-mac.p .mx-barra i{background:#4A78D8}
+:root[data-tema=mistura] .mx-mac.c .mx-barra{background:light-dark(#FBF1DE,#33290F)}:root[data-tema=mistura] .mx-mac.c .mx-barra i{background:#C98A12}
+:root[data-tema=mistura] .mx-mac.g .mx-barra{background:light-dark(#FBE8EC,#351B22)}:root[data-tema=mistura] .mx-mac.g .mx-barra i{background:#C2456B}
 /* semana + peso */
 :root[data-tema=mistura] .mx-duo{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-top:10px}
 :root[data-tema=mistura] .mx-duo .mx-card{padding:12px 14px}
 :root[data-tema=mistura] .mx-sem-h{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:6px;width:100%;font-size:12px}
-:root[data-tema=mistura] .mx-sem-h span{color:#6B7570}
+:root[data-tema=mistura] .mx-sem-h span{color:var(--mut)}
 :root[data-tema=mistura] .mx-sem-h:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
 :root[data-tema=mistura] .mx-barras{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;height:60px;margin-top:8px}
-:root[data-tema=mistura] .mx-alvo{position:absolute;left:0;right:0;bottom:82%;border-top:2px dashed #B9C2BD;pointer-events:none}
+:root[data-tema=mistura] .mx-alvo{position:absolute;left:0;right:0;bottom:82%;border-top:2px dashed var(--line);pointer-events:none}
 :root[data-tema=mistura] .mx-b{all:unset;height:100%;display:flex;align-items:flex-end;cursor:pointer;position:relative}
 :root[data-tema=mistura] .mx-b::after{content:'';position:absolute;inset:-6px -2px}
-:root[data-tema=mistura] .mx-b i{display:block;width:100%;border-radius:5px;background:#2E7D57}
+:root[data-tema=mistura] .mx-b i{display:block;width:100%;border-radius:5px;background:var(--acao)}
 :root[data-tema=mistura] .mx-b.alto i{background:#D99A2B}
-:root[data-tema=mistura] .mx-b.baixo i,:root[data-tema=mistura] .mx-b.hoje i{background:#A9D3BC}
-:root[data-tema=mistura] .mx-b.vazio i,:root[data-tema=mistura] .mx-b.fut i{background:#E7E3DB}
+:root[data-tema=mistura] .mx-b.baixo i,:root[data-tema=mistura] .mx-b.hoje i{background:light-dark(#A9D3BC,#2B6A4F)}
+:root[data-tema=mistura] .mx-b.vazio i,:root[data-tema=mistura] .mx-b.fut i{background:var(--mx-campo)}
 :root[data-tema=mistura] .mx-b:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
 :root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] .mx-peso-vazio{all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
 :root[data-tema=mistura] .mx-peso-t{font-size:12px;font-weight:700}
 :root[data-tema=mistura] .mx-peso-v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-tema=mistura] .mx-peso-r{font-size:12px;font-weight:700;color:var(--brand)}
-:root[data-tema=mistura] .mx-peso-r.sobe{color:#B57A12}:root[data-tema=mistura] .mx-peso-r.neutro{color:#6B7570;font-weight:500}
+:root[data-tema=mistura] .mx-peso-r.sobe{color:light-dark(#8A5B0A,#F0B75A)}:root[data-tema=mistura] .mx-peso-r.neutro{color:var(--mut);font-weight:500}
 :root[data-tema=mistura] .mx-peso svg{width:100%;height:20px;margin-top:auto}
 :root[data-tema=mistura] .mx-peso polyline{fill:none;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke}
 :root[data-tema=mistura] .mx-peso-vazio span{margin-top:auto;font-size:14px;font-weight:700;color:var(--brand)}
 /* refeições */
 :root[data-tema=mistura] .mx-h2{display:block;margin:18px 4px 8px;font-size:17px;font-weight:800}
 :root[data-tema=mistura] .mx-refs{display:flex;flex-direction:column;gap:8px}
-:root[data-tema=mistura] .mx-ref{display:flex;align-items:center;gap:6px;background:#FFFFFF;border-radius:20px;padding:8px 10px 8px 14px;border:1px solid #E6E1D7;box-shadow:0 1px 2px rgba(30,42,36,.04)}
+:root[data-tema=mistura] .mx-ref{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:20px;padding:8px 10px 8px 14px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(30,42,36,.04)}
 :root[data-tema=mistura] .mx-ref-l{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none;min-height:48px}
 :root[data-tema=mistura] .mx-ref-l .grow{min-width:0}
 :root[data-tema=mistura] .mx-ref-l b{display:block;font-size:15px;font-weight:700}
 :root[data-tema=mistura] .mx-ref-l em{font-style:normal;font-size:12px;color:var(--brand);font-weight:700}
-:root[data-tema=mistura] .mx-ref-l span:not(.mx-ic){display:block;font-size:13px;color:#6B7570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-tema=mistura] .mx-ref-l span:not(.mx-ic){display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-tema=mistura] .mx-ref-k{flex:none;font-size:14px;font-weight:700;padding:0 4px;font-variant-numeric:tabular-nums}
 :root[data-tema=mistura] .mx-ic{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
 :root[data-tema=mistura] .mx-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:root[data-tema=mistura] .mx-ic-cafe{background:#FFF3D6;color:#B57A12}
-:root[data-tema=mistura] .mx-ic-almoco{background:#E6F2EB;color:#2E7D57}
-:root[data-tema=mistura] .mx-ic-lanche{background:#F3EDFF;color:#6A4FC2}
-:root[data-tema=mistura] .mx-ic-jantar{background:#E8EEFB;color:#3D63B8}
-:root[data-tema=mistura] .mx-ref-mais,:root[data-tema=mistura] .mx-ref-ok{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#EEF0EC;color:#1E2A24;cursor:pointer}
+:root[data-tema=mistura] .mx-ic-cafe{background:light-dark(#FFF3D6,#33290F);color:light-dark(#8A5B0A,#F0B75A)}
+:root[data-tema=mistura] .mx-ic-almoco{background:light-dark(#E6F2EB,#163026);color:var(--brand)}
+:root[data-tema=mistura] .mx-ic-lanche{background:light-dark(#F3EDFF,#2A2340);color:light-dark(#6A4FC2,#B7A3F5)}
+:root[data-tema=mistura] .mx-ic-jantar{background:light-dark(#E8EEFB,#1C2740);color:light-dark(#3D63B8,#8FB0F5)}
+:root[data-tema=mistura] .mx-ref-mais,:root[data-tema=mistura] .mx-ref-ok{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--mx-campo);color:var(--ink);cursor:pointer}
 :root[data-tema=mistura] .mx-ref-mais svg,:root[data-tema=mistura] .mx-ref-ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 :root[data-tema=mistura] .mx-ref-mais:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-:root[data-tema=mistura] .mx-ref-ok{background:var(--brand);color:#FFFFFF;cursor:default}
-:root[data-tema=mistura] .mx-ref.feita .mx-ref-l b:not(.mx-ref-k){color:#6B7570}
+:root[data-tema=mistura] .mx-ref-ok{background:var(--acao);color:#FFFFFF;cursor:default}
+:root[data-tema=mistura] .mx-ref.feita .mx-ref-l b:not(.mx-ref-k){color:var(--mut)}
 :root[data-tema=mistura] .mx-ref-agora{display:block;padding:12px 14px;border:2px solid var(--brand)}
 :root[data-tema=mistura] .mx-ref-agora .mx-ref-l{min-height:0}
-:root[data-tema=mistura] .mx-ref-itens{margin:8px 0 0 52px;font-size:14px;color:#3D4842}
+:root[data-tema=mistura] .mx-ref-itens{margin:8px 0 0 52px;font-size:14px;color:var(--ink)}
 :root[data-tema=mistura] .mx-ref-acts{display:flex;gap:8px;margin-top:12px}
 :root[data-tema=mistura] .mx-ref-acts .btn{flex:1;min-height:46px;justify-content:center}
 /* cartões que seguem embaixo */
 :root[data-tema=mistura][data-app=prato] #v-inicio > .hj-agua,:root[data-tema=mistura][data-app=prato] #v-inicio > .card,:root[data-tema=mistura][data-app=prato] #v-inicio > .advice,:root[data-tema=mistura][data-app=prato] #v-inicio > .alert{margin-top:10px}
 /* busca de alimento + código de barras, presa acima da barra de baixo */
 :root[data-tema=mistura] .mx-busca{display:flex;gap:8px;position:fixed;z-index:30;left:0;right:0;margin:0 auto;max-width:520px;padding:10px 14px 8px;
-  bottom:var(--nav-h,84px);background:linear-gradient(to bottom,rgba(239,235,228,0),#EFEBE4 30%)}
-:root[data-tema=mistura] .mx-busca-c{flex:1;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 18px;border:1px solid #E1DDD4;border-radius:999px;background:#FFFFFF;color:#6B7570;font:500 15px 'Figtree',system-ui,sans-serif;text-align:left;box-shadow:0 4px 14px rgba(30,42,36,.10);cursor:pointer}
-:root[data-tema=mistura] .mx-busca-cod{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--brand);color:#FFFFFF;display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,42,36,.18);cursor:pointer}
+  bottom:var(--nav-h,84px);background:linear-gradient(to bottom,transparent,var(--bg) 30%)}
+:root[data-tema=mistura] .mx-busca-c{flex:1;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--mut);font:500 15px var(--fonte);text-align:left;box-shadow:0 4px 14px rgba(30,42,36,.10);cursor:pointer}
+:root[data-tema=mistura] .mx-busca-cod{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--acao);color:#FFFFFF;display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,42,36,.18);cursor:pointer}
 :root[data-tema=mistura] .mx-busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 :root[data-tema=mistura] .mx-busca-c svg{stroke:var(--brand)}
 :root[data-tema=mistura] .mx-busca button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:root .rsheet .mx-busca{display:flex;position:static;gap:8px;margin:12px 0;padding:0;max-width:none;background:none}
+:root .rsheet .mx-busca-c{min-height:48px;flex:1;display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
+:root .rsheet .mx-busca-cod{flex:none;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--acao);color:#fff;cursor:pointer}
+.rsheet .mx-busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.rsheet .mx-busca-c svg{color:var(--brand)}
+.rsheet .mx-busca button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.registro-alimentos ul{list-style:none;padding:0;margin:0}
+.registro-alimentos li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
 :root[data-tema=mistura][data-app=prato] #v-inicio:has(.mx-busca){padding-bottom:84px}
 @media (min-width:900px){:root[data-tema=mistura] .mx-busca{bottom:16px;background:none}}
 /* ===== MeuTreino · Hoje (prévia Mistura) ===== */
 .mx-semt,.mx-tab{display:none}
 :root[data-tema=mistura] .mx-topo-t{align-items:flex-end}
-:root[data-tema=mistura] .mx-data{margin:0;font-size:13px;color:#6B7570;text-transform:capitalize}
+:root[data-tema=mistura] .mx-data{margin:0;font-size:13px;color:var(--mut);text-transform:capitalize}
 :root[data-tema=mistura] .mx-topo-t h1{font-size:24px}
 :root[data-tema=mistura] .mx-semt{display:block;margin:0 0 12px}
 :root[data-tema=mistura] .mx-bolas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-:root[data-tema=mistura] .mx-bola{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#6B7570;font-weight:600;padding:2px 0}
-:root[data-tema=mistura] .mx-bola i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:#FFFFFF;border:1.5px solid #E0DBD0;color:#1E2A24}
+:root[data-tema=mistura] .mx-bola{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:600;padding:2px 0}
+:root[data-tema=mistura] .mx-bola i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
 :root[data-tema=mistura] .mx-bola i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-:root[data-tema=mistura] .mx-bola.feito i{background:var(--vivo);border-color:var(--vivo);color:#FFFFFF}
+:root[data-tema=mistura] .mx-bola.feito i{background:var(--acao);border-color:var(--vivo);color:#FFFFFF}
 :root[data-tema=mistura] .mx-bola.hoje i{border:2px solid var(--vivo);color:var(--brand)}
-:root[data-tema=mistura] .mx-bola.plan i{border-style:dashed;border-color:#C9C2B6}
+:root[data-tema=mistura] .mx-bola.plan i{border-style:dashed;border-color:var(--line)}
 :root[data-tema=mistura] .mx-bola.eh-hoje .mx-dl{color:var(--brand);font-weight:800}
 :root[data-tema=mistura] .mx-bola:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
-:root[data-tema=mistura] .mx-semt-r{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;font-size:13px;color:#5E6863}
-:root[data-tema=mistura] .mx-semt-r b{color:#1E2A24}
+:root[data-tema=mistura] .mx-semt-r{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;font-size:13px;color:var(--mut)}
+:root[data-tema=mistura] .mx-semt-r b{color:var(--ink)}
 :root[data-tema=mistura] .mx-link{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-weight:700;font-size:14px;text-decoration:none}
 :root[data-tema=mistura] .mx-link svg{width:16px;height:16px}
 :root[data-tema=mistura] .mx-treino-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 :root[data-tema=mistura] .mx-treino-h h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
-:root[data-tema=mistura] .mx-treino-h p{margin:2px 0 0;font-size:13px;color:#6B7570}
+:root[data-tema=mistura] .mx-treino-h p{margin:2px 0 0;font-size:13px;color:var(--mut)}
 :root[data-tema=mistura] .mx-selo{flex:none;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700}
 :root[data-tema=mistura] .mx-tab{display:table;width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
-:root[data-tema=mistura] .mx-tab th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A847F;text-align:right;padding:0 0 6px 8px}
+:root[data-tema=mistura] .mx-tab th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);text-align:right;padding:0 0 6px 8px}
 :root[data-tema=mistura] .mx-tab th:first-child,:root[data-tema=mistura] .mx-tab td:first-child{text-align:left;padding-left:0}
-:root[data-tema=mistura] .mx-tab td{padding:10px 0 10px 8px;border-top:1px solid #EFEBE3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#5E6863}
-:root[data-tema=mistura] .mx-tab td:first-child{white-space:normal;color:#1E2A24;font-weight:600}
+:root[data-tema=mistura] .mx-tab td{padding:10px 0 10px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+:root[data-tema=mistura] .mx-tab td:first-child{white-space:normal;color:var(--ink);font-weight:600}
 :root[data-tema=mistura] .mx-tab td:last-child{color:var(--brand);font-weight:800}
 :root[data-tema=mistura] .mx-vertodos{margin-top:8px;min-height:44px}
-:root[data-tema=mistura] .mx-nota{margin:8px 0 0;font-size:12px;color:#7A847F}
+:root[data-tema=mistura] .mx-nota{margin:8px 0 0;font-size:12px;color:var(--mut)}
 :root[data-tema=mistura] .mx-rec{margin-top:10px}
 :root[data-tema=mistura] .mx-rec-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-:root[data-tema=mistura] .mx-rec-h span{font-size:12px;color:#6B7570;text-align:right}
+:root[data-tema=mistura] .mx-rec-h span{font-size:12px;color:var(--mut);text-align:right}
 :root[data-tema=mistura] .mx-rec-l{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}
 :root[data-tema=mistura] .mx-rec-l > div > div:first-child{display:flex;justify-content:space-between;font-size:13px}
-:root[data-tema=mistura] .mx-rec-l .mx-barra{background:#E9F3ED}
-:root[data-tema=mistura] .mx-rec-l .mx-barra i{background:#2E7D57}
-:root[data-tema=mistura] .mx-rec-l .baixo .mx-barra{background:#FBEFE0}
+:root[data-tema=mistura] .mx-rec-l .mx-barra{background:light-dark(#E9F3ED,#163026)}
+:root[data-tema=mistura] .mx-rec-l .mx-barra i{background:var(--acao)}
+:root[data-tema=mistura] .mx-rec-l .baixo .mx-barra{background:light-dark(#FBEFE0,#33290F)}
 :root[data-tema=mistura] .mx-rec-l .baixo .mx-barra i{background:#D99A2B}
 :root[data-tema=mistura] .mx-comecar-b{flex:1;min-height:54px;border-radius:999px;font-size:17px;font-weight:800;justify-content:center;gap:10px;box-shadow:0 6px 18px rgba(184,63,39,.28)}
 :root[data-tema=mistura] .mx-comecar-b svg{width:16px;height:16px;fill:currentColor;stroke:none}
-:root[data-tema=mistura] a.mx-busca-cod{width:54px;height:54px;background:#FFFFFF;color:var(--brand);border:1px solid #E0DBD0;text-decoration:none}
+:root[data-tema=mistura] a.mx-busca-cod{width:54px;height:54px;background:var(--surface);color:var(--brand);border:1px solid var(--line);text-decoration:none}
 :root[data-tema=mistura][data-app=treino] #v-inicio:has(.mx-busca){padding-bottom:88px}
 :root[data-tema=mistura][data-app=treino] #v-inicio > .alert,:root[data-tema=mistura][data-app=treino] #v-inicio > .card{margin-top:10px}
 /* ===== MeuTreino · sessão (prévia Mistura) ===== */
 .mx-ses-h,.mx-ses-bar{display:none}
 :root[data-tema=mistura] .mx-ses-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 2px 0}
-:root[data-tema=mistura] .mx-ses-h p{margin:0;font-size:13px;color:#6B7570}
+:root[data-tema=mistura] .mx-ses-h p{margin:0;font-size:13px;color:var(--mut)}
 :root[data-tema=mistura] .mx-ses-h h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
-:root[data-tema=mistura] .mx-ses-t{flex:none;height:36px;padding:0 14px;border-radius:999px;background:#FFFFFF;border:1px solid #E6E1D7;display:flex;align-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-:root[data-tema=mistura] .mx-ses-bar{display:block;height:6px;border-radius:3px;background:#E3DED5;margin:10px 2px 12px;overflow:hidden}
-:root[data-tema=mistura] .mx-ses-bar i{display:block;height:100%;border-radius:3px;background:var(--vivo);transition:width .3s}
+:root[data-tema=mistura] .mx-ses-t{flex:none;height:36px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+:root[data-tema=mistura] .mx-ses-bar{display:block;height:6px;border-radius:3px;background:var(--mx-campo);margin:10px 2px 12px;overflow:hidden}
+:root[data-tema=mistura] .mx-ses-bar i{display:block;height:100%;border-radius:3px;background:var(--acao);transition:width .3s}
 /* exercício da vez: cartão branco simples, foto em quadradinho, nome escuro */
-:root[data-tema=mistura][data-app=treino] .card.exc.foco{border:1px solid #E6E1D7;outline:0}
+:root[data-tema=mistura][data-app=treino] .card.exc.foco{border:1px solid var(--line);outline:0}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco{grid-template-columns:52px minmax(0,1fr)}
-:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exfoto{width:52px;height:52px;border-radius:16px;background:#FDECE7;border:0}
+:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco > .exfoto{width:52px;height:52px;border-radius:16px;background:light-dark(#FDECE7,#351B22);border:0}
 :root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exanim,:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .exfoto .exfig{width:52px;height:52px}
-:root[data-tema=mistura][data-app=treino] .exc.foco .exh b{color:#1E2A24;font-size:20px}
+:root[data-tema=mistura][data-app=treino] .exc.foco .exh b{color:var(--ink);font-size:20px}
 :root[data-tema=mistura][data-app=treino] .exc.foco .exn{display:none}
-:root[data-tema=mistura][data-app=treino] .exc .exm{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:#6B7570;margin-top:2px}
-:root[data-tema=mistura][data-app=treino] .exc .exm .pill{all:unset;font-size:13px;color:#6B7570}
-:root[data-tema=mistura][data-app=treino] .exc .exm > span + span::before{content:'· ';color:#A7ADA9}
-:root[data-tema=mistura][data-app=treino] .exc .exa .btn{min-height:40px;padding:0 10px;background:transparent;color:#6B7570}
-:root[data-tema=mistura][data-app=treino] .exc .sug.sug1{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#EAF4EE;color:#1F5C3F;font-size:14px}
+:root[data-tema=mistura][data-app=treino] .exc .exm{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--mut);margin-top:2px}
+:root[data-tema=mistura][data-app=treino] .exc .exm .pill{all:unset;font-size:13px;color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .exm > span + span::before{content:'· ';color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .exa .btn{min-height:40px;padding:0 10px;background:transparent;color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .sug.sug1{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:light-dark(#EAF4EE,#163026);color:var(--brand2);font-size:14px}
 :root[data-tema=mistura][data-app=treino] .exc .sug.sug1 span{font-weight:700}
 /* tabela de séries: SÉRIE · ANTERIOR · KG · REPS · FEITA */
 :root[data-tema=mistura][data-app=treino] .exc .set.comrir:not(.xset),:root[data-tema=mistura][data-app=treino] .exl.ativa .exc.foco .set.comrir:not(.xset){
@@ -361,24 +361,24 @@
 :root[data-tema=mistura][data-app=treino] .exc .set .rirf,:root[data-tema=mistura][data-app=treino] .exc .set.sethd .fhd{display:none}
 :root[data-tema=mistura][data-app=treino] .exc .set.sethd .fh{font-size:10px}
 :root[data-tema=mistura][data-app=treino] .exc .set .sn{background:transparent;width:30px;font-size:15px}
-:root[data-tema=mistura][data-app=treino] .exc .set .ant{font-size:13px;color:#6B7570}
-:root[data-tema=mistura][data-app=treino] .exc .set input{background:#F4F2ED;border-radius:12px;min-height:42px}
-:root[data-tema=mistura][data-app=treino] .exc .kgcel{background:#F4F2ED;border-radius:12px}
-:root[data-tema=mistura][data-app=treino] .exc .set .tk{justify-self:center;width:44px;min-width:44px;height:44px;border-radius:50%;background:#FFFFFF;border:2px solid #D5D9D6;color:#8A938E}
-:root[data-tema=mistura][data-app=treino] .exc .set.on{background:#EAF4EE}
+:root[data-tema=mistura][data-app=treino] .exc .set .ant{font-size:13px;color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .set input{background:var(--surface2);border-radius:12px;min-height:42px}
+:root[data-tema=mistura][data-app=treino] .exc .kgcel{background:var(--surface2);border-radius:12px}
+:root[data-tema=mistura][data-app=treino] .exc .set .tk{justify-self:center;width:44px;min-width:44px;height:44px;border-radius:50%;background:var(--surface);border:2px solid var(--line);color:var(--mut)}
+:root[data-tema=mistura][data-app=treino] .exc .set.on{background:light-dark(#EAF4EE,#163026)}
 :root[data-tema=mistura][data-app=treino] .exc .set.on input{background:transparent;font-weight:800}
-:root[data-tema=mistura][data-app=treino] .exc .set .tk[aria-pressed=true]{background:#2E7D57;border-color:#2E7D57;color:#FFFFFF}
+:root[data-tema=mistura][data-app=treino] .exc .set .tk[aria-pressed=true]{background:var(--acao);border-color:var(--brand);color:#FFFFFF}
 /* folga: só na última série feita, numa linha embaixo */
-:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px 4px 36px;font-size:13px;color:#1F5C3F}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px 4px 36px;font-size:13px;color:var(--brand2)}
 :root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirt{display:inline}
-:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf select{width:auto;min-width:72px;min-height:40px;background:#FFFFFF;border:1px solid #CFE3D6;border-radius:999px;padding:0 10px}
+:root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf select{width:auto;min-width:72px;min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 10px}
 /* "A seguir" e os outros exercícios */
-:root[data-tema=mistura][data-app=treino] .exc.mini{padding:12px 16px;border:1px solid #E6E1D7}
-:root[data-tema=mistura][data-app=treino] .exc.mini .exh b{font-size:15px;color:#1E2A24}
-:root[data-tema=mistura] .asg{display:block;font-size:12px;color:#6B7570;font-weight:500}
-:root[data-tema=mistura][data-app=treino] .exc.aseguir{border-color:#D9D3C8}
+:root[data-tema=mistura][data-app=treino] .exc.mini{padding:12px 16px;border:1px solid var(--line)}
+:root[data-tema=mistura][data-app=treino] .exc.mini .exh b{font-size:15px;color:var(--ink)}
+:root[data-tema=mistura] .asg{display:block;font-size:12px;color:var(--mut);font-weight:500}
+:root[data-tema=mistura][data-app=treino] .exc.aseguir{border-color:var(--line)}
 /* barra de baixo: descanso escuro + Cancelar (1/3) e Concluir treino (2/3) */
-:root[data-tema=mistura][data-app=treino] .fimbar{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px;background:#EFEBE4;border:0;box-shadow:none;border-radius:22px 22px 0 0}
+:root[data-tema=mistura][data-app=treino] .fimbar{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px;background:var(--bg);border:0;box-shadow:none;border-radius:22px 22px 0 0}
 :root[data-tema=mistura][data-app=treino] .fimbar .tbox{grid-column:1/-1;border-radius:22px;padding:12px 14px}
 :root[data-tema=mistura][data-app=treino] .fimbar .tbox .tb-tot{display:none}
 :root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc)::before{content:'';flex:1}
@@ -386,8 +386,8 @@
 :root[data-tema=mistura][data-app=treino] .tbox .tb-dl b{font-size:26px}
 :root[data-tema=mistura][data-app=treino] .tbox .tb-b{background:#34433B;min-height:44px}
 :root[data-tema=mistura][data-app=treino] .fimbar > .btn{min-height:50px;margin:0}
-:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec){background:#2E7D57}
-:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec):hover{background:#1F5C3F}
+:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec){background:var(--acao)}
+:root[data-tema=mistura][data-app=treino] .fimbar > .btn:not(.sec):hover{background:var(--acao2)}
 :root[data-tema=mistura] .mx-dl::before{content:attr(data-l)}
 :root[data-tema=mistura][data-app=treino] .exc .set.ultok .rirf{grid-row:2}
 :root[data-tema=mistura][data-app=treino] .exc .set.ultok .tk{grid-row:1;grid-column:5}

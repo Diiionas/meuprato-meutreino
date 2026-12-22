@@ -58,7 +58,6 @@ export function useNavegacao(view: string, mainRef: RefObject<HTMLElement | null
   }, []);
 
   useEffect(() => {
-    document.title = tituloPagina(traduzir(titulos[view] || ''), app);
     if (anterior.current !== null && anterior.current !== view) {
       document.documentElement.classList.remove('topo-recolhido');
       window.scrollTo(0, 0);
@@ -69,13 +68,29 @@ export function useNavegacao(view: string, mainRef: RefObject<HTMLElement | null
     anterior.current = view;
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // tocar na aba aberta (barra de baixo ou menu lateral) leva ao topo
+  // O idioma pode mudar sem troca de rota: atualiza somente o título,
+  // sem reiniciar o scroll, mover o foco ou reabrir a tela.
+  useEffect(() => {
+    const I = (window as unknown as { I18N?: { onChange?: (() => void)[] } }).I18N;
+    const atualizarTitulo = () => {
+      document.title = tituloPagina(traduzir(titulos[view] || ''), app);
+    };
+    atualizarTitulo();
+    I?.onChange?.push(atualizarTitulo);
+    return () => {
+      const callbacks = I?.onChange;
+      const idx = callbacks?.indexOf(atualizarTitulo) ?? -1;
+      if (callbacks && idx >= 0) callbacks.splice(idx, 1);
+    };
+  }, [view, app, titulos]);
+
+  // Preserva o hash da rota ao pular para o conteúdo ou tocar na aba aberta.
   useEffect(() => {
     const clique = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('nav.bottom a[href^="#"], nav.nav a[href^="#"]') as HTMLAnchorElement | null;
+      const a = (e.target as Element | null)?.closest?.('a.skip[href="#main"], nav.bottom a[href^="#"], nav.nav a[href^="#"]') as HTMLAnchorElement | null;
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const destino = a.getAttribute('href')!.slice(1);
-      if (destino === atual.current) { e.preventDefault(); irAoTopo(mainRef.current); }
+      if (a.classList.contains('skip') || destino === atual.current) { e.preventDefault(); irAoTopo(mainRef.current); }
     };
     document.addEventListener('click', clique);
     return () => document.removeEventListener('click', clique);

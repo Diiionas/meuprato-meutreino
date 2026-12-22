@@ -88,6 +88,7 @@ function mercadoPago(url, init) {
   }
   if (u.pathname === '/authorized_payments/search') return resp({ results: [...mpFalso.cobr.values()].filter(c => c.preapproval_id === u.searchParams.get('preapproval_id')) });
   if ((r = /^\/authorized_payments\/([^/]+)$/.exec(u.pathname))) { const c = mpFalso.cobr.get(r[1]); return c ? resp(c) : resp({ message: 'not found' }, 404); }
+  if ((r = /^\/v1\/payments\/([^/]+)$/.exec(u.pathname))) { const c = [...mpFalso.cobr.values()].find(x => String(x.payment.id) === r[1]); return c ? resp(c.payment) : resp({ message: 'not found' }, 404); }
   return resp({ message: 'rota desconhecida ' + m + ' ' + u.pathname }, 404);
 }
 // Ações que, no mundo real, a pessoa ou o banco fazem

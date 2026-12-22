@@ -9,3 +9,44 @@ I18N.add({"11lco4j":"The meal and workout plans are suggestions calculated autom
 I18N.add({"12ma0em":"Trimester {n}","68800l":"In trimester {n}, there are no extra calories."});
 /* carregamento em partes (dez/2026) */
 I18N.add({"1xtljbz":"Could not load the app."});
+
+/* Datas e ações da tela Hoje. */
+const diasHoje = { seg: 'Mon', ter: 'Tue', qua: 'Wed', qui: 'Thu', sex: 'Fri', sáb: 'Sat', dom: 'Sun' };
+const mesesHoje = { jan: 'Jan', fev: 'Feb', mar: 'Mar', abr: 'Apr', mai: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', set: 'Sep', out: 'Oct', nov: 'Nov', dez: 'Dec' };
+I18N.add({
+  [I18N.h('Registrar alimento')]: 'Log food',
+  [I18N.h('No registro de hoje')]: 'In today’s log',
+  [I18N.h('Alimentos registrados hoje')]: 'Food logged today',
+  [I18N.h('Alimento registrado.')]: 'Food logged.',
+  [I18N.h('Não consegui salvar o alimento.')]: 'Could not save the food.',
+  [I18N.h('Não consegui salvar a remoção.')]: 'Could not remove the food.',
+});
+I18N.pat([
+  [/^(Hoje\s+)?·\s*(\d{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)$/i,
+    ([, hoje, dia, mes]) => (hoje ? 'Today ' : '') + '· ' + mesesHoje[mes.toLowerCase()] + ' ' + dia],
+  [/^(seg|ter|qua|qui|sex|sáb|dom): sem registro$/i,
+    ([, dia]) => diasHoje[dia.toLowerCase()] + ': No entry'],
+  [/^Registrar (.+)$/, ([, refeicao], _, parte) => {
+    const nome = parte(refeicao);
+    return nome ? 'Log ' + nome : null;
+  }],
+]);
+
+/* Janela de configurações da barra do topo (dez/2026). */
+I18N.add({[I18N.h("Configurações")]:"Settings"});
+
+/* Plano em lista e metas resumidas (dez/2026). */
+I18N.add({
+  [I18N.h('Trocar ou criar')]: 'Change or create',
+  [I18N.h('Metas')]: 'Targets',
+  [I18N.h('Entenda seus números')]: 'Understand your numbers',
+});
+I18N.pat([[/^([\d.]+) kcal · (\d+) refeiç(?:ão|ões)$/, ([, k, n]) => k.replace('.', ',') + ' kcal · ' + n + (n === '1' ? ' meal' : ' meals')]]);
+
+/* Correções de 22/12/2026: planos por período, termos e unidades. */
+I18N.add({
+  [I18N.h('Assinaturas a partir de 4 de janeiro.')]: 'Subscriptions open on January 4.',
+  [I18N.h('As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.')]: 'The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
+  [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
+});
+I18N.pat([[/^([−+-]?[\d.,]+) (kg|lb)\/sem$/, ([, n, u]) => n.replace(',', '.') + ' ' + u + '/wk']]);

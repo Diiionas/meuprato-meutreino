@@ -5,13 +5,14 @@ import { COMPAT } from '../../domain/treino/compat';
 import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
-import { soma, tagsTreino } from '../../domain/alimentos/itens';
+import { consumoDoDia, soma, tagsTreino } from '../../domain/alimentos/itens';
 import { essOk, etapasOk } from '../../domain/cadastro/questoes';
 import { adesao, conselho, tendencia } from '../../domain/metas/acompanhamento';
 import { metas } from '../../domain/metas/calculo';
 import { revisoes, riscoREDs, type Revisao } from '../../domain/metas/energia';
 import type { Metas } from '../../domain/metas/tipos';
-import type { Plano } from '../../domain/alimentos/tipos';
+import type { ItemRefeicao, Plano } from '../../domain/alimentos/tipos';
+import { AlimentosRegistrados } from '../registro/RegistroAlimento';
 import { rdAnalise, rdDia } from '../../domain/prontidao/prontidao';
 import { aguaMeta } from '../../domain/rotina/agua';
 import { inicioMacro } from '../../domain/rotina/calendario';
@@ -51,15 +52,8 @@ export function CardCompletar({ cad }: { cad: Record<string, string | undefined>
 }
 
 /** Anel de calorias restantes e barras de macros do que já foi marcado hoje. */
-function Resumo({ m, p, marcadas }: { m: Metas | null; p: Plano | null; marcadas: boolean[] }) {
-  const c = { kcal: 0, p: 0, c: 0, g: 0 };
-  if (p)
-    p.refeicoes.forEach((r, i) => {
-      if (marcadas[i]) {
-        const x = soma(r.itens);
-        c.kcal += x.kcal; c.p += x.p; c.c += x.c; c.g += x.g;
-      }
-    });
+function Resumo({ m, p, marcadas, alimentos }: { m: Metas | null; p: Plano | null; marcadas: boolean[]; alimentos?: ItemRefeicao[] }) {
+  const c = consumoDoDia(p, marcadas, alimentos);
   const meta = m ? m.meta : 0;
   const rest = Math.max(0, meta - c.kcal);
   const fr = meta ? Math.min(1, c.kcal / meta) : 0;
@@ -159,7 +153,7 @@ export function TelaInicio() {
 
   // a pergunta de prontidão abre sozinha uma vez por dia
   useEffect(() => {
-    if (!ok || rdDia(c, d)) return;
+    if (s.estado.demo || !ok || rdDia(c, d)) return;
     if (!podeAbrirSozinha(d)) return;
     const t = setTimeout(() => {
       if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open]')) dlg.abrir(<FormProntidao />);
@@ -284,7 +278,8 @@ export function TelaInicio() {
     <>
       {topo}
       {prox}
-      <div className="hj-res"><Resumo m={m} p={p} marcadas={marcadas} /></div>
+      <div className="hj-res"><Resumo m={m} p={p} marcadas={marcadas} alimentos={c.dias[d]?.alimentos} /></div>
+      <AlimentosRegistrados />
       <CardREDs
         r={reds}
         onAdiar={() => {

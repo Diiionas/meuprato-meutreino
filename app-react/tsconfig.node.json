@@ -18,6 +18,7 @@
   "include": [
     "vite.config.ts",
     "vite.treino.config.ts",
-    "vite-partes.ts"
+    "vite-partes.ts",
+    "vite-pwa.ts"
   ]
 }

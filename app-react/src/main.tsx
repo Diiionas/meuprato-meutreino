@@ -8,6 +8,7 @@ import { ToastsProvider } from './shared/ui/Toasts';
 import { DialogoProvider } from './shared/ui/Dialogo';
 import { VendasProvider } from './features/assinaturas/Vendas';
 import { SemInternet } from './shared/ui/SemInternet';
+import { registrarPwa } from './shared/lib/pwa';
 
 // erros do app viram eventos de uso (até 3 diferentes por sessão), como no original
 monitorarErros();
@@ -28,5 +29,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// app instalável: mesmo service worker do original (rede primeiro, cópia sem internet)
-if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));
+registrarPwa();

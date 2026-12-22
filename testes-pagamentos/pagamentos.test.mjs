@@ -386,3 +386,69 @@ test('cartão com oferta: depois do 1º mês o Mercado Pago passa a cobrar o pre
   const put = mpFalso.pedidos.filter(p => p.caminho === '/preapproval/' + a.mpId && p.m === 'PUT').pop();
   assert.equal(put.corpo.auto_recurring.transaction_amount, 44.9);
 });
+
+/* ======================= Correções de 22/12/2026 ======================= */
+const soTreino = () => db.set('planos/treino', { nome: 'MeuTreino mensal', preco: 29.9, periodo: 'mensal', apps: ['treino'], ativo: true });
+const cartaoNovo = async (plano, app = 'prato') => {
+  const c = await criar(pedido({ idToken: tk(), plano, app }), F).then(corpo);
+  assert.equal(c.s, 200, JSON.stringify(c.j));
+  const mpId = db.get('assinaturas/' + c.j.id).mpId; autorizarCartao(mpId);
+  return { id: c.j.id, mpId };
+};
+const cobrar = async mpId => { const id = cobrarCartao(mpId); await receber(avisoWebhook('subscription_authorized_payment', id), F); return mpFalso.cobr.get(id); };
+
+test('segundo app: com o MeuPrato ativo, compra o MeuTreino por Pix e por cartão, e os dois ficam liberados', async () => {
+  soTreino();
+  const a = await pix('prato'); pagarPix(db.get('assinaturas/' + a.j.id).mpOrder); await consulta(a.j.id);
+  const c = await criar(pedido({ idToken: tk(), plano: 'treino', app: 'treino' }), F).then(corpo);
+  assert.equal(c.s, 200, 'cartão');
+  const b = await pix('treino', { app: 'treino' });
+  assert.equal(b.s, 200, 'Pix');
+  pagarPix(db.get('assinaturas/' + b.j.id).mpOrder); await consulta(b.j.id);
+  assert.deepEqual(acesso().apps, { prato: diasDepois(HJ, 30), treino: diasDepois(HJ, 30) });
+});
+
+test('nunca paga duas vezes pelo mesmo app: Combo com um app ativo e app avulso com Combo ativo são recusados', async () => {
+  soTreino();
+  const a = await pix('prato'); pagarPix(db.get('assinaturas/' + a.j.id).mpOrder); await consulta(a.j.id);
+  const b = await pix('mensal'); assert.equal(b.s, 409); assert.match(b.j.erro, /espere o plano atual terminar/);
+  db.delete('assinaturas/' + a.j.id);
+  const c = await pix('mensal'); pagarPix(db.get('assinaturas/' + c.j.id).mpOrder); await consulta(c.j.id);
+  assert.equal((await pix('treino', { app: 'treino' })).s, 409);
+  assert.equal((await criar(pedido({ idToken: tk(), plano: 'prato', app: 'prato' }), F)).status, 409);
+});
+
+for (const st of ['refunded', 'charged_back']) test('Cartão: cobrança devolvida (' + st + ') retira só aquele período, uma única vez', async () => {
+  const { id, mpId } = await cartaoNovo('prato');
+  await cobrar(mpId); const c2 = await cobrar(mpId);
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 60));
+  c2.payment.status = st;
+  for (let i = 0; i < 3; i++) { await receber(avisoWebhook('payment', String(c2.payment.id)), F); await receber(avisoWebhook('subscription_authorized_payment', c2.id), F); await consulta(id); }
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30));
+  assert.equal(db.get('pagamentos/mp' + c2.id).status, 'estornado');
+  assert.equal(acesso().ate, diasDepois(HJ, 30));
+});
+
+test('Cartão: devolver a única cobrança encerra o acesso; aviso de pagamento comum não muda nada', async () => {
+  const { id, mpId } = await cartaoNovo('prato'), c = await cobrar(mpId);
+  assert.equal((await receber(avisoWebhook('payment', String(c.payment.id)), F).then(corpo)).j.r, 'ignorado');
+  assert.equal(acesso().ate, diasDepois(HJ, 30));
+  c.payment.status = 'refunded'; await consulta(id);
+  assert.equal(acesso().ate, '');
+});
+
+test('oferta com vagas: quem está pagando segura a vaga; vencido o prazo, ela volta', async () => {
+  comVagas(10); promoPagaDeOutro(9);
+  db.set('assinaturas/reserva', { uid: 'outra99', plano: 'mensal', promo: true, tipo: 'pix', status: 'pendente', simulada: false, pixExpira: new Date(Date.now() + 10 * 60e3).toISOString() });
+  assert.equal((await pix('mensal', { promo: true })).j.valor, 44.9);
+  db.get('assinaturas/reserva').pixExpira = new Date(Date.now() - 1000).toISOString();
+  for (const k of [...db.keys()]) if (k.startsWith('assinaturas/px')) db.delete(k);
+  assert.equal((await pix('mensal', { promo: true })).j.valor, 19.9);
+});
+
+test('oferta com vagas: mais de 50 tentativas abandonadas não escondem quem já pagou', async () => {
+  comVagas(10);
+  for (let i = 0; i < 80; i++) db.set('assinaturas/ab' + i, { uid: 'ab' + i, plano: 'mensal', promo: true, tipo: 'pix', status: 'cancelada', simulada: false });
+  promoPagaDeOutro(10);
+  assert.equal((await vagas()).j.restantes, 0);
+});
