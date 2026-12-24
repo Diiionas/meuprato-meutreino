@@ -31,6 +31,7 @@ import { somMudou } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 import { hoje } from '../../../shared/lib/format';
+import { enderecoAdmin } from '../../../shared/lib/enderecos';
 
 type Plano = NonNullable<CtxHist['plano']> & { nome?: string; criado?: string; alterado?: string; motivo?: string };
 
@@ -93,7 +94,9 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     s.banco.ler<{ cpf?: string }>(caminhoPrivado(uid)).then((d) => { if (vivo) setCpf(cpfOculto(d && d.cpf)); }).catch(() => { if (vivo) setCpf(''); });
     return () => { vivo = false; };
   }, [uid, s.estado.demo, s.banco]);
-  const html = wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf });
+  const htmlBase = wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf });
+  // administrador: atalho para o painel (fica no MeuPrato) no começo do Perfil
+  const html = wiz == null && s.estado.dados.admin ? htmlBase.replace('<div class="card dorcard">', `<p><a class="btn sec" href="${enderecoAdmin()}" target="_blank" rel="noopener">Painel do admin</a></p>$&`) : htmlBase;
   function editarCpf() {
     dlg.abrirHtml(dlgCpfHtml());
     dlg.aposAbrir(() => {
