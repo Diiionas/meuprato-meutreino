@@ -1,7 +1,7 @@
 // Recebe os avisos do Mercado Pago. Nunca confia no conteúdo do aviso: confere a assinatura secreta (x-signature)
 // e busca o estado oficial na API do Mercado Pago antes de mudar qualquer coisa.
 // Responde 200 rápido para avisos já tratados ou que não interessam; 500 em falha temporária (o Mercado Pago tenta de novo).
-import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, aplicarPix, atualizarAcesso, ESTORNO, estornarCobranca } from '../lib/pagamentos.mjs';
+import { json, env, assinaturaValida, mp, fsGet, fsQuery, sincronizarAssinatura, aplicarCobranca, aplicarPix, atualizarAcesso, ESTORNO, estornarCobranca, ajustarPreco, encerrarOutrosCheckouts } from '../lib/pagamentos.mjs';
 
 async function acharAssinatura(mpId, ref, f) {
   const L = await fsQuery('assinaturas', 'mpId', mpId, f);
@@ -15,6 +15,7 @@ export async function tratarAssinatura(id, f) {
   if (!a) return 'assinatura desconhecida';
   await sincronizarAssinatura(a, pre, f);
   await atualizarAcesso(a.uid, f); // se falhar, o webhook responde 500 e o Mercado Pago repete
+  await ajustarPreco(a.id, f);
   return 'ok';
 }
 export async function tratarCobranca(id, f) {
@@ -23,6 +24,8 @@ export async function tratarCobranca(id, f) {
   if (!a) return 'assinatura desconhecida';
   const r = await aplicarCobranca(a, c, f);
   await atualizarAcesso(a.uid, f); // roda também em avisos repetidos, então uma falha anterior se corrige
+  if (r === 'aprovado') await encerrarOutrosCheckouts(a.id, a.uid, f);
+  await ajustarPreco(a.id, f);
   return r;
 }
 // Pix (tópico Order): a order oficial diz se foi paga; external_reference é o id da assinatura no app
@@ -33,6 +36,7 @@ export async function tratarOrder(id, f) {
   if (!a || a.tipo !== 'pix' || a.mpOrder !== String(ord.id)) return 'order desconhecida';
   const r = await aplicarPix({ id: ref, ...a }, ord, f);
   await atualizarAcesso(a.uid, f);
+  if (r === 'aprovado') await encerrarOutrosCheckouts(ref, a.uid, f);
   return r;
 }
 // Estorno ou contestação de uma cobrança do cartão (tópico payment). Outros avisos de pagamento são ignorados aqui.

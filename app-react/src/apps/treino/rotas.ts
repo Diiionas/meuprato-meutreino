@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useHashTela } from '../../shared/ui/trocaTela';
 
 /** Telas do MeuTreino (mesma ordem e nomes do original). */
 export const VIEWS_T = [['inicio', 'Início'], ['treino', 'Treino'], ['aerobio', 'Cardio'], ['exercicios', 'Exercícios'], ['progresso', 'Progresso'], ['perfil', 'Perfil']] as const;
@@ -15,11 +15,5 @@ export function resolverViewT(hash: string): ViewT {
 }
 
 export function useViewT(): ViewT {
-  const [hash, setHash] = useState(() => location.hash);
-  useEffect(() => {
-    const f = () => setHash(location.hash);
-    addEventListener('hashchange', f);
-    return () => removeEventListener('hashchange', f);
-  }, []);
-  return resolverViewT(hash);
+  return resolverViewT(useHashTela());
 }

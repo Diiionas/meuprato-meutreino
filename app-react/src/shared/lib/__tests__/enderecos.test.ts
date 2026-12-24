@@ -1,4 +1,4 @@
-import { enderecoApp } from '../enderecos';
+import { enderecoAdmin, enderecoApp } from '../enderecos';
 
 describe('endereço do outro app', () => {
   it('leva ao site certo em cada hospedagem', () => {
@@ -9,5 +9,9 @@ describe('endereço do outro app', () => {
     expect(enderecoApp('prato', 'diiionas.github.io')).toBe('../prato/#inicio');
     expect(enderecoApp('treino', 'diiionas.github.io')).toBe('../treino/#inicio');
     expect(enderecoApp('prato', 'localhost')).toBe('../prato/#inicio');
+  });
+  it('painel do administrador fica no MeuPrato', () => {
+    expect(enderecoAdmin('meutreino-br.web.app')).toBe('https://meuprato-app.web.app/#admin');
+    expect(enderecoAdmin('meutreino-br.netlify.app')).toBe('https://meuprato-app.netlify.app/#admin');
   });
 });

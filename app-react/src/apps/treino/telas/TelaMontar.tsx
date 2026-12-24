@@ -31,7 +31,7 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
   const [montEst, setMontEst] = useState<string | null>(null);
   const M = useRef<EstadoMontar>(ESTADO_MONTAR0);
   const est: EstadoMontar = { ...M.current, montEst };
-  const html = montarHtml(c, est);
+  const html = () => montarHtml(c, est);
   const nv = useRef<NovoTreino | null>(null);
 
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
@@ -159,5 +159,5 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
       abrirNovo();
     } else if (a === 'ir-wiz') perfil.abrirWiz(0);
   }
-  return { html, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e) };
+  return { get html() { return html(); }, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e) };
 }

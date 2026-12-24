@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, setDoc, waitForPendingWrites, where, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocFromCache, getDocs, onSnapshot, query, setDoc, waitForPendingWrites, where, type Firestore } from 'firebase/firestore';
 import { acompanhar, semTravar } from './sincronia';
 import type { Banco, Filtro, Instantaneo } from './banco';
 
@@ -17,6 +17,9 @@ export function criarBancoFirestore(db: Firestore): Banco {
     async ler<T>(c: string) {
       const s = await getDoc(ref(c));
       return s.exists() ? (s.data() as T) : null;
+    },
+    async lerLocal<T>(c: string) {
+      try { const s = await getDocFromCache(ref(c)); return s.exists() ? (s.data() as T) : null; } catch { return null; }
     },
     // gravações: ficam no aparelho na hora e são enviadas quando houver internet (ver sincronia.ts)
     async gravar(c, o, op) {

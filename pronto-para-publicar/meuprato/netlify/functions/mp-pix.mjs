@@ -14,21 +14,20 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(planoId || ''))) return json({ erro: 'Plano indisponível.' }, 400, h);
     if (app != null && !['prato', 'treino'].includes(app)) return json({ erro: 'Pedido inválido.' }, 400, h);
     if (!u.email) return json({ erro: 'Sua conta precisa de um e-mail para pagar.' }, 400, h);
-    const vendas = await fsGet('config/vendas', f) || {};
+    const [vendas0, plano, cpf, minhas] = await Promise.all([fsGet('config/vendas', f), fsGet('planos/' + encodeURIComponent(planoId), f), cpfDaConta(u.uid, f), fsQuery('assinaturas', 'uid', u.uid, f)]);
+    const vendas = vendas0 || {}, hj = hojeBR();
     if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
     if (vendas.pix === false) return json({ erro: 'O pagamento com Pix está desligado no momento.' }, 400, h);
-    const plano = await fsGet('planos/' + encodeURIComponent(planoId), f);
     if (!plano || plano.ativo === false || !(+plano.preco > 0)) return json({ erro: 'Plano indisponível.' }, 400, h);
     // CPF obrigatório para pagar (cartão e Pix): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
-    const cpf = await cpfDaConta(u.uid, f);
     if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
-    const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
     // Pix renova o mesmo plano pago com Pix; outro plano ativo do mesmo app bloqueia
     const ativas = minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj));
     const conflito = await conflitoPlano(ativas.filter(a => a.tipo !== 'pix' || a.plano !== planoId), plano, f);
     if (conflito) return json({ erro: conflito }, 409, h);
     // clique duplo ou reabrir a tela: reaproveita o Pix pendente do mesmo plano que ainda vale por mais de 5 minutos
-    const aberto = minhas.find(a => a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
+    const querOferta = !!(promo && vendas.promo && vendas.promo.plano === planoId);
+    const aberto = minhas.find(a => (a.cupom || !!a.promo === querOferta) && a.tipo === 'pix' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.pixCodigo && Date.parse(a.pixExpira || 0) - agora > 5 * 60e3);
     if (aberto) return json({ id: aberto.id, codigo: aberto.pixCodigo, img: aberto.pixImg || '', expira: aberto.pixExpira, valor: aberto.valor, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca usou a oferta, dentro do prazo depois do teste (mesma regra do cartão)
     let valor = +plano.preco, ehPromo = false;

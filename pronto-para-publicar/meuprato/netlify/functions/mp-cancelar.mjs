@@ -13,7 +13,8 @@ export async function cancelar(req, f = fetch) {
     if (!/^[A-Za-z0-9_-]{4,64}$/.test(id)) return json({ erro: 'Assinatura não encontrada.' }, 404, h);
     const a = await fsGet('assinaturas/' + id, f);
     if (!a || a.uid !== u.uid) return json({ erro: 'Assinatura não encontrada.' }, 404, h);
-    if (a.status === 'cancelada') return json({ ok: true, vencimento: a.vencimento || null, ja: true }, 200, h);
+    // já cancelada aqui, mas talvez não no Mercado Pago: nesse caso segue e cancela lá também
+    if (a.status === 'cancelada' && !(a.mpId && a.mpStatus !== 'cancelled')) return json({ ok: true, vencimento: a.vencimento || null, ja: true }, 200, h);
     if (a.tipo === 'pix' && a.mpOrder && a.status === 'pendente') {
       // Pix ainda não pago: cancela a order para o QR Code parar de aceitar pagamento.
       // Se já foi pago (o pagamento chegou antes do cancelamento), libera o período em vez de cancelar.
@@ -33,7 +34,7 @@ export async function cancelar(req, f = fetch) {
       catch (e) { const pre = await mp('/preapproval/' + encodeURIComponent(a.mpId), 'GET', null, f).catch(() => null); if (!pre || pre.status !== 'cancelled') throw e }
     }
     const m = String(corpo.motivo || 'Não informado').slice(0, 200);
-    await fsSet('assinaturas/' + id, { status: 'cancelada', canceladaEm: hojeBR(), motivoCancel: m }, true, f);
+    await fsSet('assinaturas/' + id, { status: 'cancelada', canceladaEm: a.canceladaEm || hojeBR(), motivoCancel: m, ...(a.mpId ? { mpStatus: 'cancelled' } : {}) }, true, f);
     await logAdmin('Assinatura cancelada pelo usuário', `${a.email} · ${m}`, f);
     return json({ ok: true, vencimento: a.vencimento && a.vencimento >= hojeBR() ? a.vencimento : null }, 200, h);
   } catch (e) {

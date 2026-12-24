@@ -152,8 +152,29 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     const c = caminhosTreino(u.uid), parcial: Partial<DadosTreino> = {};
     // regras do treino (arquivo das telas, baixado à parte): o download corre junto com a leitura dos dados
     const montagemP = import('../../domain/treino/montagem');
+    const ouvir = (col: string, f: (d: Doc[]) => Partial<DadosTreino>) => parar.current.push(b.observar<Record<string, unknown>>(col, (d) => despachar({ t: 'dados', parcial: f(d.map((x) => ({ id: x.id, ...x.data }))) })));
+    let ligados = false;
+    const ligarBase = () => {
+      if (ligados) return;
+      ligados = true;
+      ouvir(c.sess, (d) => ({ sess: Object.fromEntries(d.map((x) => [x.id, x])), sessOk: true }));
+      ouvir(c.aero, (d) => ({ aero: Object.fromEntries(d.map((x) => [x.id, x])), aeroOk: true }));
+      ouvir(c.treinos, (d) => ({ treinos: d }));
+      ouvir(c.dias, (d) => ({ dias: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
+      ouvir(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map(({ id, ...x }) => [id, x as RespostaProntidao])) }));
+    };
+    // abertura rápida: a cópia guardada no aparelho aparece na hora, e a leitura do servidor (que já está em andamento) confirma em seguida
+    const servidor = Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<CfgTreino>(c.cfg), b.ler<PlanoGerado>(c.plano), b.ler<Record<string, unknown>>(c.dieta)]);
+    servidor.catch(() => {});
+    const [pL, cfL, plL] = b.lerLocal ? await Promise.all([b.lerLocal<Record<string, unknown>>(c.perfil), b.lerLocal<CfgTreino>(c.cfg), b.lerLocal<PlanoGerado>(c.plano)]) : [null, null, null];
+    if (pL && cfL && plL && pL.consent && Object.keys((pL.cad as object) || {}).length) {
+      await montagemP;
+      if (banco.current !== b) return;
+      despachar({ t: 'pronto', parcial: { consent: pL.consent, consentLido: true, integra: (pL.integra as Record<string, boolean>) || {}, cad: { ...(pL.cad as CadTreino) }, cfg: cfL, plano: plL, ...(pL.unid === 'kg' || pL.unid === 'lb' ? { unid: pL.unid } : {}) } });
+      ligarBase();
+    }
     try {
-      const [p, cf, pl, di] = await Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<CfgTreino>(c.cfg), b.ler<PlanoGerado>(c.plano), b.ler<Record<string, unknown>>(c.dieta)]);
+      const [p, cf, pl, di] = await servidor;
       if (p) {
         try {
           const I = window.I18N as unknown as { daConta?: (l: unknown, temCad: boolean, salvar: (l: string) => void) => void } | undefined;
@@ -177,6 +198,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     } catch {
       toast('Não consegui ler seus dados. Verifique a internet e recarregue a página.', true);
     }
+    if (banco.current !== b) return; // saiu da conta enquanto carregava
     // dias de superiores sem tríceps (planos antigos): ajusta ao entrar, se não houver treino em andamento
     const ativo = lerAtivo(u.uid);
     const emAndamento = ativo && !(ativo.data !== hoje() && Date.now() - ativo.ini > 12 * 36e5);
@@ -195,12 +217,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
       if (u.uid === ADMIN_UID) despachar({ t: 'dados', parcial: { admin: true } });
       else b.ler(`admins/${u.uid}`).then((d) => { if (d) despachar({ t: 'dados', parcial: { admin: true } }); }).catch(() => {});
     }
-    const ouvir = (col: string, f: (d: Doc[]) => Partial<DadosTreino>) => parar.current.push(b.observar<Record<string, unknown>>(col, (d) => despachar({ t: 'dados', parcial: f(d.map((x) => ({ id: x.id, ...x.data }))) })));
-    ouvir(c.sess, (d) => ({ sess: Object.fromEntries(d.map((x) => [x.id, x])), sessOk: true }));
-    ouvir(c.aero, (d) => ({ aero: Object.fromEntries(d.map((x) => [x.id, x])), aeroOk: true }));
-    ouvir(c.treinos, (d) => ({ treinos: d }));
-    ouvir(c.dias, (d) => ({ dias: Object.fromEntries(d.map(({ id, ...x }) => [id, x])) }));
-    ouvir(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map(({ id, ...x }) => [id, x as RespostaProntidao])) }));
+    ligarBase();
     // pesagens e avaliações do MeuPrato (ouvirRegT do original), só com "Alimentação e peso" compartilhado
     if ((parcial.integra || {}).nutricao !== false) ouvirRegT(u.uid, b);
   }, [toast]);
