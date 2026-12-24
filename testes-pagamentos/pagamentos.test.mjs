@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { db, mpFalso, tokenLogin, fetchSimulado as F, pedido, avisoWebhook, pagarPix, expirarPix, devolverPix, autorizarCartao, cobrarCartao } from './simulador.mjs';
-import { hojeBR, diasDepois } from '../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs';
+import { hojeBR, diasDepois, mp } from '../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs';
 import { gerarPix } from '../pronto-para-publicar/meuprato/netlify/functions/mp-pix.mjs';
 import { consultar } from '../pronto-para-publicar/meuprato/netlify/functions/mp-consultar.mjs';
 import { cancelar } from '../pronto-para-publicar/meuprato/netlify/functions/mp-cancelar.mjs';
@@ -38,8 +38,13 @@ test('Pix: gera QR Code com o preço do servidor e deixa a assinatura pendente',
   const env = mpFalso.pedidos.find(p => p.caminho === '/v1/orders');
   assert.equal(env.corpo.total_amount, '44.90'); assert.equal(env.corpo.external_reference, j.id); assert.equal(env.corpo.transactions.payments[0].expiration_time, 'PT30M');
   assert.equal(env.corpo.payer.email, EMAIL); assert.equal(env.corpo.payer.first_name, undefined, 'APRO só nos testes com variável própria');
-  assert.match(env.corpo.notification_url, /^https:\/\/[^/]+\/\.netlify\/functions\/mp-webhook$/, 'o Mercado Pago avisa quando o Pix for pago');
+  assert.equal('notification_url' in env.corpo, false, 'a API de Orders recusa notification_url');
   assert.equal(acesso().ate, undefined, 'gerar o Pix não libera nada');
+});
+
+test('Mercado Pago: o motivo da recusa da API de Orders aparece no erro', async () => {
+  const f = async () => new Response(JSON.stringify({ errors: [{ code: 'unsupported_properties', message: 'x', details: ['campo_x'] }] }), { status: 400 });
+  await assert.rejects(mp('/v1/orders', 'POST', {}, f), /Mercado Pago 400 unsupported_properties campo_x/);
 });
 
 test('Pix: clique duplo reaproveita o mesmo QR Code', async () => {
