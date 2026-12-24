@@ -48,6 +48,7 @@
   padding:4px;margin:2px 0 15px;border:1px solid var(--mt-chrome-line);border-radius:12px;background:var(--mt-chrome-bg)
 }
 :root[data-app=treino] .shell-redesign #main:has(#v-treino .exl.ativa) > .mt14-training-nav {display:none}
+:root[data-app=treino] .travado .shell-redesign .mt14-training-nav {display:none}
 :root[data-app=treino] .shell-redesign .mt14-training-nav a {display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;border-radius:8px;text-decoration:none;font:650 14px/1.2 var(--fonte);color:var(--mt-chrome-muted)}
 :root[data-app=treino] .shell-redesign .mt14-training-nav a[aria-current=page] {background:var(--brand-soft);color:var(--mt-chrome-accent)}
 :root[data-app=treino] .shell-redesign .mt14-training-nav a svg {width:19px;height:19px;flex:none}
