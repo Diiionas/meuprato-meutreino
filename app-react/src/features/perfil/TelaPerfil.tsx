@@ -205,6 +205,7 @@ export function TelaPerfil() {
   return (
     <>
       <Cabecalho id="perfil" titulo="Seu perfil" sub="Seus dados ficam na sua conta e só você tem acesso." acoes={<button className="btn" onClick={() => { mudarTela({ wiz: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
+      {d.admin ? <p><a className="btn sec" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a></p> : null}
       <div className="grid gmain">
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>
         <div className="grid pg-col">
@@ -236,7 +237,6 @@ export function TelaPerfil() {
             <div className="chead" onClick={dbCt.onClickTitulo}><h3>Conta</h3>{dbCt.botao}</div>
             <p><b>{u.nome || '—'}</b>{d.admin ? <>{' '}<span className="pill">Administrador</span></> : null}<br /><span className="note">{u.email}</span></p>
             <div className="pf-btns">
-              {d.admin ? <a className="btn sm" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a> : null}
               <button className="btn sec sm" data-act="novidades" onClick={nov.mostraNovidades}><Emo e="✨" /> Novidades</button>
               <button className="btn sec sm" data-act="promo" onClick={nov.mostraPromo}><Emo e="📱" /> Instalar app</button>
               <button className="btn sec sm" onClick={() => void s.sair()}>Sair da conta</button>

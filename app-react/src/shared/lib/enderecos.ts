@@ -13,3 +13,6 @@ export function enderecoApp(alvo: 'prato' | 'treino', host = typeof location !==
   for (const [dom, s] of Object.entries(SITES)) if (host === dom || host.endsWith('.' + dom)) return s[alvo] + '#inicio';
   return `../${alvo}/#inicio`;
 }
+
+/** Painel do administrador: um só, no MeuPrato, com os dados dos dois apps (dez/2026). */
+export const enderecoAdmin = (host?: string): string => enderecoApp('prato', host).replace('#inicio', '#admin');

@@ -6,6 +6,7 @@ import { limparCopiaLocal } from '../../services/firebase/cliente';
 import { TERMOS_HTML } from '../../domain/conta/termos';
 import { apagarUsuario, codigoErro, contaTemSenha, googleCancelado, mensagemErro, reautenticar } from '../conta/autenticacao';
 import type { Banco } from '../../services/dados/banco';
+import { cancelarCobrancas } from '../../services/pagamentos/cancelarCobrancas';
 import { br, hoje } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
@@ -96,6 +97,12 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
       const c = codigoErro(x);
       if (googleCancelado(x)) return;
       setErro(c === 'sem-usuario' ? 'Entre na sua conta de novo e tente outra vez.' : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Senha incorreta.' : mensagemErro(x, fonte.app));
+      return;
+    }
+    // sem isto, o Mercado Pago continuaria cobrando o cartão de uma conta que não existe mais
+    try { await cancelarCobrancas(fonte.banco!, fonte.usuario!.uid); } catch {
+      setBt({ t: 'Tentar de novo', off: false });
+      setErro('Não consegui cancelar sua assinatura do cartão, então nada foi apagado. Tente de novo em instantes.');
       return;
     }
     try { await apagarTudo(); await apagarUsuario(u); } catch {

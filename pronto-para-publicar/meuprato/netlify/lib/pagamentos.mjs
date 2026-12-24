@@ -187,28 +187,22 @@ export async function aplicarCobranca(a, c, f = fetch) {
     await fsSet('pagamentos/' + gid, { uid: a.uid, assinatura: a.id, plano: a.plano, valor: +c.transaction_amount || 0, status, data, simulado: false, gateway: 'mercadopago', mpPagamento: String(pg.id || ''), motivo: String(pg.status_detail || ''), criado: ja ? ja.criado : new Date().toISOString() }, false, f);
   const hj = hojeBR();
   if (aprovado) {
-    if (!await fsCriarSeNovo('mp_concessoes/' + gid, { assinatura: a.id, uid: a.uid, em: new Date().toISOString() }, f)) return 'repetido';
-    const p = await fsGet('planos/' + a.plano, f) || {}, base = a.vencimento && a.vencimento > hj ? a.vencimento : hj;
-    const novo = diasDepois(base, diasPlano(p));
+    // A trava guarda o vencimento e só vira "aplicado" no fim: se algo falhar no meio, o próximo aviso termina a liberação
+    // em vez de responder "repetido" (travas antigas, sem o campo, já foram aplicadas).
+    const trava = 'mp_concessoes/' + gid;
+    let t = await fsGet(trava, f);
+    if (!t) {
+      const p = await fsGet('planos/' + a.plano, f) || {}, base = a.vencimento && a.vencimento > hj ? a.vencimento : hj;
+      const nova = { assinatura: a.id, uid: a.uid, vencimento: diasDepois(base, diasPlano(p)), aplicado: false, em: new Date().toISOString() };
+      t = await fsCriarSeNovo(trava, nova, f) ? nova : await fsGet(trava, f);
+    }
+    if (t.aplicado !== false) return 'repetido';
+    const novo = a.vencimento && a.vencimento > t.vencimento ? a.vencimento : t.vencimento;
     await fsSet('assinaturas/' + a.id, { ...(a.status === 'cancelada' ? {} : { status: 'ativa' }), vencimento: novo, ultimoPagamento: data }, true, f);
-    await logAdmin('Pagamento aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
     // cupom de colaborador: comissão só depois da confirmação do Mercado Pago, e só uma por cliente
     await registrarComissao(a, +c.transaction_amount || 0, gid, f);
-    // o desconto do cupom vale só para o 1º período: as próximas cobranças voltam ao preço normal
-    if (a.cupom && !a.promo && a.precoNormal > 0 && a.valor !== a.precoNormal) {
-      await mp('/preapproval/' + a.mpId, 'PUT', { auto_recurring: { transaction_amount: a.precoNormal } }, f);
-      await fsSet('assinaturas/' + a.id, { valor: a.precoNormal }, true, f);
-      await logAdmin('Fim do desconto do cupom', `${a.email}: próximas cobranças pelo preço normal`, f);
-    }
-    // fim da oferta: depois dos meses promocionais, o Mercado Pago passa a cobrar o preço normal
-    if (a.promo && a.promoMeses) {
-      const pagos = (await fsQuery('pagamentos', 'assinatura', a.id, f)).filter(x => x.status === 'aprovado').length;
-      if (pagos >= a.promoMeses && a.valor !== a.precoNormal && a.precoNormal > 0) {
-        await mp('/preapproval/' + a.mpId, 'PUT', { auto_recurring: { transaction_amount: a.precoNormal } }, f);
-        await fsSet('assinaturas/' + a.id, { valor: a.precoNormal }, true, f);
-        await logAdmin('Fim da oferta', `${a.email}: próximas cobranças pelo preço normal`, f);
-      }
-    }
+    await fsSet(trava, { aplicado: true }, true, f);
+    await logAdmin('Pagamento aprovado', `${a.email} · ${a.plano} · acesso até ${novo}`, f);
     return 'aprovado';
   }
   if (recusado && !(ja && ja.status === 'aprovado') && a.status !== 'cancelada' && !(a.vencimento && a.vencimento >= hj)) {
@@ -216,6 +210,38 @@ export async function aplicarCobranca(a, c, f = fetch) {
     if (a.status !== 'recusado') await logAdmin('Pagamento recusado', `${a.email} · ${pg.status_detail || pg.status || ''}`, f);
   }
   return status;
+}
+// Fim da oferta ou do desconto do cupom: as próximas cobranças voltam ao preço normal. Roda depois de liberar o acesso;
+// se o Mercado Pago falhar, o erro sobe, o webhook responde 500 e o próximo aviso tenta de novo.
+export async function ajustarPreco(id, f = fetch) {
+  const a = await fsGet('assinaturas/' + id, f);
+  if (!a || a.simulada || !a.mpId || a.status !== 'ativa' || !a.ultimoPagamento || !(a.precoNormal > 0) || a.valor === a.precoNormal) return false;
+  if (a.promo) {
+    if (!a.promoMeses) return false;
+    const pagos = (await fsQuery('pagamentos', 'assinatura', id, f)).filter(x => x.status === 'aprovado').length;
+    if (pagos < a.promoMeses) return false;
+  } else if (!a.cupom) return false;
+  await mp('/preapproval/' + encodeURIComponent(a.mpId), 'PUT', { auto_recurring: { transaction_amount: a.precoNormal } }, f);
+  await fsSet('assinaturas/' + id, { valor: a.precoNormal }, true, f);
+  await logAdmin(a.promo ? 'Fim da oferta' : 'Fim do desconto do cupom', `${a.email}: próximas cobranças pelo preço normal`, f);
+  return true;
+}
+// Pagou por um caminho (Pix ou cartão): cancela os checkouts de cartão ainda abertos do mesmo app, para não cobrar duas vezes.
+export async function encerrarOutrosCheckouts(id, uid, f = fetch) {
+  const minhas = await fsQuery('assinaturas', 'uid', uid, f), paga = minhas.find(x => x.id === id);
+  if (!paga) return 0;
+  const apps = appsDoPlano(await fsGet('planos/' + paga.plano, f));
+  let n = 0;
+  for (const x of minhas) {
+    if (x.id === id || x.gateway !== 'mercadopago' || x.status !== 'pendente' || !x.mpId) continue;
+    if (!appsDoPlano(await fsGet('planos/' + x.plano, f)).some(k => apps.includes(k))) continue;
+    try {
+      await mp('/preapproval/' + encodeURIComponent(x.mpId), 'PUT', { status: 'cancelled' }, f);
+      await fsSet('assinaturas/' + x.id, { status: 'cancelada', canceladaEm: hojeBR(), motivoCancel: 'Pago de outra forma', mpStatus: 'cancelled' }, true, f);
+      n++;
+    } catch (_) { await logAdmin('Checkout aberto não cancelado', `${x.email} · conferir no Mercado Pago`, f); }
+  }
+  return n;
 }
 // Recalcula acesso/{uid} a partir das assinaturas, com a mesma lógica da tela (assAtiva).
 // As regras do Firestore usam acesso/{uid}.ate para permitir gravações quando o bloqueio por pagamento está ligado.

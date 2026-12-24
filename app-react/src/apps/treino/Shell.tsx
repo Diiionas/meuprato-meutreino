@@ -3,7 +3,8 @@ import { enderecoApp } from '../../shared/lib/enderecos';
 import { LogoTreino } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
-import { SECOES_T, VIEWS_T, type ViewT } from './rotas';
+import { resolverViewT, SECOES_T, VIEWS_T, type ViewT } from './rotas';
+import { useHashAgora } from '../../shared/ui/trocaTela';
 import { useNavegacao } from '../../shared/ui/navegacao';
 import { BotoesTopo, JanelaAjustes, type AcoesAjustes } from '../../shared/ui/JanelaAjustes';
 import { SomDescanso } from './SomDescanso';
@@ -66,6 +67,20 @@ function SecaoHtml({ k, t }: { k: ViewT; t: TelaHtml }) {
   return <section id={'v-' + k} aria-labelledby={'h-' + k} ref={ref} dangerouslySetInnerHTML={{ __html: t.html }} />;
 }
 
+/** Monta a marcação da tela aberta uma vez só (as telas fechadas não são montadas). */
+const montarTela = (t: TelaHtml, antes: string): TelaHtml => ({ html: antes + t.html, depois: t.depois, onClick: t.onClick, onChange: t.onChange, onInput: t.onInput });
+
+/** Barra de baixo (celular): acende a aba no toque, antes de a tela nova terminar de montar. */
+function BarraBaixo() {
+  return (
+    <nav className="bottom" id="navBottom" aria-label="Menu principal">
+      {abasRedesignTreino(resolverViewT(useHashAgora())).map(({ k, nome: n, ativo }) => (
+        <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
+      ))}
+    </nav>
+  );
+}
+
 export interface PropsShellTreino {
   view: ViewT;
   demo: boolean;
@@ -88,7 +103,6 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
   // A tela de treino cuida da própria rolagem (vai ao exercício da vez), então não volta à posição antiga.
   useNavegacao(view, mainRef, 'MeuTreino', TITULOS_T, ['treino', 'montar']);
 
-  const inferior = abasRedesignTreino(view);
   const ajustes = useRef<AcoesAjustes>(null);
 
   return (
@@ -132,17 +146,13 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
             <a href="#aerobio" aria-current={view === 'aerobio' ? 'page' : undefined}><Ico k="aerobio" />Cardio</a>
           </nav>
         )}
-        {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={avisoHtml ? { ...telasHtml[k], html: avisoHtml(k) + telasHtml[k].html } : telasHtml[k]} /> : (
+        {SECOES_T.map((k) => (k === view && telasHtml[k] ? <SecaoHtml key={k} k={k} t={montarTela(telasHtml[k], avisoHtml ? avisoHtml(k) : '')} /> : (
           <section key={k} id={'v-' + k} aria-labelledby={'h-' + k} hidden={k !== view}>
             {k === view ? telas[k] : null}
           </section>
         )))}
       </main>
-      <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(({ k, nome: n, ativo }) => (
-          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Ico k={k} /><span>{n}</span></a>
-        ))}
-      </nav>
+      <BarraBaixo />
     </div>
   );
 }

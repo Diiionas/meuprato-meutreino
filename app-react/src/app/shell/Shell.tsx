@@ -4,7 +4,8 @@ import { abrirRegistro } from '../../features/progresso/Cabecalho';
 import { Icone, Logo } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
-import { ASSIST, EXTRAS, VIEWS, type View } from '../rotas';
+import { ASSIST, EXTRAS, resolverView, VIEWS, type View } from '../rotas';
+import { useHashAgora } from '../../shared/ui/trocaTela';
 import { useNavegacao } from '../../shared/ui/navegacao';
 import { BotoesTopo, JanelaAjustes, type AcoesAjustes } from '../../shared/ui/JanelaAjustes';
 
@@ -33,6 +34,24 @@ function TrocaProduto() {
   );
 }
 
+/** Barra de baixo (celular): acende a aba no toque, antes de a tela nova terminar de montar. */
+function BarraBaixo({ admin }: { admin: boolean }) {
+  const view = resolverView(useHashAgora(), admin);
+  const inferior: [View, string, boolean][] = [
+    ['inicio', 'Hoje', view === 'inicio'],
+    ['dieta', 'Plano', view === 'dieta'],
+    ['progresso', 'Progresso', ['progresso', 'avaliacao', 'metas'].includes(view)],
+    ['perfil', 'Perfil', view === 'perfil'],
+  ];
+  return (
+    <nav className="bottom" id="navBottom" aria-label="Menu principal">
+      {inferior.map(([k, n, ativo]) => (
+        <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
+      ))}
+    </nav>
+  );
+}
+
 export interface PropsShell {
   view: View;
   admin: boolean;
@@ -54,12 +73,6 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
   const ajustes = useRef<AcoesAjustes>(null);
 
   const lateral = [...VIEWS, ...EXTRAS.filter(([k]) => (k !== 'admin' || admin) && (k !== 'assistente' || ASSIST))];
-  const inferior: [View, string, boolean][] = [
-    ['inicio', 'Hoje', view === 'inicio'],
-    ['dieta', 'Plano', view === 'dieta'],
-    ['progresso', 'Progresso', ['progresso', 'avaliacao', 'metas'].includes(view)],
-    ['perfil', 'Perfil', view === 'perfil'],
-  ];
 
   return (
     <div className="shell shell-redesign" id="app">
@@ -102,11 +115,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
           </section>
         ))}
       </main>
-      <nav className="bottom" id="navBottom" aria-label="Menu principal">
-        {inferior.map(([k, n, ativo]) => (
-          <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
-        ))}
-      </nav>
+      <BarraBaixo admin={admin} />
       <a className="fab" id="fab" href="#assistente" hidden={!ASSIST || view === 'assistente'}>
         <Icone nome="assistente" />
         <span>Pergunte</span>

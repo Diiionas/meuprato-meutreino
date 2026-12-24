@@ -104,6 +104,17 @@ export const SessaoCtxTeste = Ctx;
 /** Mais recente primeiro, pelo campo de data (texto ISO), como no original. */
 const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Record<string, unknown>) => (String(a[campo] ?? '') < String(b[campo] ?? '') ? 1 : -1);
 
+/** campos da tela que vêm do documento principal da conta */
+const dePerfil = (p: Record<string, unknown>): Partial<DadosUsuario> => ({
+  consent: p.consent || null,
+  integra: (p.integra as Record<string, boolean>) || {},
+  cad: { ...((p.cad as Cadastro) || {}) },
+  aj: { ...((p.aj as AjustesMetas) || {}) },
+  hist: Array.isArray(p.hist) ? (p.hist as DadosUsuario['hist']) : [],
+  livres: Array.isArray(p.livres) ? (p.livres as DadosUsuario['livres']) : [],
+  ...(p.unid === 'kg' || p.unid === 'lb' ? { unid: p.unid } : {}),
+});
+
 export function SessaoProvider({ children }: { children: ReactNode }) {
   const [estado, despachar0] = useReducer(redutor, { modo: 'carregando', demo: false, usuario: null, dados: VAZIO });
   const atual = useRef<DadosUsuario>(VAZIO);
@@ -139,20 +150,35 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       banco.current = b;
       despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
       const c = caminhos(u.uid);
-      let admin = demoRef.current || u.uid === ADMIN_UID;
-      if (!admin && !demoRef.current) {
-        try {
-          admin = (await b.ler(c.admin)) != null;
-        } catch {
-          /* sem permissão: não é admin */
-        }
+      // corre junto com a leitura dos dados (antes, a tela esperava uma consulta terminar para começar a outra)
+      const adminP: Promise<boolean> = demoRef.current || u.uid === ADMIN_UID ? Promise.resolve(true) : b.ler(c.admin).then((d) => d != null).catch(() => false);
+      const parcial: Partial<DadosUsuario> = {};
+      const ouvir = <T,>(col: string, f: (docs: { id: string; data: T }[]) => Partial<DadosUsuario>, filtro?: { campo: string; valor: unknown }) =>
+        parar.current.push(b.observar<T>(col, (d) => despachar({ t: 'dados', parcial: f(d) }), filtro));
+      let ligados = false;
+      const ligarBase = () => {
+        if (ligados) return;
+        ligados = true;
+        ouvir<Registro>(c.registros, (d) => ({ reg: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
+        ouvir<Dia>(c.dias, (d) => ({ dias: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
+        ouvir<Avaliacao>(c.avaliacoes, (d) => ({ avals: d.map((x) => ({ id: x.id, ...x.data })).sort(porData('data')) }));
+        ouvir<RespostaProntidao>(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
+        ouvir<Record<string, unknown>>(c.dietas, (d) => ({ dietas: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }));
+      };
+      // abertura rápida: a cópia guardada no aparelho aparece na hora, e a leitura do servidor (que já está em andamento) confirma em seguida
+      const servidor = Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<Plano>(c.plano)]);
+      servidor.catch(() => {});
+      const [pL, plL] = b.lerLocal ? await Promise.all([b.lerLocal<Record<string, unknown>>(c.perfil), b.lerLocal<Plano>(c.plano)]) : [null, null];
+      if (banco.current !== b) return;
+      if (pL && plL && pL.consent && Object.keys((pL.cad as object) || {}).length) {
+        migrarPlano(CATALOGO_BASE, plL); // só na tela: quem grava é a leitura do servidor
+        despachar({ t: 'pronto', parcial: { ...dePerfil(pL), plano: plL, admin: demoRef.current || u.uid === ADMIN_UID } });
+        ligarBase();
       }
-      const parcial: Partial<DadosUsuario> = { admin };
       try {
-        const [p, pl] = await Promise.all([b.ler<Record<string, unknown>>(c.perfil), b.ler<Plano>(c.plano)]);
+        const [p, pl] = await servidor;
         if (p) {
-          parcial.consent = p.consent || null;
-          parcial.integra = (p.integra as Record<string, boolean>) || {};
+          Object.assign(parcial, dePerfil(p));
           try {
             const I = window.I18N as unknown as { daConta?: (l: unknown, temCad: boolean, salvar: (l: string) => void) => void } | undefined;
             const cadP = p.cad as Record<string, unknown> | undefined;
@@ -160,12 +186,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
           } catch {
             /* idioma: segue o do aparelho */
           }
-          parcial.cad = { ...((p.cad as Cadastro) || {}) };
-          parcial.aj = { ...((p.aj as AjustesMetas) || {}) };
-          parcial.hist = Array.isArray(p.hist) ? (p.hist as DadosUsuario['hist']) : [];
-          parcial.livres = Array.isArray(p.livres) ? (p.livres as DadosUsuario['livres']) : [];
           if (p.unid === 'kg' || p.unid === 'lb') {
-            parcial.unid = p.unid;
             try {
               localStorage.setItem('unid_peso', p.unid);
             } catch {
@@ -180,16 +201,14 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       } catch {
         toast('Não consegui ler seus dados. Verifique a internet e recarregue a página.', true);
       }
+      const admin = await adminP;
+      if (banco.current !== b) return; // saiu da conta enquanto carregava
+      parcial.admin = admin;
       despachar({ t: 'pronto', parcial });
       configurarUso({ uid: u.uid, demo: demoRef.current, db: demoRef.current ? null : clienteFirebase().db, nome: u.nome });
       void registrarConta(u);
-      const ouvir = <T,>(col: string, f: (docs: { id: string; data: T }[]) => Partial<DadosUsuario>, filtro?: { campo: string; valor: unknown }) =>
-        parar.current.push(b.observar<T>(col, (d) => despachar({ t: 'dados', parcial: f(d) }), filtro));
-      ouvir<Registro>(c.registros, (d) => ({ reg: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
-      ouvir<Dia>(c.dias, (d) => ({ dias: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
-      ouvir<Avaliacao>(c.avaliacoes, (d) => ({ avals: d.map((x) => ({ id: x.id, ...x.data })).sort(porData('data')) }));
+      ligarBase();
       ouvir<Record<string, unknown>>(c.comentarios, (d) => ({ coments: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }), admin ? undefined : { campo: 'uid', valor: u.uid });
-      ouvir<RespostaProntidao>(`users/${u.uid}/prontidao`, (d) => ({ pront: Object.fromEntries(d.map((x) => [x.id, x.data])) }));
       // treinos do MeuTreino: ligados conforme a integração (aoMudarIntegra no original)
       ligarTreinos.current = (ligar: boolean) => {
         treinosParar.current.forEach((f) => f());
@@ -199,7 +218,6 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         treinosParar.current.push(b.observar<TreinoExterno>(`users/${u.uid}/aerobio`, (d) => despachar({ t: 'dados', parcial: { aeroT: Object.fromEntries(d.map((x) => [x.id, x.data])) } })));
       };
       if ((parcial.integra || {}).treino !== false) ligarTreinos.current(true);
-      ouvir<Record<string, unknown>>(c.dietas, (d) => ({ dietas: d.map((x) => ({ id: x.id, ...x.data }) as Record<string, unknown> & { id: string }).sort(porData('criado')) }));
     },
     [toast],
   );

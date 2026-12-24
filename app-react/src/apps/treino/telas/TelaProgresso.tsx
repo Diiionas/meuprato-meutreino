@@ -21,7 +21,7 @@ export function useTelaProgresso(c: CtxHist, u: UnidadePeso, pront: Record<strin
   const uid = s.estado.usuario?.uid ?? '';
   const [rdPer, setRdPer] = useState(7);
   const [volOff, setVolOff] = useState(0);
-  const html = progressoHtml(c, { pront, rdPer, volOff, u });
+  const html = () => progressoHtml(c, { pront, rdPer, volOff, u });
 
   async function apagarSess(id: string) {
     const x = c.sess[id];
@@ -56,5 +56,5 @@ export function useTelaProgresso(c: CtxHist, u: UnidadePeso, pront: Record<strin
     else if (a === 'rd-per') { e.preventDefault(); setRdPer(+b.dataset.n!); }
     else if (a === 'rm-info') dlg.abrirHtml(RM_INFO);
   }
-  return { html, depois: (el) => depoisTela(el), onClick };
+  return { get html() { return html(); }, depois: (el) => depoisTela(el), onClick };
 }

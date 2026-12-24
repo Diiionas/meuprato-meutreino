@@ -12,17 +12,17 @@ export async function criar(req, f = fetch) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(planoId || ''))) return json({ erro: 'Plano indisponível.' }, 400, h);
     if (app != null && !['prato', 'treino'].includes(app)) return json({ erro: 'Pedido inválido.' }, 400, h);
     if (!u.email) return json({ erro: 'Sua conta precisa de um e-mail para assinar.' }, 400, h);
-    const vendas = await fsGet('config/vendas', f) || {};
+    const [vendas0, plano, cpf, minhas] = await Promise.all([fsGet('config/vendas', f), fsGet('planos/' + encodeURIComponent(planoId), f), cpfDaConta(u.uid, f), fsQuery('assinaturas', 'uid', u.uid, f)]);
+    const vendas = vendas0 || {}, hj = hojeBR();
     if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
-    const plano = await fsGet('planos/' + encodeURIComponent(planoId), f);
     if (!plano || plano.ativo === false) return json({ erro: 'Plano indisponível.' }, 400, h);
     // CPF obrigatório para pagar (cartão e Pix)
-    if (!(await cpfDaConta(u.uid, f))) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
-    const minhas = await fsQuery('assinaturas', 'uid', u.uid, f), hj = hojeBR();
+    if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
     const conflito = await conflitoPlano(minhas.filter(a => !a.simulada && ['ativa', 'pausada'].includes(a.status) && (!a.vencimento || a.vencimento >= hj)), plano, f);
     if (conflito) return json({ erro: conflito }, 409, h);
     // clique duplo ou volta do navegador: reaproveita o checkout pendente criado há menos de 30 minutos
-    const recente = minhas.find(a => a.gateway === 'mercadopago' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.url && Date.now() - Date.parse(a.criado || 0) < 30 * 60e3);
+    const querOferta = !!(promo && vendas.promo && vendas.promo.plano === planoId);
+    const recente = minhas.find(a => (a.cupom || !!a.promo === querOferta) && a.gateway === 'mercadopago' && a.status === 'pendente' && a.plano === planoId && (a.cupom || '') === (cupomPedido ? String(cupomPedido).trim().toUpperCase() : '') && a.url && Date.now() - Date.parse(a.criado || 0) < 30 * 60e3);
     if (recente) return json({ url: recente.url, id: recente.id, reaproveitado: true }, 200, h);
     // oferta: só para quem nunca assinou, dentro do prazo depois do teste
     let valor = +plano.preco, ehPromo = false;
@@ -42,7 +42,7 @@ export async function criar(req, f = fetch) {
     const volta = siteDeVolta(req, app) + '/#perfil';
     const sid = 'mp' + u.uid.slice(0, 6) + Date.now().toString(36);
     const pre = await mp('/preapproval', 'POST', {
-      reason: `${plano.nome}${ehPromo ? ' (oferta)' : cp ? ' (cupom ' + cp.codigo + ')' : ''}`.slice(0, 120),
+      reason: `${plano.nome}${ehPromo ? ' (oferta)' : cp ? ' (cupom ' + cp.codigo + ')' : ''}`.slice(0, 60),
       external_reference: sid,
       payer_email: u.email,
       back_url: volta,

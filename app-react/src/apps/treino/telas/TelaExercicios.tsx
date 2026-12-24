@@ -38,9 +38,9 @@ export function useTelaExercicios(c: CtxHist, u: UnidadePeso, st: EstadoExAl): T
   const [F, setF] = useState<FiltrosEx>(FILTROS_EX0);
   // posição do cursor na busca: o original redesenha a tela a cada letra e devolve o foco ao campo
   const cursor = useRef<number | null>(null);
-  const html = exerciciosHtml(c, st.exSec, F, u);
+  const html = () => exerciciosHtml(c, st.exSec, F, u);
   return {
-    html,
+    get html() { return html(); },
     depois: (el) => {
       trocarEmojis(el);
       if (cursor.current != null) { const n = document.getElementById('exBusca') as HTMLInputElement | null; if (n) { n.focus(); n.setSelectionRange(cursor.current, cursor.current); } cursor.current = null; }
@@ -74,7 +74,7 @@ export function useTelaAlongamentos(c: CtxHist, st: EstadoExAl, diaTreino: strin
   const toast = useToast();
   const [alFil, setAlFil] = useState<string | null>(null);
   const uid = s.estado.usuario?.uid ?? '';
-  const html = alongamentosHtml(c, { alDia: st.alDia, dia: diaTreino, alFil });
+  const html = () => alongamentosHtml(c, { alDia: st.alDia, dia: diaTreino, alFil });
   const k = alDiaEfetivo(c, st.alDia, diaTreino);
   async function guardar(r: ReturnType<typeof alToggle>) {
     if (!r) return;
@@ -97,5 +97,5 @@ export function useTelaAlongamentos(c: CtxHist, st: EstadoExAl, diaTreino: strin
       if (await dlg.confirmar('Apagar esta lista?', 'Os exercícios saem do ' + (t === 'aq' ? 'aquecimento' : 'pós-treino') + ' deste treino.', 'Apagar')) await guardar(alLimpar(c, b.dataset.k!, t));
     }
   }
-  return { html, depois: (el) => trocarEmojis(el), onClick: (e) => void onClick(e) };
+  return { get html() { return html(); }, depois: (el) => trocarEmojis(el), onClick: (e) => void onClick(e) };
 }
