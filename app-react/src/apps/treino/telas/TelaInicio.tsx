@@ -23,6 +23,7 @@ import { ciclo } from '../../../domain/treino/prescricao';
 import {
   assimMedida, cautela, diaInfo, diasSemPeso, estagnados, integ, nRefPlano, pedeLeve, pronto, proximoDia, segDe, semanaSess, seqSemanas, seriesSess, sessL, volSess, type CtxHist,
 } from '../../../domain/treino/sessoes';
+import { dlgEstagHtml } from '../../../domain/treino/telaProgresso';
 import { rdDia, rdScore } from '../../../domain/prontidao/prontidao';
 import { addD, br, dt, n0, nf, num } from '../../../shared/lib/format';
 import { paraTela, resolverUnidade, type UnidadePeso } from '../../../shared/lib/unidades';
@@ -133,11 +134,11 @@ function CardLeve({ c, ligar }: { c: CtxHist; ligar(v: boolean): void }) {
   return m ? <div className="alert info"><b>Hora de uma semana leve?</b> {m}<div className="mt8"><button className="btn sm" data-act="leve-on" onClick={() => ligar(true)}>Fazer semana leve</button></div></div> : null;
 }
 
-function CardEstagCurto({ c }: { c: CtxHist }) {
+function CardEstagCurto({ c, abrir }: { c: CtxHist; abrir(html: string): void }) {
   if (ciclo(c).leve) return null;
   const L = estagnados(c);
   if (!L.length) return null;
-  return <div className="alert info"><b>{`${L.length === 1 ? '1 exercício está' : L.length + ' exercícios estão'} com a carga parada.`}</b> <a href="#progresso">Ver dicas</a></div>;
+  return <div className="alert info"><b>{`${L.length === 1 ? '1 exercício está' : L.length + ' exercícios estão'} com a carga parada.`}</b> <button type="button" className="lnk" data-act="estag-ver" aria-haspopup="dialog" onClick={() => abrir(dlgEstagHtml(L))}>Ver dicas</button></div>;
 }
 
 function NotasEsp({ c }: { c: CtxHist }) {
@@ -322,7 +323,7 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
       ) : null}
       <CardPesagem c={c} u={u} salvar={() => void salvarPeso('pesKg')} depois={pesoDepois} />
       <CardLeve c={c} ligar={semanaLeve} />
-      <CardEstagCurto c={c} />
+      <CardEstagCurto c={c} abrir={dlg.abrirHtml} />
       <NotasEsp c={c} />
     </>
   );
