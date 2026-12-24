@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useHashTela } from '../shared/ui/trocaTela';
 
 export const VIEWS = [['inicio', 'Início'], ['dieta', 'Dieta'], ['avaliacao', 'Avaliação'], ['progresso', 'Progresso'], ['metas', 'Metas'], ['perfil', 'Perfil']] as const;
 export const EXTRAS = [['assistente', 'Assistente'], ['admin', 'Admin']] as const;
@@ -17,11 +17,5 @@ export function resolverView(hash: string, admin: boolean): View {
 }
 
 export function useView(admin: boolean): View {
-  const [hash, setHash] = useState(() => location.hash);
-  useEffect(() => {
-    const f = () => setHash(location.hash);
-    addEventListener('hashchange', f);
-    return () => removeEventListener('hashchange', f);
-  }, []);
-  return resolverView(hash, admin);
+  return resolverView(useHashTela(), admin);
 }

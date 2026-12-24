@@ -37,7 +37,7 @@ export function partes(arquivoTelas: RegExp): Plugin {
         if (!telas) throw new Error('partes: arquivo das telas não encontrado no build');
         const jaVem = fecho(entrada);
         const baixar = [...fecho([telas.fileName])].filter((f) => !jaVem.has(f)).map((f) => './' + f);
-        const script = `<script>/* quem já entrou neste aparelho: baixa as telas junto com o resto (ver src/shared/ui/Partes.tsx) */try{if(localStorage.getItem('conta_entrou')==='1')for(const h of ${JSON.stringify(baixar)}){const l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)}}catch(e){}</script>\n`;
+        const script = `<script>/* quem já entrou neste aparelho: baixa as telas junto com o resto (ver src/shared/ui/Partes.tsx) */try{if(localStorage.getItem('conta_entrou')==='1')for(const h of ${JSON.stringify(baixar)}){const l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)}if(localStorage.getItem('conta_entrou')==='1')for(const h of ['https://identitytoolkit.googleapis.com','https://firestore.googleapis.com']){const l=document.createElement('link');l.rel='preconnect';l.crossOrigin='';l.href=h;document.head.appendChild(l)}}catch(e){}</script>\n`;
         return html.replace('</head>', script + '</head>');
       },
     },

@@ -23,6 +23,8 @@ export interface Filtro {
 
 export interface Banco {
   ler<T = Dados>(caminho: string): Promise<T | null>;
+  /** cópia guardada no aparelho, sem esperar a internet (null se não houver) */
+  lerLocal?<T = Dados>(caminho: string): Promise<T | null>;
   gravar(caminho: string, dados: Dados, op?: OpcoesGravar): Promise<void>;
   adicionar(colecao: string, dados: Dados): Promise<string>;
   apagar(caminho: string): Promise<void>;

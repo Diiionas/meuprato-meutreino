@@ -25,7 +25,7 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml & { ab
   // o formulário rápido muda sem redesenhar (o original só trocava aria-checked); o redesenho lê daqui
   const aq = useRef(st0.aq);
   const st: EstadoCardio = { ...st0, aq: aq.current, local };
-  const html = aerobioHtml(c, st);
+  const html = () => aerobioHtml(c, st);
 
   /** guarda o que foi digitado no registro rápido (aqLer do original) */
   function aqLer() { const mi = document.getElementById('aq_min') as HTMLInputElement | null, km = document.getElementById('aq_km') as HTMLInputElement | null; if (mi) aq.current = { ...aq.current, min: mi.value }; if (km) aq.current = { ...aq.current, km: km.value }; }
@@ -145,5 +145,5 @@ export function useTelaCardio(c: CtxHist, local: string | null): TelaHtml & { ab
   function abrirAqRapido(d: string) {
     dlg.abrirHtml(`<h3 id="dlgTit">Registrar aeróbio</h3><p class="note">${br(d || c.hoje)}</p><div id="aqBox">${aqForm(aq.current, d || c.hoje)}</div><div class="dlgbtns"><button type="button" class="btn sec" data-act="dlg-no">Cancelar</button><button type="button" class="btn" data-act="aq-salvar">Salvar</button></div>`, (e) => void onClick(e));
   }
-  return { html, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e), abrirAqRapido, abrirReg };
+  return { get html() { return html(); }, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e), abrirAqRapido, abrirReg };
 }

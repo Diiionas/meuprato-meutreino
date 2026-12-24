@@ -112,7 +112,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html, [c, dia, local, u, exFoco, alFeito, versao]);
+  const html = useMemo(() => { let h: string | undefined; return () => (h ??= treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html); }, [c, dia, local, u, exFoco, alFeito, versao]);
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   const diaAtivo = (): DiaPlano | undefined => ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === ativo.current?.dia);
 
@@ -414,5 +414,5 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       redesenhar();
     }
   }
-  return { html, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); conferirTecladoTreino(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
+  return { get html() { return html(); }, dia, local, comecar: (k: string) => void comecar(k), ativoDia: () => ativo.current?.dia ?? null, depois: (el) => { depoisTreino(el); tickTimer(); conferirTecladoTreino(); baixarProxImg(el); }, onClick: (e) => void onClick(e), onChange, onInput };
 }

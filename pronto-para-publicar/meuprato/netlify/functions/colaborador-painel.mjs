@@ -12,7 +12,7 @@ export async function painelColaborador(req, f = fetch) {
   try {
     const cupons = await fsQuery('cupons', 'colaboradorUid', u.uid, f);
     if (!cupons.length) return json({ colaborador: false }, 200, h);
-    const L = (await fsQuery('comissoes', 'colaboradorUid', u.uid, f));
+    const L = (await fsQuery('comissoes', 'colaboradorUid', u.uid, f, 1000));
     const de = st => L.filter(c => c.status === st);
     return json({
       colaborador: true,

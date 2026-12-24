@@ -457,3 +457,64 @@ test('oferta com vagas: mais de 50 tentativas abandonadas não escondem quem já
   promoPagaDeOutro(10);
   assert.equal((await vagas()).j.restantes, 0);
 });
+
+/* ======================= Auditoria de 24/12/2026 ======================= */
+// f que falha uma vez quando a condição bate (queda no meio do caminho)
+const falhaUmaVez = cond => { let ja = false; return async (url, init) => { if (!ja && cond(String(url), init || {})) { ja = true; return new Response('{}', { status: 400 }); } return F(url, init); }; };
+
+test('Cartão: se a liberação falhar no meio, o aviso repetido termina o trabalho (nunca paga sem acesso)', async () => {
+  const { id, mpId } = await cartaoNovo('prato'), cob = cobrarCartao(mpId);
+  const f = falhaUmaVez((u, i) => i.method === 'PATCH' && u.includes('/assinaturas/' + id) && /ultimoPagamento/.test(u));
+  assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), f)).status, 500);
+  assert.equal(db.get('assinaturas/' + id).vencimento, null);
+  assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo)).j.r, 'aprovado');
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30)); assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo)).j.r, 'repetido');
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30));
+});
+
+test('Cartão: trava antiga (sem o campo aplicado) continua valendo como já aplicada', async () => {
+  const { id, mpId } = await cartaoNovo('prato'), cob = cobrarCartao(mpId);
+  db.set('mp_concessoes/mp' + cob, { assinatura: id, uid: UID });
+  assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo)).j.r, 'repetido');
+});
+
+test('oferta no cartão: se a volta ao preço normal falhar, o acesso já está liberado e o próximo aviso corrige o preço', async () => {
+  comVagas(10);
+  const c = await criar(pedido({ idToken: tk(), plano: 'mensal', promo: true, app: 'prato' }), F).then(corpo), mpId = db.get('assinaturas/' + c.j.id).mpId;
+  autorizarCartao(mpId); const cob = cobrarCartao(mpId);
+  const f = falhaUmaVez((u, i) => i.method === 'PUT' && u.includes('/preapproval/'));
+  assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), f)).status, 500);
+  assert.equal(acesso().ate, diasDepois(HJ, 30)); assert.equal(db.get('assinaturas/' + c.j.id).valor, 19.9);
+  await receber(avisoWebhook('subscription_authorized_payment', cob), F);
+  assert.equal(db.get('assinaturas/' + c.j.id).valor, 44.9); assert.equal(mpFalso.pre.get(mpId).auto_recurring.transaction_amount, 44.9);
+});
+
+test('pagou com Pix: o checkout de cartão aberto do mesmo app é cancelado; o de outro app continua', async () => {
+  soTreino();
+  const c = await criar(pedido({ idToken: tk(), plano: 'prato', app: 'prato' }), F).then(corpo), t = await criar(pedido({ idToken: tk(), plano: 'treino', app: 'treino' }), F).then(corpo);
+  const p = await pix('prato'); pagarPix(db.get('assinaturas/' + p.j.id).mpOrder); await consulta(p.j.id);
+  assert.equal(mpFalso.pre.get(db.get('assinaturas/' + c.j.id).mpId).status, 'cancelled'); assert.equal(db.get('assinaturas/' + c.j.id).status, 'cancelada');
+  assert.equal(mpFalso.pre.get(db.get('assinaturas/' + t.j.id).mpId).status, 'pending');
+  assert.equal(acesso().ate, diasDepois(HJ, 30));
+});
+
+test('checkout e Pix abertos no preço cheio não são reaproveitados quando a pessoa escolhe a oferta', async () => {
+  comVagas(10);
+  const a = await criar(pedido({ idToken: tk(), plano: 'mensal', app: 'prato' }), F).then(corpo), b = await criar(pedido({ idToken: tk(), plano: 'mensal', promo: true, app: 'prato' }), F).then(corpo);
+  assert.notEqual(a.j.url, b.j.url); assert.equal(mpFalso.pre.get(db.get('assinaturas/' + b.j.id).mpId).auto_recurring.transaction_amount, 19.9);
+  assert.equal((await pix('mensal')).j.valor, 44.9); assert.equal((await pix('mensal', { promo: true })).j.valor, 19.9);
+});
+
+test('Cartão: cancelada só no app ainda é cancelada no Mercado Pago', async () => {
+  const { id, mpId } = await cartaoNovo('prato'); await cobrar(mpId);
+  db.set('assinaturas/' + id, { ...db.get('assinaturas/' + id), status: 'cancelada', mpStatus: 'authorized' });
+  assert.equal((await cancelar(pedido({ idToken: tk(), id }), F)).status, 200);
+  assert.equal(mpFalso.pre.get(mpId).status, 'cancelled');
+});
+
+test('Cartão: o nome enviado ao Mercado Pago cabe no limite de 60 letras', async () => {
+  db.set('planos/longo', { nome: 'N'.repeat(90), preco: 10, periodo: 'mensal', apps: ['prato'], ativo: true });
+  await criar(pedido({ idToken: tk(), plano: 'longo', app: 'prato' }), F);
+  assert.equal(mpFalso.pedidos.find(p => p.caminho === '/preapproval').corpo.reason.length, 60);
+});
