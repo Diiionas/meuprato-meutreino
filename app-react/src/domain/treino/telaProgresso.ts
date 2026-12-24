@@ -16,7 +16,7 @@ import { somaVol, volGrupos } from './montagem';
 import type { DiaPlano } from './nota';
 import { ciclo, nivelN } from './prescricao';
 import { kgf } from './progressao';
-import { aeroL, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist } from './sessoes';
+import { aeroL, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist, type Estagnado } from './sessoes';
 
 type Pront = Record<string, RespostaProntidao>;
 const APP = 'treino';
@@ -107,13 +107,17 @@ export function cardVolume(c: CtxHist, volOff: number): string {
    <p class="note" style="margin-bottom:0">Barra: séries feitas · traço: planejadas na semana · faixa clara: ${lo} a ${hi} séries, o recomendado para o seu nível.</p></div>`;
 }
 export const VOL_INFO = `<h3 id="dlgTit">Como as séries são contadas</h3><p>Cada série concluída conta 1 para o músculo principal do exercício e meia série para os músculos que ajudam. Um supino, por exemplo, conta 1 para o peito e 0,5 para ombros e tríceps (Pelland et al., 2024).</p><p>A faixa clara é o volume semanal recomendado para o seu nível. As pesquisas mostram que mais séries por semana trazem mais ganho de massa muscular até cerca de 10 a 20 séries por músculo, com retorno cada vez menor depois disso.</p><p class="note">Iniciantes ganham bem com menos séries. Se estiver muito cansado ou com dores, priorize a recuperação.</p><div class="dlgbtns"><button class="btn" data-act="dlg-no" autofocus>Fechar</button></div>`;
+/** lista dos exercícios com a carga parada e o que fazer (cartão do Progresso e janela "Ver dicas" da tela Hoje) */
+const estagCorpo = (L: Estagnado[]): string => `<ul class="estag">${L.map((x) => `<li><b>${esc(EX[x.ex]!.n)}</b><span>sem melhora há ${x.sem} semana${x.sem > 1 ? 's' : ''} (${x.n} treinos)</span></li>`).join('')}</ul>
+   <p class="note">Estagnar faz parte. O que costuma destravar:</p><ul class="refs"><li>Trocar por uma variação do mesmo movimento (botão Trocar no treino).</li><li>Mudar a faixa de repetições por algumas semanas.</li><li>Fazer uma semana leve se o cansaço estiver alto.</li><li>Dormir 7 horas ou mais e conferir se a proteína do dia está na meta.</li></ul>`;
 export function cardEstag(c: CtxHist): string {
   if (ciclo(c).leve) return '';
   const L = estagnados(c);
   if (!L.length) return '';
-  return `<div class="card"><div class="chead"><h3>Cargas paradas</h3></div><ul class="estag">${L.slice(0, 6).map((x) => `<li><b>${esc(EX[x.ex]!.n)}</b><span>sem melhora há ${x.sem} semana${x.sem > 1 ? 's' : ''} (${x.n} treinos)</span></li>`).join('')}</ul>
-   <p class="note">Estagnar faz parte. O que costuma destravar:</p><ul class="refs"><li>Trocar por uma variação do mesmo movimento (botão Trocar no treino).</li><li>Mudar a faixa de repetições por algumas semanas.</li><li>Fazer uma semana leve se o cansaço estiver alto.</li><li>Dormir 7 horas ou mais e conferir se a proteína do dia está na meta.</li></ul></div>`;
+  return `<div class="card"><div class="chead"><h3>Cargas paradas</h3></div>${estagCorpo(L.slice(0, 6))}</div>`;
 }
+/** janela "Ver dicas" da tela Hoje: mostra todos os exercícios contados no aviso */
+export const dlgEstagHtml = (L: Estagnado[]): string => `<h3 id="dlgTit">Cargas paradas</h3>${estagCorpo(L)}<div class="dlgbtns"><button class="btn" data-act="dlg-no" autofocus>Fechar</button></div>`;
 
 /* ----- condicionamento ----- */
 function wodGraf(c: CtxHist, fmt: string): string {

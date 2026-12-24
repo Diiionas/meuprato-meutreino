@@ -150,3 +150,6 @@
 :root[data-app=treino] .shell-redesign #v-treino .tc-hero .tc-pe .btn {width:auto;flex:none}
 /* Exercícios: busca e grupos direto na página, sem cartão em volta */
 :root[data-tema=mistura][data-app=treino] .shell-redesign #v-exercicios .card:has(>label>#exBusca) {border:0;background:transparent;padding:0;overflow:visible}
+/* aviso de carga parada na tela Hoje: "Ver dicas" abre uma janela (dez/2026) */
+:root[data-app=treino] #v-inicio .alert .lnk{min-height:44px;margin:-11px 0;padding:0;border:0;background:none;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer}
+:root[data-app=treino] dialog .estag{margin-top:10px;padding:0}
