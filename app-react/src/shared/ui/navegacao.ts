@@ -62,7 +62,7 @@ export function useNavegacao(view: string, mainRef: RefObject<HTMLElement | null
       document.documentElement.classList.remove('topo-recolhido');
       window.scrollTo(0, 0);
       mainRef.current?.focus({ preventScroll: true });
-      const y = semRestaurar.includes(view) ? 0 : posicoes.get(view) || 0;
+      const y = semRestaurar.includes(view) || document.body.classList.contains('travado') ? 0 : posicoes.get(view) || 0;
       if (y > 0) restaurar(y);
     }
     anterior.current = view;

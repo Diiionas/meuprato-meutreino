@@ -38,6 +38,7 @@ export function AppConta() {
         else if (a === 'meu-plano') ass.abrirMeuPlano();
       }}
       bloqueio={<Bloqueio view={view} />}
+      podeRegistrar={() => ass.exigir('Registrar', 'prato')}
       telas={{
         // avisos de plano e de teste ficam no começo da tela (o original os inseria depois de desenhar)
         inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicio /></>,

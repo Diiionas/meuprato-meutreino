@@ -69,6 +69,7 @@ export function Telas({ d }: { d: DadosTreino }) {
       const b = (e.target as Element).closest('[data-act="b-reg"]');
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
+      if (!ac.exigir('Registrar', 'treino')) return;
       setFolha(null);
       setTimeout(() => setFolha(folhaRegistroHtml(c, treino.ativoDia(), u)), 0);
     };
