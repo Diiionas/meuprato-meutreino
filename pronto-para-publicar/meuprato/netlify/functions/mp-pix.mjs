@@ -54,9 +54,8 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
       type: 'online', processing_mode: 'automatic', external_reference: sid, total_amount: valor.toFixed(2),
       description: `${plano.nome} · ${nomePeriodo(plano)}${ehPromo ? ' (oferta)' : cp ? ' (cupom ' + cp.codigo + ')' : ''}`.slice(0, 150),
       payer: pagador,
-      // aviso do Mercado Pago quando o Pix for pago, mesmo com o app fechado (dez/2026). Vem assinado com a mesma
-      // assinatura secreta da aplicação (MP_WEBHOOK_SECRET), então dispensa configurar o evento "Order" no painel.
-      notification_url: (env('SITE_URL') || 'https://meuprato-app.netlify.app').replace(/\/$/, '') + '/.netlify/functions/mp-webhook',
+      // Sem notification_url: a API de Orders não aceita esse campo e recusa o Pix (erro 400 em 23/12/2026).
+      // O aviso de Pix pago depende do evento "Order (Mercado Pago)" ligado nos webhooks da aplicação.
       transactions: { payments: [{ amount: valor.toFixed(2), payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: `PT${PIX_MIN}M` }] }
     }, f, sid);
     const pg = ((ord.transactions || {}).payments || [])[0] || {}, pm = pg.payment_method || {};

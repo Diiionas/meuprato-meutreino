@@ -127,7 +127,11 @@ export async function mp(caminho, metodo = 'GET', corpo, f = fetch, chave, esper
     } catch (e) { if (t < 2) { await espera(400 * 2 ** t); continue } throw new Error('Mercado Pago indisponível') }
     if ((r.status === 429 || r.status >= 500) && t < 2) { await espera(400 * 2 ** t); continue }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error('Mercado Pago ' + r.status + ' ' + (j.message || '')); e.status = r.status; throw e }
+    if (!r.ok) {
+      // A API de Orders manda o motivo em errors[]; sem isso o registro mostrava só "Mercado Pago 400"
+      const motivo = j.message || (Array.isArray(j.errors) ? j.errors.map(x => [x.code, ...(x.details || [])].filter(Boolean).join(' ')).join('; ') : '');
+      const e = new Error('Mercado Pago ' + r.status + ' ' + motivo); e.status = r.status; throw e
+    }
     return j;
   }
 }
