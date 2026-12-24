@@ -9,7 +9,7 @@ import { EX, LOCAIS } from '../dados/biblioteca';
 import { gerarPlano } from '../montagem';
 import type { CtxHist } from '../sessoes';
 import { depoisTela } from '../dobra';
-import { dlgConquistasHtml, dlgSessHtml, progressoHtml, relatorioHtml } from '../telaProgresso';
+import { dlgConquistasHtml, dlgEstagHtml, dlgSessHtml, progressoHtml, relatorioHtml } from '../telaProgresso';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let W: any, O: any;
@@ -79,5 +79,18 @@ describe('Progresso', () => {
         { const a = ser(relatorioHtml(c, pront, nome, u as any)), b = ser(O.relatorioHtml()); let k = 0; while (k < a.length && a[k] === b[k]) k++; expect(JSON.stringify(a.slice(k - 10, k + 160)), `${i} relat`).toBe(JSON.stringify(b.slice(k - 10, k + 160))); }
       }
     } catch (e) { const x = new Error(String((e as Error).message).slice(0, 4000)); x.stack = x.message; throw x; }
+  });
+});
+
+describe('Ver dicas (tela Hoje)', () => {
+  it('mostra todos os exercícios contados no aviso, com o tempo sem melhora e as dicas', () => {
+    const L = EXS.slice(0, 8).map((ex, i) => ({ ex, desde: hoje(), sem: i + 1, n: 3 }));
+    const d = W.document.createElement('div');
+    d.innerHTML = dlgEstagHtml(L);
+    const itens = [...d.querySelectorAll('.estag li')] as HTMLElement[];
+    expect(itens.map((x) => x.querySelector('b')!.textContent)).toEqual(L.map((x) => EX[x.ex]!.n));
+    expect(itens[0]!.textContent).toContain('sem melhora há 1 semana (3 treinos)');
+    expect(d.querySelectorAll('.refs li').length).toBe(4);
+    expect(d.querySelector('[data-act="dlg-no"]')).not.toBeNull();
   });
 });

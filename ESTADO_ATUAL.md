@@ -27,6 +27,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   recomendados e a oferta de lançamento com vagas limitadas.
 
 ## Em andamento (pull requests abertos)
+- MeuTreino, "Ver dicas" da tela Hoje: abre uma janela com os exercícios de carga parada e as dicas (antes levava ao topo do
+  Progresso). Já montado em `pronto-para-publicar/meutreino/`; falta mesclar e publicar.
 - PR 1: diário fotográfico (rascunho).
 - Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Já
   está publicado; falta o Johnny medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
