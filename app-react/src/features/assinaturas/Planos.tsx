@@ -472,7 +472,12 @@ export function Bloqueio({ view }: { view: string }) {
   const vd = useVendas();
   const APP = vd.app;
   const trav = !vd.temAcesso(APP) && !['perfil', 'admin'].includes(view);
-  useEffect(() => { document.body.classList.toggle('travado', trav); }, [trav]);
+  // a tela de assinatura abre sempre pelo começo (a tela de trás podia estar rolada quando o bloqueio chegou)
+  useEffect(() => {
+    document.body.classList.toggle('travado', trav);
+    if (trav) window.scrollTo(0, 0);
+    return () => document.body.classList.remove('travado');
+  }, [trav, view]);
   if (!trav) return null;
   return (
     <div id="bloqOv" className="bloqueio">
@@ -481,6 +486,7 @@ export function Bloqueio({ view }: { view: string }) {
         <p>{diasTeste(vd.E) > 0 ? `Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.` : `Escolha um plano para usar o ${NOME_APP[APP]}. Seus dados ficam guardados na sua conta.`}</p>
         <div id="blqPlanos"><ComPlanos app={APP} carregando={<p className="note">Carregando planos…</p>}>{(L) => <Planos L={L} app={APP} />}</ComPlanos></div>
         <p className="note as-n12">O Perfil continua disponível para ver sua assinatura ou sair da conta.</p>
+        <a className="btn sec sm" href="#perfil">Perfil</a>
       </div>
     </div>
   );

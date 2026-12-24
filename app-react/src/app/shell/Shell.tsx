@@ -62,10 +62,13 @@ export interface PropsShell {
   telas: Partial<Record<View, ReactNode>>;
   /** tela de bloqueio (sem acesso), primeiro filho do <main> como no original */
   bloqueio?: ReactNode;
+  /** confere o plano antes de abrir o registro rápido; sem plano, mostra os planos e devolve false */
+  podeRegistrar?(): boolean;
 }
 
 /** Moldura do app: menu lateral (computador), barra do topo e barra inferior (celular). */
-export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio }: PropsShell) {
+export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio, podeRegistrar }: PropsShell) {
+  const registrar = (origem: HTMLElement) => { if (!podeRegistrar || podeRegistrar()) abrirRegistro(origem); };
   const mainRef = useRef<HTMLElement>(null);
   // troca de tela: título da aba, foco, posição de cada tela, toque na aba aberta e barra do topo (dez/2026)
   useNavegacao(view, mainRef, 'MeuPrato', TITULOS);
@@ -81,7 +84,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
         <a className="brand" href="#inicio"><Logo /><span>MeuPrato<small>nutrição baseada em evidências</small></span></a>
         <TrocaProduto />
         {/* registro rápido (dez/2026): um botão só, no menu lateral e no centro da barra de baixo */}
-        <button type="button" className="btn navreg-side" aria-haspopup="dialog" onClick={(e) => abrirRegistro(e.currentTarget)}><Icone nome="mais" /><span>Registrar</span></button>
+        <button type="button" className="btn navreg-side" aria-haspopup="dialog" onClick={(e) => registrar(e.currentTarget)}><Icone nome="mais" /><span>Registrar</span></button>
         <nav className="nav" id="navSide">
           {lateral.map(([k, n]) => (
             <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Icone nome={k} /><span>{n}</span></a>
@@ -98,7 +101,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio 
       </aside>
       <header className="topbar mt-native-top">
         <a className="brand" href="#inicio"><Logo />MeuPrato</a>
-        <BotoesTopo ajustes={() => ajustes.current?.abrir()} registrar={<button type="button" className="mt-native-icon" aria-haspopup="dialog" aria-label="Registrar peso, refeição ou água" title="Registrar" onClick={(e) => abrirRegistro(e.currentTarget)}><Icone nome="mais" /></button>} />
+        <BotoesTopo ajustes={() => ajustes.current?.abrir()} registrar={<button type="button" className="mt-native-icon" aria-haspopup="dialog" aria-label="Registrar peso, refeição ou água" title="Registrar" onClick={(e) => registrar(e.currentTarget)}><Icone nome="mais" /></button>} />
       </header>
       <JanelaAjustes ref={ajustes} view={view} chaveTema="tema_prato" seletorDados="#cardPrivacidade" produto={<TrocaProduto />} onAcao={onAcao}
         telas={[{ href: '#perfil', nome: 'Perfil', icone: 'perfil' }, { href: '#avaliacao', nome: 'Avaliação', icone: 'avaliacao' }, { href: '#metas', nome: 'Metas', icone: 'metas' }]} />
