@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 23/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 25/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## Pronto
@@ -29,6 +29,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 ## Em andamento (pull requests abertos)
 - MeuTreino, "Ver dicas" da tela Hoje: abre uma janela com os exercícios de carga parada e as dicas (antes levava ao topo do
   Progresso). Já montado em `pronto-para-publicar/meutreino/`; falta mesclar e publicar.
+- Troca de idioma PT/EN, nos dois apps: o menu abria atrás da janela de Configurações, e quem abria o app em português
+  continuava vendo português depois de escolher inglês. Corrigido e montado em `pronto-para-publicar/`; falta mesclar e publicar.
 - PR 1: diário fotográfico (rascunho).
 - Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Já
   está publicado; falta o Johnny medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
