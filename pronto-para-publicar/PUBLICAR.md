@@ -1,8 +1,16 @@
 # Nova versão (React) pronta para publicar
 
-> **Situação em 23/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
-> branch `nova-versao`); o Netlify fica só com as funções de pagamento. O que está nesta pasta foi publicado em
-> 23/12 (commit `c269316`): regras do Firestore, funções do Netlify e páginas. As seções mais abaixo são o histórico de cada mudança.
+> **Situação em 26/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
+> branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas estão abertas**:
+> o que for publicado aqui atinge clientes de verdade. Trechos abaixo que falam em cobrança desligada são histórico.
+
+## Falta publicar (26/12/2026)
+1. **Netlify** (gasta créditos): `meuprato/netlify/lib/pagamentos.mjs`, com 3 dias de tolerância no cartão. Nenhuma variável nova.
+   Só vale para cobranças aprovadas depois da publicação; os vencimentos já gravados não mudam.
+2. **Firebase, os dois apps:** aviso do e-mail no cartão, troca de idioma PT/EN e "Ver dicas" do MeuTreino.
+   Antes, deixe `nova-versao` igual ao `main`.
+
+As duas partes são independentes: podem ser publicadas em qualquer ordem. As regras do Firestore não mudaram.
 
 Preparada em 14/12/2026 no branch `nova-versao`.
 

@@ -1,7 +1,14 @@
 # Estado atual
 
-Atualizado em 23/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 26/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
+
+## No ar hoje (conferido em 26/12/2026)
+- **A cobrança está LIGADA** desde 24/12, por decisão do Johnny: sem plano ativo, o app fica bloqueado (sem teste grátis).
+- **As vendas estão abertas** para qualquer pessoa, com cartão e Pix de verdade. A abertura oficial é em 4 de janeiro de 2027.
+- Páginas no Firebase: versão do PR 20 (`index-C24KWqGZ.js` no MeuPrato e `index-Crxgs9p_.js` no MeuTreino).
+- Funções de pagamento no Netlify: versão do PR 19 (24/12). A cópia das páginas que fica lá está uma versão atrás do Firebase.
+- Evento "Pagamentos" ligado no Mercado Pago; compra e estorno reais já feitos.
 
 ## Pronto
 - Os dois apps migrados para React e TypeScript, em `app-react/`.
@@ -17,8 +24,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
   pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a
   abertura das vendas em 4 de janeiro. Publicado em 23/12.
-- Pagamento (PR 11): compra do segundo app, estorno no cartão e vagas da oferta. Funções publicadas no Netlify em
-  23/12, mas testadas só em simulação: falta uma compra real.
+- Pagamento (PR 11): compra do segundo app, estorno no cartão e vagas da oferta. Publicado em 23 e 24/12.
 - Cupons de colaboradores (PR 3, no `main` e montado em `pronto-para-publicar/`): 10% de desconto no 1º período,
   comissão de 20% só na 1ª compra confirmada pelo Mercado Pago, estorno cancela, painel no admin e no Perfil.
   Funções, regras do Firestore e páginas publicadas em 23/12. Falta um teste de compra real com cupom.
@@ -27,19 +33,21 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   recomendados e a oferta de lançamento com vagas limitadas.
 
 ## Em andamento (pull requests abertos)
-- MeuTreino, "Ver dicas" da tela Hoje: abre uma janela com os exercícios de carga parada e as dicas (antes levava ao topo do
-  Progresso). Já montado em `pronto-para-publicar/meutreino/`; falta mesclar e publicar.
+- Correções antes do lançamento (26/12), montadas em `pronto-para-publicar/` e **ainda não publicadas**:
+  - cartão: 3 dias de tolerância no acesso depois do período pago (`TOLERANCIA_CARTAO` em `lib/pagamentos.mjs`). Vai para o Netlify;
+  - aviso, antes de pagar no cartão, para usar no Mercado Pago o mesmo e-mail da conta. Vai para o Firebase;
+  - troca de idioma PT/EN nos dois apps (inclui o PR 22). Vai para o Firebase. Falta testar num iPhone.
+- "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
 - PR 1: diário fotográfico (rascunho).
 - Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Já
   está publicado; falta o Johnny medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
 
 ## Pendente
-- Antes de abrir as vendas (4 de janeiro): ligar o evento "Pagamentos" nos webhooks do Mercado Pago e testar compra e
-  estorno reais de valor baixo.
+- Antes de 4 de janeiro: completar os dados do vendedor nos termos, testar no iPhone a tela de bloqueio com uma conta sem
+  plano e fazer uma compra com cupom.
 - Duas correções de CSS que não chegaram ao repositório: primeira letra das datas e quebra de linha na tela de
   recuperação de senha.
 - MeuTreino: "Trocar ou criar" foi para o topo de Treinos no redesign. Falta conferir a escolha do tipo de treino.
-- A cobrança continua desligada até decisão do Johnny.
 
 ## Atenção
 - `npm run dev:treino` abre em branco (o caminho do `main.tsx` não é servido). Para ver o MeuTreino, use `npm run build` e
