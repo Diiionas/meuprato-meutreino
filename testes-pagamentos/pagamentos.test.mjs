@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { db, mpFalso, tokenLogin, fetchSimulado as F, pedido, avisoWebhook, pagarPix, expirarPix, devolverPix, autorizarCartao, cobrarCartao } from './simulador.mjs';
-import { hojeBR, diasDepois, mp } from '../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs';
+import { hojeBR, diasDepois, mp, TOLERANCIA_CARTAO as TOL } from '../pronto-para-publicar/meuprato/netlify/lib/pagamentos.mjs';
 import { gerarPix } from '../pronto-para-publicar/meuprato/netlify/functions/mp-pix.mjs';
 import { consultar } from '../pronto-para-publicar/meuprato/netlify/functions/mp-consultar.mjs';
 import { cancelar } from '../pronto-para-publicar/meuprato/netlify/functions/mp-cancelar.mjs';
@@ -214,18 +214,18 @@ test('Cartão: cartão autorizado sozinho ainda não libera; a cobrança aprovad
   const r = await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo);
   assert.equal(r.j.r, 'aprovado');
   assert.equal(db.get('assinaturas/' + c.id).status, 'ativa');
-  assert.equal(db.get('assinaturas/' + c.id).vencimento, diasDepois(HJ, 30));
-  assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal(db.get('assinaturas/' + c.id).vencimento, diasDepois(HJ, 30 + TOL));
+  assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL));
   const r2 = await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo);
   assert.equal(r2.j.r, 'repetido');
-  assert.equal(db.get('assinaturas/' + c.id).vencimento, diasDepois(HJ, 30));
+  assert.equal(db.get('assinaturas/' + c.id).vencimento, diasDepois(HJ, 30 + TOL));
 });
 
 test('Cartão: a consulta do usuário libera mesmo sem o aviso (webhook atrasado)', async () => {
   const c = await assinarCartao();
   autorizarCartao(c.mpId); cobrarCartao(c.mpId);
   const r = await consulta(c.id);
-  assert.equal(r.j.status, 'ativa'); assert.equal(r.j.vencimento, diasDepois(HJ, 30));
+  assert.equal(r.j.status, 'ativa'); assert.equal(r.j.vencimento, diasDepois(HJ, 30 + TOL));
   assert.ok(r.j.proximaCobranca);
 });
 
@@ -242,10 +242,10 @@ test('Cartão: cancelar para as próximas cobranças e mantém o acesso já pago
   const c = await assinarCartao();
   autorizarCartao(c.mpId); cobrarCartao(c.mpId); await consulta(c.id);
   const r = await cancelar(pedido({ idToken: tk(), id: c.id, motivo: 'Preço' }), F).then(corpo);
-  assert.equal(r.s, 200); assert.equal(r.j.vencimento, diasDepois(HJ, 30));
+  assert.equal(r.s, 200); assert.equal(r.j.vencimento, diasDepois(HJ, 30 + TOL));
   assert.equal(mpFalso.pre.get(c.mpId).status, 'cancelled');
   assert.equal(db.get('assinaturas/' + c.id).status, 'cancelada');
-  assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL));
 });
 
 test('Cartão e Pix não se misturam: com cartão ativo não gera Pix, com Pix ativo não assina cartão', async () => {
@@ -426,18 +426,18 @@ test('nunca paga duas vezes pelo mesmo app: Combo com um app ativo e app avulso 
 for (const st of ['refunded', 'charged_back']) test('Cartão: cobrança devolvida (' + st + ') retira só aquele período, uma única vez', async () => {
   const { id, mpId } = await cartaoNovo('prato');
   await cobrar(mpId); const c2 = await cobrar(mpId);
-  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 60));
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 60 + TOL));
   c2.payment.status = st;
   for (let i = 0; i < 3; i++) { await receber(avisoWebhook('payment', String(c2.payment.id)), F); await receber(avisoWebhook('subscription_authorized_payment', c2.id), F); await consulta(id); }
-  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30));
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30 + TOL));
   assert.equal(db.get('pagamentos/mp' + c2.id).status, 'estornado');
-  assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL));
 });
 
 test('Cartão: devolver a única cobrança encerra o acesso; aviso de pagamento comum não muda nada', async () => {
   const { id, mpId } = await cartaoNovo('prato'), c = await cobrar(mpId);
   assert.equal((await receber(avisoWebhook('payment', String(c.payment.id)), F).then(corpo)).j.r, 'ignorado');
-  assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL));
   c.payment.status = 'refunded'; await consulta(id);
   assert.equal(acesso().ate, '');
 });
@@ -468,9 +468,9 @@ test('Cartão: se a liberação falhar no meio, o aviso repetido termina o traba
   assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), f)).status, 500);
   assert.equal(db.get('assinaturas/' + id).vencimento, null);
   assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo)).j.r, 'aprovado');
-  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30)); assert.equal(acesso().ate, diasDepois(HJ, 30));
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30 + TOL)); assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL));
   assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), F).then(corpo)).j.r, 'repetido');
-  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30));
+  assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30 + TOL));
 });
 
 test('Cartão: trava antiga (sem o campo aplicado) continua valendo como já aplicada', async () => {
@@ -485,7 +485,7 @@ test('oferta no cartão: se a volta ao preço normal falhar, o acesso já está 
   autorizarCartao(mpId); const cob = cobrarCartao(mpId);
   const f = falhaUmaVez((u, i) => i.method === 'PUT' && u.includes('/preapproval/'));
   assert.equal((await receber(avisoWebhook('subscription_authorized_payment', cob), f)).status, 500);
-  assert.equal(acesso().ate, diasDepois(HJ, 30)); assert.equal(db.get('assinaturas/' + c.j.id).valor, 19.9);
+  assert.equal(acesso().ate, diasDepois(HJ, 30 + TOL)); assert.equal(db.get('assinaturas/' + c.j.id).valor, 19.9);
   await receber(avisoWebhook('subscription_authorized_payment', cob), F);
   assert.equal(db.get('assinaturas/' + c.j.id).valor, 44.9); assert.equal(mpFalso.pre.get(mpId).auto_recurring.transaction_amount, 44.9);
 });
@@ -517,4 +517,43 @@ test('Cartão: o nome enviado ao Mercado Pago cabe no limite de 60 letras', asyn
   db.set('planos/longo', { nome: 'N'.repeat(90), preco: 10, periodo: 'mensal', apps: ['prato'], ativo: true });
   await criar(pedido({ idToken: tk(), plano: 'longo', app: 'prato' }), F);
   assert.equal(mpFalso.pedidos.find(p => p.caminho === '/preapproval').corpo.reason.length, 60);
+});
+
+/* ======================= Tolerância do cartão (26/12/2026) ======================= */
+test('Cartão: em mês de 31 dias, quem está em dia não fica bloqueado no dia da cobrança', async () => {
+  const { id, mpId } = await cartaoNovo('prato'); await cobrar(mpId);
+  // 31 dias depois da 1ª cobrança, antes de a 2ª ser confirmada
+  const v = diasDepois(diasDepois(HJ, -31), 30 + TOL);
+  db.set('assinaturas/' + id, { ...db.get('assinaturas/' + id), vencimento: v });
+  await consulta(id);
+  assert.equal(db.get('assinaturas/' + id).status, 'ativa'); assert.equal(acesso().ate, v); assert.ok(v >= HJ);
+});
+
+test('Cartão: a tolerância não se acumula nas renovações', async () => {
+  const { id, mpId } = await cartaoNovo('prato'); await cobrar(mpId);
+  for (const passados of [31, 30, 31]) {
+    db.set('assinaturas/' + id, { ...db.get('assinaturas/' + id), vencimento: diasDepois(HJ, 30 + TOL - passados) });
+    await cobrar(mpId);
+    assert.equal(db.get('assinaturas/' + id).vencimento, diasDepois(HJ, 30 + TOL));
+  }
+});
+
+test('Cartão: passada a tolerância sem pagamento, o acesso termina', async () => {
+  const { id, mpId } = await cartaoNovo('prato'); await cobrar(mpId);
+  db.set('assinaturas/' + id, { ...db.get('assinaturas/' + id), vencimento: diasDepois(HJ, -1) });
+  await consulta(id);
+  assert.equal(acesso().ate, '');
+});
+
+test('Cartão: estorno da cobrança nova, feita durante a tolerância, encerra o acesso na hora', async () => {
+  const { id, mpId } = await cartaoNovo('prato'); await cobrar(mpId);
+  db.set('assinaturas/' + id, { ...db.get('assinaturas/' + id), vencimento: diasDepois(HJ, TOL - 1) }); // 31 dias depois
+  const c2 = await cobrar(mpId);
+  c2.payment.status = 'refunded'; await consulta(id);
+  assert.equal(acesso().ate, '');
+});
+
+test('Pix não ganha tolerância: não renova sozinho', async () => {
+  const { j } = await pix(); pagarPix(db.get('assinaturas/' + j.id).mpOrder);
+  assert.equal((await consulta(j.id)).j.vencimento, diasDepois(HJ, 30));
 });

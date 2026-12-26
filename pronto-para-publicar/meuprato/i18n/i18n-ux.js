@@ -50,3 +50,7 @@ I18N.add({
   [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
 });
 I18N.pat([[/^([−+-]?[\d.,]+) (kg|lb)\/sem$/, ([, n, u]) => n.replace(',', '.') + ' ' + u + '/wk']]);
+
+/* Aviso do e-mail antes de pagar no cartão (dez/2026). */
+I18N.pat([[/^No Mercado Pago, entre com o mesmo e-mail desta conta \((.+)\)\. Com outro e-mail, o pagamento no cartão pode ser recusado(; nesse caso, prefira o Pix)?\.$/,
+  ([, email, pix]) => 'In Mercado Pago, sign in with the same email as this account (' + email + '). With a different email, the card payment may be declined' + (pix ? '; in that case, choose Pix' : '') + '.']]);

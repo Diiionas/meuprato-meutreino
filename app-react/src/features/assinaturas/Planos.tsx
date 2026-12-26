@@ -403,7 +403,10 @@ export function useAcoes() {
       if (!(await garantirCpf())) return; // CPF obrigatório para pagar
       const pr = comPromo ? promoAtiva(E, hj) : null, comCupom = !pr && cupom && cupom.precos[id] != null ? cupom : null;
       const valor = pr && pr.plano === id ? +pr.preco : comCupom ? comCupom.precos[id]! : +(p.preco ?? 0) || 0;
-      if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}${comCupom ? ` com o cupom ${comCupom.codigo} no 1º período (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar'))) return;
+      // o Mercado Pago pode recusar o cartão quando a conta de lá tem outro e-mail; o Pix não depende disso
+      const email = vd.fonte.usuario?.email || '', temPix = E.vendas!.pix !== false;
+      const nota = email ? `No Mercado Pago, entre com o mesmo e-mail desta conta (${email}). Com outro e-mail, o pagamento no cartão pode ser recusado${temPix ? '; nesse caso, prefira o Pix' : ''}.` : undefined;
+      if (!(await dlg.confirmar('Ir para o pagamento?', `${p.nome} · ${fmtRS(valor)} por ${porPeriodo(p)}${pr ? ` nos primeiros ${+(pr.meses ?? 0) || 1} ${(+(pr.meses ?? 0) || 1) > 1 ? 'meses' : 'mês'} (depois ${fmtRS(p.preco)})` : ''}${comCupom ? ` com o cupom ${comCupom.codigo} no 1º período (depois ${fmtRS(p.preco)})` : ''}. Você vai para o Mercado Pago para pagar com segurança. A renovação é automática e pode ser cancelada no Perfil.`, 'Continuar', false, nota))) return;
       toast('Abrindo o Mercado Pago…');
       try { const j = await chamarFn<{ url: string }>('mp-assinar', { plano: id, promo: !!pr, app: APP, ...(comCupom ? { cupom: comCupom.codigo } : {}) }, E.admin); void registrarEvento('checkout_iniciado', { plano: p.nome }); location.href = j.url; } catch (e) { toast((e as Error).message, true); }
     },

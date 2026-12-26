@@ -103,3 +103,7 @@ I18N.pat([
 I18N.add({
   [I18N.h('Aumente o volume aos poucos (cerca de 10% por semana), com uma semana mais leve a cada 4. Por causa da pressão alta, este plano não tem treinos fortes: converse com seu médico antes de aumentar a intensidade. Força de pernas 2 vezes por semana ajuda a economia de corrida.'.replace(/\d+/g, '{n}'))]: 'Increase volume gradually (about {n}% per week), with an easier week every {n}. Because of high blood pressure, this plan has no hard workouts: talk to your doctor before increasing intensity. Leg strength training {n} times a week helps running economy.',
 });
+
+/* Aviso do e-mail antes de pagar no cartão (dez/2026). */
+I18N.pat([[/^No Mercado Pago, entre com o mesmo e-mail desta conta \((.+)\)\. Com outro e-mail, o pagamento no cartão pode ser recusado(; nesse caso, prefira o Pix)?\.$/,
+  ([, email, pix]) => 'In Mercado Pago, sign in with the same email as this account (' + email + '). With a different email, the card payment may be declined' + (pix ? '; in that case, choose Pix' : '') + '.']]);
