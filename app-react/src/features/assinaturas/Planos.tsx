@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { COMPAT } from '../../domain/treino/compat';
-import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, type App, type Assinatura } from '../../domain/assinaturas/regras';
+import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diaPorExtenso, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, vendasPausadas, type App, type Assinatura, type Vendedor } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { useGarantirCpf } from './Cpf';
 import { registrarEvento } from '../../services/uso';
@@ -68,19 +68,21 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
   const teste = E.vendas && E.vendas.teste, ja = assAtiva(E, app, hj), pr = promoAtiva(E, hj), pp = pr ? L.find((p) => p.id === pr.plano) : undefined;
   const mp = gatewayMP(E), pix = mp && E.vendas!.pix !== false;
   const pixOk = (id: string) => !ja || (ja.tipo === 'pix' && ja.plano === id);
+  const pausada = mp && vendasPausadas(E, hj);
   const [cupom, setCupom] = useState<CupomAp | null>(null);
   const cp = (promo?: boolean) => (promo || !cupom ? undefined : cupom); // o cupom não vale junto com a oferta
   const bt = (id: string, promo?: boolean): ReactNode =>
-    mp ? (
+    // antes da abertura ninguém começa um plano; quem já tem um Pix ativo continua podendo renovar
+    pausada && !(ja && pix && pixOk(id)) ? <span className="note">{`Assinaturas a partir de ${diaPorExtenso(E.vendas!.abreEm!)}.`}</span> : mp ? (
       <div className="pagbts">
         <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
         {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
-    ) : <span className="note">Assinaturas a partir de 4 de janeiro.</span>;
+    ) : <span className="note">Assinaturas a partir de 3 de janeiro.</span>;
   const f = fimTeste(E);
-  if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} cupom={mp && !ja ? { valor: cupom, mudar: setCupom } : undefined} />;
+  if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} vendedor={E.vendas?.vendedor} cupom={mp && !ja && !pausada ? { valor: cupom, mudar: setCupom } : undefined} />;
   return (
     <>
       {pp && pr ? (
@@ -115,7 +117,7 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
  * (MeuPrato, MeuTreino e os dois juntos), com o preço por mês, o total cobrado e a economia. A oferta de lançamento
  * aparece no topo com as vagas que restam (o servidor conta e decide; aqui só mostra).
  */
-export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste, cupom }: { L: PlanoPub[]; pr: { preco: number; meses?: number; vagas?: number } | null; pp?: PlanoPub; bt(id: string, promo?: boolean): ReactNode; mp: boolean; pix: boolean; teste: boolean; cupom?: { valor: CupomAp | null; mudar(c: CupomAp | null): void } }) {
+export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste, cupom, vendedor }: { L: PlanoPub[]; pr: { preco: number; meses?: number; vagas?: number } | null; pp?: PlanoPub; bt(id: string, promo?: boolean): ReactNode; mp: boolean; pix: boolean; teste: boolean; vendedor?: Vendedor | null; cupom?: { valor: CupomAp | null; mudar(c: CupomAp | null): void } }) {
   const ativos = L.filter((p) => p.ativo !== false && +(p.preco ?? 0) > 0);
   const periodos = PERIODOS.filter((x) => ativos.some((p) => mesesPlano(p) === x.m));
   const [per, setPer] = useState(() => (periodos.some((x) => x.m === 1) ? 1 : periodos[0]?.m ?? 1));
@@ -171,6 +173,18 @@ export function PlanosPorPeriodo({ L, pr, pp, bt, mp, pix, teste, cupom }: { L: 
       {cupom ? <CampoCupom planos={ativos.map((p) => p.id)} cupom={cupom.valor} setCupom={cupom.mudar} /> : null}
       {mp ? <p className="note as-n10"><b>Cartão:</b>{` renova sozinho no mesmo período; cancele quando quiser no Perfil.${pix ? ' ' : ''}`}{pix ? <><b>Pix:</b> paga um período por vez, sem renovação automática; para continuar, pague de novo.</> : null}</p>
         : teste ? <p className="note as-n10">Modo de testes: nenhum valor é cobrado e a assinatura fica marcada como teste.</p> : null}
+      {mp ? <p className="note">Só maiores de 18 anos podem contratar. Para quem tem de 12 a 17 anos, o pai, a mãe ou o responsável legal contrata, paga e autoriza o uso.</p> : null}
+      <DadosVendedor v={vendedor} />
+    </div>
+  );
+}
+
+/** Quem vende (Decreto 7.962/2013, art. 2º): vem do painel do administrador e some enquanto não for preenchido. */
+function DadosVendedor({ v }: { v?: Vendedor | null }) {
+  if (!v || !v.nome) return null;
+  return (
+    <div className="note" data-vendedor>
+      <b>Quem vende:</b>{' '}<span data-i18n-off>{[v.nome, v.doc, v.endereco, v.email].filter(Boolean).join(' · ')}</span>
     </div>
   );
 }
@@ -482,11 +496,12 @@ export function Bloqueio({ view }: { view: string }) {
     return () => document.body.classList.remove('travado');
   }, [trav, view]);
   if (!trav) return null;
+  const abre = gatewayMP(vd.E) && vendasPausadas(vd.E, vd.hj) ? diaPorExtenso(vd.E.vendas!.abreEm!) : null;
   return (
     <div id="bloqOv" className="bloqueio">
       <div className="card">
-        <h2>{vd.E.testeIni && diasTeste(vd.E) > 0 ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
-        <p>{diasTeste(vd.E) > 0 ? `Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.` : `Escolha um plano para usar o ${NOME_APP[APP]}. Seus dados ficam guardados na sua conta.`}</p>
+        <h2>{abre ? `As assinaturas abrem em ${abre}` : vd.E.testeIni && diasTeste(vd.E) > 0 ? 'Seu teste grátis terminou' : 'Assine para continuar'}</h2>
+        <p>{abre ? 'Conheça os planos abaixo e volte nesse dia para assinar. Seus dados ficam guardados na sua conta.' : diasTeste(vd.E) > 0 ? `Seus dados continuam guardados. Escolha um plano para voltar a usar o ${NOME_APP[APP]}.` : `Escolha um plano para usar o ${NOME_APP[APP]}. Seus dados ficam guardados na sua conta.`}</p>
         <div id="blqPlanos"><ComPlanos app={APP} carregando={<p className="note">Carregando planos…</p>}>{(L) => <Planos L={L} app={APP} />}</ComPlanos></div>
         <p className="note as-n12">O Perfil continua disponível para ver sua assinatura ou sair da conta.</p>
         <a className="btn sec sm" href="#perfil">Perfil</a>

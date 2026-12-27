@@ -1,5 +1,18 @@
 # Nova versão (React) pronta para publicar
 
+## Pausa das vendas até 3 de janeiro de 2027 (27/12/2026, aguardando "pode publicar")
+**Pausa imediata, sem publicar nada:** Admin > Planos e pagamentos > desmarcar "Pagamentos reais (Mercado Pago)". Os botões de
+pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmarcado. Reabrir é marcar de novo, à mão, no dia 3.
+
+**Pausa com data, que abre sozinha:**
+1. Netlify: funções novas (`lib/pagamentos.mjs`, `mp-assinar.mjs` e `mp-pix.mjs`). Sai junto a tolerância do cartão.
+2. Firebase: páginas dos dois apps.
+3. Admin > Planos e pagamentos > "Vendas abrem em": 03/01/2027 > "Salvar teste e oferta" (grava `abreEm: "2027-01-03"` em `config/vendas`).
+4. Só então marcar de novo "Pagamentos reais", se tiver sido desmarcado. Abre à meia-noite do dia 3, no horário de Brasília.
+
+A pausa só trava compras novas: webhook, consulta, cancelamento e renovação de Pix em dia continuam. Um checkout de cartão já
+aberto no Mercado Pago ainda pode ser pago por lá. As regras do Firestore não mudaram.
+
 > **Situação em 26/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
 > branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas estão abertas**:
 > o que for publicado aqui atinge clientes de verdade. Trechos abaixo que falam em cobrança desligada são histórico.

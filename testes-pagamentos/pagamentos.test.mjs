@@ -557,3 +557,27 @@ test('Pix não ganha tolerância: não renova sozinho', async () => {
   const { j } = await pix(); pagarPix(db.get('assinaturas/' + j.id).mpOrder);
   assert.equal((await consulta(j.id)).j.vencimento, diasDepois(HJ, 30));
 });
+
+/* ======================= ABERTURA DAS VENDAS ======================= */
+const abrirEm = d => db.set('config/vendas', { ...db.get('config/vendas'), abreEm: d });
+test('Vendas pausadas: antes da abertura, cartão e Pix são recusados sem falar com o Mercado Pago', async () => {
+  abrirEm(diasDepois(HJ, 1));
+  const c = await criar(pedido({ idToken: tk(), plano: 'mensal', app: 'prato' }), F).then(corpo), p = await pix();
+  for (const r of [c, p]) { assert.equal(r.s, 403); assert.equal(r.j.pausadas, true); assert.match(r.j.erro, /^As assinaturas abrem em \d+ de [a-zç]+\.$/); }
+  assert.equal(mpFalso.pedidos.length, 0); assert.equal(assinaturas().length, 0);
+});
+test('Vendas pausadas: no dia da abertura, ou sem data, tudo volta a funcionar', async () => {
+  for (const d of [HJ, '', diasDepois(HJ, -5)]) {
+    abrirEm(d);
+    assert.equal((await pix()).s, 200);
+    assert.equal((await criar(pedido({ idToken: tk(), plano: 'mensal', app: 'prato' }), F)).status, 200);
+  }
+});
+test('Vendas pausadas: Pix já gerado ainda libera o acesso, e quem está em dia pode renovar', async () => {
+  const { j } = await pix();
+  abrirEm(diasDepois(HJ, 3));
+  pagarPix(db.get('assinaturas/' + j.id).mpOrder);
+  assert.equal((await consulta(j.id)).j.status, 'ativa');
+  assert.equal((await pix('mensal')).s, 200, 'renova o mesmo plano');
+  assert.notEqual((await pix('anual')).s, 200, 'outro plano não');
+});

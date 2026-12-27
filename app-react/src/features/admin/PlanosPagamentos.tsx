@@ -17,6 +17,8 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
   const V = vd.E.vendas || {};
   const pr = V.promo || null;
   const [erro, setErro] = useState('');
+  const [erroV, setErroV] = useState('');
+  const vv = V.vendedor || {};
   const pagS = B.pag.slice().sort((a, b) => ((b.data || '') > (a.data || '') ? 1 : -1));
   const caixa = (k: 'bloquear' | 'teste' | 'gw', on: boolean) => ({
     checked: on,
@@ -25,7 +27,12 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget, v = (k: string) => (f.querySelector('#' + k) as HTMLInputElement).value;
-    setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal')), num(v('vdVagas'))));
+    setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal')), num(v('vdVagas')), v('vdAbre')));
+  }
+  async function salvarVendedor(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = e.currentTarget, v = (k: string) => (f.querySelector('#' + k) as HTMLInputElement).value.trim();
+    setErroV(await ac.salvarVendedor({ nome: v('vvNome'), doc: v('vvDoc'), endereco: v('vvEnd'), email: v('vvEmail') }));
   }
   return (
     <>
@@ -36,6 +43,7 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
         <label className="chk bi-mt8"><input type="checkbox" data-bi="teste" {...caixa('teste', !!V.teste)} /><span><b>Vendas de teste:</b> o usuário assina sozinho, sem cobrança, enquanto não houver pagamento real.</span></label>
         <label className="chk bi-mt8"><input type="checkbox" data-bi="gw" {...caixa('gw', gatewayMP(vd.E))} /><span><b>Pagamentos reais (Mercado Pago):</b> o botão "Assinar" leva ao checkout do Mercado Pago e a assinatura só ativa quando o pagamento é aprovado. Ligue só depois de configurar as chaves no Netlify (veja o guia). Com credenciais de teste do Mercado Pago, nada é cobrado de verdade.</span></label>
         <form id="fVendas" className="grid2f bi-mt12" noValidate onSubmit={(e) => void salvar(e)}>
+          <label className="f">Vendas abrem em<input type="date" id="vdAbre" defaultValue={V.abreEm || ''} /><span className="help">Antes desse dia ninguém consegue assinar, nem no cartão nem no Pix; no dia, as vendas abrem sozinhas. Vazio = vendas abertas.</span></label>
           <label className="f">Dias de teste grátis<input type="text" inputMode="numeric" id="vdDias" min="0" max="60" defaultValue={String(V.diasTeste ?? 0)} /><span className="help">Contados do primeiro acesso depois que a cobrança é ligada (para quem já tem conta, também).</span></label>
           <label className="f">Oferta para novos assinantes: plano<select id="vdPlano" defaultValue={pr && B.planos.some((p) => p.ativo !== false && p.id === pr.plano) ? pr.plano : ''}><option value="">Sem oferta</option>{B.planos.filter((p) => p.ativo !== false).map((p) => <option key={p.id} value={p.id}>{`${p.nome} (${RS(p.preco)})`}</option>)}</select></label>
           <label className="f">Preço promocional (R$)<input type="text" id="vdPreco" min="0" defaultValue={pr?.preco != null ? String(pr.preco) : ''} inputMode="decimal" /></label>
@@ -45,6 +53,17 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
           <div className="wide"><button className="btn sm" type="submit">Salvar teste e oferta</button><span className="err" id="vdErr">{erro}</span></div>
         </form>
         <p className="note bi-mt8">A oferta aparece no aviso de dias restantes, na tela de assinatura e na lista de planos, só para quem nunca assinou. Você, como administrador, nunca é bloqueado: teste com outra conta.</p>
+      </div>
+      <div className="card bi-mt">
+        <div className="chead"><h3>Dados de quem vende</h3></div>
+        <p className="note">Aparecem na tela de planos dos dois apps, para qualquer pessoa com conta. A lei do comércio eletrônico (Decreto 7.962/2013) pede nome, CPF ou CNPJ, endereço e e-mail de quem vende. Sem o nome preenchido, nada aparece.</p>
+        <form id="fVendedor" className="grid2f bi-mt12" noValidate onSubmit={(e) => void salvarVendedor(e)}>
+          <label className="f">Nome completo<input id="vvNome" maxLength={120} defaultValue={vv.nome || ''} /></label>
+          <label className="f">CPF ou CNPJ<input id="vvDoc" maxLength={40} defaultValue={vv.doc || ''} placeholder="Ex.: CPF 000.000.000-00" /></label>
+          <label className="f">Endereço<input id="vvEnd" maxLength={200} defaultValue={vv.endereco || ''} /></label>
+          <label className="f">E-mail de contato<input type="email" id="vvEmail" maxLength={120} defaultValue={vv.email || ''} /></label>
+          <div className="wide"><button className="btn sm" type="submit">Salvar dados de quem vende</button><span className="err" id="vvErr">{erroV}</span></div>
+        </form>
       </div>
       <div className="card bi-mt">
         <div className="chead"><h3>Planos</h3><button className="btn ghost sm" data-act="bi-planos-rec" onClick={() => void ac.planosRecomendados()}>Criar planos recomendados</button><button className="btn sm" data-act="bi-plano" onClick={() => ac.abrirPlano(null)}><Icone nome="mais" />Novo plano</button></div>

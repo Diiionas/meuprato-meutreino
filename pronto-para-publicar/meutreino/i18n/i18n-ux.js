@@ -84,7 +84,6 @@ I18N.add({
 
 /* Correções de 22/12/2026: planos por período, termos e unidades. */
 I18N.add({
-  [I18N.h('Assinaturas a partir de 4 de janeiro.')]: 'Subscriptions open on January 4.',
   [I18N.h('As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.')]: 'The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
   [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
 });
@@ -107,3 +106,84 @@ I18N.add({
 /* Aviso do e-mail antes de pagar no cartão (dez/2026). */
 I18N.pat([[/^No Mercado Pago, entre com o mesmo e-mail desta conta \((.+)\)\. Com outro e-mail, o pagamento no cartão pode ser recusado(; nesse caso, prefira o Pix)?\.$/,
   ([, email, pix]) => 'In Mercado Pago, sign in with the same email as this account (' + email + '). With a different email, the card payment may be declined' + (pix ? '; in that case, choose Pix' : '') + '.']]);
+
+/* Abertura das vendas, autorização do responsável e dados de quem vende (27/12/2026). */
+{ const MESES = { janeiro: 'January', fevereiro: 'February', março: 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  I18N.pat([
+    [/^Assinaturas a partir de (\d+) de ([a-zç]+)\.$/, ([, d, m]) => MESES[m] ? 'Subscriptions open on ' + MESES[m] + ' ' + d + '.' : null],
+    [/^As assinaturas abrem em (\d+) de ([a-zç]+)(\.?)$/, ([, d, m, p]) => MESES[m] ? 'Subscriptions open on ' + MESES[m] + ' ' + d + p : null],
+  ]); }
+I18N.add({
+  [I18N.h('Conheça os planos abaixo e volte nesse dia para assinar. Seus dados ficam guardados na sua conta.')]: 'See the plans below and come back on that day to subscribe. Your data stays saved in your account.',
+  [I18N.h('Só maiores de 18 anos podem contratar. Para quem tem de 12 a 17 anos, o pai, a mãe ou o responsável legal contrata, paga e autoriza o uso.')]: 'Only people aged 18 or over can subscribe. For ages 12 to 17, a parent or legal guardian subscribes, pays and authorizes the use.',
+  [I18N.h('Quem vende:')]: 'Sold by:',
+  [I18N.h('Tem de 12 a 17 anos?')]: 'Are you 12 to 17 years old?',
+  [I18N.h('Quem lê, autoriza e paga a assinatura é o pai, a mãe ou o responsável legal. Menores de 12 anos não podem usar os apps.')]: 'A parent or legal guardian must read this, authorize the use and pay for the subscription. Children under 12 cannot use the apps.',
+  [I18N.h('Li e concordo com os termos e autorizo o uso dos meus dados de saúde para gerar meus planos. Se a conta for de alguém de 12 a 17 anos, declaro que sou o pai, a mãe ou o responsável legal e autorizo o uso.')]: 'I have read and agree to the terms and authorize the use of my health data to create my plans. If the account belongs to someone aged 12 to 17, I declare that I am their parent or legal guardian and I authorize the use.',
+  [I18N.h('Para pessoas a partir de 12 anos. Quando você informa uma situação especial (gestação ou amamentação, baixo peso, adolescência, mais de 65 anos, doenças, remédios ou dores), os planos se adaptam com regras mais cuidadosas e mostram avisos próprios. Quem tem de 12 a 17 anos só pode usar com a autorização do pai, da mãe ou do responsável legal (veja "Menores de 18 anos"). No primeiro ano depois de uma cirurgia bariátrica, o plano alimentar automático não é gerado, porque a alimentação segue fases definidas pela equipe.')]: 'For people aged 12 and over. When you report a special situation (pregnancy or breastfeeding, low weight, adolescence, over 65, diseases, medicines or pain), the plans adapt with more careful rules and show their own warnings. People aged 12 to 17 may only use the apps with the authorization of a parent or legal guardian (see "Under 18"). In the first year after bariatric surgery, no automatic meal plan is created, because eating follows stages set by the care team.',
+  [I18N.h('Menores de 12 anos não podem usar os apps. Quem já tem 12 anos e ainda não fez 18 pode usar, com metas próprias para essa fase, desde que o pai, a mãe ou o responsável legal autorize.')]: 'Children under 12 cannot use the apps. Anyone who is already 12 and not yet 18 can use them, with targets suited to this stage, as long as a parent or legal guardian authorizes it.',
+  [I18N.h('Autorização do responsável:')]: 'Guardian authorization:',
+  [I18N.h('a assinatura de quem tem de 12 a 17 anos deve ser contratada e paga pelo pai, pela mãe ou pelo responsável legal, com o próprio CPF. Ao aceitar estes termos e pagar, o responsável declara que tem mais de 18 anos, que autoriza o uso dos apps e o tratamento dos dados pessoais e de saúde do menor para gerar os planos, e que vai acompanhar o uso.')]: 'the subscription of anyone aged 12 to 17 must be contracted and paid for by a parent or legal guardian, using their own CPF. By accepting these terms and paying, the guardian declares that they are over 18, that they authorize the use of the apps and the processing of the minor\'s personal and health data to create the plans, and that they will supervise the use.',
+  [I18N.h('O responsável pode retirar a autorização quando quiser: basta cancelar a assinatura e apagar a conta no Perfil.')]: 'The guardian can withdraw the authorization at any time by canceling the subscription and deleting the account in Profile.',
+});
+
+/* Nomes e textos que ainda apareciam em português com o app em inglês (27/12/2026). */
+I18N.ent({
+  'Rosca simultânea com halteres': 'Two-arm dumbbell curl',
+  'Rosca Scott com barra W': 'EZ-bar preacher curl',
+  'Rosca concentrada na polia': 'Cable concentration curl',
+  'Tríceps pulley com barra V': 'V-bar triceps pushdown',
+});
+{ const D = {
+  'Em pé, suba os dois halteres juntos, palmas para cima, sem balançar o tronco.': 'Standing, raise both dumbbells together, palms up, without swinging your torso.',
+  'No banco Scott com a barra W: desça até quase estender e suba sem tirar os braços do apoio.': 'On the preacher bench with the EZ bar: lower until your arms are almost straight and curl up without lifting your arms off the pad.',
+  'Sentado ao lado da polia baixa, cotovelo apoiado na parte interna da coxa.': 'Seated beside the low pulley, elbow resting on your inner thigh.',
+  'Polia alta com a barra em V; cotovelos colados ao corpo, estenda até o fim.': 'High pulley with the V-bar; elbows tight to your body, extend all the way.',
+  'Em pé, um halter em cada mão, braços estendidos ao lado do corpo e palmas para a frente.': 'Stand with a dumbbell in each hand, arms straight at your sides and palms facing forward.',
+  'Flexione os dois cotovelos ao mesmo tempo até os halteres chegarem perto dos ombros.': 'Bend both elbows at the same time until the dumbbells are close to your shoulders.',
+  'Tronco firme, sem jogar o quadril': 'Torso steady, without swinging your hips',
+  'Sente no banco Scott com a parte de trás dos braços bem apoiada.': 'Sit at the preacher bench with the back of your arms well supported.',
+  'Segure a barra W na parte inclinada da pegada.': 'Hold the EZ bar on the angled part of the grip.',
+  'Suba até perto do queixo e desça devagar, sem travar o cotovelo embaixo.': 'Curl up close to your chin and lower slowly, without locking your elbows at the bottom.',
+  'A barra W poupa os punhos': 'The EZ bar is easier on the wrists',
+  'Não tire os braços do apoio': 'Keep your arms on the pad',
+  'Com dor no cotovelo, não desça até o fim.': 'With elbow pain, do not lower all the way.',
+  'Prenda a manopla na polia baixa e sente num banco ao lado dela.': 'Attach the handle to the low pulley and sit on a bench beside it.',
+  'Apoie o cotovelo na parte interna da coxa.': 'Rest your elbow on your inner thigh.',
+  'Flexione até a mão chegar perto do ombro e desça devagar.': 'Curl until your hand is close to your shoulder and lower slowly.',
+  'Tensão o tempo todo, inclusive embaixo': 'Constant tension, even at the bottom',
+  'De frente para a polia alta, segure a barra V com as palmas viradas uma para a outra.': 'Facing the high pulley, hold the V-bar with your palms facing each other.',
+  'Com os cotovelos junto ao corpo, estenda os braços até o fim.': 'With your elbows close to your body, straighten your arms all the way.',
+  'Volte devagar até a barra chegar na altura do peito.': 'Return slowly until the bar reaches chest height.',
+  'Só o antebraço se move': 'Only your forearms move',
+  'Partes de Exercícios': 'Exercise sections',
+  'Montar treino': 'Build workout',
+  'do plano no MeuPrato': 'of the plan in MeuPrato',
+  'Técnicas avançadas': 'Advanced techniques',
+  'quando um músculo aparece duas vezes na semana, a segunda usa um exercício complementar (outro ângulo ou outra família). A cada bloco de {n} semanas, os acessórios trocam por opções equivalentes; os exercícios principais ficam {n} semanas para a carga progredir, e para iniciantes ficam fixos (Kassiano et al., {n}).': 'when a muscle is trained twice a week, the second session uses a complementary exercise (another angle or another family). Every {n}-week block, accessories switch to equivalent options; the main exercises stay for {n} weeks so the load can progress, and for beginners they stay fixed (Kassiano et al., {n}).',
+  'entram sozinhas a partir do intermediário, só na última série de exercícios estáveis, fora das semanas de base e alívio: drop-set, rest-pause e myo-reps para hipertrofia; séries cluster e pirâmide para força; conjugados para economizar tempo. Nunca para iniciantes, menores de {n} anos ou quem precisa de cautela.': 'are added automatically from intermediate level on, only in the last set of stable exercises, outside base and deload weeks: drop sets, rest-pause and myo-reps for hypertrophy; cluster sets and pyramids for strength; supersets to save time. Never for beginners, people under {n} or anyone who needs caution.',
+  'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil (transferência internacional prevista na LGPD, com as garantias contratuais do Google). As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.': 'The data is stored in Firebase, Google\'s database and sign-in service. The database is on servers in São Paulo, Brazil. Sign-in (name and email) is managed by Google, which may store it on servers outside Brazil (international transfer provided for in the LGPD, with Google\'s contractual safeguards). The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
+  'barra vazia': 'empty bar', 'só a barra': 'bar only',
+  '{n} × {n}–{n} cada lado': '{n} × {n}–{n} each side', '{n} × {n} cada lado': '{n} × {n} each side',
+  '{n} × {n} com cerca de {n}% da carga do treino': '{n} × {n} with about {n}% of your working weight',
+  'moderado (estenda se puder)': 'moderate (extend if you can)',
+  '· {n} min · leve, de recuperação': '· {n} min · easy, recovery', '· {n} min · moderado, mais longo': '· {n} min · moderate, longer', '· {n} min · intervalado (intenso)': '· {n} min · intervals (hard)',
+  '· {n} min · moderado (estenda se puder)': '· {n} min · moderate (extend if you can)',
+  'Total: {n} treinos · {n} min': 'Total: {n} workouts · {n} min',
+  '{n} reps': '{n} reps', '≈ {n} min': '≈ {n} min',
+  };
+  const d = {}; for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d); }
+{ const DIAS = { domingo: 'Sunday', segunda: 'Monday', terça: 'Tuesday', quarta: 'Wednesday', quinta: 'Thursday', sexta: 'Friday', sábado: 'Saturday' };
+  const nome = (t, tr) => { const r = tr(t); return r === t && !/^[\x20-\x7e]+$/.test(t) ? null : r; };
+  const anilhas = (t) => t.replace(/(\d),(\d)/g, '$1.$2').replace('barra vazia', 'empty bar').replace('só a barra', 'bar only').replace('de cada lado', 'on each side').replace(/\(faltam ([\d.]+) (kg|lb) para fechar\)/, '($1 $2 short)');
+  I18N.pat([
+    [/^([a-zç\u00e1]+), (\d+): treino (.*?) ?feito$/, ([, d, n, t]) => DIAS[d] ? DIAS[d] + ' ' + n + ': workout ' + (t ? t + ' ' : '') + 'done' : null],
+    [/^([a-zç\u00e1]+), (\d+)(: dia de treino)?$/, ([, d, n, t]) => DIAS[d] ? DIAS[d] + ' ' + n + (t ? ': workout day' : '') : null],
+    [/^(?:(?:barra vazia|\d+%) · )?(?:só a barra|[\d.,]+(?: \+ [\d.,]+)* (?:kg|lb) de cada lado)(?: \(faltam [\d.,]+ (?:kg|lb) para fechar\))?$/, ([t]) => anilhas(t)],
+    [/^Última vez na série (\d+)$/, ([, n]) => 'Last time in set ' + n],
+    [/^Animação de (.+)$/, ([, n], tr) => { const r = nome(n, tr); return r && 'Animation of ' + r; }],
+    [/^Anilhas e aquecimento de (.+)$/, ([, n], tr) => { const r = nome(n, tr); return r && 'Plates and warm-up for ' + r; }],
+    [/^Demonstração: posição inicial e final de um movimento parecido com (.+)$/, ([, n], tr) => { const r = nome(n, tr); return r && 'Demonstration: start and end position of a movement similar to ' + r; }],
+    [/^Minisséries de (.+)$/, ([, n], tr) => 'Mini-sets of ' + tr(n)],
+    [/^(Carga|Repetições|Concluir) (Drop \d+|Mini \d+|\+ \d+ s)$/, ([, a, l]) => ({ Carga: 'Weight', 'Repetições': 'Reps', Concluir: 'Complete' })[a] + ' ' + l],
+  ]); }

@@ -1,11 +1,12 @@
 # Estado atual
 
-Atualizado em 26/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 27/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 26/12/2026)
 - **A cobrança está LIGADA** desde 24/12, por decisão do Johnny: sem plano ativo, o app fica bloqueado (sem teste grátis).
-- **As vendas estão abertas** para qualquer pessoa, com cartão e Pix de verdade. A abertura oficial é em 4 de janeiro de 2027.
+- **As vendas estão abertas** para qualquer pessoa, com cartão e Pix de verdade. O Johnny decidiu
+  em 27/12 pausar as vendas até **3 de janeiro de 2027**; a pausa só vale depois dos passos de "Pausa das vendas" em `PUBLICAR.md`.
 - Páginas no Firebase: versão do PR 20 (`index-C24KWqGZ.js` no MeuPrato e `index-Crxgs9p_.js` no MeuTreino).
 - Funções de pagamento no Netlify: versão do PR 19 (24/12). A cópia das páginas que fica lá está uma versão atrás do Firebase.
 - Evento "Pagamentos" ligado no Mercado Pago; compra e estorno reais já feitos.
@@ -37,14 +38,21 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - cartão: 3 dias de tolerância no acesso depois do período pago (`TOLERANCIA_CARTAO` em `lib/pagamentos.mjs`). Vai para o Netlify;
   - aviso, antes de pagar no cartão, para usar no Mercado Pago o mesmo e-mail da conta. Vai para o Firebase;
   - troca de idioma PT/EN nos dois apps (inclui o PR 22). Vai para o Firebase. Falta testar num iPhone.
+- Pausa das vendas, termo e inglês (27/12), também montado e **não publicado**:
+  - campo `abreEm` em `config/vendas` (Admin > Planos e pagamentos > "Vendas abrem em"): antes do dia, a tela e o servidor
+    recusam planos novos; no dia, abre sozinho. Precisa das funções no Netlify e das páginas no Firebase;
+  - termos e consentimento: de 12 a 17 anos, o responsável legal autoriza, contrata e paga; menores de 12 continuam fora;
+  - "Dados de quem vende" no Admin (nome, CPF ou CNPJ, endereço, e-mail), mostrados na tela de planos quando preenchidos;
+  - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
 - "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
 - PR 1: diário fotográfico (rascunho).
 - Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Já
   está publicado; falta o Johnny medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
 
 ## Pendente
-- Antes de 4 de janeiro: completar os dados do vendedor nos termos, testar no iPhone a tela de bloqueio com uma conta sem
+- Antes de 3 de janeiro: preencher "Dados de quem vende" no Admin, testar no iPhone a tela de bloqueio com uma conta sem
   plano e fazer uma compra com cupom.
+- `docs/divulgacao/` (textos, Story e Reel) ainda diz 4 de janeiro: a arte e a narração precisam ser refeitas junto com o texto.
 - Duas correções de CSS que não chegaram ao repositório: primeira letra das datas e quebra de linha na tela de
   recuperação de senha.
 - MeuTreino: "Trocar ou criar" foi para o topo de Treinos no redesign. Falta conferir a escolha do tipo de treino.

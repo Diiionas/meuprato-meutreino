@@ -8,6 +8,7 @@ import { DialogoProvider } from '../../../shared/ui/Dialogo';
 import { ToastsProvider } from '../../../shared/ui/Toasts';
 import { usePrivacidade } from '../../perfil/Privacidade';
 import { usePedirConsentimento } from '../Consentimento';
+import { TERMOS_HTML } from '../../../domain/conta/termos';
 import { COMPAT } from '../../../domain/treino/compat';
 
 // comparação com o original, que não tinha o botão de mostrar a senha (dez/2026)
@@ -48,7 +49,12 @@ describe('consentimento e privacidade do MeuTreino', () => {
         if (!html) throw new Error(qual + ': o original não abriu');
         const dl = document.querySelector('dialog h3')!.closest('dialog')!;
         // mudanças de texto feitas de propósito depois da migração (14/12/2026): local do banco e data dos termos
-        html = html.replace('Os dados ficam no Firebase, serviço de banco de dados e login do Google, cujos servidores podem estar fora do Brasil', 'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil').replace('Última atualização: 9 de dezembro de 2026.', 'Última atualização: 22 de dezembro de 2026.').replace('Os apps são hospedados na Netlify e os pagamentos são processados pelo Mercado Pago.', 'As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.');
+        html = html.replace('Os dados ficam no Firebase, serviço de banco de dados e login do Google, cujos servidores podem estar fora do Brasil', 'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil').replace('Última atualização: 9 de dezembro de 2026.', 'Última atualização: 27 de dezembro de 2026.').replace('Os apps são hospedados na Netlify e os pagamentos são processados pelo Mercado Pago.', 'As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.');
+        // 27/12/2026: autorização do responsável para quem tem de 12 a 17 anos
+        html = html.replace('Menores de 18 anos devem usar com o conhecimento do responsável.', 'Quem tem de 12 a 17 anos só pode usar com a autorização do pai, da mãe ou do responsável legal (veja "Menores de 18 anos").')
+          .replace(/<p>Os apps não são destinados a menores de 12 anos\.[^<]*<\/p>/, () => /<h4>Menores de 18 anos<\/h4>([\s\S]*?)<h4>/.exec(TERMOS_HTML)![1]!)
+          .replace(/<details class="termosd">/, '<div>Tem de 12 a 17 anos? Quem lê, autoriza e paga a assinatura é o pai, a mãe ou o responsável legal. Menores de 12 anos não podem usar os apps.</div>$&')
+          .replace('para gerar meus planos.', 'para gerar meus planos. Se a conta for de alguém de 12 a 17 anos, declaro que sou o pai, a mãe ou o responsável legal e autorizo o uso.');
         if (norm(dl) !== texto(html)) throw new Error(qual + '\nR: ' + norm(dl) + '\nO: ' + texto(html));
         r.unmount();
       }

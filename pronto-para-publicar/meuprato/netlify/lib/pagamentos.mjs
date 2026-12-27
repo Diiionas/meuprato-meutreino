@@ -287,6 +287,13 @@ export async function logAdmin(acao, det, f = fetch) {
   try { await fsSet('adminlog/l' + Date.now() + Math.random().toString(36).slice(2, 6), { acao, det: String(det).slice(0, 300), por: 'Mercado Pago (automático)', uid: 'sistema', em: new Date().toISOString() }, false, f); } catch (_) {}
 }
 
+/* ---------- Abertura das vendas (dez/2026) ---------- */
+// config/vendas.abreEm (AAAA-MM-DD): antes desse dia, no horário de Brasília, ninguém começa um plano novo. Vazio = vendas abertas.
+// Só trava compras novas: webhook, consulta, cancelamento e renovação de um Pix em dia continuam funcionando.
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+export const vendasPausadas = (vendas, hj) => { const d = String((vendas || {}).abreEm || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) && hj < d; };
+export const erroPausadas = vendas => `As assinaturas abrem em ${+vendas.abreEm.slice(8, 10)} de ${MESES[+vendas.abreEm.slice(5, 7) - 1]}.`;
+
 /* ---------- Plano ativo e nova compra ---------- */
 const appsDoPlano = p => (p && p.apps && p.apps.length ? p.apps : ['prato', 'treino']);
 // Pode comprar outro plano? Só se ele for de um app que a pessoa ainda não tem (nunca paga duas vezes pelo mesmo app).

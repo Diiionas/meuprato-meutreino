@@ -1,6 +1,6 @@
 // Cria a assinatura no Mercado Pago e devolve o link do checkout.
 // O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore: o navegador só diz qual plano quer.
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta, conflitoPlano, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, cpfDaConta, ERRO_CPF, temDireitoPromo, mesesPlano, siteDeVolta, conflitoPlano, conferirCupom, comDesconto, vendasPausadas, erroPausadas } from '../lib/pagamentos.mjs';
 
 export async function criar(req, f = fetch) {
   const h = cors(req);
@@ -15,6 +15,7 @@ export async function criar(req, f = fetch) {
     const [vendas0, plano, cpf, minhas] = await Promise.all([fsGet('config/vendas', f), fsGet('planos/' + encodeURIComponent(planoId), f), cpfDaConta(u.uid, f), fsQuery('assinaturas', 'uid', u.uid, f)]);
     const vendas = vendas0 || {}, hj = hojeBR();
     if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
+    if (vendasPausadas(vendas, hj)) return json({ erro: erroPausadas(vendas), pausadas: true }, 403, h);
     if (!plano || plano.ativo === false) return json({ erro: 'Plano indisponível.' }, 400, h);
     // CPF obrigatório para pagar (cartão e Pix)
     if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);
