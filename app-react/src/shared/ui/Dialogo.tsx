@@ -17,8 +17,8 @@ interface Api {
   /** Conteúdo que terminou de carregar (ex.: "Carregando planos…" → lista): foca de novo o primeiro campo/botão,
    *  como o segundo abrir() do original fazia ao trocar o "Carregando…" pelo conteúdo. */
   refocar(): void;
-  /** Pergunta de confirmação (Cancelar / OK). */
-  confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean): Promise<boolean>;
+  /** Pergunta de confirmação (Cancelar / OK). `nota`: aviso extra, num parágrafo próprio. */
+  confirmar(titulo: string, texto: string, ok?: string, perigo?: boolean, nota?: string): Promise<boolean>;
 }
 const Ctx = createContext<Api | null>(null);
 
@@ -90,13 +90,14 @@ export function DialogoProvider({ children }: { children: ReactNode }) {
         corpo.current?.querySelectorAll('[data-autofocus]').forEach((e) => e.setAttribute('autofocus', ''));
         corpo.current?.querySelector<HTMLElement>('[autofocus],input,select,button')?.focus({ preventScroll: true });
       },
-      confirmar: (titulo, texto, ok = 'Confirmar', perigo = false) =>
+      confirmar: (titulo, texto, ok = 'Confirmar', perigo = false, nota) =>
         new Promise<boolean>((r) => {
           resolver.current = r;
           abrir(
             <>
               <h3 id="dlgTit">{titulo}</h3>
               <p>{texto}</p>
+              {nota ? <p className="note">{nota}</p> : null}
               <div className="dlgbtns">
                 <button className="btn sec" data-act="dlg-no" onClick={() => fechar(false)}>Cancelar</button>
                 <button className={'btn' + (perigo ? ' danger' : '')} data-act="dlg-ok" data-autofocus="" onClick={() => fechar(true)}>{ok}</button>

@@ -166,7 +166,8 @@ export async function estornarCobranca(pag, a, motivo, f = fetch) {
   if (pag.status === 'estornado') return 'estornado';
   const hj = hojeBR(), trava = 'mp_concessoes/est' + pag.id, p = await fsGet('planos/' + a.plano, f) || {};
   let novo = a.vencimento ? diasDepois(a.vencimento, -diasPlano(p)) : null;
-  if (!novo || novo <= hj) novo = diasDepois(hj, -1);
+  // sem contar a tolerância: se não sobrou nenhum período pago, o acesso termina já
+  if (!novo || diasDepois(novo, -TOLERANCIA_CARTAO) <= hj) novo = diasDepois(hj, -1);
   if (!await fsCriarSeNovo(trava, { assinatura: a.id, uid: a.uid, vencimento: novo, em: new Date().toISOString() }, f)) novo = (await fsGet(trava, f)).vencimento;
   await fsSet('assinaturas/' + a.id, { vencimento: novo }, true, f);
   await fsSet('pagamentos/' + pag.id, { status: 'estornado', motivo }, true, f);
@@ -192,8 +193,9 @@ export async function aplicarCobranca(a, c, f = fetch) {
     const trava = 'mp_concessoes/' + gid;
     let t = await fsGet(trava, f);
     if (!t) {
-      const p = await fsGet('planos/' + a.plano, f) || {}, base = a.vencimento && a.vencimento > hj ? a.vencimento : hj;
-      const nova = { assinatura: a.id, uid: a.uid, vencimento: diasDepois(base, diasPlano(p)), aplicado: false, em: new Date().toISOString() };
+      const p = await fsGet('planos/' + a.plano, f) || {}, pagoAte = a.vencimento ? diasDepois(a.vencimento, -TOLERANCIA_CARTAO) : '';
+      const base = pagoAte > hj ? pagoAte : hj; // a tolerância anterior sai da conta, para não somar a cada renovação
+      const nova = { assinatura: a.id, uid: a.uid, vencimento: diasDepois(base, diasPlano(p) + TOLERANCIA_CARTAO), aplicado: false, em: new Date().toISOString() };
       t = await fsCriarSeNovo(trava, nova, f) ? nova : await fsGet(trava, f);
     }
     if (t.aplicado !== false) return 'repetido';
@@ -285,6 +287,13 @@ export async function logAdmin(acao, det, f = fetch) {
   try { await fsSet('adminlog/l' + Date.now() + Math.random().toString(36).slice(2, 6), { acao, det: String(det).slice(0, 300), por: 'Mercado Pago (automático)', uid: 'sistema', em: new Date().toISOString() }, false, f); } catch (_) {}
 }
 
+/* ---------- Abertura das vendas (dez/2026) ---------- */
+// config/vendas.abreEm (AAAA-MM-DD): antes desse dia, no horário de Brasília, ninguém começa um plano novo. Vazio = vendas abertas.
+// Só trava compras novas: webhook, consulta, cancelamento e renovação de um Pix em dia continuam funcionando.
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+export const vendasPausadas = (vendas, hj) => { const d = String((vendas || {}).abreEm || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) && hj < d; };
+export const erroPausadas = vendas => `As assinaturas abrem em ${+vendas.abreEm.slice(8, 10)} de ${MESES[+vendas.abreEm.slice(5, 7) - 1]}.`;
+
 /* ---------- Plano ativo e nova compra ---------- */
 const appsDoPlano = p => (p && p.apps && p.apps.length ? p.apps : ['prato', 'treino']);
 // Pode comprar outro plano? Só se ele for de um app que a pessoa ainda não tem (nunca paga duas vezes pelo mesmo app).
@@ -303,6 +312,9 @@ export async function conflitoPlano(ativas, plano, f = fetch) {
 // Planos de 1, 3, 6 ou 12 meses. Planos antigos só têm periodo 'mensal' ou 'anual'.
 export const mesesPlano = p => ([1, 3, 6, 12].includes(+(p && p.meses)) ? +p.meses : p && p.periodo === 'anual' ? 12 : 1);
 export const diasPlano = p => ({ 1: 30, 3: 91, 6: 182, 12: 365 })[mesesPlano(p)];
+// Cartão (dez/2026): dias a mais de acesso depois do período pago. O Mercado Pago cobra na mesma data do mês seguinte (até 31 dias
+// depois) e pode levar algumas horas para confirmar; sem a folga, quem está em dia ficava bloqueado. O Pix não usa: não renova sozinho.
+export const TOLERANCIA_CARTAO = 3;
 export const nomePeriodo = p => ({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' })[mesesPlano(p)];
 // Oferta com vagas: vale para as primeiras N pessoas que PAGAREM o plano da oferta.
 // Conta as assinaturas com oferta que já tiveram um pagamento aprovado (não conta Pix abandonado nem checkout sem pagar).

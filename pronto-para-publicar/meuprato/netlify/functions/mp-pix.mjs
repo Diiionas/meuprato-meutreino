@@ -2,7 +2,7 @@
 // Usa a API de Orders do Mercado Pago. O preço e a oferta são calculados AQUI, no servidor, a partir do Firestore:
 // o navegador só diz qual plano quer. O acesso só é liberado quando o Mercado Pago confirma o pagamento
 // (webhook do tópico Order, ou mp-consultar, que a tela do Pix chama a cada poucos segundos).
-import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo, conflitoPlano, conferirCupom, comDesconto } from '../lib/pagamentos.mjs';
+import { cors, json, verificarToken, fsGet, fsSet, fsQuery, mp, env, hojeBR, diasDepois, PIX_MIN, cpfDaConta, ERRO_CPF, temDireitoPromo, nomePeriodo, conflitoPlano, conferirCupom, comDesconto, vendasPausadas, erroPausadas } from '../lib/pagamentos.mjs';
 
 export async function gerarPix(req, f = fetch, agora = Date.now()) {
   const h = cors(req);
@@ -18,6 +18,9 @@ export async function gerarPix(req, f = fetch, agora = Date.now()) {
     const vendas = vendas0 || {}, hj = hojeBR();
     if (vendas.gateway !== 'mercadopago') return json({ erro: 'Pagamentos reais ainda não estão ligados.' }, 400, h);
     if (vendas.pix === false) return json({ erro: 'O pagamento com Pix está desligado no momento.' }, 400, h);
+    // antes da abertura, só quem já tem um Pix em dia pode renovar o mesmo plano
+    const renova = minhas.some(a => !a.simulada && a.tipo === 'pix' && a.plano === planoId && a.status === 'ativa' && a.vencimento && a.vencimento >= hj);
+    if (vendasPausadas(vendas, hj) && !renova) return json({ erro: erroPausadas(vendas), pausadas: true }, 403, h);
     if (!plano || plano.ativo === false || !(+plano.preco > 0)) return json({ erro: 'Plano indisponível.' }, 400, h);
     // CPF obrigatório para pagar (cartão e Pix): identifica o pagador no Mercado Pago. Nunca vem do navegador nem vai para o log.
     if (!cpf) return json({ erro: ERRO_CPF, cpf: true }, 400, h);

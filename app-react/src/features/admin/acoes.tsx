@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { biCalc, biDemo, diaDe, pct, planoDe, RS, somaDias, statusAss, type AssBI, type DadosBI, type PagBI, type PlanoBI } from '../../domain/admin/bi';
-import { diasPlano, mesesPlano, type Vendas } from '../../domain/assinaturas/regras';
+import { diasPlano, enderecoServidor, mesesPlano, type Vendas, type Vendedor } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { br, hoje, num } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
@@ -94,16 +94,36 @@ export function useAcoesAdmin() {
     toast('Configuração salva.');
     return true;
   }
-  async function salvarVendas(d: number | null, pl: string, pr: number | null, me: number | null, va: number | null, vg: number | null = null): Promise<string> {
+  async function salvarVendas(d: number | null, pl: string, pr: number | null, me: number | null, va: number | null, vg: number | null = null, abre = ''): Promise<string> {
+    if (abre && !/^\d{4}-\d{2}-\d{2}$/.test(abre)) return 'Confira a data de abertura das vendas.';
     if (vg != null && (vg < 0 || vg > 10000)) return 'Vagas: de 0 a 10000 (0 = sem limite).';
     if (d == null || d < 0 || d > 60) return 'Dias de teste: de 0 a 60.';
     if (pl && (pr == null || pr <= 0)) return 'Informe o preço promocional.';
-    const v: Vendas = { ...(vd.E.vendas || {}), diasTeste: Math.round(d), promo: pl ? { plano: pl, preco: Math.round(pr! * 100) / 100, meses: Math.round(me || 1), validade: Math.round(va || 7), ...(vg && vg > 0 ? { vagas: Math.round(vg) } : {}) } : null };
+    const v: Vendas = { ...(vd.E.vendas || {}), abreEm: abre, diasTeste: Math.round(d), promo: pl ? { plano: pl, preco: Math.round(pr! * 100) / 100, meses: Math.round(me || 1), validade: Math.round(va || 7), ...(vg && vg > 0 ? { vagas: Math.round(vg) } : {}) } : null };
     if (!demo && !(await gravar('config', 'vendas', v as Record<string, unknown>))) return '';
     vd.definirVendas(v);
     const pp = planoDe(B(), pl);
-    await logar('Teste e oferta salvos', `${v.diasTeste} dias de teste${pl ? ` · oferta ${pp ? pp.nome : pl} por ${RS(v.promo!.preco)} nos primeiros ${v.promo!.meses} meses${v.promo!.vagas ? `, para as primeiras ${v.promo!.vagas} pessoas que pagarem` : ''}` : ' · sem oferta'}`);
+    await logar('Teste e oferta salvos', `${abre ? `vendas abrem em ${br(abre)} · ` : ''}${v.diasTeste} dias de teste${pl ? ` · oferta ${pp ? pp.nome : pl} por ${RS(v.promo!.preco)} nos primeiros ${v.promo!.meses} meses${v.promo!.vagas ? `, para as primeiras ${v.promo!.vagas} pessoas que pagarem` : ''}` : ' · sem oferta'}`);
     toast('Teste e oferta salvos.');
+    return '';
+  }
+  async function salvarVendedor(d: Vendedor): Promise<string> {
+    if (!d.nome && (d.doc || d.endereco || d.email)) return 'Informe o nome.';
+    const v: Vendas = { ...(vd.E.vendas || {}), vendedor: d.nome ? d : null };
+    if (!demo && !(await gravar('config', 'vendas', v as Record<string, unknown>))) return '';
+    vd.definirVendas(v);
+    await logar('Dados de quem vende', d.nome ? 'preenchidos' : 'apagados'); // sem os dados no registro
+    toast('Dados de quem vende salvos.');
+    return '';
+  }
+  async function salvarServidorAviso(texto: string): Promise<string> {
+    const url = texto ? enderecoServidor(texto) : '';
+    if (texto && !url) return 'Cole o endereço completo, começando com https://';
+    const v: Vendas = { ...(vd.E.vendas || {}), servidorAviso: url };
+    if (!demo && !(await gravar('config', 'vendas', v as Record<string, unknown>))) return '';
+    vd.definirVendas(v);
+    await logar('Aviso do descanso', url ? 'servidor preenchido' : 'servidor apagado');
+    toast('Servidor do aviso salvo.');
     return '';
   }
   async function planosRecomendados() {
@@ -158,7 +178,7 @@ export function useAcoesAdmin() {
     if (t === 'resumo') csv('resumo_indicadores', ['indicador', 'valor'], [['periodo', `${C.ini} a ${C.fim}`], ['contas_total', C.total], ['contas_novas', C.novos], ['usuarios_ativos', C.ativos], ['sem_acesso_30_dias', C.inativos], ['assinaturas_ativas', C.atv.length], ['conversao_gratuito_pagante', pct(C.funil[2], C.funil[1])], ...C.ret.map(([N, c, o]) => ['retencao_' + N + '_dias', pct(o, c)]), ['cancelamentos_periodo', C.canc.length], ['mrr_real', C.mrrReal.toFixed(2).replace('.', ',')], ['mrr_simulado', C.mrrSim.toFixed(2).replace('.', ',')], ['previsto_30_dias', C.prev30.toFixed(2).replace('.', ',')]]);
     void logar('Relatório exportado', t);
   }
-  return { carregar, logar, gravar, vendasMudou, salvarVendas, planosRecomendados, pagar, status, exportar, abrirPlano: (id: string | null) => dlg.abrir(<FormPlano id={id} />), abrirSimular: () => dlg.abrir(<FormSimular />) };
+  return { carregar, logar, gravar, vendasMudou, salvarVendas, salvarVendedor, salvarServidorAviso, planosRecomendados, pagar, status, exportar, abrirPlano: (id: string | null) => dlg.abrir(<FormPlano id={id} />), abrirSimular: () => dlg.abrir(<FormSimular />) };
 }
 
 function FormPlano({ id }: { id: string | null }) {

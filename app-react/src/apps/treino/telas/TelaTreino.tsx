@@ -30,7 +30,8 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
+import { convidarAviso } from '../avisoDescanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, type PausaTreino } from '../descanso';
 import { conferirTecladoTreino, ligarTecladoTreino } from '../tecladoTreino';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
@@ -98,7 +99,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), toast: (t) => toast(t), ativo: () => !!ativo.current,
+      toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
@@ -129,6 +130,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     ativo.current = { dia: k, local: l, ini: Date.now(), data: c.hoje, itens: [] };
     guardaAtivo();
     ligarRelogio(); // o tempo do treino começa a contar sozinho
+    convidarAviso(toast);
     void registrarEvento('treino_iniciado', { dia: k, local: l });
     redesenhar();
     if (!rolar) { window.scrollTo(0, 0); return; }

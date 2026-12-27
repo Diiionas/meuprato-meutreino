@@ -216,7 +216,7 @@ describe('barra de tempo do treino', () => {
     D = await import('../../../apps/treino/descanso');
     sessao = { ini: Date.now(), pausa: { tot: 0, em: null } };
     document.body.innerHTML = '<div id="timerBox" class="tbox" hidden></div>';
-    D.configurarDescanso({ som: () => false, toast: () => {}, ativo: () => !!sessao, sessao: () => sessao, salvarPausa: (p) => { sessao!.pausa = p; } });
+    D.configurarDescanso({ toast: () => {}, ativo: () => !!sessao, sessao: () => sessao, salvarPausa: (p) => { sessao!.pausa = p; } });
     D.ligarRelogio();
   });
   afterEach(() => { D.encerrarRelogio(); vi.useRealTimers(); });
@@ -229,7 +229,7 @@ describe('barra de tempo do treino', () => {
   });
   it('descanso com barra de progresso, +15/−15, pular e fim com aviso', () => {
     let fim = 0;
-    D.configurarDescanso({ som: () => false, toast: () => { fim++; }, ativo: () => true, sessao: () => sessao, salvarPausa: (p) => { sessao!.pausa = p; } });
+    D.configurarDescanso({ toast: () => { fim++; }, ativo: () => true, sessao: () => sessao, salvarPausa: (p) => { sessao!.pausa = p; } });
     D.iniciaTimer(60, 'Descanso');
     vi.advanceTimersByTime(30_000);
     const b = document.getElementById('timerBox')!;
@@ -264,7 +264,7 @@ describe('barra de tempo do treino', () => {
     vi.advanceTimersByTime(20_000);
     vi.resetModules();
     const D2 = await import('../../../apps/treino/descanso');
-    D2.configurarDescanso({ som: () => false, toast: () => {}, ativo: () => true, sessao: () => sessao, salvarPausa: () => {} });
+    D2.configurarDescanso({ toast: () => {}, ativo: () => true, sessao: () => sessao, salvarPausa: () => {} });
     const t = D2._estadoDescanso()!;
     expect(t.rot).toBe('Troca para A2');
     expect(Math.round((t.fim - Date.now()) / 1000)).toBe(70);
