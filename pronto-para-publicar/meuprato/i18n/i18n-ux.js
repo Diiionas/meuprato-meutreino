@@ -96,3 +96,8 @@ I18N.add({
 { const UN = { ovo: 'eggs', ovos: 'eggs', 'pão': 'rolls', 'pães': 'rolls', unidade: 'units', unidades: 'units', pote: 'cups', potes: 'cups', 'col. sopa': 'tbsp', 'col. chá': 'tsp', fatia: 'slices', fatias: 'slices' };
   /* comparação de alimentos: "120 g de Ovo (≈ 2,4 ovos)" */
   I18N.pat([[/^(.*?)\s?\(≈ ([\d.,]+) ([^()]+)\)$/, ([, a, n, u], tr) => UN[u] ? (a ? tr(a) + ' ' : '') + '(≈ ' + n.replace(',', '.') + ' ' + UN[u] + ')' : null]]); }
+
+/* Privacidade: aviso de fim do descanso do MeuTreino (27/12/2026). */
+I18N.add({
+  [I18N.h('O aviso de fim do descanso do MeuTreino é opcional e usa um servidor na Cloudflare. Ele recebe só o endereço de notificação do aparelho e quanto falta para o descanso acabar, e apaga os dois ao enviar o aviso.')]: 'The MeuTreino rest alert is optional and uses a server on Cloudflare. It receives only your device’s notification address and how long until the rest ends, and deletes both when it sends the alert.',
+});

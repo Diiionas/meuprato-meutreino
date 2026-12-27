@@ -53,15 +53,31 @@ I18N.add({
 });
 I18N.pat([[/^Descanso: (?:(troca) )?(.+)$/, ([, troca, t]) => (troca ? 'Switch: ' : 'Rest: ') + t.replace(',', '.')]]);
 
-/* Ajustes de som do descanso (dez/2026). */
+/* Aviso de fim do descanso por notificação (27/12/2026). */
 I18N.add({
-  [I18N.h('Som do descanso')]: 'Rest sound',
-  [I18N.h('Volume do apito')]: 'Beep volume',
-  [I18N.h('Alto')]: 'High',
-  [I18N.h('Normal')]: 'Normal',
-  [I18N.h('Baixo')]: 'Low',
+  [I18N.h('Aviso do descanso')]: 'Rest alert',
+  [I18N.h('Ligado')]: 'On',
   [I18N.h('Desligado')]: 'Off',
-  [I18N.h('O apito toca junto com a sua música, sem parar a música. No iPhone em modo silencioso ou com a tela bloqueada, ele não faz som.')]: 'The beep plays along with your music without stopping it. On an iPhone in silent mode or with the screen locked, it makes no sound.',
+  [I18N.h('Testar em 10 segundos')]: 'Test in 10 seconds',
+  [I18N.h('No iPhone, o aviso só funciona no app instalado. No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra o MeuTreino pelo ícone novo e ligue o aviso aqui.')]: 'On iPhone, the alert only works in the installed app. In Safari, tap Share and then Add to Home Screen. Then open MeuTreino from the new icon and turn the alert on here.',
+  [I18N.h('Este navegador não recebe avisos. No iPhone, é preciso o iOS 16.4 ou mais novo.')]: 'This browser cannot receive alerts. On iPhone, you need iOS 16.4 or later.',
+  [I18N.h('As notificações estão bloqueadas. Libere nos Ajustes do celular, em Notificações, MeuTreino.')]: 'Notifications are blocked. Allow them in your phone settings, under Notifications, MeuTreino.',
+  [I18N.h('O celular avisa quando o descanso acaba, mesmo com a tela apagada ou em outro app.')]: 'Your phone alerts you when the rest is over, even with the screen off or in another app.',
+  [I18N.h('O som é o de notificação do celular. No modo silencioso ele não toca, e sem internet o aviso não chega.')]: 'The sound is your phone’s notification sound. It does not play in silent mode, and without internet the alert does not arrive.',
+  [I18N.h('Aviso ligado.')]: 'Alert on.',
+  [I18N.h('Aviso desligado.')]: 'Alert off.',
+  [I18N.h('Apague a tela agora: o aviso chega em 10 segundos.')]: 'Turn the screen off now: the alert arrives in 10 seconds.',
+  [I18N.h('O servidor do aviso não respondeu. Confira a internet e tente de novo.')]: 'The alert server did not respond. Check your internet and try again.',
+  [I18N.h('Espere o descanso terminar para testar.')]: 'Wait for the rest to end before testing.',
+  [I18N.h('As notificações não foram permitidas.')]: 'Notifications were not allowed.',
+  [I18N.h('O app acabou de atualizar. Feche o MeuTreino por completo, abra de novo e ligue o aviso.')]: 'The app was just updated. Close MeuTreino completely, open it again and turn the alert on.',
+  [I18N.h('Não deu para ligar o aviso. Confira a internet e tente de novo.')]: 'Could not turn the alert on. Check your internet and try again.',
+  [I18N.h('Quer ser avisado no fim do descanso, até com a tela apagada? Ligue em Configurações.')]: 'Want an alert when your rest is over, even with the screen off? Turn it on in Settings.',
+  [I18N.h('Descanso terminado')]: 'Rest is over',
+  [I18N.h('Hora da próxima série.')]: 'Time for the next set.',
+  [I18N.h('Aviso no fim do descanso')]: 'Alert at the end of the rest',
+  [I18N.h('O celular avisa quando o descanso acaba, mesmo com a tela apagada. Ligue em Configurações, Aviso do descanso.')]: 'Your phone alerts you when the rest is over, even with the screen off. Turn it on in Settings, Rest alert.',
+  [I18N.h('O aviso de fim do descanso do MeuTreino é opcional e usa um servidor na Cloudflare. Ele recebe só o endereço de notificação do aparelho e quanto falta para o descanso acabar, e apaga os dois ao enviar o aviso.')]: 'The MeuTreino rest alert is optional and uses a server on Cloudflare. It receives only your device’s notification address and how long until the rest ends, and deletes both when it sends the alert.',
 });
 
 /* Teclado do treino, com − e + (dez/2026). */

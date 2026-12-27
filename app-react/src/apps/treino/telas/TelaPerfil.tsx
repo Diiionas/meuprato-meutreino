@@ -27,7 +27,6 @@ import { useAcoes } from '../../../features/assinaturas/Planos';
 import { useVendas } from '../../../features/assinaturas/Vendas';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { somMudou } from '../descanso';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 import { hoje } from '../../../shared/lib/format';
@@ -117,8 +116,6 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     if (!(await dlg.confirmar('Apagar o CPF?', 'Para fazer um novo pagamento, será preciso informar o CPF de novo.', 'Apagar', true))) return;
     try { await s.banco!.apagar(caminhoPrivado(uid)); setCpf(''); toast('CPF apagado.'); } catch { toast('Não consegui apagar. Tente de novo.', true); }
   }
-
-  const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   function unidade(v: UnidadePeso) {
     if (u === v) return;
     try { localStorage.setItem('unid_peso', v); } catch { /* sem armazenamento */ }
@@ -273,7 +270,6 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
       document.querySelectorAll('[data-act="tema"]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.v === v)));
       setTema(v);
     } else if (a === 'unid') { e.preventDefault(); unidade(b.dataset.v === 'lb' ? 'lb' : 'kg'); }
-    else if (a === 'som') { const lig = c.cfg.som === false; somMudou(lig); mudarCfg({ ...c.cfg, som: lig }, lig ? 'Apito ligado.' : 'Apito desligado.'); }
     else if (a === 'mod-tg') {
       const k = b.dataset.v!, M = new Set((c.cfg.mods as string[] | undefined) || []);
       if (M.has(k)) M.delete(k); else M.add(k);

@@ -1,6 +1,7 @@
 # Teste da notificação do descanso
 
-Página separada do MeuTreino, só para medir no iPhone: o aviso chega com a tela apagada? Faz som? A música continua? Quanto atrasa?
+O servidor (`servidor.mjs`) também manda o aviso de fim do descanso do MeuTreino: **não apague este projeto da Cloudflare**.
+A página é separada do MeuTreino, só para medir no iPhone: o aviso chega com a tela apagada? Faz som? A música continua? Quanto atrasa?
 Usa o plano grátis da Cloudflare. Não gasta créditos do Netlify e não mexe no Firebase.
 
 ## Pôr no ar (uma vez, de preferência no computador)
@@ -23,8 +24,8 @@ Nenhuma chave precisa ser criada ou copiada: o servidor gera a dele na primeira 
 4. Volte, responda as perguntas e repita: metade com a tela apagada, metade em outro app. Uns 10 testes bastam.
 5. Toque em **Copiar resultados** e cole na conversa.
 
-## Apagar depois
-Na Cloudflare: Workers & Pages, `teste-notificacao`, Settings, Delete. Isso apaga também a chave e os dados.
+## Apagar
+O aviso do MeuTreino para de funcionar. Na Cloudflare: Workers & Pages, `teste-notificacao`, Settings, Delete. Isso apaga também a chave e os dados.
 
 ## Para quem programa
 `npm test` roda os testes do servidor. `npm install && npm run dev` abre tudo localmente (sem enviar avisos de verdade ao iPhone).

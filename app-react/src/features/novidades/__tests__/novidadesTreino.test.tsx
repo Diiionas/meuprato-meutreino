@@ -31,6 +31,8 @@ describe('novidades do MeuTreino', () => {
         await waitFor(() => expect(document.querySelector('dialog h3')).toBeTruthy());
         if (qual === 'nov') O.mostraNovidades(); else if (qual === 'promo') O.mostraPromo(); else O.dlgFeedback(true);
         const dl = document.querySelector('dialog h3')!.closest('dialog')!;
+        // 27/12/2026: o apito do cronômetro virou notificação
+        html = html.replace('Apito no fim do descanso', 'Aviso no fim do descanso').replace('O cronômetro apita e vibra quando o descanso acaba. Dá para desligar no próprio cronômetro.', 'O celular avisa quando o descanso acaba, mesmo com a tela apagada. Ligue em Configurações, Aviso do descanso.');
         if (norm(dl) !== texto(html)) throw new Error("\nR: " + norm(dl) + "\nO: " + texto(html)); 
         r.unmount();
       }

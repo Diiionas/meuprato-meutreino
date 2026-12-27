@@ -13,6 +13,12 @@ pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmar
 A pausa só trava compras novas: webhook, consulta, cancelamento e renovação de Pix em dia continuam. Um checkout de cartão já
 aberto no Mercado Pago ainda pode ser pago por lá. As regras do Firestore não mudaram.
 
+## Aviso do fim do descanso (27/12/2026)
+1. O servidor (`teste-notificacao/`, na Cloudflare) se atualiza sozinho quando o `main` muda. Confira em Workers & Pages se deu certo.
+2. Firebase: páginas do MeuTreino (aviso) e do MeuPrato (campo no Admin).
+3. Admin > Planos e pagamentos > "Aviso do descanso (MeuTreino)": colar o endereço que termina em `workers.dev`. Ele não fica no repositório.
+4. No iPhone: fechar e abrir o MeuTreino, Configurações > Aviso do descanso > Ligado > "Testar em 10 segundos".
+
 > **Situação em 26/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
 > branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas estão abertas**:
 > o que for publicado aqui atinge clientes de verdade. Trechos abaixo que falam em cobrança desligada são histórico.

@@ -19,8 +19,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   já reunidos aqui com os planos por período. Publicado em 23/12.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 - Redesign dos dois apps (PR 7), publicado em 23/12. Falta testar em aparelhos reais.
-- Descanso do MeuTreino (PR 8 e ajuste de 22/12): o apito toca junto com a música e nunca a para; a opção de apitar com a
-  tela bloqueada saiu, porque parava a música. No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
+- Descanso do MeuTreino (PR 8 e ajuste de 22/12): no ar ainda está o apito dentro do app (veja "Aviso do fim do
+  descanso" abaixo). No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
   `docs/treino/` e publicado no Firebase em 23/12. Falta conferir num iPhone com música tocando.
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
   pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a
@@ -46,8 +46,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
 - "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
 - PR 1: diário fotográfico (rascunho).
-- Teste da notificação do descanso com a tela apagada: `teste-notificacao/` (Cloudflare, plano grátis), separado dos apps. Já
-  está publicado; falta o Johnny medir no iPhone. Passo a passo em `teste-notificacao/LEIA.md`.
+- Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela
+  apagada ou em outro app. Quem agenda e envia é o servidor em `teste-notificacao/` (Cloudflare, plano grátis, atualizado
+  a cada mudança no `main`). O app fala com ele por `src/apps/treino/avisoDescanso.ts`; a pessoa liga em Configurações.
+  Só aparece depois de preencher Admin > Planos e pagamentos > "Aviso do descanso" (`servidorAviso` em `config/vendas`).
+  No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
 ## Pendente
 - Antes de 3 de janeiro: preencher "Dados de quem vende" no Admin, testar no iPhone a tela de bloqueio com uma conta sem
