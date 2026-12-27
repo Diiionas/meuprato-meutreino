@@ -8,7 +8,11 @@ import { dt } from '../../shared/lib/format';
 export type App = 'prato' | 'treino';
 export const NOME_APP: Record<App, string> = { prato: 'MeuPrato', treino: 'MeuTreino' };
 
-export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null }
+export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null;
+  /** dia em que as vendas abrem (AAAA-MM-DD); antes dele ninguém começa um plano novo. Vazio = abertas (dez/2026) */ abreEm?: string;
+  /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null;
+  /** endereço do servidor do aviso de fim do descanso (MeuTreino). Preenchido no painel, nunca no código */ servidorAviso?: string }
+export interface Vendedor { nome?: string; doc?: string; endereco?: string; email?: string }
 export interface Promo { plano: string; preco: number; meses?: number; validade?: number; /** oferta de lançamento: só para as primeiras N pessoas que pagarem (dez/2026) */ vagas?: number }
 
 /** Planos de 1, 3, 6 ou 12 meses (dez/2026); os antigos só têm periodo 'mensal' ou 'anual'. Mesma regra do servidor. */
@@ -69,6 +73,11 @@ export function promoAtiva(E: EstadoVendas, hj: string): Promo | null {
   return pr;
 }
 export const fmtRS = (v: unknown): string => 'R$ ' + (+(v as number) || 0).toFixed(2).replace('.', ',');
+/** Vendas pausadas até o dia da abertura. Mesma regra do servidor (vendasPausadas em lib/pagamentos.mjs). */
+export const vendasPausadas = (E: EstadoVendas, hj: string): boolean => { const d = E.vendas?.abreEm; return !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && hj < d; };
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+/** "2027-01-03" vira "3 de janeiro" */
+export const diaPorExtenso = (d: string): string => `${+d.slice(8, 10)} de ${MESES[+d.slice(5, 7) - 1]}`;
 export const gatewayMP = (E: EstadoVendas): boolean => !!(E.vendas && E.vendas.gateway === 'mercadopago');
 
 export function assRecente(E: EstadoVendas, app: App, agoraMs: number): Assinatura | undefined {
@@ -97,4 +106,8 @@ export function avisoPlanoInfo(E: EstadoVendas, app: App, hj: string, agoraMs: n
   if (st === 'ativa' && mp && a.proximaCobranca) { const c = diasAte(a.proximaCobranca, hj); if (c != null && c >= 0 && c <= 3) return { k: 'cob' + a.id + a.proximaCobranca, so: 'inicio', t: 'Próxima cobrança automática em', dt: a.proximaCobranca, s: 'Renovação automática pelo Mercado Pago.' }; }
   if (st === 'expirada' && d != null && d >= -30 && !assAtiva(E, app, hj)) return { k: 'exp' + a.id, cls: 'erro', t: 'Seu plano venceu em', dt: a.vencimento, s: 'Assine de novo para continuar.' };
   return null;
+}
+/** servidor do aviso do descanso: só aceita um endereço https simples, sem usuário, senha nem caminho */
+export function enderecoServidor(v: unknown): string {
+  try { const u = new URL(String(v || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.origin : ''; } catch { return ''; }
 }

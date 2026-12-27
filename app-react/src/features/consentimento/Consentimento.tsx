@@ -37,9 +37,10 @@ function PedidoConsentimento({ onSair, fonte }: { onSair(): void; fonte: FonteCo
       <h3 id="dlgTit">Antes de continuar</h3>
       <p>{`Para montar seus planos, o ${NOME_APP[fonte.app]} guarda dados sobre seu corpo, sua saúde, sua alimentação e seus treinos. Pela LGPD, dados de saúde precisam do seu consentimento específico.`}</p>
       <div className="alert info cs-alerta">Os apps são <b>educativos</b> e não substituem nutricionista, profissional de Educação Física ou médico.</div>
+      <div className="alert info cs-alerta"><b>Tem de 12 a 17 anos?</b> Quem lê, autoriza e paga a assinatura é o pai, a mãe ou o responsável legal. Menores de 12 anos não podem usar os apps.</div>
       <details className="termosd"><summary>Ler os termos e a política de privacidade</summary><div className="termos" dangerouslySetInnerHTML={{ __html: TERMOS_HTML.replace(/^<div class="termos">/, '').replace(/<\/div>$/, '') }} /></details>
       <form id="fConsent" noValidate onSubmit={(e) => void enviar(e)}>
-        <label className="chk one cs-chk"><input type="checkbox" id="ckConsent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>Li e concordo com os termos e autorizo o uso dos meus dados de saúde para gerar meus planos.</span></label>
+        <label className="chk one cs-chk"><input type="checkbox" id="ckConsent" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>Li e concordo com os termos e autorizo o uso dos meus dados de saúde para gerar meus planos. Se a conta for de alguém de 12 a 17 anos, declaro que sou o pai, a mãe ou o responsável legal e autorizo o uso.</span></label>
         <div className="dlgbtns"><button type="button" className="btn sec" data-act="consent-sair" onClick={onSair}>Sair da conta</button><button className="btn" type="submit" id="bConsent" disabled={!ok}>Concordo e continuar</button></div>
       </form>
     </>

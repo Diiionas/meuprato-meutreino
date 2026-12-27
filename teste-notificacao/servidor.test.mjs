@@ -10,7 +10,7 @@ function ambiente() {
   const env = {}, objetos = new Map();
   const tipo = (C) => ({ idFromName: (n) => C.name + n, get: (id) => {
     if (!objetos.has(id)) {
-      const m = new Map(), storage = { alarme: null, get: async (k) => m.get(k), put: async (k, v) => void m.set(k, structuredClone(v)), delete: async (k) => m.delete(k), setAlarm: async (t) => { storage.alarme = t; } };
+      const m = new Map(), storage = { alarme: null, get: async (k) => m.get(k), put: async (k, v) => void m.set(k, structuredClone(v)), delete: async (k) => m.delete(k), setAlarm: async (t) => { storage.alarme = t; }, deleteAlarm: async () => { storage.alarme = null; } };
       objetos.set(id, { storage, o: new C({ storage, blockConcurrencyWhile: (f) => f() }, env) });
     }
     return { fetch: (u, i) => objetos.get(id).o.fetch(new Request(u, i)) };
@@ -27,7 +27,7 @@ test('só aceita serviços de push conhecidos', () => {
 test('recusa outra origem, tempo fora do limite e corpo inválido', async () => {
   const { env } = ambiente();
   assert.equal((await pedir(env, 'agendar', { endereco: IPHONE, segundos: 60 }, 'https://outro.com')).status, 403);
-  for (const segundos of [0, 4, 601, 1.5, '60', null]) assert.equal((await pedir(env, 'agendar', { endereco: IPHONE, segundos })).status, 400);
+  for (const segundos of [0, 0.5, 1801, '60', null]) assert.equal((await pedir(env, 'agendar', { endereco: IPHONE, segundos })).status, 400);
   assert.equal((await pedir(env, 'agendar', { endereco: 'https://exemplo.com', segundos: 60 })).status, 400);
   assert.equal((await pedir(env, 'nada')).status, 404);
 });
@@ -62,4 +62,21 @@ test('falha no envio fica registrada e não repete', async () => {
   const s = await (await pedir(env, 'situacao', { endereco: IPHONE })).json();
   assert.equal(s.status, 403);
   assert.match(s.motivo, /BadJwtToken/);
+});
+test('o MeuTreino agenda, muda e cancela; pedido atrasado não vale', async () => {
+  const { env, aviso } = ambiente(), app = 'https://meutreino-br.web.app';
+  const r = await pedir(env, 'agendar', { endereco: IPHONE, segundos: 60.4, vez: 10 }, app);
+  assert.deepEqual([r.status, r.headers.get('access-control-allow-origin')], [200, app]);
+  assert.equal((await pedir(env, 'agendar', { endereco: IPHONE, segundos: 60 }, 'https://outro.com')).headers.get('access-control-allow-origin'), null);
+  assert.equal((await pedir(env, 'cancelar', { endereco: IPHONE, vez: 12 }, app)).status, 200);
+  assert.equal(aviso().storage.alarme, null);
+  await pedir(env, 'agendar', { endereco: IPHONE, segundos: 30, vez: 11 }, app); // chegou depois do cancelamento
+  assert.equal(aviso().storage.alarme, null);
+  let enviados = 0;
+  globalThis.fetch = async () => { enviados++; return new Response('', { status: 201 }); };
+  await aviso().o.alarm();
+  assert.equal(enviados, 0);
+  await pedir(env, 'agendar', { endereco: IPHONE, segundos: 30, vez: 13 }, app);
+  await aviso().o.alarm();
+  assert.equal(enviados, 1);
 });
