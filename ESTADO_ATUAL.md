@@ -3,12 +3,11 @@
 Atualizado em 27/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
-## No ar hoje (conferido em 26/12/2026)
+## No ar hoje (conferido em 27/12/2026)
 - **A cobrança está LIGADA** desde 24/12, por decisão do Johnny: sem plano ativo, o app fica bloqueado (sem teste grátis).
-- **As vendas estão abertas** para qualquer pessoa, com cartão e Pix de verdade. O Johnny decidiu
-  em 27/12 pausar as vendas até **3 de janeiro de 2027**; a pausa só vale depois dos passos de "Pausa das vendas" em `PUBLICAR.md`.
-- Páginas no Firebase: versão do PR 20 (`index-C24KWqGZ.js` no MeuPrato e `index-Crxgs9p_.js` no MeuTreino).
-- Funções de pagamento no Netlify: versão do PR 19 (24/12). A cópia das páginas que fica lá está uma versão atrás do Firebase.
+- **As vendas estão pausadas até 3 de janeiro de 2027** (Admin > Planos e pagamentos > "Vendas abrem em") e abrem sozinhas nesse dia.
+- Páginas no Firebase e funções de pagamento no Netlify: versão do PR 24, publicada em 27/12 a partir de `nova-versao`
+  (`index-B0jZZrqU.js` no MeuPrato e `index-BCvg8Pe2.js` no MeuTreino).
 - Evento "Pagamentos" ligado no Mercado Pago; compra e estorno reais já feitos.
 
 ## Pronto
@@ -19,7 +18,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   já reunidos aqui com os planos por período. Publicado em 23/12.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 - Redesign dos dois apps (PR 7), publicado em 23/12. Falta testar em aparelhos reais.
-- Descanso do MeuTreino (PR 8 e ajuste de 22/12): no ar ainda está o apito dentro do app (veja "Aviso do fim do
+- Descanso do MeuTreino (PR 8 e ajuste de 22/12): o apito dentro do app saiu em 27/12 (veja "Aviso do fim do
   descanso" abaixo). No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
   `docs/treino/` e publicado no Firebase em 23/12. Falta conferir num iPhone com música tocando.
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
@@ -32,27 +31,20 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 
 - Publicação de 23/12/2026: tudo saiu do commit `c269316` (`main` igual a `nova-versao`). No admin, foram criados os planos
   recomendados e a oferta de lançamento com vagas limitadas.
-
-## Em andamento (pull requests abertos)
-- Correções antes do lançamento (26/12), montadas em `pronto-para-publicar/` e **ainda não publicadas**:
-  - cartão: 3 dias de tolerância no acesso depois do período pago (`TOLERANCIA_CARTAO` em `lib/pagamentos.mjs`). Vai para o Netlify;
-  - aviso, antes de pagar no cartão, para usar no Mercado Pago o mesmo e-mail da conta. Vai para o Firebase;
-  - troca de idioma PT/EN nos dois apps (inclui o PR 22). Vai para o Firebase. Falta testar num iPhone.
-- Pausa das vendas, termo e inglês (27/12), também montado e **não publicado**:
-  - campo `abreEm` em `config/vendas` (Admin > Planos e pagamentos > "Vendas abrem em"): antes do dia, a tela e o servidor
-    recusam planos novos; no dia, abre sozinho. Precisa das funções no Netlify e das páginas no Firebase;
-  - termos e consentimento: de 12 a 17 anos, o responsável legal autoriza, contrata e paga; menores de 12 continuam fora;
-  - "Dados de quem vende" no Admin (nome, CPF ou CNPJ, endereço, e-mail), mostrados na tela de planos quando preenchidos;
-  - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
-- "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
-- PR 1: diário fotográfico (rascunho).
+- Publicado em 27/12 (PR 24, com os PRs 21, 22 e 23): 3 dias de tolerância no cartão, aviso do e-mail do Mercado Pago, troca de
+  idioma PT/EN, "Ver dicas", pausa das vendas com data, termo de 12 a 17 anos (o responsável autoriza, contrata e paga),
+  "Dados de quem vende" no Admin e nomes em inglês.
 - Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela
   apagada ou em outro app. Quem agenda e envia é o servidor em `teste-notificacao/` (Cloudflare, plano grátis, atualizado
   a cada mudança no `main`). O app fala com ele por `src/apps/treino/avisoDescanso.ts`; a pessoa liga em Configurações.
   Só aparece depois de preencher Admin > Planos e pagamentos > "Aviso do descanso" (`servidorAviso` em `config/vendas`).
   No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
+## Em andamento (pull requests abertos)
+- PR 1: diário fotográfico (rascunho).
+
 ## Pendente
+- Preencher o endereço do servidor do aviso do descanso no Admin e testar no iPhone.
 - Antes de 3 de janeiro: preencher "Dados de quem vende" no Admin, testar no iPhone a tela de bloqueio com uma conta sem
   plano e fazer uma compra com cupom.
 - `docs/divulgacao/` (textos, Story e Reel) ainda diz 4 de janeiro: a arte e a narração precisam ser refeitas junto com o texto.

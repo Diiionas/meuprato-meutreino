@@ -1,6 +1,6 @@
 # Nova versão (React) pronta para publicar
 
-## Pausa das vendas até 3 de janeiro de 2027 (27/12/2026, aguardando "pode publicar")
+## Pausa das vendas até 3 de janeiro de 2027 (publicado em 27/12/2026)
 **Pausa imediata, sem publicar nada:** Admin > Planos e pagamentos > desmarcar "Pagamentos reais (Mercado Pago)". Os botões de
 pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmarcado. Reabrir é marcar de novo, à mão, no dia 3.
 
@@ -13,17 +13,17 @@ pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmar
 A pausa só trava compras novas: webhook, consulta, cancelamento e renovação de Pix em dia continuam. Um checkout de cartão já
 aberto no Mercado Pago ainda pode ser pago por lá. As regras do Firestore não mudaram.
 
-## Aviso do fim do descanso (27/12/2026)
+## Aviso do fim do descanso (publicado em 27/12/2026; falta o passo 3)
 1. O servidor (`teste-notificacao/`, na Cloudflare) se atualiza sozinho quando o `main` muda. Confira em Workers & Pages se deu certo.
 2. Firebase: páginas do MeuTreino (aviso) e do MeuPrato (campo no Admin).
 3. Admin > Planos e pagamentos > "Aviso do descanso (MeuTreino)": colar o endereço que termina em `workers.dev`. Ele não fica no repositório.
 4. No iPhone: fechar e abrir o MeuTreino, Configurações > Aviso do descanso > Ligado > "Testar em 10 segundos".
 
 > **Situação em 26/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
-> branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas estão abertas**:
+> branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas abrem em 3 de janeiro de 2027**:
 > o que for publicado aqui atinge clientes de verdade. Trechos abaixo que falam em cobrança desligada são histórico.
 
-## Falta publicar (26/12/2026)
+## Publicado em 27/12/2026, junto com a pausa das vendas
 1. **Netlify** (gasta créditos): `meuprato/netlify/lib/pagamentos.mjs`, com 3 dias de tolerância no cartão. Nenhuma variável nova.
    Só vale para cobranças aprovadas depois da publicação; os vencimentos já gravados não mudam.
 2. **Firebase, os dois apps:** aviso do e-mail no cartão, troca de idioma PT/EN e "Ver dicas" do MeuTreino.
