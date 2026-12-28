@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 27/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 28/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 26/12/2026)
@@ -45,6 +45,9 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - "Dados de quem vende" no Admin (nome, CPF ou CNPJ, endereço, e-mail), mostrados na tela de planos quando preenchidos;
   - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
 - "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
+- MeuTreino, séries por músculo (28/12), **não publicado nem montado** em `pronto-para-publicar/`: na musculação tradicional,
+  o plano novo leva cada músculo para perto de 10 séries por semana dentro do tempo escolhido
+  (`app-react/src/domain/treino/equilibrio.ts`). Treinos já salvos só mudam quando a pessoa monta outro.
 - PR 1: diário fotográfico (rascunho).
 - Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela
   apagada ou em outro app. Quem agenda e envia é o servidor em `teste-notificacao/` (Cloudflare, plano grátis, atualizado
