@@ -44,6 +44,9 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - termos e consentimento: de 12 a 17 anos, o responsável legal autoriza, contrata e paga; menores de 12 continuam fora;
   - "Dados de quem vende" no Admin (nome, CPF ou CNPJ, endereço, e-mail), mostrados na tela de planos quando preenchidos;
   - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
+- Cardio junto ao treino (28/12, **não publicado**): última linha da ficha, no Hoje e no treino em andamento, com botão de
+  registrar. Sem trechos fortes; não aparece para quem marcou que não quer cardio nem em treino que já termina com
+  condicionamento. Regras em `src/domain/treino/cardioTreino.ts`. A tela Cardio continua igual.
 - "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
 - PR 1: diário fotográfico (rascunho).
 - Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela

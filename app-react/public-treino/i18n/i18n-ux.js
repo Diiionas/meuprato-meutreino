@@ -203,3 +203,23 @@ I18N.ent({
     [/^Minisséries de (.+)$/, ([, n], tr) => 'Mini-sets of ' + tr(n)],
     [/^(Carga|Repetições|Concluir) (Drop \d+|Mini \d+|\+ \d+ s)$/, ([, a, l]) => ({ Carga: 'Weight', 'Repetições': 'Reps', Concluir: 'Complete' })[a] + ' ' + l],
   ]); }
+
+/* Cardio junto ao treino (28/12/2026). */
+I18N.add({
+  [I18N.h('+ {n} min de cardio')]: '+ {n} min of cardio',
+  [I18N.h('+ {n} min de cardio no fim')]: '+ {n} min of cardio at the end',
+  [I18N.h('Inclui {n} min de cardio no fim')]: 'Includes {n} min of cardio at the end',
+  [I18N.h('Cardio moderado')]: 'Moderate cardio',
+  [I18N.h('Cardio leve')]: 'Easy cardio',
+  [I18N.h('Cardio de hoje feito')]: 'Today\'s cardio done',
+  [I18N.h('Ritmo leve')]: 'Easy pace',
+  [I18N.h('Trocar o cardio')]: 'Change cardio',
+  [I18N.h('Registrar cardio')]: 'Log cardio',
+  [I18N.h('Ritmo leve por segurança: pare se sentir dor no peito, falta de ar fora do normal ou tontura.')]: 'Easy pace for safety: stop if you feel chest pain, unusual shortness of breath or dizziness.',
+  [I18N.h('Você já passou dos {n} minutos de cardio na semana: hoje é opcional e bem leve.')]: 'You are already past {n} minutes of cardio this week: today is optional and very easy.',
+  [I18N.h('Pelos cuidados de saúde do seu perfil, o cardio não tem trechos fortes. Pare se sentir tontura ou falta de ar fora do normal.')]: 'Because of the health precautions in your profile, this cardio has no hard parts. Stop if you feel dizziness or unusual shortness of breath.',
+  [I18N.h('Hoje o treino é de pernas: o cardio fica sem impacto e em ritmo moderado.')]: 'Today is leg day: cardio is low impact and at a moderate pace.',
+  [I18N.h('Depois da força, em ritmo moderado, para não tirar energia dos exercícios.')]: 'After strength, at a moderate pace, so it does not take energy away from your exercises.',
+  [I18N.h('Meta de cardio da semana cumprida ({n} de {n}): hoje é opcional.')]: 'Weekly cardio goal reached ({n} of {n}): today is optional.',
+  [I18N.h('Cardio da semana: {n} de {n}. Sem tempo hoje? Faça em outro dia.')]: 'Cardio this week: {n} of {n}. No time today? Do it another day.',
+});
