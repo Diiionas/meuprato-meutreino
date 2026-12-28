@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 27/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 28/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 26/12/2026)
@@ -44,6 +44,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - termos e consentimento: de 12 a 17 anos, o responsável legal autoriza, contrata e paga; menores de 12 continuam fora;
   - "Dados de quem vende" no Admin (nome, CPF ou CNPJ, endereço, e-mail), mostrados na tela de planos quando preenchidos;
   - nomes e textos que faltavam em inglês. O teste `nomesIngles.test.ts` acusa exercício ou alimento novo sem tradução.
+- Aviso de exercício em branco (28/12, **não publicado**): ao tocar em "Concluir treino", o MeuTreino lista o que ficou sem
+  série feita, preenchido sem marcar ou sem carga, e deixa voltar ou concluir. Regra em `src/domain/treino/exerciciosEmBranco.ts`.
 - "Ver dicas" do MeuTreino (PR 21): já no `main`, falta publicar no Firebase. Sai junto com o item acima.
 - PR 1: diário fotográfico (rascunho).
 - Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela

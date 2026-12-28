@@ -203,3 +203,14 @@ I18N.ent({
     [/^Minisséries de (.+)$/, ([, n], tr) => 'Mini-sets of ' + tr(n)],
     [/^(Carga|Repetições|Concluir) (Drop \d+|Mini \d+|\+ \d+ s)$/, ([, a, l]) => ({ Carga: 'Weight', 'Repetições': 'Reps', Concluir: 'Complete' })[a] + ' ' + l],
   ]); }
+
+/* Aviso de exercício em branco ao concluir o treino (28/12/2026). */
+I18N.add({
+  [I18N.h('Ficou algo em branco')]: 'Something was left blank',
+  [I18N.h('O que não for marcado como feito não entra no seu histórico.')]: 'Anything not marked as done is not saved to your history.',
+  [I18N.h('Nenhuma série feita')]: 'No sets done',
+  [I18N.h('Preenchido, mas falta marcar como feito')]: 'Filled in, but not marked as done',
+  [I18N.h('Sem a carga anotada')]: 'No weight entered',
+  [I18N.h('Concluir mesmo assim')]: 'Finish anyway',
+  [I18N.h('Voltar e preencher')]: 'Go back and fill in',
+});
