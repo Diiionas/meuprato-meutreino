@@ -2387,6 +2387,12 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 /* aviso de carga parada na tela Hoje: "Ver dicas" abre uma janela (dez/2026) */
 :root[data-app=treino] #v-inicio .alert .lnk{min-height:44px;margin:-11px 0;padding:0;border:0;background:none;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer}
 :root[data-app=treino] dialog .estag{margin-top:10px;padding:0}
+/* cardio junto ao treino: última linha da ficha (dez/2026) */
+:root[data-app=treino] .cdt .cdt-i {display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:48px;border-radius:9px;background:var(--surface2);color:var(--brand);font-size:22px}
+:root[data-app=treino] .cdt .cdt-ok {display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 12px}
+:root[data-app=treino] .cdt .cdt-ok > svg {flex:none;width:22px;height:22px;color:var(--brand)}
+:root[data-tema=mistura][data-app=treino] .shell-redesign .exl.ativa .card.exc.cdt {position:relative;padding:0}
+:root[data-app=treino] .cdt .cdt-reg {margin:0 14px 14px;min-height:44px}
 /* Sessão em andamento — moldura nativa, somente no layout Mistura. */
 :root[data-app=treino] .shell-redesign .mt15-session-head {
   display:flex;justify-content:space-between;align-items:center;gap:12px;
@@ -2578,6 +2584,11 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 .tt button:active {filter:brightness(1.25)}
 .tt button:disabled {opacity:.3}
 .tt-aberto body {padding-bottom:300px}
+
+/* aviso de exercício em branco ao concluir */
+.dlg .embranco {list-style:none;margin:14px 0 0;padding:0}
+.dlg .embranco li {display:grid;gap:2px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.dlg .embranco span {color:var(--mut);font-size:13px}
 /* Refinamento exclusivamente visual das listas existentes. */
 #v-exercicios label.f:has(#exBusca) { margin-bottom:10px !important; }
 #v-exercicios .fil .chipsf { display:flex; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 6px; scrollbar-width:thin; }

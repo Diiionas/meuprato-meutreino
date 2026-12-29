@@ -1,5 +1,12 @@
 # Nova versão (React) pronta para publicar
 
+## Pacote do lançamento (montado em 29/12/2026, ainda não publicado)
+Só as páginas do **MeuTreino** no Firebase. Netlify, regras do Firestore, Cloudflare e MeuPrato ficam como estão.
+1. Juntar o PR no `main` (isso já atualiza o site de testes) e deixar `nova-versao` igual ao `main`.
+2. Testar no iPhone pelo site de testes: diiionas.github.io/meuprato-meutreino/treino/
+3. Com o "pode publicar" do Johnny: Firebase, alvo `treino`.
+4. Conferir no ar: Alongamentos > "Aquecimento sugerido" mostra um X vermelho em cada linha, e a ficha termina com o cardio.
+
 ## Pausa das vendas até 3 de janeiro de 2027 (publicado em 27/12/2026)
 **Pausa imediata, sem publicar nada:** Admin > Planos e pagamentos > desmarcar "Pagamentos reais (Mercado Pago)". Os botões de
 pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmarcado. Reabrir é marcar de novo, à mão, no dia 3.
