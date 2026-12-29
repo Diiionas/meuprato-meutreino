@@ -50,8 +50,6 @@ describe('consentimento e privacidade do MeuTreino', () => {
         const dl = document.querySelector('dialog h3')!.closest('dialog')!;
         // mudanças de texto feitas de propósito depois da migração (14/12/2026): local do banco e data dos termos
         html = html.replace('Os dados ficam no Firebase, serviço de banco de dados e login do Google, cujos servidores podem estar fora do Brasil', 'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil').replace('Última atualização: 9 de dezembro de 2026.', 'Última atualização: 27 de dezembro de 2026.').replace('Os apps são hospedados na Netlify e os pagamentos são processados pelo Mercado Pago.', 'As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.');
-        // 27/12/2026: servidor do aviso de fim do descanso
-        html = html.replace('são processados pelo Mercado Pago.</p>', () => 'são processados pelo Mercado Pago.</p>' + /<p>O aviso de fim do descanso[^<]*<\/p>/.exec(TERMOS_HTML)![0]);
         // 27/12/2026: autorização do responsável para quem tem de 12 a 17 anos
         html = html.replace('Menores de 18 anos devem usar com o conhecimento do responsável.', 'Quem tem de 12 a 17 anos só pode usar com a autorização do pai, da mãe ou do responsável legal (veja "Menores de 18 anos").')
           .replace(/<p>Os apps não são destinados a menores de 12 anos\.[^<]*<\/p>/, () => /<h4>Menores de 18 anos<\/h4>([\s\S]*?)<h4>/.exec(TERMOS_HTML)![1]!)

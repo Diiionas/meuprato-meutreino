@@ -16,7 +16,6 @@ import { useTelaCardio } from './telas/TelaCardio';
 import { useTelaProgresso } from './telas/TelaProgresso';
 import { useTelaPerfil } from './telas/TelaPerfil';
 import { useTelaMontar } from './telas/TelaMontar';
-import { configurarAviso } from './avisoDescanso';
 import { useVendas } from '../../features/assinaturas/Vendas';
 import { AvisoPlano, AvisoTeste, Bloqueio, useAcoes } from '../../features/assinaturas/Planos';
 import { avisoPlanoHtml } from './avisoPlano';
@@ -46,7 +45,6 @@ export function Telas({ d }: { d: DadosTreino }) {
   cardioRef.current = aerobio.onClick ?? null;
   const progresso = useTelaProgresso(c, u, d.pront as never);
   const vendas = useVendas();
-  useEffect(() => configurarAviso(vendas.E.vendas?.servidorAviso), [vendas.E.vendas?.servidorAviso]);
   const ac = useAcoes();
   const nov = useNovidadesBase({ app: 'treino', usuario: estado.usuario, demo: estado.demo, banco: s.banco, temDados: () => !!s.estado.dados.plano });
   // ao entrar na conta, como no original: novidades da versão, comentário periódico ou convite para instalar

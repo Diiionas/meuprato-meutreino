@@ -10,8 +10,7 @@ export const NOME_APP: Record<App, string> = { prato: 'MeuPrato', treino: 'MeuTr
 
 export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null;
   /** dia em que as vendas abrem (AAAA-MM-DD); antes dele ninguém começa um plano novo. Vazio = abertas (dez/2026) */ abreEm?: string;
-  /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null;
-  /** endereço do servidor do aviso de fim do descanso (MeuTreino). Preenchido no painel, nunca no código */ servidorAviso?: string }
+  /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null }
 export interface Vendedor { nome?: string; doc?: string; endereco?: string; email?: string }
 export interface Promo { plano: string; preco: number; meses?: number; validade?: number; /** oferta de lançamento: só para as primeiras N pessoas que pagarem (dez/2026) */ vagas?: number }
 
@@ -106,8 +105,4 @@ export function avisoPlanoInfo(E: EstadoVendas, app: App, hj: string, agoraMs: n
   if (st === 'ativa' && mp && a.proximaCobranca) { const c = diasAte(a.proximaCobranca, hj); if (c != null && c >= 0 && c <= 3) return { k: 'cob' + a.id + a.proximaCobranca, so: 'inicio', t: 'Próxima cobrança automática em', dt: a.proximaCobranca, s: 'Renovação automática pelo Mercado Pago.' }; }
   if (st === 'expirada' && d != null && d >= -30 && !assAtiva(E, app, hj)) return { k: 'exp' + a.id, cls: 'erro', t: 'Seu plano venceu em', dt: a.vencimento, s: 'Assine de novo para continuar.' };
   return null;
-}
-/** servidor do aviso do descanso: só aceita um endereço https simples, sem usuário, senha nem caminho */
-export function enderecoServidor(v: unknown): string {
-  try { const u = new URL(String(v || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.origin : ''; } catch { return ''; }
 }

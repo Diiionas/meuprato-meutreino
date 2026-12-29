@@ -24,8 +24,8 @@ export const NOVIDADES_T: readonly (readonly [string, string, string])[] = [
  ],
  [
   "🔔",
-  "Aviso no fim do descanso",
-  "O celular avisa quando o descanso acaba, mesmo com a tela apagada. Ligue em Configurações, Aviso do descanso."
+  "Apito no fim do descanso",
+  "O cronômetro apita e vibra quando o descanso acaba. Dá para desligar no próprio cronômetro."
  ],
  [
   "🏅",
