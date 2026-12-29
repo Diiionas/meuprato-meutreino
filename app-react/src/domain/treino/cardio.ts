@@ -282,15 +282,16 @@ function cdIntensidade(cc: CtxHist, c: CtxCardio): Intensidade {
   if (falta > c.dias * 30) return { k: 'longo', mot: `Faltam ${n0(falta)} min para os 150 da semana: hoje a sessão é um pouco mais longa, em ritmo moderado.` };
   return { k: 'continuo', mot: '' };
 }
-function cdRanking(c: CtxHist, st: EstadoCardio, agora: number): { c: CtxCardio; L: Nota[] } {
-  const k = cdContexto(c, st), L = cdCandidatos(c, k).map((id) => cdNota(id, k)), seed = dia864(agora);
+function cdRanking(c: CtxHist, st: EstadoCardio, agora: number, serve?: (id: string) => boolean): { c: CtxCardio; L: Nota[] } {
+  const k = cdContexto(c, st), L = cdCandidatos(c, k).filter((id) => !serve || serve(id)).map((id) => cdNota(id, k)), seed = dia864(agora);
   L.forEach((x, i) => { x.n += ((seed * 7 + i * 13) % 10) / 50; });
   L.sort((a, b) => b.n - a.n);
   return { c: k, L };
 }
 export interface Escolha { c: CtxCardio; top: Nota; alt: Nota[]; int: Intensidade }
-export function cdEscolha(c: CtxHist, st: EstadoCardio, agora = Date.now()): Escolha | null {
-  const { c: k, L } = cdRanking(c, st, agora);
+/** `serve`: limita as atividades (o cardio junto ao treino só usa as de ritmo constante, ver cardioTreino.ts) */
+export function cdEscolha(c: CtxHist, st: EstadoCardio, agora = Date.now(), serve?: (id: string) => boolean): Escolha | null {
+  const { c: k, L } = cdRanking(c, st, agora, serve);
   if (!L.length) return null;
   const fams: string[] = [], uniq = L.filter((x) => { const f = CD_FAM[x.id] || x.id; if (fams.includes(f)) return false; fams.push(f); return true; });
   const off = (st.aeroOff || 0) % uniq.length, top = uniq[off]!, gs = [cdGrp(top.id)], alt = uniq.filter((x) => { if (x === top) return false; const g = cdGrp(x.id); if (gs.includes(g)) return false; gs.push(g); return true; }).slice(0, 4);
@@ -300,7 +301,7 @@ export function cdEscolha(c: CtxHist, st: EstadoCardio, agora = Date.now()): Esc
   if (int.k === 'longo' && top.id !== 'corrida') int = { ...int, mot: int.mot.replace('hoje a sessão é um pouco mais longa, em ritmo moderado.', 'se puder, estenda a sessão em 10 a 15 minutos, no mesmo ritmo.') };
   return { c: k, top, alt, int };
 }
-function cdPresc(c: CtxHist, st: EstadoCardio, id: string, int: Intensidade, nvBase: number, agora: number): { p: Prescricao; met: string; idReg: string; nv: number; igual: string } {
+export function cdPresc(c: CtxHist, st: EstadoCardio, id: string, int: Intensidade, nvBase: number, agora: number): { p: Prescricao; met: string; idReg: string; nv: number; igual: string } {
   const est = st.crEst === true;
   const cuidado = cuidadoCardio(c);
   let nv = cuidado ? 0 : nvBase, met = '', p: Prescricao, idReg = id, igual = cuidado ? AVISO_CUIDADO : '';

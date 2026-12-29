@@ -38,10 +38,12 @@ export function Telas({ d }: { d: DadosTreino }) {
   const u = resolverUnidade(d.unid ?? (d.cfg.unid as string | undefined));
   const exal = useEstadoExAl();
   const dorRef = useRef<((m: Record<string, unknown>, msg: string) => Promise<void>) | null>(null);
-  const treino = useTelaTreino(c, u, { setAlDia: exal.setAlDia, dorAplicar: (m, msg) => dorRef.current ? dorRef.current(m, msg) : Promise.resolve() });
+  const cardioRef = useRef<((e: Event) => void) | null>(null);
+  const treino = useTelaTreino(c, u, { setAlDia: exal.setAlDia, cardio: (e) => cardioRef.current?.(e), dorAplicar: (m, msg) => dorRef.current ? dorRef.current(m, msg) : Promise.resolve() });
   const exercicios = useTelaExercicios(c, u, exal);
   const alongamentos = useTelaAlongamentos(c, exal, treino.dia);
   const aerobio = useTelaCardio(c, treino.local);
+  cardioRef.current = aerobio.onClick ?? null;
   const progresso = useTelaProgresso(c, u, d.pront as never);
   const vendas = useVendas();
   useEffect(() => configurarAviso(vendas.E.vendas?.servidorAviso), [vendas.E.vendas?.servidorAviso]);

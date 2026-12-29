@@ -69,6 +69,8 @@ function DlgParq({ fim }: { fim(v: 'lib' | 'leve' | null): void }) {
 /** estado que a tela Treino divide com Alongamentos (S.dia e S.alDia no original) */
 export interface CompartilhadoTreino {
   setAlDia(k: string): void;
+  /** registrar e preferências do cardio que aparece junto ao treino (tratados pela tela Cardio) */
+  cardio?(e: Event): void;
   /** dorAplicar do original (vem do Perfil): volta gradual e lado mais fraco mudam as limitações e refazem o treino */
   dorAplicar?(mudou: Record<string, unknown>, msg: string): Promise<void>;
 }
@@ -92,6 +94,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   const ativo = useRef<TreinoAtivo | null>(lerAtivo(uid) as TreinoAtivo | null);
   const [exFoco, setExFoco] = useState<number | null>(null);
   const [alFeito, setAlFeito] = useState<Record<string, Record<string, boolean>>>({});
+  const [cardioOff, setCardioOff] = useState(0);
   const [versao, setVersao] = useState(0);
   const redesenhar = () => setVersao((v) => v + 1);
   const guardaAtivo = () => { try { if (ativo.current) localStorage.setItem(LS, JSON.stringify(ativo.current)); else localStorage.removeItem(LS); } catch { /* sem armazenamento */ } };
@@ -114,7 +117,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => { let h: string | undefined; return () => (h ??= treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html); }, [c, dia, local, u, exFoco, alFeito, versao]);
+  const html = useMemo(() => { let h: string | undefined; return () => (h ??= treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito, cardioOff }).html); }, [c, dia, local, u, exFoco, alFeito, cardioOff, versao]);
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   const diaAtivo = (): DiaPlano | undefined => ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === ativo.current?.dia);
 
@@ -286,6 +289,8 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     const a = b.dataset.act, A = ativo.current;
     if (a === 'dia') setDia(b.dataset.k!);
     else if (['dor-resp', 'dor-volta', 'dor-volta-nao', 'dor-desvolta', 'dor-desvolta-nao', 'assim-on', 'assim-nao'].includes(a!)) await perguntasDor(a!, b);
+    else if (a === 'cdt-outra') setCardioOff((n) => n + 1);
+    else if (a === 'ae-reg' || a === 'ae-pref') comp?.cardio?.(e);
     else if (a === 'al-ir') comp?.setAlDia(b.dataset.k!); // o link segue para #alongamentos
     else if (a === 'folga-info') dlg.abrir(<DlgFolga fechar={() => dlg.fechar()} />);
     else if (a === 'leve-on') { const ate = addD(c.hoje, 6); mudarCfg({ ...c.cfg, leveIni: c.hoje, leveAte: ate }, 'Semana leve ativada até ' + br(ate) + '.'); }

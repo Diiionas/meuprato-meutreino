@@ -41,7 +41,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
 ## Em andamento
-- Aviso de exercício em branco (28/12, **não publicado**): ao tocar em "Concluir treino", o MeuTreino lista o que ficou sem
+- Cardio junto ao treino (28/12, no site de testes, **não publicado** no oficial): última linha da ficha, no Hoje e no treino em andamento, com botão de
+  registrar. Sem trechos fortes; não aparece para quem marcou que não quer cardio nem em treino que já termina com
+  condicionamento. Regras em `src/domain/treino/cardioTreino.ts`. A tela Cardio continua igual.
+- Aviso de exercício em branco (28/12, no site de testes, **não publicado** no oficial): ao tocar em "Concluir treino", o MeuTreino lista o que ficou sem
   série feita, preenchido sem marcar ou sem carga, e deixa voltar ou concluir. Regra em `src/domain/treino/exerciciosEmBranco.ts`.
 - PR 1: diário fotográfico (rascunho).
 
