@@ -18,8 +18,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   já reunidos aqui com os planos por período. Publicado em 23/12.
 - Ambiente de testes no GitHub Pages: diiionas.github.io/meuprato-meutreino/ (pagamentos não funcionam lá).
 - Redesign dos dois apps (PR 7), publicado em 23/12. Falta testar em aparelhos reais.
-- Descanso do MeuTreino (PR 8 e ajuste de 22/12): o apito dentro do app saiu em 27/12 (veja "Aviso do fim do
-  descanso" abaixo). No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
+- Descanso do MeuTreino (PR 8 e ajuste de 22/12): no ar desde 27/12 está sem som no fim
+  do descanso; o apito volta com o pacote do lançamento. No celular, carga e repetições usam um teclado do próprio app, com − e +. Montado em
   `docs/treino/` e publicado no Firebase em 23/12. Falta conferir num iPhone com música tocando.
 - Correções do diagnóstico de 22/12 (PR 10, com o cardio por nível do PR 9): cardio sem trechos fortes para gestantes e
   pressão alta; apps abrem no idioma do aparelho; textos de Pix, termos e demonstração; Story e Reel da oferta com a
@@ -34,15 +34,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - Publicado em 27/12 (PR 24, com os PRs 21, 22 e 23): 3 dias de tolerância no cartão, aviso do e-mail do Mercado Pago, troca de
   idioma PT/EN, "Ver dicas", pausa das vendas com data, termo de 12 a 17 anos (o responsável autoriza, contrata e paga),
   "Dados de quem vende" no Admin e nomes em inglês.
-- Aviso do fim do descanso (27/12): o apito saiu do MeuTreino. No lugar, uma notificação do celular, que chega com a tela
-  apagada ou em outro app. Quem agenda e envia é o servidor em `teste-notificacao/` (Cloudflare, plano grátis, atualizado
-  a cada mudança no `main`). O app fala com ele por `src/apps/treino/avisoDescanso.ts`; a pessoa liga em Configurações.
-  Só aparece depois de preencher Admin > Planos e pagamentos > "Aviso do descanso" (`servidorAviso` em `config/vendas`).
-  No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
 ## Em andamento
-- **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** Só o MeuTreino muda;
-  Netlify, regras do Firestore e MeuPrato não mudam. Contém:
+- **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** No MeuPrato só
+  saem o campo do aviso no Admin e uma frase dos termos. Netlify e regras do Firestore não mudam. Contém:
+  - apito do descanso de volta (decisão do Johnny em 29/12): toca junto com a música, só com o app aberto. A notificação saiu;
   - cardio junto ao treino (PR 27): última linha da ficha, no Hoje e no treino em andamento, com botão de registrar. Sem trechos
     fortes; não aparece para quem marcou que não quer cardio. Regras em `src/domain/treino/cardioTreino.ts`;
   - aviso de exercício em branco ao tocar em "Concluir treino" (PR 28). Regra em `src/domain/treino/exerciciosEmBranco.ts`;
@@ -52,7 +48,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - PR 1: diário fotográfico (rascunho).
 
 ## Pendente
-- Preencher o endereço do servidor do aviso do descanso no Admin e testar no iPhone.
+- Testar o apito do descanso num iPhone, com música.
 - Antes de 3 de janeiro: preencher "Dados de quem vende" no Admin, testar no iPhone a tela de bloqueio com uma conta sem
   plano e fazer uma compra com cupom.
 - `docs/divulgacao/` (textos, Story e Reel) ainda diz 4 de janeiro: a arte e a narração precisam ser refeitas junto com o texto.

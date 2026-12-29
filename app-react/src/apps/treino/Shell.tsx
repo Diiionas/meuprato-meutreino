@@ -7,7 +7,7 @@ import { resolverViewT, SECOES_T, VIEWS_T, type ViewT } from './rotas';
 import { useHashAgora } from '../../shared/ui/trocaTela';
 import { useNavegacao } from '../../shared/ui/navegacao';
 import { BotoesTopo, JanelaAjustes, type AcoesAjustes } from '../../shared/ui/JanelaAjustes';
-import { SecaoAvisoDescanso } from './SecaoAvisoDescanso';
+import { SomDescanso } from './SomDescanso';
 import { abasRedesignTreino } from './navegacaoRedesign';
 
 /** Nome de cada tela na aba do navegador. */
@@ -131,7 +131,7 @@ export function ShellTreino({ view, demo, nome, email, onAcao, telas, telasHtml 
         <a className="brand" href="#inicio"><LogoTreino />MeuTreino</a>
         <BotoesTopo ajustes={() => ajustes.current?.abrir()} registrar={<button type="button" className="mt-native-icon" data-act="b-reg" aria-haspopup="dialog" aria-label="Registrar" title="Registrar"><Ico k="mais" /></button>} />
       </header>
-      <JanelaAjustes ref={ajustes} view={view} chaveTema="tema_treino" seletorDados='#v-perfil [data-act="exportar-dados"]' extra={<SecaoAvisoDescanso />} produto={<TrocaProduto />} onAcao={onAcao}
+      <JanelaAjustes ref={ajustes} view={view} chaveTema="tema_treino" seletorDados='#v-perfil [data-act="exportar-dados"]' extra={<SomDescanso />} produto={<TrocaProduto />} onAcao={onAcao}
         telas={[{ href: '#perfil', nome: 'Perfil', icone: 'perfil' }, { href: '#aerobio', nome: 'Cardio', icone: 'aerobio' }, { href: '#alongamentos', nome: 'Alongamentos', icone: 'alongamentos' }]} />
       <main id="main" tabIndex={-1} ref={mainRef}>
         {bloqueio}

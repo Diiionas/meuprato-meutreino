@@ -18,7 +18,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
   const pr = V.promo || null;
   const [erro, setErro] = useState('');
   const [erroV, setErroV] = useState('');
-  const [erroA, setErroA] = useState('');
   const vv = V.vendedor || {};
   const pagS = B.pag.slice().sort((a, b) => ((b.data || '') > (a.data || '') ? 1 : -1));
   const caixa = (k: 'bloquear' | 'teste' | 'gw', on: boolean) => ({
@@ -29,10 +28,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
     e.preventDefault();
     const f = e.currentTarget, v = (k: string) => (f.querySelector('#' + k) as HTMLInputElement).value;
     setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal')), num(v('vdVagas')), v('vdAbre')));
-  }
-  async function salvarAviso(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setErroA(await ac.salvarServidorAviso((e.currentTarget.querySelector('#vaUrl') as HTMLInputElement).value.trim()));
   }
   async function salvarVendedor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,14 +63,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
           <label className="f">Endereço<input id="vvEnd" maxLength={200} defaultValue={vv.endereco || ''} /></label>
           <label className="f">E-mail de contato<input type="email" id="vvEmail" maxLength={120} defaultValue={vv.email || ''} /></label>
           <div className="wide"><button className="btn sm" type="submit">Salvar dados de quem vende</button><span className="err" id="vvErr">{erroV}</span></div>
-        </form>
-      </div>
-      <div className="card bi-mt">
-        <div className="chead"><h3>Aviso do descanso (MeuTreino)</h3></div>
-        <p className="note">Endereço do servidor que manda a notificação no fim do descanso, com a tela apagada ou em outro app. É o que termina em workers.dev, no projeto teste-notificacao da Cloudflare. Vazio = o aviso não aparece no app.</p>
-        <form id="fAviso" className="grid2f bi-mt12" noValidate onSubmit={(e) => void salvarAviso(e)}>
-          <label className="f">Endereço do servidor<input type="url" id="vaUrl" maxLength={200} defaultValue={V.servidorAviso || ''} placeholder="https://" /></label>
-          <div className="wide"><button className="btn sm" type="submit">Salvar servidor do aviso</button><span className="err" id="vaErr">{erroA}</span></div>
         </form>
       </div>
       <div className="card bi-mt">

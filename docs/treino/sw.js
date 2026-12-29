@@ -70,22 +70,3 @@ self.addEventListener('fetch', (event) => {
     return (await cache.match(request)) || Response.error();
   }));
 });
-
-// Aviso de fim do descanso (src/apps/treino/avisoDescanso.ts): chega sem conteúdo, mesmo com o app fechado.
-self.addEventListener('push', (event) => {
-  event.waitUntil((async () => {
-    const padrao = { titulo: 'Descanso terminado', corpo: 'Hora da próxima série.' };
-    const textos = await caches.match('./aviso-textos', { cacheName: 'mt-aviso-textos' }).then((r) => r && r.json()).catch(() => null) || padrao;
-    for (const antigo of await self.registration.getNotifications().catch(() => [])) antigo.close();
-    // Sempre mostra algo: o iPhone cancela a inscrição de quem recebe um aviso e não o mostra.
-    await self.registration.showNotification(textos.titulo, { body: textos.corpo, icon: './icon-192.png', silent: false });
-  })());
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const [aberta] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    return aberta ? aberta.focus() : self.clients.openWindow('./');
-  })());
-});
