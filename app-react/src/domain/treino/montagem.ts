@@ -7,6 +7,8 @@
 import { EX, LOCAIS, PAD_G, REFL } from './dados/biblioteca';
 import { TPL } from './dados/regras';
 import { letrasDor } from './dor';
+import { COMPAT } from './compat';
+import { equilibrarSemana } from './equilibrio';
 import { eqDe, limOk, temEq } from './escolha';
 import { estiloT, exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, temEsp } from './perfil';
@@ -537,6 +539,10 @@ function gerarPlano0(c: CtxTreino): PlanoGerado {
   });
   adaptarModalidade(c, dias.filter((d) => d.st !== 'motor'));
   const cp = cardioPlano(c);
+  /* musculação tradicional: a semana inteira é equilibrada para cerca de 10 séries por músculo (ver equilibrio.ts).
+     Gestantes ficam com o volume do modelo, sem acréscimo automático. */
+  const equilibra = !COMPAT.original && stG === 'trad' && c.cfg.estilo !== 'func' && !temEsp(c, 'g');
+  if (equilibra) { for (const d of dias) caberNoTempo(c, d, dur, dias); equilibrarSemana(c, dias, dur); }
   for (const d of dias) {
     if (d.st === 'motor' || d.st === 'circ') continue;
     caberNoTempo(c, d, dur, dias);
@@ -551,7 +557,7 @@ function gerarPlano0(c: CtxTreino): PlanoGerado {
     if (cp && sobra >= 12 && c.cad.objetivo !== 'Hipertrofia') d.fin = { min: Math.min(20, Math.floor((sobra - 2) / 5) * 5), tipo: 'moderado' };
   }
   /* volume semanal: para ganhar músculo, buscar cerca de 10 séries por grupo (ACSM 2026; Pelland 2024) */
-  if (['Hipertrofia', 'Recomposição corporal', 'Emagrecimento'].includes(c.cad.objetivo ?? '')) {
+  if (!equilibra && ['Hipertrofia', 'Recomposição corporal', 'Emagrecimento'].includes(c.cad.objetivo ?? '')) {
     const vol = volGrupos({ dias });
     for (const g of ['Peito', 'Costas', 'Quadríceps', 'Posterior de coxa', 'Glúteos', 'Ombros']) if ((vol[g] || 0) < 10) for (const d of dias) {
       if (d.circ || d.st === 'motor' || d.st === 'circ') continue;
@@ -566,6 +572,8 @@ function gerarPlano0(c: CtxTreino): PlanoGerado {
   const pf = aplicarEstiloT(c, p);
   repararBracos(c, pf, true);
   fundirRepetidos(c, pf);
+  /* o reparo dos braços e a fusão de repetidos mexem nas séries: confere de novo */
+  if (equilibra) { equilibrarSemana(c, pf.dias, dur); fundirRepetidos(c, pf); }
   for (const d of pf.dias) if (d.circ) (d.st === 'motor' ? montarMotor : montarCirc)(c, d, dur);
   return pf;
 }

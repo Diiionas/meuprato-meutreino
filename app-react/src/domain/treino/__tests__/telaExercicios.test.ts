@@ -8,6 +8,7 @@ import { hoje } from '../../../shared/lib/format';
 import { semearDemoTreino } from '../../../apps/treino/demo';
 import { GRUPOS, LOCAIS } from '../dados/biblioteca';
 import { REG } from '../dados/regras';
+import { ico } from '../icones';
 import { gerarPlano } from '../montagem';
 import type { CtxHist } from '../sessoes';
 import { alLimpar, alongamentosHtml, alSugerir, alToggle, AL_IDS_TESTE, exerciciosHtml, OBJ_EX, TIPOS_EX } from './apoioExercicios';
@@ -65,7 +66,10 @@ async function alongTeste() {
       const dia = r() < 0.4 ? (dias[0] || {}).k ?? null : null, alFil = r() < 0.5 ? pick(r, ['aq', 'pos', '']) : null;
       Object.assign(O.S, clone({ cad: c.cad, cfg: c.cfg, plano: c.plano, sess: {}, alDia, dia, alFil }));
       O.renderAlongamentos();
-      expect(ser(alongamentosHtml(c, { alDia, dia, alFil })), `${i}`).toBe(el.innerHTML);
+      // o original não tinha o desenho do ícone "x" (botão de remover) e mostrava a palavra "undefined" no lugar
+      const meuHtml = alongamentosHtml(c, { alDia, dia, alFil });
+      expect(meuHtml).not.toContain('undefined');
+      expect(ser(meuHtml), `${i}`).toBe(el.innerHTML.replaceAll('undefined</svg>', `${W.document.createRange().createContextualFragment(ico('x')).firstChild.innerHTML}</svg>`));
       // mudanças: 3 ações seguidas, comparando o plano resultante
       const k = O.S.alDia;
       for (let j = 0; j < 3 && c.plano; j++) {
