@@ -24,6 +24,7 @@ import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao, u
 import { temaMistura } from '../../shared/lib/tema';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
+import { cardioDoTreino, cardioTreinoHtml } from './cardioTreino';
 import { COMPAT } from './compat';
 import { exThumb } from './telaExercicios';
 import { sessaoNavegacaoHtml } from './sessaoNavegacao';
@@ -97,6 +98,8 @@ export interface OpcoesTreino {
   ativo?: TreinoAtivo | null;
   exFoco?: number | null;
   alFeito?: Record<string, Record<string, boolean>>;
+  /** cardio junto ao treino: quantas vezes a pessoa tocou em trocar (sem o campo, o cartão não aparece) */
+  cardioOff?: number;
 }
 
 const LB = 2.20462;
@@ -190,7 +193,8 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
   let h = MX ? '' : !A && !COMPAT.original
     ? vhead('treino', 'Treinos', `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, `<a class="btn sec sm" href="#montar">${ico('troca')}Trocar ou criar</a>`)
     : vhead('treino', A ? `Treino ${dia.k} em andamento` : 'Treino', A ? `Começou às ${new Date(A.ini).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${esc(LOCAIS[loc]![0])}` : `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, '');
-  const resumo = `${exs.filter(Boolean).length} exercícios · cerca de ${tempoDia(dia)} min · ${AJ ? RD_AJ[AJ].t.toLowerCase() + ' pela prontidão · ' : ''}${cautela(c) ? 'intensidade leve por segurança: folga de ' + Math.max(3, dia.slots[0]!.rir ?? 0) + '+ repetições' : C.leve ? 'semana leve (1 série a menos)' : 'folga de ' + dia.slots[0]!.rir + ' repetições'} <button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button>`;
+  const CD = o.cardioOff == null ? null : cardioDoTreino(c, dia, loc, o.cardioOff, A ? A.ini : undefined, !!A);
+  const resumo = `${exs.filter(Boolean).length} exercícios · cerca de ${tempoDia(dia)} min · ${CD && CD.extra ? `+ ${CD.min} min de cardio · ` : ''}${AJ ? RD_AJ[AJ].t.toLowerCase() + ' pela prontidão · ' : ''}${cautela(c) ? 'intensidade leve por segurança: folga de ' + Math.max(3, dia.slots[0]!.rir ?? 0) + '+ repetições' : C.leve ? 'semana leve (1 série a menos)' : 'folga de ' + dia.slots[0]!.rir + ' repetições'} <button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button>`;
   if (!A) {
     h += dorRespHtml(c, false) + dorVoltaHtml(c, false) + assimSugHtml(c, false);
     const L = Object.keys(LOCAIS).filter((k) => locais.includes(k) || k === 'viagem');
@@ -288,13 +292,13 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
     const g = grupoDe(dia, i);
     const abre = g && g.pos === 0 ? `<div class="cjg" role="group" aria-label="${esc(TECNICAS[g.tipo].nome)} ${g.num}">${cabGrupo(i)}` : '', fecha = g && g.pos === g.n - 1 ? '</div>' : '';
     return cbH + abre + cartao(sl, i) + fecha;
-  }).join('') + '</div>';
+  }).join('') + (CD ? cardioTreinoHtml(CD, !!A, !_fe.includes(false)) : '') + '</div>';
   h += alTreinoHtml(c, dia, 'pos', !!A, (o.alFeito || {})[dia.k + 'pos']);
   const fin = dia.fin as ({ min: number; tipo: string; cross?: boolean }) | undefined;
   if (dia.wod) h += wodHtml(c, dia.wod, loc, !!A && A.dia === dia.k, A ? A.wod : null);
   else if (fin && fin.cross) h += `<div class="card"><h3>Final: condicionamento de ${fin.min} min (AMRAP)</h3><p class="note">O máximo de voltas possível em ${fin.min} min, com técnica limpa: ${esc(circuitoEx(c, loc).join(' → '))}, ${nivelN(c) <= 1 ? '8' : '12'} repetições de cada (ou 30 s nos exercícios de tempo). Anote quantas voltas fez para tentar superar na próxima.</p></div>`;
   else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
-  else if (fin) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
+  else if (fin && !CD) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
   if (!A) h += calHtml(c);
   if (A) h += `<div class="fimbar${MX ? ' mt15-dock' : ''}"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
   return { html: h + (A || !COMPAT.original ? '' : barraMontar(c)), dia: dia.k, local: loc };
