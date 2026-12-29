@@ -223,3 +223,14 @@ I18N.add({
   [I18N.h('Meta de cardio da semana cumprida ({n} de {n}): hoje é opcional.')]: 'Weekly cardio goal reached ({n} of {n}): today is optional.',
   [I18N.h('Cardio da semana: {n} de {n}. Sem tempo hoje? Faça em outro dia.')]: 'Cardio this week: {n} of {n}. No time today? Do it another day.',
 });
+
+/* Aviso de exercício em branco ao concluir o treino (28/12/2026). */
+I18N.add({
+  [I18N.h('Ficou algo em branco')]: 'Something was left blank',
+  [I18N.h('O que não for marcado como feito não entra no seu histórico.')]: 'Anything not marked as done is not saved to your history.',
+  [I18N.h('Nenhuma série feita')]: 'No sets done',
+  [I18N.h('Preenchido, mas falta marcar como feito')]: 'Filled in, but not marked as done',
+  [I18N.h('Sem a carga anotada')]: 'No weight entered',
+  [I18N.h('Concluir mesmo assim')]: 'Finish anyway',
+  [I18N.h('Voltar e preencher')]: 'Go back and fill in',
+});
