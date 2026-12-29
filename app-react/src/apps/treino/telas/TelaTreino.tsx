@@ -6,6 +6,7 @@
  */
 import { abrirTelaCheia } from '../telaCheia';
 import { COMPAT } from '../../../domain/treino/compat';
+import { dlgEmBrancoHtml, exerciciosEmBranco } from '../../../domain/treino/exerciciosEmBranco';
 import { validarRegistroManual } from '../registroManual';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -274,6 +275,11 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     inp.value = (window.I18N?.lang === 'en' ? String(nv) : String(nv).replace('.', ','));
     onInput({ target: inp } as unknown as Event);
   }
+  /** última pergunta antes de gravar: a resposta conclui o treino */
+  function perguntarEsforco() {
+    dlg.abrirHtml(`<h3 id="dlgTit">Como foi o treino?</h3><p class="note">Isso ajuda a ajustar a intensidade das próximas semanas.</p><div class="pdf-ops">${[['Leve', 'Sobrou bastante energia'], ['Na medida', 'Cansativo, mas com folga'], ['Difícil', 'Cheguei perto do limite'], ['Muito difícil', 'Passei do ponto']].map(([t, d]) => `<button class="pdf-op" data-act="rpe" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="dlgbtns"><button class="btn sec" data-act="dlg-no">Voltar</button></div>`,
+      (ev) => { const r = (ev.target as Element).closest<HTMLElement>('[data-act="rpe"]'); if (r) void concluir(r.dataset.v!); });
+  }
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
@@ -371,8 +377,13 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'concluir' && A) {
       const n = A.itens.reduce((t, x) => t + ((x && x.ser) || []).filter((z) => z && z.ok).length, 0);
       if (!n) { toast('Marque pelo menos uma série como feita.', true); return; }
-      dlg.abrirHtml(`<h3 id="dlgTit">Como foi o treino?</h3><p class="note">Isso ajuda a ajustar a intensidade das próximas semanas.</p><div class="pdf-ops">${[['Leve', 'Sobrou bastante energia'], ['Na medida', 'Cansativo, mas com folga'], ['Difícil', 'Cheguei perto do limite'], ['Muito difícil', 'Passei do ponto']].map(([t, d]) => `<button class="pdf-op" data-act="rpe" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="dlgbtns"><button class="btn sec" data-act="dlg-no">Voltar</button></div>`,
-        (ev) => { const r = (ev.target as Element).closest<HTMLElement>('[data-act="rpe"]'); if (r) void concluir(r.dataset.v!); });
+      const branco = exerciciosEmBranco(c, A);
+      if (!branco.length) { perguntarEsforco(); return; }
+      dlg.abrirHtml(dlgEmBrancoHtml(branco), (ev) => {
+        const x = (ev.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act;
+        if (x === 'branco-seguir') perguntarEsforco();
+        else if (x === 'branco-voltar') { const i = branco[0]!.i; dlg.fechar(); setExFoco(i); rolarPara(i, true); }
+      });
     }
     else if (a === 'cancelar' && A) {
       if (!(await dlg.confirmar('Cancelar o treino?', 'As séries marcadas não serão salvas.', 'Cancelar treino', true))) return;
