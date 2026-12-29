@@ -41,8 +41,14 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
 ## Em andamento
-- Aviso de exercício em branco (28/12, **não publicado**): ao tocar em "Concluir treino", o MeuTreino lista o que ficou sem
-  série feita, preenchido sem marcar ou sem carga, e deixa voltar ou concluir. Regra em `src/domain/treino/exerciciosEmBranco.ts`.
+- **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** Só o MeuTreino muda;
+  Netlify, regras do Firestore e MeuPrato não mudam. Contém:
+  - cardio junto ao treino (PR 27): última linha da ficha, no Hoje e no treino em andamento, com botão de registrar. Sem trechos
+    fortes; não aparece para quem marcou que não quer cardio. Regras em `src/domain/treino/cardioTreino.ts`;
+  - aviso de exercício em branco ao tocar em "Concluir treino" (PR 28). Regra em `src/domain/treino/exerciciosEmBranco.ts`;
+  - perto de 10 séries por músculo na semana, na musculação tradicional (PR 26, `src/domain/treino/equilibrio.ts`). Treinos já
+    salvos só mudam quando a pessoa monta outro;
+  - Alongamentos: o botão de remover mostrava "undefined" (faltava o ícone "x"), em português e em inglês.
 - PR 1: diário fotográfico (rascunho).
 
 ## Pendente

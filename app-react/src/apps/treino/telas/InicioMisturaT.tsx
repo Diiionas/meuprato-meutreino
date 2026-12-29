@@ -7,6 +7,7 @@ import { EX } from '../../../domain/treino/dados/biblioteca';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
 import { fmtR, grupoEx, kgf, sugestao, ultimo } from '../../../domain/treino/progressao';
 import { tempoDia } from '../../../domain/treino/montagem';
+import { cardioDoTreino } from '../../../domain/treino/cardioTreino';
 import { sessL, type CtxHist } from '../../../domain/treino/sessoes';
 import { addD, nf } from '../../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../../shared/lib/unidades';
@@ -77,6 +78,7 @@ export function InicioMisturaT(P: Props) {
   const pct = (g: string) => rec[g] ?? 100;
   const cansados = gruposHoje.filter((g) => pct(g) < 70);
   const sessoes = sessL(c);
+  const cardio = cardioDoTreino(c, px, P.loc);
   const sessDia = new Map(sessoes.map((s) => [s.data, s]));
   const diasSem = (c.cfg.diasSem as number[] | undefined) || [];
 
@@ -99,6 +101,7 @@ export function InicioMisturaT(P: Props) {
           </div>
           <h2>{`Treino ${px.k}`}</h2>
           <p className="mt14-workout-meta">{`${px.nome ? px.nome + ' · ' : ''}${linhas.length} exercícios · ${tempoDia(px)} min`}</p>
+          {cardio && !cardio.feito ? <p className="mt14-workout-meta">{cardio.extra ? `+ ${cardio.min} min de cardio no fim` : `Inclui ${cardio.min} min de cardio no fim`}</p> : null}
           {linhas.length > 0 && (
             <table className="mt14-exercises">
               <thead><tr><th scope="col">Exercício</th><th scope="col">Última vez</th><th scope="col">Hoje</th></tr></thead>
