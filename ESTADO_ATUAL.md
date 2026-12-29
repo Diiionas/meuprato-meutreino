@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 27/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 28/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 27/12/2026)
@@ -40,7 +40,9 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   Só aparece depois de preencher Admin > Planos e pagamentos > "Aviso do descanso" (`servidorAviso` em `config/vendas`).
   No iPhone exige iOS 16.4, app na Tela de Início e internet. Som e atraso num iPhone real ainda não foram medidos.
 
-## Em andamento (pull requests abertos)
+## Em andamento
+- Aviso de exercício em branco (28/12, **não publicado**): ao tocar em "Concluir treino", o MeuTreino lista o que ficou sem
+  série feita, preenchido sem marcar ou sem carga, e deixa voltar ou concluir. Regra em `src/domain/treino/exerciciosEmBranco.ts`.
 - PR 1: diário fotográfico (rascunho).
 
 ## Pendente
