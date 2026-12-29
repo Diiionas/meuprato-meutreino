@@ -96,3 +96,20 @@ I18N.add({
 { const UN = { ovo: 'eggs', ovos: 'eggs', 'pão': 'rolls', 'pães': 'rolls', unidade: 'units', unidades: 'units', pote: 'cups', potes: 'cups', 'col. sopa': 'tbsp', 'col. chá': 'tsp', fatia: 'slices', fatias: 'slices' };
   /* comparação de alimentos: "120 g de Ovo (≈ 2,4 ovos)" */
   I18N.pat([[/^(.*?)\s?\(≈ ([\d.,]+) ([^()]+)\)$/, ([, a, n, u], tr) => UN[u] ? (a ? tr(a) + ' ' : '') + '(≈ ' + n.replace(',', '.') + ' ' + UN[u] + ')' : null]]); }
+
+/* Cupom de colaborador na tela de planos (29/12/2026). O código tem números, por isso as frases com ele usam modelo. */
+{ const D = {
+  'Tem um cupom?': 'Have a coupon?', 'CÓDIGO': 'CODE', 'Conferindo…': 'Checking…', 'Aplicar': 'Apply', 'Remover': 'Remove',
+  'Cupom aplicado': 'Coupon applied', 'Cupom recusado': 'Coupon declined', 'Cupom não conferido': 'Coupon not checked',
+  'O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.': 'The discounted price now shows on each plan. It cannot be combined with the launch offer.',
+  'Cupom inválido.': 'Invalid coupon.', 'Cupom inválido ou desativado.': 'This coupon is invalid or no longer active.',
+  'Você não pode usar o seu próprio cupom.': 'You cannot use your own coupon.',
+  'O cupom vale só para a primeira compra.': 'The coupon is only valid for a first purchase.',
+  'Não foi possível conferir o cupom agora.': 'We could not check the coupon right now.',
+  'Entre de novo na sua conta e tente outra vez.': 'Sign in to your account again and retry.',
+  'Entre na sua conta primeiro.': 'Sign in to your account first.', 'Falha na conexão.': 'Connection failed.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d);
+  const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.pat([
+    [/^([A-Z0-9_-]{3,20}): (\d+)% de desconto no 1º período\.$/, ([, c, n]) => `${c}: ${n}% off your 1st period.`],
+    [/^Com o cupom ([A-Z0-9_-]{3,20}): (R\$\s?[\d.,]+) no 1º (mês|período)$/, ([, c, v, q]) => `With coupon ${c}: ${rs(v)} for the 1st ${q === 'mês' ? 'month' : 'period'}`]]); }

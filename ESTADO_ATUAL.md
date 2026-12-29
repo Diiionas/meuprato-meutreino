@@ -45,6 +45,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   - perto de 10 séries por músculo na semana, na musculação tradicional (PR 26, `src/domain/treino/equilibrio.ts`). Treinos já
     salvos só mudam quando a pessoa monta outro;
   - Alongamentos: o botão de remover mostrava "undefined" (faltava o ícone "x"), em português e em inglês.
+  - resultado do cupom em letra grande na tela de planos dos dois apps ("Cupom aplicado", "Cupom recusado" com o motivo, ou
+    "Cupom não conferido" quando falta internet ou login), também em inglês. Só a tela; as funções de pagamento não mudaram.
 - PR 1: diário fotográfico (rascunho).
 
 ## Pendente
