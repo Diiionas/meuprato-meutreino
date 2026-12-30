@@ -6,7 +6,8 @@ import { EX, ISO } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
 import { CROSS_X, ESPECIAIS, FBK, FNX, FUNC_X, QX, SIMPLES, SO_CROSS } from './dados/regras';
 import { dorBloqueia } from './dor';
-import { candidatos, eqDe, temEq } from './escolha';
+import { candidatos, eqDe, limExcl, limOk, regrasNovas, temEq } from './escolha';
+import { idoso } from './perfil';
 import { ciclo, nivelN } from './prescricao';
 import type { CtxTreino, Exercicio } from './tipos';
 import { COMPAT } from './compat';
@@ -69,6 +70,28 @@ export const ehCorpo = (ex: Exercicio): boolean => !ex.eq || ex.eq.split('|').so
 /* prioridade a exercícios sem elástico: na calistenia, só entra elástico se não houver outra opção; nos outros estilos, ele perde um pouco de nota */
 export const semElastico = (ex: Exercicio): boolean => !ex.eq || ex.eq.split('|').some((a) => !a.includes('e'));
 
+/** só o corpo (com barra fixa, paralelas ou suspensão). ehCorpo aceita "máquina ou elástico" e deixava polia e halter na calistenia */
+export const soCorpo = (ex: Exercicio): boolean => !ex.eq || ex.eq.split('|').some((a) => /^[fps]+$/.test(a.replace(/\+/g, '')));
+const elasticoOuCorpo = (ex: Exercicio): boolean => !ex.eq || ex.eq.split('|').every((a) => /^[fpse]+$/.test(a.replace(/\+/g, '')));
+/** opções da calistenia, da preferida para a última: só o corpo, elástico e, se não houver nenhuma, a regra antiga */
+function opcoesCalis(L: Exercicio[]): Exercicio[] {
+  for (const f of [soCorpo, elasticoOuCorpo]) { const r = L.filter(f); if (r.length) return r; }
+  return L;
+}
+/** cardio que só existe na rua ou na água: não serve de estação dentro da academia nem num circuito de 30 a 45 s */
+const FORA = new Set(['corrida', 'trilha', 'tiros', 'natacao', 'hidroginastica', 'ciclismo_rua']);
+const FACIL = new Set(['flexao_joelho', 'flexao_parede', 'flexao_incl', 'barra_neg', 'mergulho_neg', 'sentar_levantar']);
+const CONTINUO = new Set(['corrida', 'boxe_sombra', 'step_aerobico', 'desloc_lateral']);
+function cardioDoLocal(c: CtxTreino, L: Exercicio[], slot: Espaco, local: string): Exercicio[] {
+  /* iniciante: estação sem salto sempre que houver outra opção */
+  if (nivelN(c) <= 1) { const r = L.filter((x) => !x.lim.includes('X')); if (r.length) L = r; }
+  const dentro = local === 'academia' || local === 'condominio';
+  if (dentro || slot.st === 'circ') { const r = L.filter((x) => !FORA.has(x.id)); return r.length ? r : L; }
+  /* motor em casa, na viagem ou ao ar livre: 2 a 3 min seguidos pedem um cardio contínuo, não polichinelo */
+  if (slot.st === 'motor') { const ap = L.filter((x) => (x.eq || '').includes('c')), r = ap.length > 1 ? ap : L.filter((x) => CONTINUO.has(x.id)); return r.length ? r : L; }
+  return L;
+}
+
 /** bônus de escolha de exercício: equipamentos preferidos e estilo */
 export function bonusPref(c: CtxTreino, ex: Exercicio, stS?: string): number {
   let v = 0;
@@ -121,6 +144,19 @@ export function notaBase(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn
   return v;
 }
 
+/** ajustes de 30/12/2026 por estilo e nível (só para planos novos) */
+function notaEstilo(c: CtxTreino, ex: Exercicio, slot: Espaco): number {
+  let v = 0;
+  /* calistenia avançada: pistola e shrimp são a progressão das pernas (sem isso, ficava sempre nos afundos) */
+  if (slot.st === 'calis' && ex.pd === 'un' && ex.lv === 3 && nivelN(c) === 3) v += 2.5;
+  /* avançado: versões facilitadas só quando não houver outra (a rotação trazia flexão de joelhos e barra negativa) */
+  if (nivelN(c) === 3 && FACIL.has(ex.id)) v -= 3;
+  /* calistenia iniciante com barra por perto: remada invertida e barra negativa são o começo da progressão de puxar.
+     Fora: idosos, gestantes e quem tem fragilidade ou obesidade marcada */
+  if (slot.st === 'calis' && nivelN(c) <= 1 && ['remada_inv', 'barra_neg'].includes(ex.id) && !limExcl(c, true) && !idoso(c)) v += 6;
+  return v;
+}
+
 /* Conhecimento aplicado na escolha (complementa a nota base, sem mudar as regras anteriores):
    - músculo alongado: para ganhar massa, exercícios que carregam o músculo alongado tendem a dar mais resultado
      (Maeo et al., 2023; revisão sistemática de 2025 sobre treino em comprimento muscular longo);
@@ -131,8 +167,8 @@ export function notaBase(c: CtxTreino, ex: Exercicio, t: string, eqs: string, fn
      complementar, e não uma troca aleatória (Kassiano et al., 2022). */
 export function notaCiencia(c: CtxTreino, ex: Exercicio, slot: Espaco): number {
   const f = FICHA[ex.id];
-  if (!f) return 0;
-  let v = 0;
+  let v = regrasNovas(c) ? notaEstilo(c, ex, slot) : 0;
+  if (!f) return v;
   const o = c.cad.objetivo, M = c.cfg.mods || [];
   if (f.len && ['Hipertrofia', 'Recomposição corporal'].includes(o ?? '')) v += slot.t === 'A' || ['bi', 'tr', 'cr', 'el', 'fl', 'pa'].includes(ex.pd) ? 0.35 : 0.15;
   if (f.uni && (o === 'Desempenho esportivo' || M.some((m) => ['corrida', 'coletivos', 'lutas'].includes(m))) && ['un', 'qd', 'gl', 'ag'].includes(ex.pd)) v += 0.3;
@@ -154,7 +190,10 @@ export function intercalarVf(L: Nota[]): Nota[] {
 /** escolha automática do exercício de um espaço */
 export function autoEx(c: CtxTreino, slot: Espaco, local: string, usados: Set<string>): Exercicio | null {
   let L0 = candidatos(c, slot.pd, local, false, slot.lim);
-  if (slot.st === 'calis') { const cc = L0.filter(ehCorpo); if (cc.length) { const c2 = cc.filter(semElastico); L0 = c2.length ? c2 : cc; } }
+  const novas = regrasNovas(c);
+  if (slot.st === 'calis' && novas) L0 = opcoesCalis(L0);
+  else if (slot.st === 'calis') { const cc = L0.filter(ehCorpo); if (cc.length) { const c2 = cc.filter(semElastico); L0 = c2.length ? c2 : cc; } }
+  if (slot.pd === 'ca' && novas) L0 = cardioDoLocal(c, L0, slot, local);
   const fb = FBK[slot.pd];
   if (!L0.length && fb) L0 = candidatos(c, fb, local).filter((x) => !usados.has(x.id));
   if (!L0.length) L0 = candidatos(c, slot.pd, local, true, slot.lim).filter((x) => !dorBloqueia(c, x));
@@ -177,7 +216,9 @@ export function autoEx(c: CtxTreino, slot: Espaco, local: string, usados: Set<st
   const ev = new Set(c.plano?.evitar || []), bons2 = bons.filter((x) => !ev.has(x[0].id)),
     pool = bons2.length ? bons2 : bons.length ? bons : L.filter((x) => !usados.has(x[0].id));
   if (!pool.length) {
-    const alt = [...candidatos(c, slot.pd, local, true, slot.lim), ...(fb ? candidatos(c, fb, local, true) : [])].find((x) => !usados.has(x.id) && !ev.has(x.id) && !dorBloqueia(c, x));
+    const L2 = [...candidatos(c, slot.pd, local, true, slot.lim), ...(fb ? candidatos(c, fb, local, true) : [])];
+    const alt = (!novas ? L2 : (slot.st === 'calis' ? opcoesCalis(L2) : L2)
+      .map((x): Nota => [x, nota(c, x, slot.t, eqs, slot.fn, slot.st)]).sort((a, b) => Number(limOk(c, b[0])) - Number(limOk(c, a[0])) || b[1] - a[1]).map((x) => x[0])).find((x) => !usados.has(x.id) && !ev.has(x.id) && !dorBloqueia(c, x));
     return alt || L[0]![0];
   }
   return pool[((slot.rot || 0) + giro) % pool.length]![0];
@@ -191,6 +232,11 @@ export function exsDoDia(c: CtxTreino, dia: DiaPlano, local: string): (Exercicio
     let ex: Exercicio | null | undefined = sl.esc && sl.esc[local] ? EX[sl.esc[local]!] : undefined;
     if (ex && (!temEq(ex, eqDe(c, local)) || dorBloqueia(c, ex))) ex = null;
     if (!ex && sl.esc2 && sl.esc2[local]) { ex = EX[sl.esc2[local]!]; if (ex && (!temEq(ex, eqDe(c, local)) || dorBloqueia(c, ex))) ex = null; }
+    /* salto colocado pelo app no espaço de potência: sai quando a pessoa tem um bloqueio (gestação, joelho, impacto...),
+       também em treinos já salvos. Antes, por ser fixo, ele passava por cima dos bloqueios */
+    if (ex && !COMPAT.original && sl.pot && ex.lim.includes('X') && !limOk(c, ex)) ex = null;
+    /* reserva do app que já está no treino (ex.: prancha lateral duas vezes) */
+    if (ex && sl.pd === 'co' && sl.esc2?.[local] === ex.id && sl.esc?.[local] !== ex.id && usados.has(ex.id) && regrasNovas(c)) ex = null;
     const escolhido = !!ex;
     if (!ex) ex = autoEx(c, sl, local, usados);
     if (ex && !escolhido && i > 0 && dia.slots[i - 1]!.bs && ant) ex = mesmoEquip(c, ex, ant, sl, local, usados) || ex;
@@ -216,8 +262,9 @@ export function mesmaZona(c: CtxTreino, ex: Exercicio, ant: Exercicio, sl: Espac
   const z = zonaEx(ant);
   if (zonaEx(ex) === z) return null;
   const eqs = eqDe(c, local), base = nota(c, ex, sl.t, eqs, sl.fn, sl.st);
-  const m = candidatos(c, sl.pd, local, false, sl.lim)
-    .filter((x) => !usados.has(x.id) && zonaEx(x) === z && !dorBloqueia(c, x) && (sl.st !== 'calis' || (ehCorpo(x) && semElastico(x))))
+  const novas = regrasNovas(c), L = candidatos(c, sl.pd, local, false, sl.lim);
+  const m = (novas && sl.pd === 'ca' ? cardioDoLocal(c, L, sl, local) : L)
+    .filter((x) => !usados.has(x.id) && zonaEx(x) === z && !dorBloqueia(c, x) && (sl.st !== 'calis' || (novas ? soCorpo(x) : ehCorpo(x) && semElastico(x))))
     .map((x): Nota => [x, nota(c, x, sl.t, eqs, sl.fn, sl.st)]).sort((a, b) => b[1] - a[1])[0];
   return m && m[1] >= base - tol ? m[0] : null;
 }
@@ -227,7 +274,7 @@ export function mesmoEquip(c: CtxTreino, ex: Exercicio, ant: Exercicio, sl: Espa
   const A = letrasEq(ant), igual = (x: Exercicio) => { const B = letrasEq(x); return (!A.size && !B.size) || [...B].some((ch) => A.has(ch)); };
   if (igual(ex)) return null;
   const eqs = eqDe(c, local), base = nota(c, ex, sl.t, eqs, sl.fn, sl.st),
-    m = candidatos(c, sl.pd, local, false, sl.lim).filter((x) => !usados.has(x.id) && igual(x) && !dorBloqueia(c, x))
+    m = candidatos(c, sl.pd, local, false, sl.lim).filter((x) => !usados.has(x.id) && igual(x) && !dorBloqueia(c, x) && (sl.st !== 'calis' || !regrasNovas(c) || soCorpo(x)))
       .map((x): Nota => [x, nota(c, x, sl.t, eqs, sl.fn, sl.st)]).sort((a, b) => b[1] - a[1])[0];
   return m && m[1] >= base - 1 ? m[0] : null;
 }
