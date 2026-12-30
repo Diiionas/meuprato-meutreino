@@ -14,6 +14,7 @@ import { dorTitulo, nomeEstiloT, vhead } from './blocos';
 import { conquistas, medalha } from './conquistas';
 import { EQ, LIMS, LOCAIS, PAD } from './dados/biblioteca';
 import { ASSIM_R, ASSIM_T, CONJ_OPC, DSEML, ETAPAS, INTEGRA_ITENS, MOD_DICA, MOD_ICO, MODALIDADES, MOTIVOS } from './dados/perfil';
+import { INDICADO, SAUDE_NAO_INFORMADA, saudeInformada, SO_SUGESTAO, sugestaoEstilo, temCuidado } from './sugestao';
 import { EQ_OPC, ESP, ESTILOS, ESTILOS_T, NIVEIS, OBJ, PARQ, REG } from './dados/regras';
 import { dorAlerta, dores, exclDe } from './dor';
 import { ico } from './icones';
@@ -115,6 +116,11 @@ function espIni(c: CtxHist): string[] {
   if (/Gestante/.test(p)) o.push('g'); if (/Pressão alta/.test(p)) o.push('h'); if (/Diabetes/.test(p)) o.push('d'); if (/Mounjaro/.test(p)) o.push('m');
   return o;
 }
+/** questionário: para quem é o estilo escolhido e a sugestão pelo objetivo (30/12/2026) */
+export function estAjudaHtml(c: CtxHist, k: string): string {
+  const sg = sugestaoEstilo(c);
+  return `<b>${esc(INDICADO[k] || '')}</b>${sg ? `<br><span>${esc(sg[1])}</span> <span>${esc(SO_SUGESTAO)}</span>${saudeInformada(c) || temCuidado(c) ? '' : ` <span>${esc(SAUDE_NAO_INFORMADA)}</span>`}` : ''}`;
+}
 export function etapaHtml(c: CtxHist, s: number, u: UnidadePeso): string {
   const k = c.cad as Record<string, string | undefined>, g = c.cfg as Record<string, unknown>;
   if (s === 0) return `<h2>Sobre você</h2><p class="note">${['sexo', 'idade', 'peso', 'altura'].some((x) => k[x]) ? 'Os dados que você já informou no MeuPrato vieram preenchidos. Se mudar aqui, muda lá também.' : 'Esses dados são compartilhados com o MeuPrato, para você não precisar preencher duas vezes.'}</p>
@@ -123,7 +129,7 @@ export function etapaHtml(c: CtxHist, s: number, u: UnidadePeso): string {
    <label class="f wide">Objetivo principal<select id="w_obj">${opt('', 'Escolha', k.objetivo)}${OBJ.map((o) => opt(o, '', k.objetivo)).join('')}</select></label></div>
    <fieldset class="chkset"><legend>Experiência com musculação</legend><div class="chks">${NIVEIS.map(([n, d]) => `<label class="chk"><input type="radio" name="w_nivel" value="${n}" ${g.nivel === n ? 'checked' : ''}><span><b>${n}</b><br><small class="note">${d}</small></span></label>`).join('')}</div></fieldset>`;
   if (s === 1) return `<h2>Sua rotina de treino</h2><fieldset class="chkset"><legend>Em quais dias você pode treinar?</legend><div class="dsem">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="chk"><input type="checkbox" name="w_dia" value="${d}" ${((g.diasSem as number[]) || []).includes(d) ? 'checked' : ''}><span>${DSEM[d]}</span></label>`).join('')}</div><p class="help">De 2 a 6 dias. Para quem está começando, 2 ou 3 já trazem ótimos resultados.</p></fieldset>
-   <label class="f">Estilo de treinamento<select id="w_estT">${ESTILOS_T.map(([kk, l]) => opt(kk, l, estiloT(c))).join('')}</select><span class="help">A divisão dos treinos (corpo inteiro, superior/inferior etc.) é definida pelo app de acordo com seus dias; dá para mudar depois no Início.</span></label>
+   <label class="f">Estilo de treinamento<select id="w_estT"${COMPAT.original ? '' : ' data-ch="w-est"'}>${ESTILOS_T.map(([kk, l]) => opt(kk, l, estiloT(c))).join('')}</select><span class="help">A divisão dos treinos (corpo inteiro, superior/inferior etc.) é definida pelo app de acordo com seus dias; dá para mudar depois no Início.</span>${COMPAT.original ? '' : `<span class="help" id="w_estInfo">${estAjudaHtml(c, estiloT(c))}</span>`}</label>
    <fieldset class="chkset"><legend>Equipamentos que você tem ou prefere usar</legend><div class="chks">${EQ_OPC.map(([cc, n]) => `<label class="chk"><input type="checkbox" name="w_eqp" value="${cc}" ${((g.eqPref as string) || '').includes(cc) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div><p class="help">O treino dá prioridade a esses equipamentos. Quando faltar algum, entra uma alternativa equivalente. Sem marcar nada, usamos o que cada local oferece.</p></fieldset>
    <label class="f">Tempo disponível por treino<select id="w_dur">${[30, 45, 60, 75, 90].map((m) => opt(String(m), m + ' minutos', String(g.duracao || 60))).join('')}</select></label>
     <label class="f">Exercícios conjugados (dois seguidos, sem descanso entre eles)<select id="w_conj">${CONJ_OPC.map(([kk, l]) => opt(kk, l, g.conj || 'auto')).join('')}</select><span class="help">Com conjugados cabem mais exercícios no mesmo tempo. Sem conjugados, o treino fica com menos exercícios e as mesmas séries.</span></label>

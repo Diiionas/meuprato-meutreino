@@ -260,3 +260,30 @@ I18N.add({
     [I18N.h(`Faltaram repetições: aumente a ajuda da máquina para {n} ${u}.`)]: `You fell short on reps: increase the machine assistance to {n} ${u}.`,
     [I18N.h(`Mantenha a ajuda em {n} ${u} e tente {n} repetição a mais por série.`)]: `Keep the assistance at {n} ${u} and try {n} more rep per set.` });
   I18N.add(d); }
+
+/* Para quem é cada estilo e divisão, e a sugestão pelo objetivo (30/12/2026). */
+{ const D = {
+  'Indicado para ganhar massa e força. É o estilo com mais estudos.': 'Best for building muscle and strength. It is the most studied style.',
+  'Indicado para agilidade, equilíbrio e movimentos do dia a dia. Para ganhar massa, o Tradicional tem mais estudos.': 'Best for agility, balance and everyday movements. For building muscle, Traditional has more studies behind it.',
+  'Indicado para condicionamento geral: fôlego, força e potência. Se você está começando, aprenda a técnica primeiro, de preferência com um profissional.': 'Best for general conditioning: stamina, strength and power. If you are just starting, learn the technique first, preferably with a professional.',
+  'Indicado para quem tem pouco tempo e quer força e fôlego no mesmo treino. Pode ajudar a reduzir gordura, junto com a alimentação.': 'Best if you are short on time and want strength and stamina in the same workout. It can help reduce body fat, together with your diet.',
+  'Indicado para treinar com pouco equipamento e ganhar força nos braços, peito e ombros. Ainda há poucos estudos sobre ganho de massa nas pernas.': 'Best for training with little equipment and building strength in your arms, chest and shoulders. There are still few studies on leg muscle growth.',
+  'Indicado para juntar força, massa e saúde do coração. Se seu foco é explosão, separe a musculação do cardio.': 'Best for combining strength, muscle and heart health. If your focus is explosive power, keep weights and cardio in separate sessions.',
+  'Prática para quem treina 2 ou 3 dias. Se faltar um dia, nenhum músculo fica sem treino na semana.': 'Practical if you train 2 or 3 days. If you miss a day, no muscle goes untrained that week.',
+  'Prática para 4 dias: cada parte do corpo treina 2 vezes por semana.': 'Practical for 4 days: each half of the body is trained twice a week.',
+  'Prática para 3 ou 6 dias. Com 6 dias, cada músculo treina 2 vezes por semana.': 'Practical for 3 or 6 days. With 6 days, each muscle is trained twice a week.',
+  'Prática para 4 dias, para quem prefere focar em poucos músculos por treino.': 'Practical for 4 days, if you prefer to focus on a few muscles per workout.',
+  'Prática para 5 dias, para quem gosta de um músculo por dia. Cada treino precisa ter mais séries.': 'Practical for 5 days, if you like one muscle per day. Each workout needs more sets.',
+  'Com o mesmo total de séries na semana, as divisões dão resultado parecido. Escolha a que você consegue manter.': 'With the same total weekly sets, the splits give similar results. Choose the one you can stick with.',
+  'sugerido para você': 'suggested for you',
+  'É só uma sugestão: você pode escolher qualquer estilo.': 'This is only a suggestion: you can choose any style.',
+  'Se você tem algum problema de saúde, prefira o Tradicional: é mais simples controlar a carga e o ritmo.': 'If you have a health condition, prefer Traditional: it is easier to control the load and the pace.',
+  'Sugerido para você: Tradicional. É o estilo com mais estudos para ganhar massa.': 'Suggested for you: Traditional. It is the most studied style for building muscle.',
+  'Sugerido para você: Circuito. Junta força e fôlego em pouco tempo. A alimentação também conta.': 'Suggested for you: Circuit. It combines strength and stamina in little time. Your diet matters too.',
+  'Sugerido para você: Tradicional. Ajuda a ganhar músculo e a reduzir um pouco a gordura.': 'Suggested for you: Traditional. It helps you build muscle and lose a little body fat.',
+  'Sugerido para você: Híbrido. Junta força e saúde do coração.': 'Suggested for you: Hybrid. It combines strength and heart health.',
+  'Sugerido para você: Tradicional. Mantém força e massa.': 'Suggested for you: Traditional. It maintains strength and muscle.',
+  'Sugerido para você: Funcional. Em atletas, melhora velocidade, agilidade e potência.': 'Suggested for you: Functional. In athletes, it improves speed, agility and power.',
+  'Sugerido para você: Tradicional. Pelos cuidados do seu perfil, é mais simples controlar a carga e o ritmo nele.': 'Suggested for you: Traditional. Given the health notes in your profile, it makes load and pace easier to control.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
