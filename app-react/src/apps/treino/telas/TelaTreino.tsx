@@ -10,10 +10,10 @@ import { dlgEmBrancoHtml, exerciciosEmBranco } from '../../../domain/treino/exer
 import { validarRegistroManual } from '../registroManual';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
+import { EX, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
-import { rdAj, sugestao } from '../../../domain/treino/progressao';
+import { ehTempo, rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
 import { ciclo } from '../../../domain/treino/prescricao';
 import { respostaDor } from '../../../domain/treino/perguntasDor';
@@ -336,7 +336,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
         const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
         if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
         if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
-        if (r.r == null || r.r === '') r.r = String(ISO.has(ex.id) ? 30 : sl.hi);
+        if (r.r == null || r.r === '') r.r = String(ehTempo(ex.id) ? 30 : sl.hi);
       }
       if (!r.ok && (!b.dataset.x || (r.r != null && r.r !== ''))) {
         const erro = validarRegistroManual(r);

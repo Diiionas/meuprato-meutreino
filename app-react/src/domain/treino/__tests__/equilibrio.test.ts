@@ -57,12 +57,14 @@ describe('equilíbrio da semana', () => {
     for (const d of gerarPlano(c).dias) for (const x of d.slots) expect(x.s).toBeLessThanOrEqual(3);
   });
 
-  it('gestante e estilos com formato próprio ficam como eram', () => {
-    for (const cfg of [{ esp: ['g'] }, { estiloT: 'circ' }, { estiloT: 'cross' }, { estiloT: 'func' }, { estiloT: 'calis' }, { estiloT: 'hib' }]) {
+  it('gestante e estilos com formato próprio ficam como eram (funcional e calistenia: ver estilos3012.test.ts)', () => {
+    for (const cfg of [{ esp: ['g'] }, { estiloT: 'circ' }, { estiloT: 'cross' }, { estiloT: 'hib' }]) {
       const c = ctx({ n: 4, nivel: 'Intermediário', duracao: 60, ...cfg });
       const novo = gerarPlano(c);
       COMPAT.original = true;
-      expect(novo).toEqual(gerarPlano(c));
+      /* única mudança: a barra negativa do Cross passou para 4 a 6 repetições */
+      const semNeg = (p: PlanoGerado) => ({ ...p, bib: 2, dias: p.dias.map((d) => ({ ...d, slots: d.slots.map((x) => (x.esc?.academia === 'barra_neg' ? { ...x, lo: 0, hi: 0 } : x)) })) });
+      expect(semNeg(novo)).toEqual(semNeg(gerarPlano(c)));
       COMPAT.original = false;
     }
   });

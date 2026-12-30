@@ -4,12 +4,12 @@
  * estiloDia, cardioPlano, adaptarModalidade, caberNoTempo, aplicarEstiloT, montarMotor, montarCirc, repararBracos,
  * fundirRepetidos e gerarPlano do MeuTreino original. As funções alteram o plano recebido, como no original.
  */
-import { EX, LOCAIS, PAD_G, REFL } from './dados/biblioteca';
+import { EX, ISO, LOCAIS, PAD_G, REFL } from './dados/biblioteca';
 import { TPL } from './dados/regras';
 import { letrasDor } from './dor';
 import { COMPAT } from './compat';
 import { equilibrarSemana } from './equilibrio';
-import { eqDe, limOk, temEq } from './escolha';
+import { eqDe, limExcl, limOk, regrasNovas, temEq } from './escolha';
 import { estiloT, exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, temEsp } from './perfil';
 import { nivelN, presc } from './prescricao';
@@ -114,12 +114,28 @@ export function volGrupos(p: { dias: DiaPlano[] }): Record<string, number> {
   return v;
 }
 
-/** estações do circuito final (nomes) */
-export function circuitoEx(c: CtxTreino, loc: string): string[] {
+/* circuito final do funcional: uma estação de corpo inteiro ou pernas, uma de braços e tronco e uma de fôlego */
+const FIM_FUNC = [
+  ['swing', 'agacha_livre', 'step_jack', 'afundo_reverso', 'sentar_levantar'],
+  ['corda_naval', 'slam', 'mb_peito', 'escalador', 'prancha_ombro', 'socos_saco', 'boxe_sombra'],
+  ['air_bike', 'burpee', 'remo', 'corda', 'burpee_sem_salto', 'desloc_lateral', 'bike', 'aceleracao_parede'],
+];
+/** estações do circuito final (nomes). `i` é a posição do treino na semana: cada dia recebe estações diferentes */
+export function circuitoEx(c: CtxTreino, loc: string, i = 0): string[] {
+  if (regrasNovas(c)) {
+    const eqs = eqDe(c, loc), nv = nivelN(c), out: string[] = [];
+    for (const cat of FIM_FUNC) {
+      const L = cat.map((id) => EX[id]).filter((x) => !!x && x.lv <= nv && temEq(x, eqs) && limOk(c, x) && !(nv <= 1 && x.lim.includes('X')) && !out.includes(x.n) && !(x.id === 'burpee_sem_salto' && nv >= 3 && limOk(c, EX.burpee!)));
+      if (L.length) out.push(L[i % L.length]!.n);
+    }
+    return out;
+  }
   const ids = ['swing', 'polichinelo', 'corda', 'burpee', 'escada'];
   const L = ids.map((i) => EX[i]).filter((x) => !!x && x.lv <= nivelN(c) && temEq(x, eqDe(c, loc)) && limOk(c, x)).map((x) => x!.n);
   const base = L.slice(0, 3);
-  if (base.length < 3) base.push(...['Agachamento com salto baixo', 'Prancha com toque no ombro', 'Escalador (mountain climber)'].slice(0, 3 - base.length));
+  /* treinos já salvos: a reserva com salto não entra para iniciantes nem para quem não pode saltar */
+  const semSalto = !COMPAT.original && (nivelN(c) <= 1 || /[JX]/.test(limExcl(c)));
+  if (base.length < 3) base.push(...[semSalto ? EX.step_jack!.n : 'Agachamento com salto baixo', 'Prancha com toque no ombro', 'Escalador (mountain climber)'].slice(0, 3 - base.length));
   return base;
 }
 
@@ -324,7 +340,9 @@ export function aplicarEstiloT(c: CtxTreino, p: PlanoGerado): PlanoGerado {
           if (b === a + 1 && PAD_G[fs[j]!.pd] !== PAD_G[fs[j + 1]!.pd]) { fs[j]!.bs = 1; fs[j]!.d = 30; fs[j + 1]!.d = 75; }
         }
       }
-      if (nv >= 2 && !sl.some((x) => x.pot)) sl.unshift({ pd: 'ag', t: 'P', s: 3, lo: 4, hi: 6, d: 60, rir: 3, rot: 0, pot: 1, st: ds, esc: escTodos(['agacha_salto', 'salto_horizontal', 'salto_lateral'][i % 3]!), esc2: escTodos('agacha_salto'), mod: 'Potência: salte o mais alto que conseguir e aterrisse macio. Descanse o bastante para cada série sair explosiva.' });
+      const salto = ['agacha_salto', 'salto_horizontal', 'salto_lateral'][i % 3]!, podeSaltar = !regrasNovas(c) || limOk(c, EX[salto]!);
+      if (nv >= 2 && podeSaltar && !sl.some((x) => x.pot)) sl.unshift({ pd: 'ag', t: 'P', s: 3, lo: 4, hi: 6, d: 60, rir: 3, rot: 0, pot: 1, st: ds, esc: escTodos(salto), esc2: escTodos('agacha_salto'), mod: 'Potência: salte o mais alto que conseguir e aterrisse macio. Descanse o bastante para cada série sair explosiva.' });
+      if (regrasNovas(c)) parFuncional(d, i, dur);
       if (st === 'hib') { d.wod = wodDe(i, dur); d.fin = { min: d.wod.min, tipo: 'wod' }; }
     } else if (ds === 'circ') {
       for (const x of sl) if (x.t !== 'R') { x.lo = nv <= 1 ? 12 : 10; x.hi = nv <= 1 ? 15 : 12; }
@@ -338,6 +356,8 @@ export function aplicarEstiloT(c: CtxTreino, p: PlanoGerado): PlanoGerado {
       d.wod = wodDe(i, dur); d.fin = { min: d.wod.min, tipo: 'wod' };
     } else if (ds === 'calis') {
       const k = Math.min(2, Math.max(0, nv - 1));
+      /* avançado: a perna do dia de puxar também é numa perna só (o agachamento livre fica fácil e sobrava só o com salto) */
+      if (nv >= 3 && regrasNovas(c)) for (const x of sl) if (x.pd === 'ag' && !x.pot && !x.esc) { x.pd = 'un'; x.rot = 1; }
       for (const x of sl) {
         if (x.t === 'R') continue;
         if (x.t === 'P') { x.s = nv <= 1 ? 3 : 4; x.lo = [8, 6, 5][k]; x.hi = [10, 8, 7][k]; x.d = 90; x.mod = 'Progressão: quando fizer todas as séries no topo da faixa sobrando 1 ou 2 repetições, passe para a variação mais difícil.'; }
@@ -348,14 +368,73 @@ export function aplicarEstiloT(c: CtxTreino, p: PlanoGerado): PlanoGerado {
         const a = sl.find((x) => ['eh', 'ev'].includes(x.pd) && x.t === 'P'), b = sl.find((x) => ['pv', 'ph'].includes(x.pd) && x.t === 'P');
         if (a && b) { sl.splice(sl.indexOf(b), 1); sl.splice(sl.indexOf(a) + 1, 0, b); a.bs = 1; a.d = 30; }
       }
-      const sk = nv <= 1 ? ['co', 'hollow'] : nv === 2 ? ['co', 'lsit'] : ['ev', 'parada_parede'];
-      if (!sl.some((x) => x.skill)) sl.unshift({ pd: sk[0]!, t: 'A', s: 3, lo: 1, hi: 1, seg: nv <= 1 ? '20–30 s' : '15–25 s', d: 60, rir: 3, rot: 0, skill: 1, st: ds, esc: escTodos(sk[1]!), esc2: escTodos(sk[1] === 'hollow' ? 'prancha' : 'hollow'), mod: 'Habilidade: segure a posição com técnica perfeita e pare antes de perder a forma. Vem primeiro porque pede o corpo descansado.' });
+      let sk: string[] | undefined = nv <= 1 ? ['co', 'hollow'] : nv === 2 ? ['co', 'lsit'] : ['ev', 'parada_parede'];
+      /* a habilidade é fixa e não passava pelos bloqueios (lombar, punho, ombro, gestação): desce para uma que a pessoa possa fazer */
+      if (regrasNovas(c) && !limOk(c, EX[sk[1]!]!)) sk = ['lsit', 'hollow', 'prancha', 'prancha_lat'].filter((id) => EX[id]!.lv <= nv && limOk(c, EX[id]!)).map((id) => ['co', id])[0];
+      if (sk && !sl.some((x) => x.skill)) sl.unshift({ pd: sk[0]!, t: 'A', s: 3, lo: 1, hi: 1, seg: nv <= 1 ? '20–30 s' : '15–25 s', d: 60, rir: 3, rot: 0, skill: 1, st: ds, esc: escTodos(sk[1]!), esc2: escTodos(regrasNovas(c) ? (limOk(c, EX.hollow!) ? 'hollow' : 'prancha') : sk[1] === 'hollow' ? 'prancha' : 'hollow'), mod: 'Habilidade: segure a posição com técnica perfeita e pare antes de perder a forma. Vem primeiro porque pede o corpo descansado.' });
     }
   });
   if (st === 'hib' && !p.dias.some((d) => d.st === 'motor')) p.dias.forEach((d, i) => { d.wod = wodDe(i + 1, dur); d.wod.min = Math.min(d.wod.min, 12); d.fin = { min: d.wod.min, tipo: 'wod' }; });
   if (st === 'circ') p.formato = 'circuito';
   for (const d of p.dias) if (tempoDia(d) > dur && !d.circ) caberNoTempo(c, d, dur, p.dias);
   return p;
+}
+
+/* funcional: um par a mais por treino, braços (empurrar ou puxar) com glúteo ou posterior de coxa. O modelo tinha só um
+   empurrar e um puxar por dia e nenhuma elevação de quadril nem flexão de joelho. Só entra se couber no tempo escolhido;
+   se precisar, o circuito final encurta até 6 min. */
+const PAR_FUNC = [['ev', 'gl'], ['ph', 'fl'], ['pv', 'gl']];
+function parFuncional(d: DiaPlano, i: number, dur: number): void {
+  const [a, b0] = PAR_FUNC[i % 3]!, b = d.slots.some((x) => x.pd === b0) ? (b0 === 'gl' ? 'fl' : 'gl') : b0!, sl = d.slots, fim = d.fin?.min;
+  let k = sl.findIndex((x) => x.pd === 'co');
+  if (k < 0) k = sl.length;
+  if (k > 0 && sl[k - 1]!.bs) k++;
+  for (const s of [3, 2]) {
+    const novo = (pd: string, dd: number, bs?: number): Espaco => ({ pd, t: 'A', s, lo: 10, hi: 12, d: dd, rir: 2, rot: 1, st: 'func', fn: 1, ...(bs ? { bs } : {}) });
+    sl.splice(k, 0, novo(a!, 30, 1), novo(b, 60));
+    const sobra = dur - tempoDia(d) + (fim || 0);
+    if (sobra >= (fim ? 6 : 0)) { if (d.fin) d.fin.min = Math.min(fim!, Math.floor(sobra / 2) * 2); return; }
+    sl.splice(k, 2);
+  }
+}
+
+/* ----- conferência final dos planos novos (30/12/2026) ----- */
+const PERNA = ['ag', 'qd', 'un'], SEM_PESO = ['eh', 'ev', 'ph', 'pv', ...PERNA], LEVES = new Set(['sentar_levantar', 'agacha_livre', 'flexao_parede', 'superman']);
+/** exercícios fixos que a pessoa não pode fazer, espaços sem nenhum exercício e faixas de repetição pesadas demais para quem está sem carga */
+function conferirPlano(c: CtxTreino, p: PlanoGerado): void {
+  const locs = c.cfg.locais && c.cfg.locais.length ? c.cfg.locais : ['academia'], nv = nivelN(c), calis = p.estiloT === 'calis';
+  for (const d of p.dias) {
+    /* exercício fixo do modelo (não escolhido pela pessoa) também respeita os bloqueios: sem isso, vai para a escolha automática */
+    for (const x of d.slots) if (x.t !== 'R' && !x.skill) for (const e of ['esc', 'esc2'] as const) {
+      const m = x[e], id = m && Object.values(m)[0];
+      if (id && EX[id] && !limOk(c, EX[id]!)) { delete x[e]; if (x.pot) x.fora = 1; }
+    }
+    /* salto bloqueado: sai o espaço de potência inteiro */
+    for (let i = d.slots.length - 1; i >= 0; i--) if (d.slots[i]!.fora) { if (d.slots.length > 3) tirarSlot(d.slots, i); else delete d.slots[i]!.fora; }
+    const listas = () => locs.map((l) => exsDoDia(c, d, l));
+    /* nenhum exercício possível em nenhum local (ex.: flexão de joelho para gestante sem equipamento): glúteo no lugar, ou sai */
+    for (let i = d.slots.length - 1; i >= 0; i--) {
+      if (d.slots[i]!.t === 'R' || listas().some((L) => L[i])) continue;
+      if (d.slots[i]!.pd === 'fl') { d.slots[i]!.pd = 'gl'; if (listas().some((L) => L[i])) continue; }
+      if (d.slots.length > 3) tirarSlot(d.slots, i);
+    }
+    /* treino curto com reforços: o circuito final cede até 4 min para não estourar o tempo escolhido */
+    const passa = tempoDia(d) - (Number(c.cfg.duracao) || 60);
+    if (passa > 0 && d.fin && d.fin.tipo === 'circuito') d.fin.min = Math.max(4, d.fin.min - passa);
+    if (d.circ) continue;
+    const Ls = listas();
+    d.slots.forEach((x, i) => {
+      if (x.t === 'R' || x.pot || x.skill || x.seg || !SEM_PESO.includes(x.pd)) return;
+      /* só a descida (barra e mergulho negativos) cansa muito mais o músculo: poucas repetições, em qualquer estilo */
+      if (Ls.every((L) => ['barra_neg', 'mergulho_neg'].includes(L[i]?.id ?? ''))) { [x.lo, x.hi] = [4, 6]; return; }
+      if ((x.hi || 0) > 10) return;
+      const leve = Ls.every((L, k) => { const e = L[i]; return !!e && !e.eq && e.lv <= 2 && !ISO.has(e.id) && (calis || LEVES.has(e.id) || !/[bhkm]/.test(eqDe(c, locs[k]!))); });
+      if (!leve || (calis && nv <= 1 && !PERNA.includes(x.pd))) return;
+      [x.lo, x.hi] = nv >= 3 ? [12, 20] : [10, 15];
+      x.d = Math.min(x.d, 90);
+      if (p.estiloT === 'cross' && x.t === 'P') x.mod = 'Sem peso: desça em 3 segundos, suba rápido e pare quando ainda daria para fazer 1 ou 2 repetições.';
+    });
+  }
 }
 
 /* Circuito em blocos: ninguém faz 7 ou 8 exercícios seguidos com qualidade. As estações são agrupadas em blocos de
@@ -503,7 +582,7 @@ export function gerarPlano(c0: CtxTreino): PlanoGerado {
   const c: CtxTreino = { ...c0, gerando: true };
   const al = c.plano && (c.plano.along as Record<string, unknown> | undefined);
   const p = gerarPlano0(c);
-  p.bib = 2;
+  p.bib = COMPAT.original ? 2 : 3;
   if (al) { p.along = {}; for (const d of p.dias) if (al[d.k]) p.along[d.k] = al[d.k]; }
   return p;
 }
@@ -538,6 +617,9 @@ function gerarPlano0(c: CtxTreino): PlanoGerado {
     return { k: String.fromCharCode(65 + i), nome: tn, slots, st: stD };
   });
   adaptarModalidade(c, dias.filter((d) => d.st !== 'motor'));
+  /* exercícios acrescentados (lado mais fraco, foco, modalidade) também seguem a regra "só com o corpo" */
+  const marcaCalis = (L: DiaPlano[]) => { if (stG === 'calis' && regrasNovas(c)) for (const d of L) for (const x of d.slots) if (x.t !== 'R' && !x.st) x.st = 'calis'; };
+  marcaCalis(dias);
   const cp = cardioPlano(c);
   /* musculação tradicional: a semana inteira é equilibrada para cerca de 10 séries por músculo (ver equilibrio.ts).
      Gestantes ficam com o volume do modelo, sem acréscimo automático. */
@@ -571,9 +653,11 @@ function gerarPlano0(c: CtxTreino): PlanoGerado {
   const p: PlanoGerado = { criado: c.hoje, nome, dias, cardio: cp, dur, v: 1, estilo: c.cfg.estilo || 'auto' };
   const pf = aplicarEstiloT(c, p);
   repararBracos(c, pf, true);
+  marcaCalis(pf.dias);
   fundirRepetidos(c, pf);
   /* o reparo dos braços e a fusão de repetidos mexem nas séries: confere de novo */
   if (equilibra) { equilibrarSemana(c, pf.dias, dur); fundirRepetidos(c, pf); }
+  if (regrasNovas(c)) conferirPlano(c, pf);
   for (const d of pf.dias) if (d.circ) (d.st === 'motor' ? montarMotor : montarCirc)(c, d, dur);
   return pf;
 }

@@ -21,7 +21,7 @@ import { circuitoEx, tempoDia } from './montagem';
 import { exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, jovem, temEsp } from './perfil';
 import { ciclo, nivelN } from './prescricao';
-import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao, ultimo } from './progressao';
+import { ehBarra, ehTempo, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao, ultimo } from './progressao';
 import { temaMistura } from '../../shared/lib/tema';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
@@ -250,7 +250,7 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
     const _ft = !!A && okN(i) >= s, _mini = !!A && !_ft && !ehFoco(i), _fc = !!A && !_ft && !_mini;
     let corpo = '';
     if (A) {
-      const iso = ISO.has(ex.id);
+      const iso = ehTempo(ex.id);
       /* modo foco: botões − e + pequenos dentro da carga da próxima série do exercício da vez (digitar continua valendo) */
       const jProx = Array.from({ length: s }, (_, j) => j).find((j) => !(reg[j] || {}).ok) ?? -1, stp = !COMPAT.original && _fc && !iso && jProx >= 0, ps = passoCarga(ex, ue);
       /* carga sugerida para cada série: a da série anterior deste exercício (é o mais comum repetir) ou a sugestão do app */
@@ -299,7 +299,7 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
   const fin = dia.fin as ({ min: number; tipo: string; cross?: boolean }) | undefined;
   if (dia.wod) h += wodHtml(c, dia.wod, loc, !!A && A.dia === dia.k, A ? A.wod : null);
   else if (fin && fin.cross) h += `<div class="card"><h3>Final: condicionamento de ${fin.min} min (AMRAP)</h3><p class="note">O máximo de voltas possível em ${fin.min} min, com técnica limpa: ${esc(circuitoEx(c, loc).join(' → '))}, ${nivelN(c) <= 1 ? '8' : '12'} repetições de cada (ou 30 s nos exercícios de tempo). Anote quantas voltas fez para tentar superar na próxima.</p></div>`;
-  else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
+  else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc, Math.max(0, (c.plano!.dias || []).findIndex((x) => x.k === dia.k))).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
   else if (fin && !CD) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
   if (!A) h += calHtml(c);
   if (A) h += `<div class="fimbar${MX ? ' mt15-dock' : ''}"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
@@ -382,7 +382,7 @@ export function montarSessao(c: CtxHist, A: TreinoAtivo, rpe: string, agora = Da
   const num0 = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
   const itens = dia.slots.map((sl, i) => ({
     ex: exs[i]?.id, pd: sl.pd,
-    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ISO.has(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}), ...(x.x && x.lab ? { lab: String(x.lab) } : {}) })),
+    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ehTempo(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}), ...(x.x && x.lab ? { lab: String(x.lab) } : {}) })),
     ...(exs[i] && tecDe(c, A, i, exs[i]!, sl) ? { tec: tecDe(c, A, i, exs[i]!, sl) } : {}),
     ...((A.itens[i] || {}).dor != null ? { dor: A.itens[i]!.dor } : {}),
   })).filter((x) => x.ex && x.ser.length);
