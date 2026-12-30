@@ -24,7 +24,11 @@ export const grupoEx = (x: Exercicio): string | undefined => (FICHA[x.id] && FIC
 /** posições de um lado só que a ficha não marca: sem o aviso, a pessoa faria só um lado */
 const LADOS_X: ReadonlySet<string> = new Set(['prancha_lat', 'copenhagen', 'unipodal', 'alcance_estrela', 'tandem_parado', 'rot_ext_parede', 'ext_iso']);
 export const ladosEx = (id: string): boolean => { const f = FICHA[id] || {}; return !!(f.uni || f.lados) || (!COMPAT.original && LADOS_X.has(id)); };
-export const fmtR = (ex: Exercicio, sl: Espaco): string => (sl.seg ? sl.seg : ISO.has(ex.id) ? '20–40 s' : `${sl.lo}–${sl.hi}`);
+/** posições paradas que a lista ISO do app original não marca: a canoinha e a L-sit aparecem em segundos, não em repetições */
+const PARADO_X: ReadonlySet<string> = new Set(['hollow', 'lsit']);
+export const ehTempo = (id: string): boolean => ISO.has(id) || (!COMPAT.original && PARADO_X.has(id));
+const LEVA = /fazendeiro|carregamento|garcom/;
+export const fmtR = (ex: Exercicio, sl: Espaco): string => (!COMPAT.original && (!sl.seg || (/ m$/.test(sl.seg) && !LEVA.test(ex.id))) ? (ehTempo(ex.id) ? '20–40 s' : `${sl.lo}–${sl.hi}`) : sl.seg ? sl.seg : ISO.has(ex.id) ? '20–40 s' : `${sl.lo}–${sl.hi}`);
 export const ehBarra = (ex: Exercicio | null | undefined): boolean => !!ex && String(ex.eq || '').split('|').some((a) => a.split('+').includes('b')) && !/smith|máquina|invertida|barra fixa|paralela/i.test(ex.n);
 export const fmtDesc = (v: number): string => (v >= 120 ? nf(v / 60, 1).replace(',0', '') + ' min' : v + ' s');
 
@@ -65,7 +69,7 @@ function sugestaoAjuda(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, ul
 export function sugestao(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, ativoData?: string | null): Sugestao | null {
   const ul = ultimo(c, ex.id, ativoData ?? null);
   if (!ul) return null;
-  const kgs = ul.ser.map((x) => Number(x.kg) || 0), rs = ul.ser.map((x) => Number(x.r) || 0), kg = Math.max(...kgs), seg = ISO.has(ex.id);
+  const kgs = ul.ser.map((x) => Number(x.kg) || 0), rs = ul.ser.map((x) => Number(x.r) || 0), kg = Math.max(...kgs), seg = ehTempo(ex.id);
   const ult = `${ul.ser.length}×${seg ? rs[0] + ' s' : Math.round(rs.reduce((a, b) => a + b, 0) / rs.length)}${kg ? ' com ' + kgf(kg, u) + ' ' + u + '' : ''}`;
   if (seg) return { ult, txt: rs.every((r) => r >= 40) ? 'Tente segurar 5 a 10 segundos a mais.' : 'Mantenha e tente segurar um pouco mais.' };
   if (ehAjuda(ex.id)) return sugestaoAjuda(c, ex, sl, u, ul, ult);

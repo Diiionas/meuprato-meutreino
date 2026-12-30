@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 28/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 30/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 27/12/2026)
@@ -53,6 +53,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   repete a prancha nem o que já está no treino; na barra assistida, progredir passou a ser diminuir a ajuda (e ela não conta
   recorde nem kg levantados); posições paradas não falam mais em subir e descer; aviso "Procure um profissional" legível no
   tema escuro; cartão do colaborador também no Perfil do MeuTreino. O MeuPrato do site de testes voltou a ficar em dia.
+- **Treinos por estilo (30/12), montado em `docs/treino/`:** falta conferir, montar em
+  `pronto-para-publicar/` e publicar. Calistenia sem polia nem
+  halter e com pistola/shrimp no avançado; Funcional com um par a mais (braços + glúteo ou posterior) e circuito final diferente
+  a cada dia; saltos fora para quem tem bloqueio (gestação, joelho, impacto), também em treinos já salvos. As outras regras só
+  valem em planos novos (`bib` 3). Testes em `estilos3012.test.ts`. Cross, Híbrido e Circuito esperam decisão.
 - **Cuidados no seu treino:** o quadro pode ser fechado (o título continua na tela). Volta aberto a cada 14 dias e quando a
   saúde informada ou o treino mudarem.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).

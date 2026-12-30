@@ -1,6 +1,7 @@
 /** Ficha de treino para PDF (pdfHtml do original). A data vem pronta (dd/mm/aaaa) para o teste ser estável. */
 import { esc } from '../../shared/lib/format';
 import { LOCAIS } from './dados/biblioteca';
+import { COMPAT } from './compat';
 import { tempoDia } from './montagem';
 import { exsDoDia } from './nota';
 import { fmtR, grupoEx } from './progressao';
@@ -14,7 +15,7 @@ export function pdfHtml(c: CtxHist, loc: string, nome: string, data: string): st
   const top = `<div class="p-top"><div><h1>Minha ficha de treino</h1><div class="p-sub">${esc(nome || '')}${nome ? ' · ' : ''}${esc(P.nome)} · ${esc(LOCAIS[loc]![0])} · ${data}</div></div><div class="p-marca">MeuTreino</div></div>`;
   const dias = (P.dias || []).map((d) => {
     const exs = exsDoDia(c, d, loc);
-    return `<div class="p-dia"><div class="p-dh"><span>Treino ${d.k} · ${esc(d.nome)}</span><small>cerca de ${tempoDia(d)} min</small></div><table><thead><tr><th>Exercício</th><th>Séries × reps</th><th>Descanso</th><th>Sem 1</th><th>Sem 2</th><th>Sem 3</th><th>Sem 4</th></tr></thead><tbody>${d.slots.map((sl, i) => { const ex = exs[i]; return ex ? `<tr><td><b>${esc(ex.n)}</b><br><small>${esc(grupoEx(ex))}</small></td><td class="c">${sl.s} × ${fmtR(ex, sl)}</td><td class="c">${sl.d >= 120 ? sl.d / 60 + ' min' : sl.d + ' s'}</td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>` : ''; }).join('')}${d.fin ? `<tr><td colspan="7"><small>+ ${d.fin.min} min de cardio moderado no final</small></td></tr>` : ''}</tbody></table></div>`;
+    return `<div class="p-dia"><div class="p-dh"><span>Treino ${d.k} · ${esc(d.nome)}</span><small>cerca de ${tempoDia(d)} min</small></div><table><thead><tr><th>Exercício</th><th>Séries × reps</th><th>Descanso</th><th>Sem 1</th><th>Sem 2</th><th>Sem 3</th><th>Sem 4</th></tr></thead><tbody>${d.slots.map((sl, i) => { const ex = exs[i]; return ex ? `<tr><td><b>${esc(ex.n)}</b><br><small>${esc(grupoEx(ex))}</small></td><td class="c">${sl.s} × ${fmtR(ex, sl)}</td><td class="c">${sl.d >= 120 ? sl.d / 60 + ' min' : sl.d + ' s'}</td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>` : ''; }).join('')}${d.fin ? `<tr><td colspan="7"><small>+ ${d.fin.min} min de ${COMPAT.original || d.fin.tipo === 'moderado' ? 'cardio moderado' : d.fin.tipo === 'wod' ? 'condicionamento' : 'circuito'} no final</small></td></tr>` : ''}</tbody></table></div>`;
   }).join('');
   const cd = (P as { cardio?: { vezes: number; min: number } }).cardio;
   const notas = `<div class="p-nota"><b>Como progredir:</b> anote a carga usada em cada semana. Quando fizer o topo da faixa de repetições em todas as séries, suba a carga de 2,5% a 5%. Termine cada série com ${P.dias![0]!.slots[0]!.rir} repetições de folga.${cd ? ` <b>Cardio:</b> ${cd.vezes}× de ${cd.min} min por semana, ritmo moderado.` : ''}</div>`;
