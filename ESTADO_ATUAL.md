@@ -53,6 +53,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   repete a prancha nem o que já está no treino; na barra assistida, progredir passou a ser diminuir a ajuda (e ela não conta
   recorde nem kg levantados); posições paradas não falam mais em subir e descer; aviso "Procure um profissional" legível no
   tema escuro; cartão do colaborador também no Perfil do MeuTreino. O MeuPrato do site de testes voltou a ficar em dia.
+- **Cuidados no seu treino:** o quadro pode ser fechado (o título continua na tela). Volta aberto a cada 14 dias e quando a
+  saúde informada ou o treino mudarem.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente
