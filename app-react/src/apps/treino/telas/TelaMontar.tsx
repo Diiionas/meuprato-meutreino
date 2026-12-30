@@ -5,7 +5,7 @@
 import { registrarEvento } from '../../../services/uso';
 import { useRef, useState } from 'react';
 import { depoisTela } from '../../../domain/treino/dobra';
-import { avalTroca, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, montInfo, nvExtra, prevNovoHtml, type EstadoMontar, type NovoTreino } from '../../../domain/treino/telaMontar';
+import { avalTroca, divNome, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, montInfo, nvExtra, prevNovoHtml, type EstadoMontar, type NovoTreino } from '../../../domain/treino/telaMontar';
 import { estiloT } from '../../../domain/treino/nota';
 import type { TreinoArq } from '../../../domain/treino/telaPerfil';
 import type { CtxHist } from '../../../domain/treino/sessoes';
@@ -141,8 +141,9 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
     } else if (a === 'mont-tipo') {
       e.preventDefault();
       M.current = { ...M.current, montSel: b.dataset.v! };
-      document.querySelectorAll('.mtipo').forEach((x) => x.setAttribute('aria-checked', String((x as HTMLElement).dataset.v === b.dataset.v)));
+      document.querySelectorAll('[data-act="mont-tipo"]').forEach((x) => x.setAttribute('aria-checked', String((x as HTMLElement).dataset.v === b.dataset.v)));
       const av = document.getElementById('montAviso'); if (av) av.innerHTML = montInfo(c, b.dataset.v!, n);
+      const nm = document.getElementById('montDivNome'); if (nm) nm.textContent = divNome(c, b.dataset.v!);
     } else if (a === 'mont-prev') {
       e.preventDefault();
       if (c.plano && !s.exigir('Criar um novo treino')) return;

@@ -10,13 +10,13 @@ import { EQ_OPC, ESTILOS, ESTILOS_T } from './dados/regras';
 import { LOCAIS } from './dados/biblioteca';
 import { MOTIVOS } from './dados/perfil';
 import { ico } from './icones';
-import { divRecomendada, estiloAviso, gerarPlano, tempoDia } from './montagem';
+import { divisao, divRecomendada, estiloAviso, gerarPlano, tempoDia } from './montagem';
 import { estiloT, exsDoDia, type DiaPlano } from './nota';
 import { nivelN } from './prescricao';
 import { fmtR } from './progressao';
 import { nomeEstiloT } from './blocos';
 import { COMPAT } from './compat';
-import { DIV_IGUAL, INDICADO, INDICADO_DIV, SO_SUGESTAO, sugestaoEstilo } from './sugestao';
+import { COMO_DIV, DIV_IGUAL, fichaEstilo, INDICADO_DIV, sugestaoEstilo } from './sugestao';
 import { pronto, sessL, type CtxHist } from './sessoes';
 import type { TreinoArq } from './telaPerfil';
 
@@ -25,14 +25,27 @@ type Plano = NonNullable<CtxHist['plano']> & { nome?: string; criado?: string; e
 
 export function porqueDiv(c: CtxHist): string {
   const n = ((c.cfg.diasSem as number[] | undefined) || []).length, nv = nivelN(c);
+  // com o mesmo total de séries, treinar o músculo mais vezes não dá mais massa: a frase fala só do lado prático
+  if (!COMPAT.original && n <= 3) return n === 3 && nv === 3 ? 'Com 3 dias e mais experiência, dividir em empurrar, puxar e pernas deixa mais tempo para cada músculo.' : `Com ${n} dias por semana, o corpo inteiro em cada treino reparte bem as séries${nv <= 1 ? ' e ajuda a aprender os movimentos' : ''}.`;
   return n <= 3 ? `Com ${n} dias por semana, treinar o corpo inteiro em cada sessão faz cada músculo trabalhar ${n >= 2 ? '2 a 3' : '1'} vezes por semana, o que traz mais resultado${nv <= 1 ? ' e ajuda a aprender os movimentos' : ''}.` : n === 4 ? 'Com 4 dias, alternar parte de cima e de baixo treina cada músculo 2 vezes por semana com tempo de recuperação.' : 'Com 5 ou 6 dias, dividir por grupos de movimento mantém cada músculo 2 vezes por semana sem treinos longos demais.';
 }
+/** divisão que o app escolhe para os dias da pessoa no Tradicional, o único estilo em que a divisão vale */
+const divRec = (c: CtxHist): string => divisao({ ...c, cfg: { ...c.cfg, estilo: 'auto' } }, Math.min(6, Math.max(1, ((c.cfg.diasSem as number[] | undefined) || []).length || 3)))[0];
+/** quadro da divisão: para quem é, como funciona e se combina com os dias */
+function fichaDivisao(c: CtxHist, sel: string, n: number): string {
+  if (sel === 'auto') return `<b class="mf-t">${esc(divRec(c))}</b><span class="mf-p">${esc(porqueDiv(c))}</span>`;
+  const e = ESTILOS.find((x) => x[0] === sel) || ESTILOS[0]!, av = estiloAviso(sel, n);
+  return `<b class="mf-t">${esc(e[1])}</b><span class="mf-p">${esc(INDICADO_DIV[sel] || '')}</span><span class="mf-n">${esc(COMO_DIV[sel] || '')}</span>${av ? `<span class="mf-s av"><span>${esc(av)}</span> <span>Para seus dias, o app sugere:</span> <b>${esc(divRec(c))}</b></span>` : '<span class="mf-s">Combina com seus dias: pode manter.</span>'}`;
+}
+/** nome da divisão no título da seção */
+export const divNome = (c: CtxHist, sel: string): string => (sel === 'auto' ? divRec(c) + ' (recomendada)' : CURTO[sel] || sel);
 /** para quem a divisão é prática (30/12/2026) */
 const indDiv = (k: string): string => (!COMPAT.original && INDICADO_DIV[k] ? `<br>${esc(INDICADO_DIV[k])}` : '');
 export function montInfo(c: CtxHist, sel: string, n: number): string {
+  if (!COMPAT.original) return fichaDivisao(c, sel, n);
   if (sel === 'auto') return `<b>O app decide:</b> ${esc(divRecomendada(c))}. ${esc(porqueDiv(c))}`;
   const e = ESTILOS.find((x) => x[0] === sel) || ESTILOS[0]!, av = estiloAviso(sel, n);
-  return `<b>${esc(e[1])}.</b> ${esc(e[2])}${indDiv(sel)}${av ? `<br><span class="mav">Recomendação do app: ${esc(divRecomendada(c))}. ${esc(av)}</span>` : '<br><span class="mok">Combina com seus dias: pode manter.</span>'}`;
+  return `<b>${esc(e[1])}.</b> ${esc(e[2])}${av ? `<br><span class="mav">Recomendação do app: ${esc(divRecomendada(c))}. ${esc(av)}</span>` : '<br><span class="mok">Combina com seus dias: pode manter.</span>'}`;
 }
 export const estiloHelp = (k: string, n: number): string => { const e = ESTILOS.find((x) => x[0] === k) || ESTILOS[0]!, av = estiloAviso(k, n); return esc(e[2]) + indDiv(k) + (av ? ` <b>${esc(av)}</b>` : ''); };
 export function cardMontar(c: CtxHist): string {
@@ -41,16 +54,30 @@ export function cardMontar(c: CtxHist): string {
 }
 export interface EstadoMontar { montEst: string | null; montEq: string | null; montSel: string | null; montEqAb: boolean }
 export const ESTADO_MONTAR0: EstadoMontar = { montEst: null, montEq: null, montSel: null, montEqAb: false };
+/** cartão da tela (30/12/2026): escolha o estilo, veja para quem é, e só abra equipamentos e divisão se quiser mudar */
+function cardMontarNovo(c: CtxHist, M: EstadoMontar, n: number, sel: string, est: string, eq: string): string {
+  const sg = sugestaoEstilo(c), atual = estiloT(c);
+  return `<div class="card montini mnova"><div class="mn-top"><p>Atual: <b>${esc((c.plano as Plano).nome)}</b> · ${esc(nomeEstiloT(atual))} · ${n} ${n === 1 ? 'dia' : 'dias'}/semana</p><a href="#perfil">Dias e locais</a></div>
+   <h3>Estilo de treinamento</h3><div class="mtipos" role="radiogroup" aria-label="Estilo de treinamento">${ESTILOS_T.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === est}" class="mtipo" data-act="mont-est" data-v="${k}"><span>${esc(l)}</span>${sg && sg[0] === k ? '<span class="mn-selo">sugerido para você</span>' : k === atual ? '<span class="mat">atual</span>' : ''}</button>`).join('')}</div>
+   <div class="mficha" aria-live="polite">${fichaEstilo(c, est, true)}</div>
+   <details class="mdiv"${M.montEqAb ? ' open' : ''}><summary><span>Equipamentos</span><b>${eq ? esc(EQ_OPC.filter(([cc]) => eq.includes(cc)).map((x) => x[1]).join(', ')) : 'o que cada local oferece'}</b></summary><div class="eqchips">${EQ_OPC.map(([cc, l]) => `<button type="button" class="eqc" aria-pressed="${eq.includes(cc)}" data-act="mont-eq" data-v="${cc}">${esc(l)}</button>`).join('')}</div><p class="note">O treino dá prioridade ao que você marcar e troca por alternativas equivalentes quando falta algo.</p></details>
+   ${est === 'trad' ? `<details class="mdiv"${M.montSel ? ' open' : ''}><summary><span>Divisão</span><b id="montDivNome">${esc(divNome(c, sel))}</b></summary>
+    <div class="mtipos" role="radiogroup" aria-label="Divisão">${ESTILOS.filter((x) => x[0] !== 'func').map(([k]) => `<button type="button" role="radio" aria-checked="${k === sel}" class="mtipo" data-act="mont-tipo" data-v="${k}">${esc(CURTO[k] || k)}</button>`).join('')}</div>
+    <div class="mficha" id="montAviso" aria-live="polite">${montInfo(c, sel, n)}</div><p class="note">${esc(DIV_IGUAL)}</p></details>` : ''}
+   <div class="mn-acoes"><button type="button" class="btn" data-act="mont-prev">${ico('play')}Ver prévia do treino</button><button type="button" class="btn sec" data-act="refazer">Outros motivos</button></div>
+   <p class="note">Você vê os exercícios antes de trocar. O treino atual fica guardado em Perfil → Treinos anteriores.</p></div>`;
+}
 export function cardMontarIni(c: CtxHist, M: EstadoMontar): string {
-  const g = c.cfg as Record<string, unknown>, n = ((g.diasSem as number[]) || []).length, at = (g.estilo as string) || 'auto', sel = M.montSel || (at === 'func' ? 'auto' : at), est = M.montEst || estiloT(c), eq = M.montEq != null ? M.montEq : ((g.eqPref as string) || ''), eInfo = ESTILOS_T.find((x) => x[0] === est) || ESTILOS_T[0]!, sg = COMPAT.original ? null : sugestaoEstilo(c);
+  const g = c.cfg as Record<string, unknown>, n = ((g.diasSem as number[]) || []).length, at = (g.estilo as string) || 'auto', sel = M.montSel || (at === 'func' ? 'auto' : at), est = M.montEst || estiloT(c), eq = M.montEq != null ? M.montEq : ((g.eqPref as string) || ''), eInfo = ESTILOS_T.find((x) => x[0] === est) || ESTILOS_T[0]!;
+  if (!COMPAT.original) return cardMontarNovo(c, M, n, sel, est, eq);
   return `<div class="card montini"><div class="chead"><h3>Trocar ou criar treino</h3><a class="btn ghost sm" href="#perfil">Dias e locais</a></div>
    <p class="note" style="margin-top:0">Atual: <b>${esc((c.plano as Plano).nome)}</b> · ${esc(nomeEstiloT(estiloT(c)))} · ${n} ${n === 1 ? 'dia' : 'dias'}/semana</p>
-   <span class="lab">1. Estilo de treinamento</span><div class="mtipos" role="radiogroup" aria-label="Estilo de treinamento">${ESTILOS_T.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === est}" class="mtipo" data-act="mont-est" data-v="${k}">${esc(l)}${k === estiloT(c) ? '<span class="mat">atual</span>' : ''}${sg && sg[0] === k ? '<span class="mat">sugerido para você</span>' : ''}</button>`).join('')}</div>
-   <p class="note mtinfo">${esc(eInfo[2])}${COMPAT.original ? '' : `<br><b>${esc(INDICADO[est] || '')}</b>`}${sg ? `<br><span class="mok">${esc(sg[1])}</span> <span>${esc(SO_SUGESTAO)}</span>` : ''}</p>
+   <span class="lab">1. Estilo de treinamento</span><div class="mtipos" role="radiogroup" aria-label="Estilo de treinamento">${ESTILOS_T.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === est}" class="mtipo" data-act="mont-est" data-v="${k}">${esc(l)}${k === estiloT(c) ? '<span class="mat">atual</span>' : ''}</button>`).join('')}</div>
+   <p class="note mtinfo">${esc(eInfo[2])}</p>
    <details class="mdiv"${M.montEqAb ? ' open' : ''}><summary><span class="lab" style="display:inline">2. Equipamentos:</span> <b>${eq ? esc(EQ_OPC.filter(([cc]) => eq.includes(cc)).map((x) => x[1]).join(', ')) : 'o que cada local oferece'}</b></summary><div class="eqchips">${EQ_OPC.map(([cc, l]) => `<button type="button" class="eqc" aria-pressed="${eq.includes(cc)}" data-act="mont-eq" data-v="${cc}">${esc(l)}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">O treino dá prioridade ao que você marcar e troca por alternativas equivalentes quando falta algo.</p></details>
    <details class="mdiv"${sel !== 'auto' ? ' open' : ''}><summary><span class="lab" style="display:inline">3. Divisão:</span> <b>${sel === 'auto' ? esc(divRecomendada(c)) + ' (recomendada)' : esc(CURTO[sel] || sel)}</b></summary>
     <div class="mtipos" role="radiogroup" aria-label="Divisão">${ESTILOS.filter((x) => x[0] !== 'func').map(([k]) => `<button type="button" role="radio" aria-checked="${k === sel}" class="mtipo" data-act="mont-tipo" data-v="${k}">${esc(CURTO[k] || k)}</button>`).join('')}</div>
-    <p class="note mtinfo" id="montAviso">${montInfo(c, sel, n)}</p>${COMPAT.original ? '' : `<p class="note">${esc(DIV_IGUAL)}</p>`}</details>
+    <p class="note mtinfo" id="montAviso">${montInfo(c, sel, n)}</p></details>
    
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" data-act="mont-prev">${ico('play')}Ver prévia do treino</button><button type="button" class="btn sec" data-act="refazer">Outros motivos</button></div>
    <p class="note" style="margin-bottom:0">Você vê os exercícios antes de trocar. O treino atual fica guardado em Perfil → Treinos anteriores.</p></div>`;

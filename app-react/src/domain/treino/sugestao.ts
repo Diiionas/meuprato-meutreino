@@ -3,9 +3,10 @@
  * que a pesquisa no PubMed sustentou. É recomendação: nada é bloqueado, trocado sozinho ou usado para montar o treino.
  * A ligação entre objetivo e estilo é uma escolha do app baseada nos estudos; nenhum estudo testou essa regra.
  */
-import { num } from '../../shared/lib/format';
+import { esc, num } from '../../shared/lib/format';
 import { cautela } from './sessoes';
 import { idoso, jovem } from './perfil';
+import { ESTILOS_T } from './dados/regras';
 import type { CtxTreino } from './tipos';
 
 export const INDICADO: Readonly<Record<string, string>> = {
@@ -24,6 +25,15 @@ export const INDICADO_DIV: Readonly<Record<string, string>> = {
   abc: PPL,
   abcd: 'Prática para 4 dias, para quem prefere focar em poucos músculos por treino.',
   abcde: 'Prática para 5 dias, para quem gosta de um músculo por dia. Cada treino precisa ter mais séries.',
+};
+/** como cada divisão funciona, em uma linha */
+export const COMO_DIV: Readonly<Record<string, string>> = {
+  full: 'Todos os grandes músculos em cada treino.',
+  ul: 'Alterna parte de cima e pernas.',
+  ppl: 'Três treinos: peito, ombro e tríceps; costas e bíceps; pernas.',
+  abc: 'A: peito e tríceps · B: costas e bíceps · C: pernas e ombros.',
+  abcd: 'A: peito e tríceps · B: costas e bíceps · C: pernas · D: ombros e abdômen.',
+  abcde: 'A: peito · B: costas · C: pernas · D: ombros · E: braços.',
 };
 export const DIV_IGUAL = 'Com o mesmo total de séries na semana, as divisões dão resultado parecido. Escolha a que você consegue manter.';
 export const SO_SUGESTAO = 'É só uma sugestão: você pode escolher qualquer estilo.';
@@ -56,4 +66,10 @@ export function sugestaoEstilo(c: CtxTreino): readonly [string, string] | null {
   if (temCuidado(c)) return CUIDADO;
   if (o[0] === 'hib' && (!c.cfg.nivel || c.cfg.nivel === 'Iniciante')) return TRAD_MANTEM;
   return o;
+}
+
+/** quadro do estilo escolhido: para quem é, como é o treino (abre ao tocar) e a sugestão do app */
+export function fichaEstilo(c: CtxTreino, k: string, detalhe: boolean): string {
+  const e = ESTILOS_T.find((x) => x[0] === k) || ESTILOS_T[0]!, sg = sugestaoEstilo(c), saude = !detalhe && !saudeInformada(c) && !temCuidado(c);
+  return `<b class="mf-t">${esc(e[1])}</b><span class="mf-p">${esc(INDICADO[e[0]] || '')}</span>${detalhe ? `<details class="mf-d"><summary>Como é este treino</summary><span>${esc(e[2])}</span></details>` : ''}${sg ? `<span class="mf-s"><span>${esc(sg[1])}</span>${sg[0] === e[0] ? '' : ` <span>${esc(SO_SUGESTAO)}</span>`}</span>` : ''}${saude ? `<span class="mf-n">${esc(SAUDE_NAO_INFORMADA)}</span>` : ''}`;
 }

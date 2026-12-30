@@ -10,7 +10,8 @@ import { depoisTela } from '../../../domain/treino/dobra';
 import { pdfHtml } from '../../../domain/treino/fichaPdf';
 import { gerarPlano, cardioPlano } from '../../../domain/treino/montagem';
 import { letrasDor } from '../../../domain/treino/dor';
-import { coletaEtapa, estAjudaHtml, modalidadeTxt, perfilHtml, dlgCpfHtml, prepararNovo, verTreinoHtml, wizHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
+import { fichaEstilo } from '../../../domain/treino/sugestao';
+import { coletaEtapa, modalidadeTxt, perfilHtml, dlgCpfHtml, prepararNovo, verTreinoHtml, wizHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
 import { pronto, type CtxHist } from '../../../domain/treino/sessoes';
 import { dorTitulo } from '../../../domain/treino/blocos';
 import type { Dor } from '../../../domain/treino/tipos';
@@ -314,7 +315,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   function onChange(e: Event) {
     const t = e.target as HTMLInputElement;
     if (t.dataset.ch === 'w-local') { const box = document.getElementById('w_casaBox'); if (box) box.hidden = !document.querySelector('input[name="w_local"][value="casa"]:checked'); }
-    else if (t.dataset.ch === 'w-est') { const h = document.getElementById('w_estInfo'); if (h) h.innerHTML = estAjudaHtml(cW, t.value); }
+    else if (t.dataset.ch === 'w-est') { const h = document.getElementById('w_estInfo'); if (h) h.innerHTML = fichaEstilo(cW, t.value, false); }
     else if (t.dataset.ch === 'integra') {
       void (async () => { await s.salvarIntegra(t.value, t.checked); toast(t.checked ? 'Compartilhamento ligado.' : 'Compartilhamento desligado. Os dados já registrados continuam na sua conta.'); })();
     }
