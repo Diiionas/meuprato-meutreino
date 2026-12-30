@@ -28,7 +28,7 @@ export function SomDescanso() {
           <div className="mt-settings-seg sd-vol" role="group" aria-label="Volume do apito">
             {VOLUMES.map(([k, n]) => <button key={k} type="button" aria-pressed={atual === k} onClick={() => escolher(k)}>{n}</button>)}
           </div>
-          <small>O apito toca junto com a sua música, sem parar a música. Ele só toca com o MeuTreino aberto na tela. No iPhone em modo silencioso, não faz som.</small>
+          <small>O apito toca junto com a sua música, sem parar a música. Ele só toca com o MeuTreino aberto na tela. Toque num volume para ouvir um exemplo. Não ouviu? Tire o iPhone do modo silencioso e aumente o volume.</small>
         </div>
       </div>
     </section>

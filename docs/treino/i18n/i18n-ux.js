@@ -61,7 +61,7 @@ I18N.add({
   [I18N.h('Normal')]: 'Normal',
   [I18N.h('Baixo')]: 'Low',
   [I18N.h('Desligado')]: 'Off',
-  [I18N.h('O apito toca junto com a sua música, sem parar a música. Ele só toca com o MeuTreino aberto na tela. No iPhone em modo silencioso, não faz som.')]: 'The beep plays along with your music without stopping it. It only plays while MeuTreino is open on the screen. On an iPhone in silent mode, it makes no sound.',
+  [I18N.h('O apito toca junto com a sua música, sem parar a música. Ele só toca com o MeuTreino aberto na tela. Toque num volume para ouvir um exemplo. Não ouviu? Tire o iPhone do modo silencioso e aumente o volume.')]: 'The beep plays along with your music without stopping it. It only plays while MeuTreino is open on the screen. Tap a volume to hear a sample. Can’t hear it? Take the iPhone out of silent mode and turn the volume up.',
 });
 
 /* Teclado do treino, com − e + (dez/2026). */

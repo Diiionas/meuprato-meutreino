@@ -38,7 +38,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 ## Em andamento
 - **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** No MeuPrato só
   saem o campo do aviso no Admin e uma frase dos termos. Netlify e regras do Firestore não mudam. Contém:
-  - apito do descanso de volta (decisão do Johnny em 29/12): toca junto com a música, só com o app aberto. A notificação saiu;
+  - apito do descanso de volta (decisão do Johnny em 29/12): toca junto com a música, só com o app aberto. A notificação saiu.
+    No teste de 29/12 num iPhone o apito não tocou com música; em 30/12 o áudio passou a ser refeito ao voltar de outro app. Falta testar de novo;
   - cardio junto ao treino (PR 27): última linha da ficha, no Hoje e no treino em andamento, com botão de registrar. Sem trechos
     fortes; não aparece para quem marcou que não quer cardio. Regras em `src/domain/treino/cardioTreino.ts`;
   - aviso de exercício em branco ao tocar em "Concluir treino" (PR 28). Regra em `src/domain/treino/exerciciosEmBranco.ts`;
