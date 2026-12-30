@@ -20,7 +20,7 @@ describe('cupom de colaborador', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     await waitFor(() => expect(screen.getByTestId('preco').textContent).toBe('53.91'));
     expect(chamarFn).toHaveBeenCalledWith('cupom-validar', { cupom: 'ANA10', planos: ['combo_mensal'] });
-    expect(screen.getByRole('status').textContent).toContain('Cupom ANA10 aplicado: 10% de desconto');
+    expect(screen.getByRole('status').textContent).toMatch(/Cupom aplicado.*ANA10: 10% de desconto no 1º período/);
     fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
     expect(screen.getByTestId('preco').textContent).toBe('-');
   });
@@ -29,6 +29,17 @@ describe('cupom de colaborador', () => {
     render(<Caixa />);
     fireEvent.change(screen.getByLabelText('Tem um cupom?'), { target: { value: 'ANA10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('O cupom vale só para a primeira compra.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('O cupom vale só para a primeira compra.'));
+    expect(screen.getByRole('alert').textContent).toContain('Cupom recusado');
+    fireEvent.change(screen.getByLabelText('Tem um cupom?'), { target: { value: 'ANA1' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+  it('sem internet, não diz que o cupom foi recusado', async () => {
+    chamarFn.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    render(<Caixa />);
+    fireEvent.change(screen.getByLabelText('Tem um cupom?'), { target: { value: 'ANA10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Cupom não conferidoFalha na conexão.'));
+    expect(screen.getByRole('alert').textContent).not.toContain('recusado');
   });
 });

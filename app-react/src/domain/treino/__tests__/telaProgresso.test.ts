@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: tela Progresso, treino feito, conquistas e relatório iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -50,6 +51,10 @@ function perfil(r: () => number, DB: Record<string, any>) {
   const plano: any = r() < 0.15 ? null : gerarPlano(base);
   return { c: { ...base, plano } as CtxHist, pront };
 }
+
+// mudanças de 30/12/2026 (cargas paradas, barra assistida, posição parada) ficam fora da comparação com o original
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('Progresso', () => {
   it('tela, treino feito, conquistas e relatório em 200 perfis', async () => {

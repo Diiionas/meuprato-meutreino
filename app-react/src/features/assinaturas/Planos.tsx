@@ -30,32 +30,38 @@ export interface CupomAp { codigo: string; desconto: number; precos: Record<stri
 /** Campo "Tem um cupom?": confere o código na função cupom-validar e mostra os preços com desconto. */
 export function CampoCupom({ planos, cupom, setCupom }: { planos: string[]; cupom: CupomAp | null; setCupom(c: CupomAp | null): void }) {
   const [txt, setTxt] = useState('');
-  const [msg, setMsg] = useState('');
+  // recusado: o servidor conferiu e não aceitou; sem resposta (internet, login), o cupom ainda pode valer
+  const [falha, setFalha] = useState<{ titulo: string; motivo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const aplicado = cupom?.codigo;
+  useEffect(() => { if (aplicado || falha) caixa.current?.scrollIntoView?.({ block: 'nearest' }); }, [aplicado, falha]);
   if (cupom) return (
-    <div className="pl2-cupom" role="status">
-      <span>{`Cupom ${cupom.codigo} aplicado: ${cupom.desconto}% de desconto no 1º período. Não vale junto com a oferta de lançamento.`}</span>
-      <button type="button" className="btn ghost sm" data-act="cupom-tirar" onClick={() => { setCupom(null); setMsg(''); }}>Remover</button>
+    <div className="pl2-cupom ok" role="status" ref={caixa}>
+      <div className="pl2-cupres ok"><b><span aria-hidden="true">✓ </span><span>Cupom aplicado</span></b>
+        <p>{`${cupom.codigo}: ${cupom.desconto}% de desconto no 1º período.`}</p>
+        <small>O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.</small></div>
+      <button type="button" className="btn ghost sm" data-act="cupom-tirar" onClick={() => { setCupom(null); setFalha(null); }}>Remover</button>
     </div>
   );
   const aplicar = async (e: FormEvent) => {
     e.preventDefault();
     const c = txt.trim().toUpperCase();
     if (!c) return;
-    setOcupado(true); setMsg('');
+    setOcupado(true); setFalha(null);
     try {
       const j = await chamarFn<{ ok: boolean; erro?: string; codigo?: string; desconto?: number; precos?: Record<string, number> }>('cupom-validar', { cupom: c, planos });
       if (j.ok && j.codigo) { setCupom({ codigo: j.codigo, desconto: j.desconto || 10, precos: j.precos || {} }); void registrarEvento('cupom_aplicado'); }
-      else setMsg(j.erro || 'Cupom inválido.');
-    } catch (x) { setMsg((x as Error).message); }
+      else setFalha({ titulo: 'Cupom recusado', motivo: j.erro || 'Cupom inválido.' });
+    } catch (x) { setFalha({ titulo: 'Cupom não conferido', motivo: x instanceof TypeError ? 'Falha na conexão.' : (x as Error).message }); }
     setOcupado(false);
   };
   return (
     <form className="pl2-cupom" onSubmit={(e) => void aplicar(e)}>
       <label htmlFor="cupomCod">Tem um cupom?</label>
-      <input id="cupomCod" value={txt} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="CÓDIGO" onChange={(e) => setTxt(e.target.value)} />
+      <input id="cupomCod" value={txt} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="CÓDIGO" onChange={(e) => { setTxt(e.target.value); setFalha(null); }} />
       <button className="btn sm sec" data-act="cupom-aplicar" disabled={ocupado || !txt.trim()}>{ocupado ? 'Conferindo…' : 'Aplicar'}</button>
-      {msg ? <p className="note" role="alert">{msg}</p> : null}
+      {falha ? <div className="pl2-cupres nao" role="alert" ref={caixa}><b><span aria-hidden="true">✕ </span><span>{falha.titulo}</span></b><p>{falha.motivo}</p></div> : null}
     </form>
   );
 }

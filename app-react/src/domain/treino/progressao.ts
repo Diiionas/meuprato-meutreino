@@ -5,12 +5,13 @@
 import { nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import type { AnaliseProntidao } from '../prontidao/prontidao';
+import { COMPAT } from './compat';
 import { EX, GRUPO_X, ISO, PAD_G } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
 import { INF, REG } from './dados/regras';
 import { dores } from './dor';
 import type { Espaco } from './nota';
-import { cautela, sessL, type CtxHist, type Serie } from './sessoes';
+import { cautela, ehAjuda, sessL, type CtxHist, type Serie } from './sessoes';
 import type { Exercicio } from './tipos';
 
 export const diasEntre = (a: string, b: string): number => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / 864e5);
@@ -20,7 +21,9 @@ export const kgf = (n: number, u: UnidadePeso): string => f1(u === 'lb' ? Math.r
 
 /** grupo muscular do exercício (ficha, lista própria ou padrão de movimento) */
 export const grupoEx = (x: Exercicio): string | undefined => (FICHA[x.id] && FICHA[x.id]!.g) || GRUPO_X[x.id] || PAD_G[x.pd];
-export const ladosEx = (id: string): boolean => { const f = FICHA[id] || {}; return !!(f.uni || f.lados); };
+/** posições de um lado só que a ficha não marca: sem o aviso, a pessoa faria só um lado */
+const LADOS_X: ReadonlySet<string> = new Set(['prancha_lat', 'copenhagen', 'unipodal', 'alcance_estrela', 'tandem_parado', 'rot_ext_parede', 'ext_iso']);
+export const ladosEx = (id: string): boolean => { const f = FICHA[id] || {}; return !!(f.uni || f.lados) || (!COMPAT.original && LADOS_X.has(id)); };
 export const fmtR = (ex: Exercicio, sl: Espaco): string => (sl.seg ? sl.seg : ISO.has(ex.id) ? '20–40 s' : `${sl.lo}–${sl.hi}`);
 export const ehBarra = (ex: Exercicio | null | undefined): boolean => !!ex && String(ex.eq || '').split('|').some((a) => a.split('+').includes('b')) && !/smith|máquina|invertida|barra fixa|paralela/i.test(ex.n);
 export const fmtDesc = (v: number): string => (v >= 120 ? nf(v / 60, 1).replace(',0', '') + ' min' : v + ' s');
@@ -48,6 +51,16 @@ export function dorPiorou(c: CtxHist): boolean {
 }
 
 export interface Sugestao { ult: string; txt: string; kg?: number | null }
+/** máquina assistida: progredir é DIMINUIR a ajuda; aliviar (dor, falha) é aumentar */
+function sugestaoAjuda(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, ul: { ser: Serie[]; dor?: number }, ult: string): Sugestao {
+  const kgs = ul.ser.map((x) => Number(x.kg) || 0).filter((k) => k > 0), rs = ul.ser.map((x) => Number(x.r) || 0), hi = sl.hi ?? 0, lo = sl.lo ?? 0;
+  if (!kgs.length) return { ult, txt: 'Anote quantos kg de ajuda você usou na máquina.' };
+  const kg = Math.min(...kgs), meio = (v: number) => Math.round(v * 2) / 2, mais = meio(kg * 1.2), passo = Math.max(2, kg * 0.05), T = (v: number) => `${kgf(v, u)} ${u}`;
+  if ((ul.dor ?? 0) > 5 || (dorPiorou(c) && dorRegsEx(c, ex).length)) return { ult, txt: `Por causa da dor, aumente a ajuda da máquina para ${T(mais)} ou troque o exercício.`, kg: mais };
+  if (rs.every((r) => r >= hi)) { const nk = meio(Math.max(0, kg - passo)); return { ult, txt: nk ? `Você bateu o topo da faixa: diminua a ajuda da máquina para ${T(nk)}.` : 'Você bateu o topo da faixa: tente sem a ajuda da máquina.', kg: nk || null }; }
+  if (rs.some((r) => r < lo)) { const nk = meio(kg + passo); return { ult, txt: `Faltaram repetições: aumente a ajuda da máquina para ${T(nk)}.`, kg: nk }; }
+  return { ult, txt: `Mantenha a ajuda em ${T(kg)} e tente 1 repetição a mais por série.`, kg };
+}
 /** sugestão de carga para hoje, a partir da última vez (dupla progressão com repetições na reserva) */
 export function sugestao(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, ativoData?: string | null): Sugestao | null {
   const ul = ultimo(c, ex.id, ativoData ?? null);
@@ -55,6 +68,7 @@ export function sugestao(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, 
   const kgs = ul.ser.map((x) => Number(x.kg) || 0), rs = ul.ser.map((x) => Number(x.r) || 0), kg = Math.max(...kgs), seg = ISO.has(ex.id);
   const ult = `${ul.ser.length}×${seg ? rs[0] + ' s' : Math.round(rs.reduce((a, b) => a + b, 0) / rs.length)}${kg ? ' com ' + kgf(kg, u) + ' ' + u + '' : ''}`;
   if (seg) return { ult, txt: rs.every((r) => r >= 40) ? 'Tente segurar 5 a 10 segundos a mais.' : 'Mantenha e tente segurar um pouco mais.' };
+  if (ehAjuda(ex.id)) return sugestaoAjuda(c, ex, sl, u, ul, ult);
   if ((ul.dor ?? 0) > 5) return { ult, txt: `Na última vez a dor foi ${ul.dor}/10: reduza a carga em cerca de 20% ou troque o exercício.`, kg: kg ? Math.round(kg * 0.8 * 2) / 2 : null };
   if (dorPiorou(c) && dorRegsEx(c, ex).length) return { ult, txt: 'A dor piorou depois do último treino: reduza a carga em cerca de 20% hoje.', kg: kg ? Math.round(kg * 0.8 * 2) / 2 : null };
   const rirs = ul.ser.map((x) => x.rir).filter((v) => v != null && v !== '' && isFinite(Number(v))).map(Number),

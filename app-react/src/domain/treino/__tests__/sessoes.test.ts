@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: equivalência com o original do histórico (semana, constância, cargas paradas, calendário, pesagem). */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -35,6 +36,10 @@ function noOriginal(c: CtxHist) {
 }
 
 beforeAll(() => { O = carregarOriginal().__O; });
+
+// mudanças de 30/12/2026 (cargas paradas, barra assistida, posição parada) ficam fora da comparação com o original
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('histórico do MeuTreino', () => {
   it('mesmos resultados do original em 150 perfis', () => {

@@ -16,7 +16,7 @@ import { somaVol, volGrupos } from './montagem';
 import type { DiaPlano } from './nota';
 import { ciclo, nivelN } from './prescricao';
 import { kgf } from './progressao';
-import { aeroL, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist, type Estagnado } from './sessoes';
+import { aeroL, ehAjuda, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist, type Estagnado } from './sessoes';
 
 type Pront = Record<string, RespostaProntidao>;
 const APP = 'treino';
@@ -141,7 +141,7 @@ export function progressoHtml(c: CtxHist, o: OpcoesProgresso): string {
   if (!L.length) return h + `<div class="empty">Seu histórico aparece aqui depois do primeiro treino.<br>${pronto(c) ? '<a class="btn" href="#treino">Ir para o treino</a>' : '<a class="btn" href="#perfil" data-act="ir-wiz">Montar meu treino</a>'}</div>`;
   const mes = c.hoje.slice(0, 7), noMes = L.filter((s) => s.data.startsWith(mes)), seg = segDe(c.hoje), va = semanaSess(c, seg).reduce((t, s) => t + volSess(s), 0), vb = semanaSess(c, addD(seg, -7)).reduce((t, s) => t + volSess(s), 0);
   const rec: Record<string, { e: number; kg: number; r: number; data: string }> = {};
-  for (const s of L) for (const it of s.itens || []) for (const x of it.ser) { const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0; if (!kg || !r || ISO.has(it.ex)) continue; const e = rm1(kg, r); if (!rec[it.ex] || e > rec[it.ex]!.e) rec[it.ex] = { e, kg, r, data: s.data }; }
+  for (const s of L) for (const it of s.itens || []) for (const x of it.ser) { const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0; if (!kg || !r || ISO.has(it.ex) || ehAjuda(it.ex)) continue; const e = rm1(kg, r); if (!rec[it.ex] || e > rec[it.ex]!.e) rec[it.ex] = { e, kg, r, data: s.data }; }
   const R = Object.entries(rec).filter(([k]) => EX[k]).sort((a, b) => b[1].e - a[1].e).slice(0, 10);
   h += cardIntegrado(painelDadosT(c, o.pront), u);
   h += `<div class="grid g4" style="margin-bottom:18px"><div class="card kpi"><div class="lab">Treinos no mês</div><div class="val">${noMes.length}</div><div class="sub">${L.length} no total</div></div><div class="card kpi"><div class="lab">Sequência</div><div class="val">${seqSemanas(c)}</div><div class="sub">semanas no ritmo</div></div>
