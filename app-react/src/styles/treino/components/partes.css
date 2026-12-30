@@ -98,6 +98,8 @@ dialog.exzoom::backdrop{background:#0E0F0E}
 .pl2-cupres.nao b{color:var(--bad)}
 .pl2-cupres p{margin:6px 0 0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}
 .pl2-cupres small{display:block;margin-top:6px;font-size:14px;line-height:1.4}
+:root[data-theme=dark] .esp-prof{background:#3a2417;color:#ffd9bf}
+@media (prefers-color-scheme:dark){:root[data-theme=auto] .esp-prof{background:#3a2417;color:#ffd9bf}}
 .pl2-comcupom{color:var(--brand);font-weight:700}
 .pl2-eco{color:var(--brand)!important;font-weight:600}
 .pl2-card .pagbts{margin-top:auto;padding-top:6px}

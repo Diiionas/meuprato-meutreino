@@ -113,3 +113,14 @@ I18N.add({
   I18N.pat([
     [/^([A-Z0-9_-]{3,20}): (\d+)% de desconto no 1º período\.$/, ([, c, n]) => `${c}: ${n}% off your 1st period.`],
     [/^Com o cupom ([A-Z0-9_-]{3,20}): (R\$\s?[\d.,]+) no 1º (mês|período)$/, ([, c, v, q]) => `With coupon ${c}: ${rs(v)} for the 1st ${q === 'mês' ? 'month' : 'period'}`]]); }
+
+/* Painel do colaborador, nos dois apps (30/12/2026). */
+{ const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.add({
+    [I18N.h('Seu cupom de colaborador')]: 'Your partner coupon',
+    [I18N.h('A comissão entra quando o pagamento do cliente é confirmado pelo Mercado Pago e é paga por Pix. Por privacidade, você não vê quem comprou.')]: 'Your commission is added when Mercado Pago confirms the customer\'s payment, and it is paid by Pix. For privacy, you cannot see who bought.',
+  });
+  I18N.pat([
+    [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
+    [/^· desativado$/, () => '· inactive'],
+    [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }

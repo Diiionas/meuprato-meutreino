@@ -45,8 +45,82 @@ I18N.pat([[/^([\d.]+) kcal · (\d+) refeiç(?:ão|ões)$/, ([, k, n]) => k.repla
 
 /* Correções de 22/12/2026: planos por período, termos e unidades. */
 I18N.add({
-  [I18N.h('Assinaturas a partir de 4 de janeiro.')]: 'Subscriptions open on January 4.',
   [I18N.h('As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.')]: 'The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
   [I18N.h('Pix pelo Mercado Pago: cada pagamento libera um período (o do plano escolhido), sem renovação automática. Para continuar, pague de novo com Pix ou assine no cartão.')]: 'Pix through Mercado Pago: each payment unlocks one period (that of the chosen plan), with no automatic renewal. To continue, pay again with Pix or subscribe by card.',
 });
 I18N.pat([[/^([−+-]?[\d.,]+) (kg|lb)\/sem$/, ([, n, u]) => n.replace(',', '.') + ' ' + u + '/wk']]);
+
+/* Aviso do e-mail antes de pagar no cartão (dez/2026). */
+I18N.pat([[/^No Mercado Pago, entre com o mesmo e-mail desta conta \((.+)\)\. Com outro e-mail, o pagamento no cartão pode ser recusado(; nesse caso, prefira o Pix)?\.$/,
+  ([, email, pix]) => 'In Mercado Pago, sign in with the same email as this account (' + email + '). With a different email, the card payment may be declined' + (pix ? '; in that case, choose Pix' : '') + '.']]);
+
+/* Abertura das vendas, autorização do responsável e dados de quem vende (27/12/2026). */
+{ const MESES = { janeiro: 'January', fevereiro: 'February', março: 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  I18N.pat([
+    [/^Assinaturas a partir de (\d+) de ([a-zç]+)\.$/, ([, d, m]) => MESES[m] ? 'Subscriptions open on ' + MESES[m] + ' ' + d + '.' : null],
+    [/^As assinaturas abrem em (\d+) de ([a-zç]+)(\.?)$/, ([, d, m, p]) => MESES[m] ? 'Subscriptions open on ' + MESES[m] + ' ' + d + p : null],
+  ]); }
+I18N.add({
+  [I18N.h('Conheça os planos abaixo e volte nesse dia para assinar. Seus dados ficam guardados na sua conta.')]: 'See the plans below and come back on that day to subscribe. Your data stays saved in your account.',
+  [I18N.h('Só maiores de 18 anos podem contratar. Para quem tem de 12 a 17 anos, o pai, a mãe ou o responsável legal contrata, paga e autoriza o uso.')]: 'Only people aged 18 or over can subscribe. For ages 12 to 17, a parent or legal guardian subscribes, pays and authorizes the use.',
+  [I18N.h('Quem vende:')]: 'Sold by:',
+  [I18N.h('Tem de 12 a 17 anos?')]: 'Are you 12 to 17 years old?',
+  [I18N.h('Quem lê, autoriza e paga a assinatura é o pai, a mãe ou o responsável legal. Menores de 12 anos não podem usar os apps.')]: 'A parent or legal guardian must read this, authorize the use and pay for the subscription. Children under 12 cannot use the apps.',
+  [I18N.h('Li e concordo com os termos e autorizo o uso dos meus dados de saúde para gerar meus planos. Se a conta for de alguém de 12 a 17 anos, declaro que sou o pai, a mãe ou o responsável legal e autorizo o uso.')]: 'I have read and agree to the terms and authorize the use of my health data to create my plans. If the account belongs to someone aged 12 to 17, I declare that I am their parent or legal guardian and I authorize the use.',
+  [I18N.h('Para pessoas a partir de 12 anos. Quando você informa uma situação especial (gestação ou amamentação, baixo peso, adolescência, mais de 65 anos, doenças, remédios ou dores), os planos se adaptam com regras mais cuidadosas e mostram avisos próprios. Quem tem de 12 a 17 anos só pode usar com a autorização do pai, da mãe ou do responsável legal (veja "Menores de 18 anos"). No primeiro ano depois de uma cirurgia bariátrica, o plano alimentar automático não é gerado, porque a alimentação segue fases definidas pela equipe.')]: 'For people aged 12 and over. When you report a special situation (pregnancy or breastfeeding, low weight, adolescence, over 65, diseases, medicines or pain), the plans adapt with more careful rules and show their own warnings. People aged 12 to 17 may only use the apps with the authorization of a parent or legal guardian (see "Under 18"). In the first year after bariatric surgery, no automatic meal plan is created, because eating follows stages set by the care team.',
+  [I18N.h('Menores de 12 anos não podem usar os apps. Quem já tem 12 anos e ainda não fez 18 pode usar, com metas próprias para essa fase, desde que o pai, a mãe ou o responsável legal autorize.')]: 'Children under 12 cannot use the apps. Anyone who is already 12 and not yet 18 can use them, with targets suited to this stage, as long as a parent or legal guardian authorizes it.',
+  [I18N.h('Autorização do responsável:')]: 'Guardian authorization:',
+  [I18N.h('a assinatura de quem tem de 12 a 17 anos deve ser contratada e paga pelo pai, pela mãe ou pelo responsável legal, com o próprio CPF. Ao aceitar estes termos e pagar, o responsável declara que tem mais de 18 anos, que autoriza o uso dos apps e o tratamento dos dados pessoais e de saúde do menor para gerar os planos, e que vai acompanhar o uso.')]: 'the subscription of anyone aged 12 to 17 must be contracted and paid for by a parent or legal guardian, using their own CPF. By accepting these terms and paying, the guardian declares that they are over 18, that they authorize the use of the apps and the processing of the minor\'s personal and health data to create the plans, and that they will supervise the use.',
+  [I18N.h('O responsável pode retirar a autorização quando quiser: basta cancelar a assinatura e apagar a conta no Perfil.')]: 'The guardian can withdraw the authorization at any time by canceling the subscription and deleting the account in Profile.',
+});
+
+/* Textos que ainda apareciam em português com o app em inglês (27/12/2026). */
+{ const D = {
+  'Os dados ficam no Firebase, serviço de banco de dados e login do Google. O banco de dados fica em servidores em São Paulo, no Brasil. O login (nome e e-mail) é gerenciado pelo Google, que pode guardá-lo em servidores fora do Brasil (transferência internacional prevista na LGPD, com as garantias contratuais do Google). As páginas dos apps ficam no Firebase, do Google; as funções de pagamento ficam na Netlify, e os pagamentos são processados pelo Mercado Pago.': 'The data is stored in Firebase, Google\'s database and sign-in service. The database is on servers in São Paulo, Brazil. Sign-in (name and email) is managed by Google, which may store it on servers outside Brazil (international transfer provided for in the LGPD, with Google\'s contractual safeguards). The app pages are hosted on Google\'s Firebase; the payment functions run on Netlify, and payments are processed by Mercado Pago.',
+  'Calorias de hoje': 'Calories today',
+  'Braço (outro lado) (cm)': 'Arm (other side) (cm)', 'Coxa (outro lado) (cm)': 'Thigh (other side) (cm)',
+  'Ex.: {n} meses': 'E.g. {n} months',
+  };
+  const d = {}; for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d); }
+
+/* Painel: abertura das vendas e dados de quem vende. */
+{ const D = {
+  'Vendas abrem em': 'Sales open on',
+  'Antes desse dia ninguém consegue assinar, nem no cartão nem no Pix; no dia, as vendas abrem sozinhas. Vazio = vendas abertas.': 'Before this day nobody can subscribe, by card or Pix; on the day, sales open automatically. Empty = sales open.',
+  'Dados de quem vende': 'Seller details',
+  'Aparecem na tela de planos dos dois apps, para qualquer pessoa com conta. A lei do comércio eletrônico (Decreto {n}/{n}) pede nome, CPF ou CNPJ, endereço e e-mail de quem vende. Sem o nome preenchido, nada aparece.': 'Shown on the plans screen of both apps to anyone with an account. Brazilian e-commerce law (Decree {n}/{n}) requires the seller\'s name, CPF or CNPJ, address and email. Nothing is shown until the name is filled in.',
+  'Nome completo': 'Full name', 'CPF ou CNPJ': 'CPF or CNPJ', 'Endereço': 'Address', 'E-mail de contato': 'Contact email',
+  'Salvar dados de quem vende': 'Save seller details', 'Dados de quem vende salvos.': 'Seller details saved.', 'Informe o nome.': 'Enter the name.',
+  };
+  const d = {}; for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d); }
+{ const UN = { ovo: 'eggs', ovos: 'eggs', 'pão': 'rolls', 'pães': 'rolls', unidade: 'units', unidades: 'units', pote: 'cups', potes: 'cups', 'col. sopa': 'tbsp', 'col. chá': 'tsp', fatia: 'slices', fatias: 'slices' };
+  /* comparação de alimentos: "120 g de Ovo (≈ 2,4 ovos)" */
+  I18N.pat([[/^(.*?)\s?\(≈ ([\d.,]+) ([^()]+)\)$/, ([, a, n, u], tr) => UN[u] ? (a ? tr(a) + ' ' : '') + '(≈ ' + n.replace(',', '.') + ' ' + UN[u] + ')' : null]]); }
+
+/* Cupom de colaborador na tela de planos (29/12/2026). O código tem números, por isso as frases com ele usam modelo. */
+{ const D = {
+  'Tem um cupom?': 'Have a coupon?', 'CÓDIGO': 'CODE', 'Conferindo…': 'Checking…', 'Aplicar': 'Apply', 'Remover': 'Remove',
+  'Cupom aplicado': 'Coupon applied', 'Cupom recusado': 'Coupon declined', 'Cupom não conferido': 'Coupon not checked',
+  'O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.': 'The discounted price now shows on each plan. It cannot be combined with the launch offer.',
+  'Cupom inválido.': 'Invalid coupon.', 'Cupom inválido ou desativado.': 'This coupon is invalid or no longer active.',
+  'Você não pode usar o seu próprio cupom.': 'You cannot use your own coupon.',
+  'O cupom vale só para a primeira compra.': 'The coupon is only valid for a first purchase.',
+  'Não foi possível conferir o cupom agora.': 'We could not check the coupon right now.',
+  'Entre de novo na sua conta e tente outra vez.': 'Sign in to your account again and retry.',
+  'Entre na sua conta primeiro.': 'Sign in to your account first.', 'Falha na conexão.': 'Connection failed.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d);
+  const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.pat([
+    [/^([A-Z0-9_-]{3,20}): (\d+)% de desconto no 1º período\.$/, ([, c, n]) => `${c}: ${n}% off your 1st period.`],
+    [/^Com o cupom ([A-Z0-9_-]{3,20}): (R\$\s?[\d.,]+) no 1º (mês|período)$/, ([, c, v, q]) => `With coupon ${c}: ${rs(v)} for the 1st ${q === 'mês' ? 'month' : 'period'}`]]); }
+
+/* Painel do colaborador, nos dois apps (30/12/2026). */
+{ const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.add({
+    [I18N.h('Seu cupom de colaborador')]: 'Your partner coupon',
+    [I18N.h('A comissão entra quando o pagamento do cliente é confirmado pelo Mercado Pago e é paga por Pix. Por privacidade, você não vê quem comprou.')]: 'Your commission is added when Mercado Pago confirms the customer\'s payment, and it is paid by Pix. For privacy, you cannot see who bought.',
+  });
+  I18N.pat([
+    [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
+    [/^· desativado$/, () => '· inactive'],
+    [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }

@@ -20,7 +20,7 @@ import { ico } from './icones';
 import type { DiaPlano } from './nota';
 import { nivelN } from './prescricao';
 import { grupoEx, kgf } from './progressao';
-import { pronto, rm1, sessL, type CtxHist } from './sessoes';
+import { ehAjuda, pronto, rm1, sessL, type CtxHist } from './sessoes';
 import type { Exercicio } from './tipos';
 
 export const TIPOS_EX = ['Peso livre', 'Máquinas', 'Peso do corpo', 'Elásticos', 'Funcional'];
@@ -40,7 +40,7 @@ export function recDados(c: CtxHist): Recorde[] {
   const L = sessL(c).slice().sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)), rec: Record<string, Omit<Recorde, 'ganho' | 'novo'>> = {};
   for (const s of L) for (const it of s.itens || []) for (const x of it.ser || []) {
     const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0;
-    if (!kg || !r || ISO.has(it.ex) || !EX[it.ex]) continue;
+    if (!kg || !r || ISO.has(it.ex) || !EX[it.ex] || ehAjuda(it.ex)) continue;
     const e = rm1(kg, r), o = rec[it.ex] || (rec[it.ex] = { ex: it.ex, e: 0, kg: 0, r: 0, data: '', hist: [] });
     if (e > o.e + 0.01) { o.hist.push({ e, kg, r, data: s.data }); Object.assign(o, { e, kg, r, data: s.data }); }
   }
