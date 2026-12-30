@@ -6,7 +6,7 @@
  */
 import { enderecoApp } from '../../../shared/lib/enderecos';
 import { registrarEvento } from '../../../services/uso';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { FormProntidaoBase } from '../../../features/prontidao/FormProntidao';
 import { podeAbrirSozinha } from '../../../features/prontidao/preferencias';
 import { useDialogo } from '../../../shared/ui/Dialogo';
@@ -15,6 +15,7 @@ import { dcv } from '../../../shared/lib/unidades';
 import { lerAtivo, useSessaoTreino } from '../sessao';
 import { DlgDiaI, DlgMesT, type AcoesCal } from './DialogosInicio';
 import { MED_NOME, medalhasNovas } from '../../../domain/treino/conquistas';
+import { cuidadosAberto, marcaCuidados, salvarCuidados } from '../../../domain/treino/cuidados';
 import { cirRecente, dores } from '../../../domain/treino/dor';
 import { tempoDia } from '../../../domain/treino/montagem';
 import { exsDoDia } from '../../../domain/treino/nota';
@@ -142,6 +143,9 @@ function CardEstagCurto({ c, abrir }: { c: CtxHist; abrir(html: string): void })
 }
 
 function NotasEsp({ c }: { c: CtxHist }) {
+  const marca = marcaCuidados(c);
+  const [, redesenha] = useReducer((x: number) => x + 1, 0);
+  const aberto = cuidadosAberto(marca, c.hoje), alternar = () => { salvarCuidados(marca, c.hoje, !aberto); redesenha(); };
   const L: ReactNode[] = [];
   if (temEsp(c, 'g')) L.push(<><b>Gestação:</b> sem exercícios deitada de costas a partir do 2º trimestre, sem saltos ou risco de queda. Treine num ritmo em que dá para conversar. Pare e procure sua equipe obstétrica se houver sangramento, perda de líquido, contrações dolorosas, tontura ou dor no peito.</>);
   if (temEsp(c, 'h')) L.push(<><b>Pressão alta:</b> incluímos isometria (agachamento na parede ou prancha), o tipo de exercício que mais reduziu a pressão nos estudos. Não prenda a respiração durante o esforço.</>);
@@ -166,8 +170,10 @@ function NotasEsp({ c }: { c: CtxHist }) {
   }
   if (!L.length) return null;
   return (
-    <div className="card esp">
-      <div className="chead"><h3>Cuidados no seu treino</h3></div>
+    <div className={'card esp' + (aberto ? ' aberta' : '')} data-dobra="">
+      <div className="chead" onClick={alternar}><h3>Cuidados no seu treino</h3>
+        <button type="button" className="btn ghost sm dobra-b" aria-expanded={aberto} aria-label="Cuidados no seu treino"><svg className="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      </div>
       <p className="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p>
       <ul>{L.map((x, i) => <li key={i}>{x}</li>)}</ul>
     </div>

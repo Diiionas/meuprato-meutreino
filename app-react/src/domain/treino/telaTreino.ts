@@ -7,6 +7,7 @@ import { br, esc, nf } from '../../shared/lib/format';
 import { trocarEmojis } from '../../shared/lib/emojisDom';
 import type { UnidadePeso } from '../../shared/lib/unidades';
 import { alTreinoHtml } from './alongamentos';
+import { cuidadosAberto, marcaCuidados, salvarCuidados } from './cuidados';
 import { assimSugHtml, barraMontar, bannerRd, calHtml, dorRespHtml, dorVoltaHtml, vhead, wodHtml } from './blocos';
 import { EX, ISO, LOCAIS, PAD, PAD_G } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
@@ -66,7 +67,8 @@ export function notasEspHtml(c: CtxHist): string {
     if (d.reg === 'lombar' && d.cond === 'hernia') L.push('<b>Hérnia de disco:</b> sem carga nas costas, sem inclinar o tronco com peso e sem abdominais que dobram a coluna. Se a dor descer pela perna ou aparecer formigamento, pare o exercício.');
     if (cirRecente(d)) L.push('<b>Cirurgia no joelho há menos de 6 meses:</b> siga o protocolo do fisioterapeuta. O treino evita agachar, escadas e impacto até a liberação.');
   }
-  return L.length ? `<div class="card esp"><div class="chead"><h3>Cuidados no seu treino</h3></div><p class="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '';
+  const m = COMPAT.original ? '' : marcaCuidados(c);
+  return L.length ? `<div class="card esp${m && cuidadosAberto(m, c.hoje) ? ' aberta' : ''}"${m ? ` data-dobra data-cuid="${m}" data-hoje="${c.hoje}"` : ''}><div class="chead"><h3>Cuidados no seu treino</h3></div><p class="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '';
 }
 export function assimHtml(c: CtxHist, ex: Exercicio, sl: Espaco): string {
   const a = c.cfg.assim as { tipo?: string; reg?: string; lado?: string } | undefined;
@@ -351,9 +353,10 @@ export function prepDobra(r: Element): void {
     b.type = 'button';
     b.className = 'btn ghost sm dobra-b';
     const set = () => { const o = c.classList.contains('aberta'); b.setAttribute('aria-expanded', String(o)); b.setAttribute('aria-label', titCard(c)); b.innerHTML = '<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'; };
-    if (abertas.has(titCard(c))) c.classList.add('aberta');
+    const cuid = (c as HTMLElement).dataset.cuid;
+    if (!cuid && abertas.has(titCard(c))) c.classList.add('aberta');
     set();
-    b.addEventListener('click', () => { c.classList.toggle('aberta'); const t = titCard(c); if (c.classList.contains('aberta')) abertas.add(t); else abertas.delete(t); set(); });
+    b.addEventListener('click', () => { c.classList.toggle('aberta'); if (cuid) { salvarCuidados(cuid, (c as HTMLElement).dataset.hoje || '', c.classList.contains('aberta')); set(); return; } const t = titCard(c); if (c.classList.contains('aberta')) abertas.add(t); else abertas.delete(t); set(); });
     h.addEventListener('click', (e) => { const t = e.target as Element; if (t.closest('button,a,input,select,label') && !t.closest('.dobra-b')) return; if (t.closest('.dobra-b')) return; b.click(); });
     h.appendChild(b);
   });
