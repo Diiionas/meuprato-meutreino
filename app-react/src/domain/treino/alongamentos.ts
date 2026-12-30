@@ -11,8 +11,9 @@ import { ANIMS, DEMOS, IMG } from './dados/midia';
 import { AL_SUG, FLEX_COL, MOB_NOTA } from './dados/mobilidade';
 import { thumbEx } from './demonstracao';
 import { dores, provEf } from './dor';
-import type { DiaPlano } from './nota';
+import { exsDoDia, type DiaPlano } from './nota';
 import { idoso, temEsp } from './perfil';
+import { COMPAT } from './compat';
 import { ladosEx } from './progressao';
 import type { CtxHist } from './sessoes';
 import type { Exercicio } from './tipos';
@@ -41,7 +42,7 @@ export function mobPlano(c: CtxHist): PlanoMob {
       if (prov.includes('girar')) evitar(['torcao_sentado', 'rot_toracica_4ap', 'livro_aberto'], 'gira o tronco');
       if (desce) evitar(['alonga_isquio_deitado'], 'estica o nervo da perna');
       add(aq, ['gato_vaca', ...(her || desce ? ['cobra'] : ['livro_aberto']), ...(desce ? ['nervo_ciatico'] : []), 'bird_dog']);
-      add(pos, ['alonga_flexor_quadril', 'alonga_gluteo_4', 'prancha_lat']);
+      add(pos, ['alonga_flexor_quadril', 'alonga_gluteo_4', ...(COMPAT.original ? ['prancha_lat'] : [])]); // prancha é força, não alongamento: fica no treino
       if (her || desce) nota('centr');
       nota('lomb');
     }
@@ -96,7 +97,12 @@ export function alDe(c: CtxHist, k: string): { aq: string[]; pos: string[] } {
   const P = c.plano as (CtxHist['plano'] & { along?: Record<string, { aq?: unknown; pos?: unknown }> }) | null;
   const d = ((P && P.along) || {})[k] || {}, dia = P && P.dias ? P.dias.find((x) => x.k === k) : null;
   const M = dia && !Array.isArray(d.aq) && !Array.isArray(d.pos) ? mobPlano(c) : null;
-  const f = (t: 'aq' | 'pos') => (Array.isArray(d[t]) ? (d[t] as string[]).filter((id) => EX[id]) : (dia && M && (M[t] || []).length ? alSugestao(c, dia, t) : []));
+  // 30/12/2026: o que já está no treino do dia não se repete no aquecimento nem no pós-treino. Numa lista salva, só saem
+  // os exercícios de força (vieram da sugestão antiga); os alongamentos que a pessoa escolheu ficam
+  let doDia: Set<string> | null = null;
+  const noTreino = (id: string) => { if (!dia || COMPAT.original) return false; doDia ??= new Set(((c.cfg.locais as string[] | undefined) || ['academia']).flatMap((l) => exsDoDia(c, dia, l).map((x) => x?.id ?? ''))); return doDia.has(id); };
+  const f0 = (t: 'aq' | 'pos') => (Array.isArray(d[t]) ? (d[t] as string[]).filter((id) => EX[id]) : (dia && M && (M[t] || []).length ? alSugestao(c, dia, t) : []));
+  const f = (t: 'aq' | 'pos') => f0(t).filter((id) => !(noTreino(id) && !(Array.isArray(d[t]) && EX[id]!.pd === 'mo')) && !(!COMPAT.original && t === 'pos' && id === 'prancha_lat'));
   return { aq: f('aq'), pos: f('pos') };
 }
 export const alDose = (x: Exercicio): string => { const u = ladosEx(x.id); return ISO.has(x.id) ? (u ? '20–40 s cada lado' : '20–40 s') : (u ? '8–10 repetições cada lado' : '8–10 repetições'); };

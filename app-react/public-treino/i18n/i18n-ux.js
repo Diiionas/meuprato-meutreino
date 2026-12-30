@@ -218,3 +218,45 @@ I18N.add({
   [I18N.h('Concluir mesmo assim')]: 'Finish anyway',
   [I18N.h('Voltar e preencher')]: 'Go back and fill in',
 });
+
+/* Cupom de colaborador na tela de planos (29/12/2026). O código tem números, por isso as frases com ele usam modelo. */
+{ const D = {
+  'Tem um cupom?': 'Have a coupon?', 'CÓDIGO': 'CODE', 'Conferindo…': 'Checking…', 'Aplicar': 'Apply', 'Remover': 'Remove',
+  'Cupom aplicado': 'Coupon applied', 'Cupom recusado': 'Coupon declined', 'Cupom não conferido': 'Coupon not checked',
+  'O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.': 'The discounted price now shows on each plan. It cannot be combined with the launch offer.',
+  'Cupom inválido.': 'Invalid coupon.', 'Cupom inválido ou desativado.': 'This coupon is invalid or no longer active.',
+  'Você não pode usar o seu próprio cupom.': 'You cannot use your own coupon.',
+  'O cupom vale só para a primeira compra.': 'The coupon is only valid for a first purchase.',
+  'Não foi possível conferir o cupom agora.': 'We could not check the coupon right now.',
+  'Entre de novo na sua conta e tente outra vez.': 'Sign in to your account again and retry.',
+  'Entre na sua conta primeiro.': 'Sign in to your account first.', 'Falha na conexão.': 'Connection failed.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d);
+  const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.pat([
+    [/^([A-Z0-9_-]{3,20}): (\d+)% de desconto no 1º período\.$/, ([, c, n]) => `${c}: ${n}% off your 1st period.`],
+    [/^Com o cupom ([A-Z0-9_-]{3,20}): (R\$\s?[\d.,]+) no 1º (mês|período)$/, ([, c, v, q]) => `With coupon ${c}: ${rs(v)} for the 1st ${q === 'mês' ? 'month' : 'period'}`]]); }
+
+/* Painel do colaborador, nos dois apps (30/12/2026). */
+{ const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.add({
+    [I18N.h('Seu cupom de colaborador')]: 'Your partner coupon',
+    [I18N.h('A comissão entra quando o pagamento do cliente é confirmado pelo Mercado Pago e é paga por Pix. Por privacidade, você não vê quem comprou.')]: 'Your commission is added when Mercado Pago confirms the customer\'s payment, and it is paid by Pix. For privacy, you cannot see who bought.',
+  });
+  I18N.pat([
+    [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
+    [/^· desativado$/, () => '· inactive'],
+    [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }
+
+/* Ajustes de 30/12/2026: posição mantida parada e barra assistida (o peso anotado é a ajuda da máquina). */
+{ const D = {
+  'Fique parado na posição, sem balançar, e respire devagar.': 'Hold still in the position, without bouncing, and breathe slowly.',
+  'Posição inicial e posição a manter. Ilustração do MeuTreino; em vermelho, os músculos mais trabalhados.': 'Starting position and position to hold. MeuTreino illustration; the most worked muscles are in red.',
+  'Anote quantos kg de ajuda você usou na máquina.': 'Write down how much assistance you used on the machine.',
+  'Você bateu o topo da faixa: tente sem a ajuda da máquina.': 'You hit the top of the range: try it without machine assistance.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  for (const u of ['kg', 'lb']) Object.assign(d, {
+    [I18N.h(`Por causa da dor, aumente a ajuda da máquina para {n} ${u} ou troque o exercício.`)]: `Because of the pain, increase the machine assistance to {n} ${u} or swap the exercise.`,
+    [I18N.h(`Você bateu o topo da faixa: diminua a ajuda da máquina para {n} ${u}.`)]: `You hit the top of the range: lower the machine assistance to {n} ${u}.`,
+    [I18N.h(`Faltaram repetições: aumente a ajuda da máquina para {n} ${u}.`)]: `You fell short on reps: increase the machine assistance to {n} ${u}.`,
+    [I18N.h(`Mantenha a ajuda em {n} ${u} e tente {n} repetição a mais por série.`)]: `Keep the assistance at {n} ${u} and try {n} more rep per set.` });
+  I18N.add(d); }

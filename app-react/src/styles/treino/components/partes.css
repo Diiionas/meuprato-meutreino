@@ -90,7 +90,16 @@ dialog.exzoom::backdrop{background:#0E0F0E}
 .pl2-cupom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border:1px dashed var(--brand);border-radius:12px}
 .pl2-cupom label{font-weight:600}
 .pl2-cupom input{flex:1 1 120px;min-width:0;text-transform:uppercase;letter-spacing:.04em}
-.pl2-cupom .note{flex-basis:100%;margin:0;color:var(--coral,#C9482F)}
+.pl2-cupom.ok{border:2px solid var(--ok)}
+.pl2-cupres{flex:1 1 100%;min-width:0}
+.pl2-cupres.nao{padding:12px;border:2px solid var(--bad);border-radius:12px}
+.pl2-cupres b{display:block;font-size:24px;line-height:1.2;font-weight:800}
+.pl2-cupres.ok b{color:var(--ok)}
+.pl2-cupres.nao b{color:var(--bad)}
+.pl2-cupres p{margin:6px 0 0;font-size:17px;line-height:1.35;font-weight:600;color:var(--ink)}
+.pl2-cupres small{display:block;margin-top:6px;font-size:14px;line-height:1.4}
+:root[data-theme=dark] .esp-prof{background:#3a2417;color:#ffd9bf}
+@media (prefers-color-scheme:dark){:root[data-theme=auto] .esp-prof{background:#3a2417;color:#ffd9bf}}
 .pl2-comcupom{color:var(--brand);font-weight:700}
 .pl2-eco{color:var(--brand)!important;font-weight:600}
 .pl2-card .pagbts{margin-top:auto;padding-top:6px}

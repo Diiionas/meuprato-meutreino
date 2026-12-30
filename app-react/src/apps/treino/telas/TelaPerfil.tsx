@@ -22,7 +22,9 @@ import { registrarEvento } from '../../../services/uso';
 import { baixarFichaPdf } from '../../../services/pdf/fichaTreinoPdf';
 import { limpa } from '../../../services/dados/banco';
 import type { UnidadePeso } from '../../../shared/lib/unidades';
+import { colabHtml } from '../../../domain/assinaturas/colaborador';
 import type { EstadoVendas } from '../../../domain/assinaturas/regras';
+import { useColaborador } from '../../../features/assinaturas/Colaborador';
 import { useAcoes } from '../../../features/assinaturas/Planos';
 import { useVendas } from '../../../features/assinaturas/Vendas';
 import { useDialogo } from '../../../shared/ui/Dialogo';
@@ -74,6 +76,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   const ap = useAcoesPlano();
   const assin = useAcoes();
   const vd = useVendas();
+  const colab = useColaborador();
   const uid = s.estado.usuario?.uid ?? '';
   const { treinos, consent } = s.estado.dados as unknown as { treinos: TreinoArq[]; consent: { em?: string } | null };
   // o assistente abre sozinho para quem ainda não montou o treino (S.wiz no original)
@@ -94,7 +97,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     s.banco.ler<{ cpf?: string }>(caminhoPrivado(uid)).then((d) => { if (vivo) setCpf(cpfOculto(d && d.cpf)); }).catch(() => { if (vivo) setCpf(''); });
     return () => { vivo = false; };
   }, [uid, s.estado.demo, s.banco]);
-  const htmlBase = () => wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf });
+  const htmlBase = () => wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf, colab: colabHtml(colab) });
   // administrador: atalho para o painel (fica no MeuPrato) no começo do Perfil
   const html = () => wiz == null && s.estado.dados.admin ? htmlBase().replace('<div class="card dorcard">', `<p><a class="btn sec" href="${enderecoAdmin()}" target="_blank" rel="noopener">Painel do admin</a></p>$&`) : htmlBase();
   function editarCpf() {

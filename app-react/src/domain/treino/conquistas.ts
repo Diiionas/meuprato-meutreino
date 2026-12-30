@@ -8,13 +8,13 @@ import { addD, esc } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import { EX, ISO } from './dados/biblioteca';
 import { kgf } from './progressao';
-import { aeroL, rm1, segDe, seqSemanas, seriesSess, sessL, volSess, type Aerobio, type CtxHist, type Sessao } from './sessoes';
+import { aeroL, ehAjuda, rm1, segDe, seqSemanas, seriesSess, sessL, volSess, type Aerobio, type CtxHist, type Sessao } from './sessoes';
 
 export interface EventoPR { t: 'forca' | 'carga' | 'reps'; ex: string; data: string; kg: number; r: number; e?: number; antes: number }
 export function eventosPR(c: CtxHist): EventoPR[] {
   const L = sessL(c).slice().sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : (a.ini || 0) - (b.ini || 0))), best: Record<string, { e: number; kg: number; rKg: number }> = {}, ev: EventoPR[] = [];
   for (const s of L) for (const it of s.itens || []) {
-    if (!it || !it.ex || ISO.has(it.ex)) continue;
+    if (!it || !it.ex || ISO.has(it.ex) || ehAjuda(it.ex)) continue;
     const v = (it.ser || []).filter((z) => z && z.ok !== false && Number(z.kg) > 0 && Number(z.r) >= 3 && Number(z.r) <= 15);
     if (!v.length) continue;
     const top = v.reduce((a, z) => (rm1(Number(z.kg), Number(z.r)) > rm1(Number(a.kg), Number(a.r)) ? z : a)), e = rm1(Number(top.kg), Number(top.r)),
@@ -31,7 +31,7 @@ export function eventosPR(c: CtxHist): EventoPR[] {
 export function evolucaoConsistente(c: CtxHist): number {
   const lim = addD(c.hoje, -28), ant: Record<string, number> = {}, rec: Record<string, number> = {};
   for (const s of sessL(c)) for (const it of s.itens || []) {
-    if (!it || ISO.has(it.ex)) continue;
+    if (!it || ISO.has(it.ex) || ehAjuda(it.ex)) continue;
     for (const z of it.ser || []) {
       if (!z || z.ok === false || !(Number(z.kg) > 0) || !(Number(z.r) >= 3) || Number(z.r) > 15) continue;
       const e = rm1(Number(z.kg), Number(z.r)), o = s.data >= lim ? rec : ant;
@@ -86,7 +86,7 @@ export interface Resumo { prs: PR[]; vol: number; volAnt: number | null; series:
 export function resumoTreino(c: CtxHist, s: Sessao): Resumo {
   const ant = sessL(c).filter((x) => x.id !== s.id && (x.data < s.data || (x.data === s.data && (x.ini || 0) < (s.ini || 0)))), prs: PR[] = [];
   for (const it of s.itens || []) {
-    if (ISO.has(it.ex)) continue;
+    if (ISO.has(it.ex) || ehAjuda(it.ex)) continue;
     let melhor: number | null = null, cargaMax = 0;
     for (const x of ant) for (const i2 of x.itens || []) if (i2.ex === it.ex) for (const z of i2.ser || []) { const kg = Number(z.kg) || 0, r = Number(z.r) || 0; if (kg && r) { const e = rm1(kg, r); if (!melhor || e > melhor) melhor = e; if (kg > cargaMax) cargaMax = kg; } }
     if (melhor == null) continue;
