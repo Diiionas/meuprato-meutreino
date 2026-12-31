@@ -1,5 +1,5 @@
 /**
- * Para quem cada estilo e cada divisão é mais indicado, e a sugestão pelo objetivo (30/12/2026). Os textos seguem só o
+ * Para quem cada estilo é mais indicado, e a sugestão pelo objetivo (30/12/2026). Os textos seguem só o
  * que a pesquisa no PubMed sustentou. É recomendação: nada é bloqueado, trocado sozinho ou usado para montar o treino.
  * A ligação entre objetivo e estilo é uma escolha do app baseada nos estudos; nenhum estudo testou essa regra.
  */
@@ -17,25 +17,7 @@ export const INDICADO: Readonly<Record<string, string>> = {
   calis: 'Indicado para treinar com pouco equipamento e ganhar força nos braços, peito e ombros. Ainda há poucos estudos sobre ganho de massa nas pernas.',
   hib: 'Indicado para juntar força, massa e saúde do coração. Se seu foco é explosão, separe a musculação do cardio.',
 };
-const PPL = 'Prática para 3 ou 6 dias. Com 6 dias, cada músculo treina 2 vezes por semana.';
-export const INDICADO_DIV: Readonly<Record<string, string>> = {
-  full: 'Prática para quem treina 2 ou 3 dias. Se faltar um dia, nenhum músculo fica sem treino na semana.',
-  ul: 'Prática para 4 dias: cada parte do corpo treina 2 vezes por semana.',
-  ppl: PPL,
-  abc: PPL,
-  abcd: 'Prática para 4 dias, para quem prefere focar em poucos músculos por treino.',
-  abcde: 'Prática para 5 dias, para quem gosta de um músculo por dia. Cada treino precisa ter mais séries.',
-};
-/** como cada divisão funciona, em uma linha */
-export const COMO_DIV: Readonly<Record<string, string>> = {
-  full: 'Todos os grandes músculos em cada treino.',
-  ul: 'Alterna parte de cima e pernas.',
-  ppl: 'Três treinos: peito, ombro e tríceps; costas e bíceps; pernas.',
-  abc: 'A: peito e tríceps · B: costas e bíceps · C: pernas e ombros.',
-  abcd: 'A: peito e tríceps · B: costas e bíceps · C: pernas · D: ombros e abdômen.',
-  abcde: 'A: peito · B: costas · C: pernas · D: ombros · E: braços.',
-};
-export const DIV_IGUAL = 'Com o mesmo total de séries na semana, as divisões dão resultado parecido. Escolha a que você consegue manter.';
+export const APP_MONTA = 'O app monta o resto com seu perfil: dias, tempo, locais, equipamentos e cuidados de saúde.';
 export const SO_SUGESTAO = 'É só uma sugestão: você pode escolher qualquer estilo.';
 export const SAUDE_NAO_INFORMADA = 'Se você tem algum problema de saúde, prefira o Tradicional: é mais simples controlar a carga e o ritmo.';
 

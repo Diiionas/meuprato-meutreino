@@ -43,10 +43,6 @@ export const escTodos = (id: string): Record<string, string> => Object.fromEntri
 
 export function estiloAviso(k: string, n: number): string {
   if (!n) return '';
-  if (!COMPAT.original) { // textos revistos em 30/12/2026: com o mesmo total de séries, a frequência não muda o ganho de massa
-    if ((k === 'abcd' && n < 4) || (k === 'abcde' && n < 5) || (k === 'ul' && n < 4) || ((k === 'ppl' || k === 'abc') && n !== 3 && n !== 6)) return `Com ${n} dia${n > 1 ? 's' : ''} por semana, os treinos entram em rodízio: você faz sempre o próximo da sequência.`;
-    return k === 'full' && n >= 5 ? 'Corpo inteiro com 5 ou 6 dias funciona, mas cada treino fica mais curto. Uma divisão pode ser mais confortável.' : '';
-  }
   if ((k === 'abcd' && n < 4) || (k === 'abcde' && n < 5)) return `Com ${n} dia${n > 1 ? 's' : ''} por semana os treinos entram em rodízio: você faz sempre o próximo da sequência, e cada músculo é treinado menos de 1 vez por semana. Para ganhar massa, o ideal é treinar cada músculo pelo menos 2 vezes; com poucos dias, corpo inteiro ou superior/inferior rendem mais.`;
   if (k === 'abcde') return 'Cada músculo é treinado 1 vez por semana. Funciona, mas os estudos mostram resultados um pouco melhores treinando cada músculo 2 vezes; se o tempo permitir, superior/inferior ou empurrar/puxar/pernas são alternativas.';
   if ((k === 'ul' && n < 4) || ((k === 'ppl' || k === 'abc') && n !== 3 && n !== 6)) return `Com ${n} dia${n > 1 ? 's' : ''} por semana os treinos entram em rodízio: você faz sempre o próximo da sequência, e cada músculo é treinado ${(k === 'ul' ? n / 2 : n / 3) < 1.5 ? 'cerca de 1 vez' : 'mais de 1 vez'} por semana.${(k === 'ul' ? n / 2 : n / 3) < 1.5 ? ' Para ganhar massa, o ideal é pelo menos 2 vezes; corpo inteiro funciona melhor com poucos dias.' : ''}`;
