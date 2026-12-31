@@ -77,12 +77,16 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
   const pausada = mp && vendasPausadas(E, hj);
   const [cupom, setCupom] = useState<CupomAp | null>(null);
   const cp = (promo?: boolean) => (promo || !cupom ? undefined : cupom); // o cupom não vale junto com a oferta
+  /** Pix em destaque (31/12/2026): vem antes do cartão e é o botão principal */
+  const pixAntes = (id: string) => pix && pixOk(id) && !COMPAT.original;
+  const btPix = (id: string, promo?: boolean): ReactNode => <button className={`btn ${promo ? '' : 'sm'}${pixAntes(id) ? '' : ' sec'}`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button>;
   const bt = (id: string, promo?: boolean): ReactNode =>
     // antes da abertura ninguém começa um plano; quem já tem um Pix ativo continua podendo renovar
     pausada && !(ja && pix && pixOk(id)) ? <span className="note">{`Assinaturas a partir de ${diaPorExtenso(E.vendas!.abreEm!)}.`}</span> : mp ? (
       <div className="pagbts">
-        <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
-        {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
+        {pixAntes(id) ? btPix(id, promo) : null}
+        <button className={`btn ${promo ? '' : 'sm'}${pixAntes(id) ? ' sec' : ''}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
+        {pix && pixOk(id) && !pixAntes(id) ? btPix(id, promo) : null}
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>

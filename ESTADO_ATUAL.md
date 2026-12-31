@@ -73,6 +73,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   assinatura contratada e não entra em laço; treino esquecido pergunta antes de recomeçar; nível da corrida vem das corridas
   registradas (`nivelCorrida`); dor lombar que desce tira corrida e saltos (`lombarDesce`). Testes em `ronda3112.test.ts`.
   Falta um nutricionista conferir a faixa de carboidrato e um profissional de Educação Física os cortes da corrida.
+- **Ajustes restantes da ronda (31/12), montado em `docs/`; falta o Johnny aprovar o PR e publicar:** na escolha de plano o
+  Pix vem primeiro e em destaque (cartão ao lado, só a ordem e a cor dos botões mudaram); `robots.txt` dos dois apps libera a
+  busca. Séries de peito medidas em 600 planos novos do estilo tradicional: com 60 min ou mais e 3 dias ou mais, de 9 a 12 por
+  semana. Com 2 dias ou 30 min ficam abaixo de 10, porque não cabem no tempo. Plano já salvo não muda sozinho.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente
