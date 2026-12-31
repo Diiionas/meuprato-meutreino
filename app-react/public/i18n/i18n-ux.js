@@ -243,3 +243,32 @@ I18N.add({
   'Ao adicionar um alimento, busque produtos embalados pelo código de barras: com a câmera ou digitando os números. Os valores vêm do Open Food Facts, uma base aberta e gratuita, e o produto fica salvo em "Seus produtos" para as próximas vezes.': 'When adding a food, look up packaged products by barcode: with the camera or by typing the numbers. Values come from Open Food Facts, a free and open database, and the product is saved in "Your products" for next time.' }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+
+/* calorias por foto (31/12/2026; função desligada) */
+{ const D = {
+  'Calorias por foto': 'Calories from a photo',
+  'Para analisar o prato, a foto é enviada a uma inteligência artificial da Anthropic, empresa dos Estados Unidos.': 'To analyze your plate, the photo is sent to an artificial intelligence from Anthropic, a company in the United States.',
+  'Vai só a foto, sem seu nome, e-mail ou local. Evite mostrar rostos.': 'Only the photo is sent, without your name, email or location. Avoid showing faces.',
+  'Nós não guardamos a foto. A Anthropic informa que apaga em até 30 dias, salvo exceções de segurança ou da lei.': 'We don\'t keep the photo. Anthropic states that it deletes it within 30 days, except for safety or legal reasons.',
+  'É opcional: você pode continuar registrando pelo nome ou pelo código de barras.': 'It\'s optional: you can keep logging by name or barcode.',
+  'Agora não': 'Not now',
+  'Autorizo o envio': 'I authorize sending',
+  'Não consegui salvar. Confira a internet e tente de novo.': 'Couldn\'t save. Check your connection and try again.',
+  'Fotografe de cima, com o prato inteiro. O resultado é uma estimativa: você confere antes de registrar.': 'Take it from above, with the whole plate. The result is an estimate: you review it before logging.',
+  'Foto do prato': 'Photo of your plate',
+  'Analisando a foto…': 'Analyzing the photo…',
+  'Não encontrei comida nessa foto. Tente de cima, com o prato inteiro e boa luz.': 'I couldn\'t find food in this photo. Try from above, with the whole plate and good light.',
+  'Sem conexão. Confira a internet e tente de novo.': 'No connection. Check your internet and try again.',
+  'Não consegui ler essa foto. Tente outra.': 'Couldn\'t read this photo. Try another one.',
+  'Escolha o alimento nos itens marcados ou remova.': 'Choose the food for the flagged items or remove them.',
+  'Estimativa por foto: pode errar bastante, principalmente em pratos cheios, óleo e molhos. Corrija os alimentos e as gramas.': 'Photo estimate: it can be quite wrong, especially with full plates, oil and sauces. Correct the foods and grams.',
+  'Escolha…': 'Choose…',
+  'g ou ml': 'g or ml',
+  'Incluir outro alimento': 'Add another food',
+  'Total estimado: {n} kcal': 'Estimated total: {n} kcal',
+  'Alimentos registrados.': 'Foods logged.',
+  'Você já usou as {n} fotos de hoje. Amanhã tem mais.': 'You\'ve used today\'s {n} photos. More tomorrow.',
+  'Não consegui analisar a foto agora. Tente de novo ou busque o alimento pelo nome.': 'Couldn\'t analyze the photo right now. Try again or search for the food by name.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d);
+  I18N.pat([[/^Não está na tabela: (.+)\. Escolha o mais parecido\.$/, ([, n], tr) => 'Not in the table: ' + tr(n) + '. Choose the closest one.']]); }

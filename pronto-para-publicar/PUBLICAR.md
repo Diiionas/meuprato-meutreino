@@ -228,3 +228,12 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - No celular, a barra do topo se recolhe ao rolar para baixo e volta ao rolar para cima; as sub-abas (Treino/Cardio/Exercícios e Progresso/Avaliação/Metas) ficam fixas ao rolar.
 - Áreas de toque de pelo menos 44 px (troca Prato/Treino, sub-abas, idioma, Sair da demonstração, campos, botões de abrir refeição, ícones de ajuda).
 - Código: shared/ui/navegacao.ts (+ testes) e o fim de components/partes.css.
+
+## Calorias por foto: como ligar (hoje está DESLIGADA)
+Só funciona com as duas travas abertas: a variável `ANTHROPIC_API_KEY` no Netlify **e** o campo `fotoPrato` = `true` (booleano) no documento
+`config/vendas` do Firestore. Sem elas, o botão não aparece e o servidor recusa qualquer pedido. Cada passo precisa do ok do Johnny:
+1. Conta paga em platform.claude.com, com um limite mensal de gasto, e a chave cadastrada só no Netlify.
+2. Atualizar os termos: envio da foto à Anthropic (Estados Unidos) e o registro de uso `foto_uso` (código da conta e dia), que fica depois de apagar a conta.
+3. Publicar as funções no Netlify (gasta créditos) e as páginas no Firebase.
+4. Testar com fotos reais, conferindo gramas, tempo de resposta e custo, e só então deixar `fotoPrato` ligado. O campo vale para todos os assinantes adultos.
+Para desligar na hora: `fotoPrato` = `false`.
