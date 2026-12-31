@@ -1,4 +1,5 @@
 /** MeuTreino: telas do app depois de entrar (parte baixada à parte do arquivo principal; ver shared/ui/Partes). */
+import { PASSO } from '../../domain/treino/questionario';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FolhaRegistroT } from './FolhaRegistro';
 import { folhaRegistroHtml } from '../../domain/treino/folhaRegistro';
@@ -101,7 +102,7 @@ export function Telas({ d }: { d: DadosTreino }) {
         dor: () => perfil.abrirDor(null), salvarPeso: (id, fecharFolha) => void salvarPesoT(id, fecharFolha),
       }} /></>}
       avisoHtml={(k) => avisoPlanoHtml(vendas.E, 'treino', vendas.hj, k)}
-      telas={{ inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} comecar={treino.comecar} aqAbrir={aerobio.abrirAqRapido} verSaude={() => perfil.abrirWiz(2)} /></> }}
+      telas={{ inicio: <><AvisoPlano view="inicio" /><AvisoTeste /><TelaInicioT c={c} nome={estado.usuario?.nome ?? ''} unid={d.unid} pront={d.pront} comecar={treino.comecar} aqAbrir={aerobio.abrirAqRapido} verSaude={() => perfil.abrirWiz(PASSO.seguranca)} /></> }}
       telasHtml={{ treino, exercicios, alongamentos, aerobio, progresso, perfil, montar }}
     />
   );

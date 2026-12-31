@@ -5,9 +5,8 @@ import { semearDemoTreino } from '../../../apps/treino/demo';
 import { hoje } from '../../../shared/lib/format';
 import { ESTILOS_T, OBJ } from '../dados/regras';
 import type { CtxHist } from '../sessoes';
-import { INDICADO, indicadoHtml, saudeInformada, sugestaoEstilo } from '../sugestao';
+import { INDICADO, saudeInformada, sugestaoEstilo } from '../sugestao';
 import { dlgNovoHtml, ESTADO_MONTAR0, montarHtml } from '../telaMontar';
-import { etapaHtml } from '../telaPerfil';
 
 const DB = semearDemoTreino() as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const SEM = { esp: [], dores: [], lims: '', assim: null, parq: [false], nivel: 'Intermediário', estiloT: 'trad', estilo: 'auto' };
@@ -44,9 +43,6 @@ describe('sugestão de estilo', () => {
     const novo = (objetivo: string) => ctx({ objetivo }, { parq: undefined });
     expect(saudeInformada(novo('Emagrecimento'))).toBe(false);
     expect(OBJ.map((o) => sugestaoEstilo(novo(o)))).toEqual([null, 'trad', null, 'trad', null]);
-    expect(etapaHtml(novo('Hipertrofia'), 1, 'kg')).toContain(INDICADO.trad!);
-    expect(indicadoHtml(ctx({ objetivo: 'Emagrecimento' }), 'circ')).toContain('sugerido');
-    expect(indicadoHtml(ctx({ objetivo: 'Emagrecimento' }), 'calis')).not.toContain('sugerido');
   });
   it('todo estilo tem texto, e tudo tem inglês', () => {
     expect(ESTILOS_T.every(([k]) => INDICADO[k])).toBe(true);

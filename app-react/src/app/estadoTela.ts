@@ -9,8 +9,10 @@ export interface EstadoTela {
   mealAb: Set<number> | null;
   /** item em troca na Dieta: "refeição_item" */
   troca: string | null;
-  /** etapa do cadastro em edição no Perfil (null = fora do assistente) */
+  /** parte do cadastro completo em edição no Perfil (null = nenhuma) */
   wiz: number | null;
+  /** pergunta aberta no questionário rápido (null = fechado; 6 = plano pronto, 7 = perfil salvo) */
+  quest: number | null;
   /** folha "O que você quer registrar?" aberta */
   registro: boolean;
   /** período do gráfico de prontidão (7 ou 30 dias) */
@@ -19,7 +21,7 @@ export interface EstadoTela {
   cmp: { a: string | null; b: string | null; pose: 'frente' | 'lado' | 'costas' };
 }
 
-let estado: EstadoTela = { mealAb: null, troca: null, wiz: null, registro: false, rdPer: 7, cmp: { a: null, b: null, pose: 'frente' } };
+let estado: EstadoTela = { mealAb: null, troca: null, wiz: null, quest: null, registro: false, rdPer: 7, cmp: { a: null, b: null, pose: 'frente' } };
 const ouvintes = new Set<() => void>();
 
 export const lerTela = (): EstadoTela => estado;

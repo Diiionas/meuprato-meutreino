@@ -42,6 +42,8 @@ export const GEST_KCAL = [0, 340, 452, 330, 400] as const;
 
 export const FORA = ['Sedentário (sentado quase o dia todo)', 'Pouco ativo', 'Ativo (anda bastante)', 'Muito ativo (trabalho físico)'] as const;
 export const OBJ = ['Emagrecimento', 'Hipertrofia', 'Manutenção', 'Recomposição corporal', 'Desempenho esportivo'] as const;
+/** nome curto do objetivo nos questionários dos dois apps; o valor guardado continua o de OBJ */
+export const OBJ_NOME: Readonly<Record<string, string>> = { 'Emagrecimento': 'Emagrecer', 'Hipertrofia': 'Ganhar massa', 'Manutenção': 'Manter', 'Recomposição corporal': 'Perder gordura e ganhar massa', 'Desempenho esportivo': 'Melhorar no esporte' };
 
 export const QS: readonly EtapaCadastro[] = [
   {

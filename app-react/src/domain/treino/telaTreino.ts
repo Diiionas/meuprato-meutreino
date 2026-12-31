@@ -26,7 +26,7 @@ import { temaMistura } from '../../shared/lib/tema';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
 import { cardioDoTreino, cardioTreinoHtml } from './cardioTreino';
-import { COMPAT } from './compat';
+import { COMPAT, enx } from './compat';
 import { exThumb } from './telaExercicios';
 import { sessaoNavegacaoHtml } from './sessaoNavegacao';
 import { descansoApos, grupoDe, rotuloGrupo, tecAuto, tecPode, tecResumoHtml, TECNICAS, alvoPiramide, type TecK } from './tecnicas';
@@ -34,7 +34,7 @@ import { descansoApos, grupoDe, rotuloGrupo, tecAuto, tecPode, tecResumoHtml, TE
 /* ----- cartões compartilhados com o Início (versão em texto, como no original) ----- */
 export function cardMontarHtml(c: CtxHist): string {
   const temCad = ['sexo', 'idade', 'peso', 'objetivo'].every((k) => c.cad[k]);
-  return `<div class="card hero"><svg class="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100"/></svg><h2>Vamos montar seu treino</h2><p>${temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : 'Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.'}</p><a class="btn" href="#perfil" data-act="ir-wiz" style="margin-top:10px">Começar agora</a></div>`;
+  return `<div class="card hero"><svg class="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100"/></svg><h2>Vamos montar seu treino</h2><p>${temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : enx('Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.', 'Responda 7 perguntas rápidas e o app monta tudo.')}</p><a class="btn" href="#perfil" data-act="ir-wiz" style="margin-top:10px">Começar agora</a></div>`;
 }
 export function cardLeveHtml(c: CtxHist): string {
   const m = pedeLeve(c);
