@@ -2,7 +2,7 @@
  * Tela Hoje do MeuPrato no layout "Mistura" (dez/2026), igual à prévia aprovada:
  * cabeçalho curto, conta do dia, semana + peso lado a lado, lista de refeições com a da vez aberta
  * e, no rodapé, a busca de alimento com o botão de código de barras.
- * Os cartões de água, avisos e revisões continuam abaixo, sem mudar o que fazem.
+ * Os cartões de água e avisos continuam abaixo, sem mudar o que fazem.
  */
 import type { ReactNode } from 'react';
 import { consumoDoDia, soma } from '../../domain/alimentos/itens';
@@ -32,7 +32,9 @@ interface Props {
   abrirDia(d: string): void;
   abrirMes(): void;
   registrarPeso(): void;
-  /** cartões que continuam embaixo (água, avisos, revisões) */
+  /** última pesagem há mais de 2 semanas: o quadro de peso convida a atualizar */
+  pesoAntigo?: boolean;
+  /** cartões que continuam embaixo (água, avisos) */
   children?: ReactNode;
 }
 
@@ -78,6 +80,15 @@ export function InicioMistura(P: Props) {
     return v.map((x, i) => `${((i / (v.length - 1)) * 100).toFixed(1)},${(3 + (1 - (x - lo) / d) * 14).toFixed(1)}`).join(' ');
   })() : '';
 
+  const quadroPeso = (rodape?: ReactNode) => t ? (
+    <>
+      <b className="mx-peso-t">Peso</b>
+      <span className="mx-peso-v">{nf(paraTela(t.ult.peso, P.unid), 1)}</span>
+      {rodape ?? (t.ritmo != null ? <span className={'mx-peso-r' + (t.ritmo > 0.05 ? ' sobe' : '')}>{`${t.ritmo > 0 ? '+' : t.ritmo < 0 ? '−' : ''}${nf(Math.abs(paraTela(t.ritmo, P.unid)), 1)} ${P.unid}/sem`}</span> : <span className="mx-peso-r neutro">{P.unid}</span>)}
+      {pts ? <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} /></svg> : null}
+    </>
+  ) : null;
+
   return (
     <>
       <div className="mx-topo">
@@ -109,12 +120,9 @@ export function InicioMistura(P: Props) {
         </section>
         <section className="mx-card mx-peso" aria-label="Peso">
           {t ? (
-            <a href="#progresso">
-              <b className="mx-peso-t">Peso</b>
-              <span className="mx-peso-v">{nf(paraTela(t.ult.peso, P.unid), 1)}</span>
-              {t.ritmo != null ? <span className={'mx-peso-r' + (t.ritmo > 0.05 ? ' sobe' : '')}>{`${t.ritmo > 0 ? '+' : t.ritmo < 0 ? '−' : ''}${nf(Math.abs(paraTela(t.ritmo, P.unid)), 1)} ${P.unid}/sem`}</span> : <span className="mx-peso-r neutro">{P.unid}</span>}
-              {pts ? <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} /></svg> : null}
-            </a>
+            P.pesoAntigo ? (
+              <button type="button" className="mx-peso-antigo" onClick={P.registrarPeso}>{quadroPeso(<span className="mx-peso-r sobe">Atualizar peso</span>)}</button>
+            ) : <a href="#progresso">{quadroPeso()}</a>
           ) : (
             <button type="button" className="mx-peso-vazio" onClick={P.registrarPeso}><b className="mx-peso-t">Peso</b><span>Registrar</span></button>
           )}

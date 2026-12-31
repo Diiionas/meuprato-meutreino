@@ -1,6 +1,8 @@
 /** MeuPrato: telas do app depois de entrar (parte baixada à parte do arquivo principal; ver shared/ui/Partes). */
 import { useSessao } from './sessao';
 import { useView } from './rotas';
+import { useContexto } from './useContexto';
+import { temPonto } from '../features/metas/Revisoes';
 import { Shell } from './shell/Shell';
 import { TelaInicio } from '../features/inicio/TelaInicio';
 import { TelaDieta } from '../features/dieta/TelaDieta';
@@ -24,9 +26,11 @@ export function AppConta() {
   const view = useView(estado.dados.admin);
   const nov = useNovidades();
   const ass = useAcoes();
+  const ponto = temPonto(useContexto());
   return (
     <>
     <Shell
+      ponto={ponto}
       view={view}
       admin={estado.dados.admin}
       demo={estado.demo}

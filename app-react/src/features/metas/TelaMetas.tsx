@@ -17,6 +17,7 @@ import { CardCompletar } from '../inicio/TelaInicio';
 import { comHist, usePlano } from '../plano/usePlano';
 import { Cabecalho } from '../progresso/Cabecalho';
 import { CardEsportiva, CardGasto, CardPartes, CardSuplementos } from './CardsEnergia';
+import { LinhasRevisao } from './Revisoes';
 import { AvisoSituacao, textoBloqueio } from './AvisoSituacao';
 
 /* "Ver referências" vale enquanto o app estiver aberto (S.verRefs no original) */
@@ -151,6 +152,7 @@ export function TelaMetas() {
   return (
     <>
       {cab}
+      <LinhasRevisao />
       <div className="grid gmain">
         <div className="grid pg-col">
           <div className="card">
