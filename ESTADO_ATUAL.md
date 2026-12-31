@@ -69,6 +69,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   escolhido no primeiro treino e dá para trocar; quem já tem treino cai num resumo e muda só um item. No MeuPrato, os campos
   opcionais ficam nos cartões do Perfil. Perguntas de segurança e bloqueios iguais. Regras em `src/domain/treino/questionario.ts` e
   `src/domain/cadastro/questionario.ts`.
+- **Correções da ronda (31/12), montado em `docs/`; falta o Johnny testar, `pronto-para-publicar/` e publicar:** painel conta só
+  assinatura contratada e não entra em laço; treino esquecido pergunta antes de recomeçar; nível da corrida vem das corridas
+  registradas (`nivelCorrida`); dor lombar que desce tira corrida e saltos (`lombarDesce`). Testes em `ronda3112.test.ts`.
+  Falta um nutricionista conferir a faixa de carboidrato e um profissional de Educação Física os cortes da corrida.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente
