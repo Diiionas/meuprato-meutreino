@@ -232,3 +232,14 @@ I18N.add({
   'Dispensar por {n} semanas': 'Dismiss for {n} weeks' }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+
+/* leitor de código de barras pela câmera (31/12/2026) */
+{ const D = {
+  'Abrindo a câmera…': 'Opening the camera…',
+  'Este navegador não abre a câmera. Digite os números que ficam embaixo das barras.': 'This browser can\'t open the camera. Type the numbers printed below the bars.',
+  'A câmera está bloqueada para este site. Libere nos ajustes do navegador ou digite os números.': 'The camera is blocked for this site. Allow it in your browser settings or type the numbers.',
+  'Não consegui abrir a câmera. Tente de novo ou digite os números.': 'Couldn\'t open the camera. Try again or type the numbers.',
+  'Não consegui carregar o leitor. Confira a internet ou digite os números.': 'Couldn\'t load the scanner. Check your connection or type the numbers.',
+  'Ao adicionar um alimento, busque produtos embalados pelo código de barras: com a câmera ou digitando os números. Os valores vêm do Open Food Facts, uma base aberta e gratuita, e o produto fica salvo em "Seus produtos" para as próximas vezes.': 'When adding a food, look up packaged products by barcode: with the camera or by typing the numbers. Values come from Open Food Facts, a free and open database, and the product is saved in "Your products" for next time.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

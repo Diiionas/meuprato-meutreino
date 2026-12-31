@@ -23,7 +23,8 @@ export function BarraRegistroAlimento({ antesDeAbrir }: { antesDeAbrir?: () => v
         }}
       />,
     );
-    dlg.aposAbrir(() => document.getElementById(camera ? 'cbCod' : 'aBusca')?.focus());
+    // com a câmera, o foco fica no botão: num campo, o teclado do celular cobriria a imagem
+    if (!camera) dlg.aposAbrir(() => document.getElementById('aBusca')?.focus());
   }
 
   return (
