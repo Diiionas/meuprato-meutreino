@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: questionário de dor (etapas e leitura) e lembretes iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { hoje } from '../../../shared/lib/format';
@@ -28,6 +29,10 @@ function dorAleatoria(r: () => number): DorQ {
   const reg = pick(r, Object.keys(REG)), R = REG[reg]!;
   return { ...dorNova(), reg, lado: R.lado ? pick(r, ['esq', 'dir', 'ambos']) : '', ponto: pick(r, ['', ...R.pontos]), tipo: pick(r, ['', 'art', 'mus']), inicio: pick(r, ['', 'agudo', 'cron']), padrao: pick(r, ['', 'mov']), int: Math.floor(r() * 11), provoca: sub(r, R.mov.map((m) => m[0]), 0.4), semProb: sub(r, R.mov.map((m) => m[0]), 0.3), carga: pick(r, ['', 'carga', 'sempre']), diag: r() < 0.3 ? 'Tendinite <x>' : '', restr: r() < 0.3 ? 'Evitar "peso"' : '', alertas: sub(r, ALERTAS, 0.1), ...(reg === 'lombar' && r() < 0.5 ? { cond: 'hernia' } : {}), ...(reg === 'joelho' && r() < 0.5 ? { cir: 'lca', cirTempo: pick(r, ['6m', '12m', 'mais']) } : {}) } as DorQ;
 }
+
+// comparação com o app original: textos enxutos de dez/2026 desligados (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('questionário de dor', () => {
   it('6 etapas e a leitura de cada uma em 150 dores', () => {

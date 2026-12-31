@@ -4,6 +4,7 @@
  * condicionamento (cardWod), recordes, histórico, o treino feito (dlgSess), conquistas (dlgConquistas) e o relatório
  * de 30 dias (relatorioHtml). Geram a mesma marcação (texto) do original.
  */
+import { enx } from './compat';
 import { addD, br, esc, n0, nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import type { RespostaProntidao } from '../contexto';
@@ -74,7 +75,7 @@ export function rdHistHtml(c: CtxHist, pront: Pront, rdPer: number): string {
   return `<div class="card"><div class="chead"><h3>Prontidão</h3><div class="segf" role="group" aria-label="Período"><button aria-pressed="${n === 7}" data-act="rd-per" data-n="7">7 dias</button><button aria-pressed="${n === 30}" data-act="rd-per" data-n="30">30 dias</button></div></div>
    <svg viewBox="0 0 ${W} ${H + 16}" class="rdchart" role="img" aria-label="Prontidão diária nos últimos ${n} dias"><line x1="0" x2="${W}" y1="${H - 75 / 100 * H}" y2="${H - 75 / 100 * H}" class="rdg"/><line x1="0" x2="${W}" y1="${H - 40 / 100 * H}" y2="${H - 40 / 100 * H}" class="rdg"/>${bars}</svg>
    <div class="rdkpi"><div><b>${ms != null ? Math.round(ms) : '–'}</b><span>média${mp != null && ms != null ? ` (${ms - mp >= 0 ? '+' : ''}${Math.round(ms - mp)} vs. período anterior)` : ''}</span></div><div><b>${hs != null ? nf(hs, 1) + ' h' : '–'}</b><span>sono médio</span></div><div><b>${es != null ? nf(es, 1) : '–'}</b><span>estresse (1 a 5)</span></div><div><b>${rm != null ? nf(rm, 1) : '–'}</b><span>recuperação (1 a 5)</span></div></div>
-   <p class="note" style="margin-bottom:0">${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino. Ver duas coisas mudando juntas não quer dizer que uma causou a outra.</p></div>`;
+   <p class="note" style="margin-bottom:0">${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino.${enx(' Ver duas coisas mudando juntas não quer dizer que uma causou a outra.', '')}</p></div>`;
 }
 export function barrasSemanas(c: CtxHist): string {
   const seg0 = segDe(c.hoje), alvo = Math.max(1, ((c.cfg.diasSem as number[] | undefined) || []).length), W = 8, L = Array.from({ length: W }, (_, i) => { const s = addD(seg0, -(W - 1 - i) * 7); return [s, semanaSess(c, s).length] as [string, number]; }), mx = Math.max(alvo, ...L.map((x) => x[1]), 1);

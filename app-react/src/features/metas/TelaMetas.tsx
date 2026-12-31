@@ -45,7 +45,7 @@ function Previa({ m, fa, de, pr, R }: { m: Metas; fa: string | number; de: strin
         <div><span>Em 4 semanas</span><b>{`${nf(uC(m.peso + x.kg * 4))} ${U}`}</b></div>
         <div><span>Em 12 semanas</span><b>{`${nf(uC(m.peso + x.kg * 12))} ${U}`}</b></div>
       </div>
-      <p className="note mt-n8">{R('Conta simples: cerca de 7.700 kcal equivalem a 1 kg. Na vida real o ritmo diminui com o tempo, porque o gasto cai junto com o peso (Hall et al., 2011). A balança mostra o ritmo verdadeiro.')}</p>
+      <p className="note mt-n8">{R('Estimativa: o ritmo real diminui com o tempo (Hall et al., 2011).')}</p>
     </>
   );
 }
@@ -91,7 +91,7 @@ function Ajuste({ m, R }: { m: Metas; R(s: string): string }) {
   return (
     <form {...db.card('card sticky')} id="fAj" noValidate hidden={m.ado} onSubmit={(e) => void salvar(e)}>
       <div className="chead" onClick={db.onClickTitulo}><h3>Ajustar manualmente</h3>{db.botao}</div>
-      <p className="note">Mexa nos valores e veja na hora o que muda: a meta, os macros e quanto peso você tende a perder ou ganhar por semana.</p>
+      <p className="note">Mude os valores e veja o resultado na hora.</p>
       <label className="f">Fator de atividade<input type="text" inputMode="decimal" id="ajFator" min="1.1" max="2.2" {...campo('fa')} /><span className="help">{`Automático: ${nf(m.fatorA, 3)}`}</span></label>
       <label className="f">Déficit (+) ou superávit (−), em %<input type="text" inputMode="numeric" id="ajDef" min="-20" max="30" {...campo('de')} /><span className="help">{`Automático: ${Math.round(m.defA * 100)}%`}</span></label>
       <label className="f">Proteína total (g/dia)<input type="text" inputMode="numeric" id="ajProt" min="40" max="350" {...campo('pr')} /><span className="help">{`Automático: ${Math.round(m.protA)} g`}</span><span className="err" id="ajErr">{erro}</span></label>

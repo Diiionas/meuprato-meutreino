@@ -2403,28 +2403,17 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 :root[data-tema=mistura][data-app=treino] .shell-redesign .exl.ativa .card.exc.cdt {position:relative;padding:0}
 :root[data-app=treino] .cdt .cdt-reg {margin:0 14px 14px;min-height:44px}
 
-/* Trocar ou criar treino e questionário: quadro do estilo escolhido (30/12/2026) */
-:root[data-app=treino] .mficha {display:grid;gap:8px;margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:var(--surface2);color:var(--ink);font-size:15px;line-height:1.45}
-:root[data-app=treino] .mficha .mf-t {font-size:17px;font-weight:700;line-height:1.25}
-:root[data-app=treino] .mficha .mf-n {font-size:14px;color:var(--mut)}
-:root[data-app=treino] .mficha .mf-s {display:block;border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font-size:14px;color:var(--ok)}
-:root[data-app=treino] .mficha .mf-s>span+span {color:var(--mut)}
-:root[data-app=treino] .mficha .mf-d summary {cursor:pointer;font-size:14px;font-weight:600;color:var(--mut);min-height:32px;align-content:center}
-:root[data-app=treino] .mficha .mf-d span {display:block;font-size:14px;color:var(--mut);padding-top:2px}
-:root[data-app=treino] .mnova .mn-top {margin:0;font-size:14px;color:var(--mut)}
-:root[data-app=treino] .mnova .mn-top b {color:var(--ink)}
-:root[data-app=treino] .mnova h3 {margin:12px 0 0;font-size:18px}
-:root[data-app=treino] .mnova .mtipos {grid-template-columns:1fr 1fr;margin:10px 0 0}
-:root[data-app=treino] .mnova .mtipo {min-height:58px;border-radius:14px;font-size:15px;gap:4px}
+/* Trocar ou criar treino: só o estilo (31/12/2026) */
+:root[data-app=treino] .mnova .mtipos {grid-template-columns:1fr 1fr;margin:0}
+:root[data-app=treino] .mnova .mtipo {min-height:64px;border-radius:14px;font-size:15px;gap:4px}
 :root[data-app=treino] .mnova .mtipo .mat {font-size:12px}
-:root[data-app=treino] .mnova .mn-selo {font-size:12px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:20px;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
-:root[data-app=treino] .mnova .mn-app {margin:14px 0 8px;font-size:14px;line-height:1.45;color:var(--mut)}
-:root[data-app=treino] .mnova .mn-app p {margin:0}
-:root[data-app=treino] .mnova .mn-app a {display:inline-block;min-height:44px;align-content:center;font-weight:600;color:var(--brand);text-decoration:none}
-:root[data-app=treino] .mnova .mn-acoes {display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+:root[data-app=treino] .mnova .mtipo:focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+:root[data-app=treino] .mn-selo {font-size:12px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:20px;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+:root[data-app=treino] .mnova .mn-para {margin:16px 2px;font-size:16px;line-height:1.4;color:var(--ink)}
+:root[data-app=treino] .mnova .mn-acoes {display:grid;gap:8px}
 :root[data-app=treino] .mnova .mn-acoes .btn {width:100%;min-height:50px;justify-content:center}
-:root[data-app=treino] .mnova .mn-acoes+.note {margin:10px 0 0}
-:root[data-app=treino] .mnova :is(summary,.mtipo,.mn-app a):focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+:root[data-app=treino] .mnova .mn-perfil {min-height:44px;align-content:center;text-align:center;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
+:root[data-app=treino] .fontes summary {cursor:pointer;min-height:32px;align-content:center;font-size:13px;color:var(--mut)}
 /* Sessão em andamento — moldura nativa, somente no layout Mistura. */
 :root[data-app=treino] .shell-redesign .mt15-session-head {
   display:flex;justify-content:space-between;align-items:center;gap:12px;

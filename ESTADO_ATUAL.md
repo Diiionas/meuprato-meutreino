@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 30/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 31/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 27/12/2026)
@@ -60,10 +60,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   valem em planos novos (`bib` 3). Testes em `estilos3012.test.ts`. Cross, Híbrido e Circuito esperam decisão.
 - **Cuidados no seu treino:** o quadro pode ser fechado (o título continua na tela). Volta aberto a cada 14 dias e quando a
   saúde informada ou o treino mudarem.
-- **Trocar treino só pelo estilo (30/12, PR 34), montado em `docs/treino/`; falta `pronto-para-publicar/` e publicar:** a pessoa escolhe
-  apenas o estilo; divisão, exercícios e séries o app monta com o perfil (dias, tempo, locais, equipamentos e saúde, que mudam no
-  Perfil). A tela diz para quem é cada estilo e sugere um pelo objetivo, sem bloquear. Com cuidado de saúde, sugere o Tradicional.
-  Quem tinha uma divisão manual volta para a do app ao criar outro treino. Textos e regras em `src/domain/treino/sugestao.ts`.
+- **Trocar treino só pelo estilo e textos enxutos (30 e 31/12), montado em `docs/`; falta `pronto-para-publicar/` e publicar:** a
+  pessoa escolhe só o estilo e o app monta o resto com o perfil. A tela mostra uma frase por estilo e o selo "sugerido" (regras em
+  `src/domain/treino/sugestao.ts`; com cuidado de saúde, sempre o Tradicional). Explicações longas foram cortadas nos dois apps;
+  avisos de saúde ficaram. No MeuTreino, o texto antigo segue em `enx()` só para a comparação com o original.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente

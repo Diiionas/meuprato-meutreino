@@ -57,7 +57,7 @@ export function AjustesDieta() {
   return (
     <div className="ajdieta">
       <h3 id="dlgTit">{p ? 'Trocar ou criar dieta' : 'Criar minha dieta'}</h3>
-      <p className="note">{p ? 'Ajuste o objetivo, as refeições e as alergias e gere um novo plano. O plano atual vai para o histórico de dietas e pode ser restaurado.' : 'Confira o objetivo, as refeições e as alergias e gere o seu plano.'}</p>
+      <p className="note">{p ? 'O plano atual fica no histórico e pode ser restaurado.' : 'Confira e gere o seu plano.'}</p>
       <div className="cfg">
         <label className="f">Objetivo<select value={OBJ.includes(c.cad.objetivo as (typeof OBJ)[number]) ? c.cad.objetivo : OBJ[0]} onChange={(e) => void mudarObjetivo(e.target.value)}>{OBJ.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>
         <label className="f">Refeições por dia<select value={['3', '4', '5', '6'].includes(String(c.cad.refeicoes)) ? String(c.cad.refeicoes) : '3'} onChange={(e) => void mudarRefeicoes(e.target.value)}>{['3', '4', '5', '6'].map((o) => <option key={o}>{o}</option>)}</select></label>
@@ -69,7 +69,7 @@ export function AjustesDieta() {
       </div>
       {sp ? <div className="alert">{sp.bloq ? textoBloqueio(sp) : <AvisoSituacao s={sp} />}</div> : null}
       <div className="algbox">
-        <span className="note">Alergias e intolerâncias: toque para marcar. Esses alimentos saem do plano, das trocas e da lista para adicionar.</span>
+        <span className="note">Alergias e intolerâncias: o que você marcar sai do plano.</span>
         <div className="chips">
           {ALERG.map((a) => {
             const on = alergAtivas(c.cad).some((x) => x.id === a.id);

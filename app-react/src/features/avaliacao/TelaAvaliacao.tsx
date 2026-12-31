@@ -46,7 +46,7 @@ function CardIndicadores({ A }: { A: AvaliacaoFisica[] }) {
         </div>
       ) : null}
       {falta.length ? <p className="note">{`Para ver ${L.length ? 'todos os indicadores' : 'seus indicadores'}, registre ${[...new Set(falta)].join(' e ')} na próxima avaliação.`}</p> : null}
-      <p className="note av-n8">{`Relação cintura/altura: abaixo de 0,5 é o recomendado (NICE, 2022). Cintura/quadril: risco a partir de 0,90 em homens e 0,85 em mulheres (OMS, 2008). O % de gordura usa o método da Marinha dos EUA (Hodgdon e Beckett, 1984), com erro de 3 a 4 pontos para mais ou para menos: use para acompanhar a tendência.${ado ? ' Para menores de 18 anos, o IMC é avaliado pelas curvas da OMS por idade e sexo, e o % de gordura por fórmula de adulto não é usado.' : ''}`}</p>
+      <p className="note av-n8">{`Cintura/altura: abaixo de 0,5 é o recomendado (NICE, 2022). Cintura/quadril: risco a partir de 0,90 em homens e 0,85 em mulheres (OMS, 2008). O % de gordura (Hodgdon e Beckett, 1984) pode errar 3 a 4 pontos.${ado ? ' Para menores de 18 anos, o IMC é avaliado pelas curvas da OMS por idade e sexo, e o % de gordura por fórmula de adulto não é usado.' : ''}`}</p>
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function TelaAvaliacao() {
   const A = c.avals as AvaliacaoFisica[];
   const ass = useAcoes();
   const nova = () => { if (A.length && !ass.exigir('Novas avaliações físicas')) return; dlg.abrir(<FormAvaliacao id={null} />); };
-  const cab = <Cabecalho id="avaliacao" titulo="Avaliação física" sub="Medidas, composição corporal e fotos de progresso, para comparar a cada 4 a 8 semanas." acoes={<button className="btn" onClick={nova}><Icone nome="mais" />Nova avaliação</button>} />;
+  const cab = <Cabecalho id="avaliacao" titulo="Avaliação física" sub="Compare a cada 4 a 8 semanas." acoes={<button className="btn" onClick={nova}><Icone nome="mais" />Nova avaliação</button>} />;
   if (!A.length) {
     return (
       <>
@@ -183,7 +183,7 @@ export function TelaAvaliacao() {
                   <div>{sel('a', ca)}<div className="av-foto"><Foto id={ca?.fotos?.[pose]} label={nPose} /></div></div>
                   <div>{sel('b', cb)}<div className="av-foto"><Foto id={cb?.fotos?.[pose]} label={nPose} /></div></div>
                 </div>
-                <p className="note">Para comparar de verdade, tire as fotos sempre no mesmo lugar, com a mesma luz, roupa e distância, de preferência pela manhã.</p>
+                <p className="note">Use sempre o mesmo lugar, luz, roupa e distância.</p>
               </>
             ) : <p className="note">Adicione fotos numa avaliação para poder comparar lado a lado.</p>}
           </div>

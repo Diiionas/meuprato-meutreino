@@ -151,7 +151,7 @@ export function InicioMisturaT(P: Props) {
               </div>
             ))}
           </div>
-          <p className="mx-nota">Estimativa pelo tempo desde o último treino de cada grupo (cerca de 72 h para recuperar).</p>
+          <p className="mx-nota">Estimativa pelo tempo de descanso.</p>
         </section>
       ) : null}
 

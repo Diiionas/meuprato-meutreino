@@ -160,7 +160,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
   return (
     <>
       <h3 id="dlgTit">{registro ? 'Registrar alimento' : bebida ? 'Adicionar bebida' : 'Adicionar alimento'}</h3>
-      {bebida ? <p className="note">Bebidas sem açúcar e sem calorias não mudam o total do dia. Sucos e bebidas com açúcar entram nas calorias e nos carboidratos.</p> : null}
+      {bebida ? <p className="note">Bebidas com açúcar entram nas calorias do dia.</p> : null}
       <p className="note">{registro ? 'No registro de hoje' : `Em ${nomeRef}`}</p>
       <form id="fAdd" noValidate onSubmit={enviar}>
         {bebida ? null : (

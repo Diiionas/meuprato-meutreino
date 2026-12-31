@@ -124,3 +124,29 @@ I18N.add({
     [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
     [/^· desativado$/, () => '· inactive'],
     [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }
+
+/* Textos enxutos (31/12/2026). */
+{ const D = {
+  "{n} de {n} dias respondidos. Linhas: {n} (boa) e {n} (baixa). Pontos embaixo: dias com treino.": "{n} of {n} days answered. Lines: {n} (good) and {n} (low). Dots below: training days.",
+  "Escolha, baixe o arquivo e abra para pôr no calendário.": "Choose, download the file and open it to add to your calendar.",
+  "Compare a cada 4 a 8 semanas.": "Compare every 4 to 8 weeks.",
+  "Cintura/altura: abaixo de 0,5 é o recomendado (NICE, 2022). Cintura/quadril: risco a partir de 0,90 em homens e 0,85 em mulheres (OMS, 2008). O % de gordura (Hodgdon e Beckett, 1984) pode errar 3 a 4 pontos.": "Waist/height: below 0.5 is recommended (NICE, 2022). Waist/hip: risk from 0.90 in men and 0.85 in women (WHO, 2008). Body fat % (Hodgdon and Beckett, 1984) can be off by 3 to 4 points.",
+  "Use sempre o mesmo lugar, luz, roupa e distância.": "Always use the same place, light, clothes and distance.",
+  "Use uma fita métrica de costura.": "Use a sewing tape measure.",
+  "Mesmo lugar, luz e roupa a cada avaliação.": "Same place, light and clothes at every assessment.",
+  "Pese-se 2 ou 3 vezes por semana, ao acordar. Meça a cintura a cada 2 semanas, na altura do umbigo.": "Weigh yourself 2 or 3 times a week, after waking up. Measure your waist every 2 weeks, at navel height.",
+  "Valores aproximados: TACO, USDA e Open Food Facts.": "Approximate values: TACO, USDA and Open Food Facts.",
+  "Bebidas com açúcar entram nas calorias do dia.": "Sugary drinks count toward your daily calories.",
+  "O plano atual fica no histórico e pode ser restaurado.": "Your current plan stays in the history and can be restored.",
+  "Confira e gere o seu plano.": "Check and generate your plan.",
+  "Alergias e intolerâncias: o que você marcar sai do plano.": "Allergies and intolerances: what you select is removed from the plan.",
+  "Compare calorias e macros de dois alimentos.": "Compare calories and macros of two foods.",
+  "Vale para os dois apps.": "Applies to both apps.",
+  "Refeições, água e pesagem no calendário do celular.": "Meals, water and weigh-ins in your phone calendar.",
+  "Vale para os dois apps. O que já foi registrado é convertido.": "Applies to both apps. What you already logged is converted.",
+  "Escolha o que os dois apps compartilham. Idade, sexo, altura, peso e objetivo valem sempre para os dois.": "Choose what the two apps share. Age, sex, height, weight and goal always apply to both.",
+  "Estimativa: o ritmo real diminui com o tempo (Hall et al., 2011).": "Estimate: the real pace slows over time (Hall et al., 2011).",
+  "Mude os valores e veja o resultado na hora.": "Change the values and see the result right away.",
+  "O gasto total tem margem de cerca de {n}% (±{n} kcal).": "Total expenditure has a margin of about {n}% (±{n} kcal)." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
