@@ -347,3 +347,11 @@ I18N.pat([[/^FC máxima estimada: (\d+) bpm \(fórmula de Tanaka, erro típico d
 I18N.pat([
   [/^(Feminino|Masculino|—), (\S+) anos, (\S+) (kg|lb), (\S+) cm$/, ([, s, i, p, u, a]) => `${{ Feminino: 'Female', Masculino: 'Male' }[s] || s}, ${i} years old, ${p.replace(',', '.')} ${u}, ${a} cm`],
   [/^((?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom)(?:, (?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom))*) · (\d+) min$/, ([, d, m]) => `${d.split(', ').map((x) => ({ Seg: 'Mon', Ter: 'Tue', Qua: 'Wed', Qui: 'Thu', Sex: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' })[x]).join(', ')} · ${m} min`]]);
+/* treino esquecido, dose em tempo e esforço do cardio (31/12/2026) */
+{ const D = {
+  'Treino antigo em aberto': 'Old workout still open', 'Começar novo': 'Start new', '{n} min cada lado': '{n} min each side',
+  'esforço {n}–{n} de {n}': 'effort {n}–{n} out of {n}', 'esforço {n} de {n}': 'effort {n} out of {n}' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
+  [/^O Treino (\S+) de (\d+\/\d+) não foi concluído\. Se começar um novo, .+ na aba Treino\.$/, (m, t) => 'Workout ' + m[1] + ' from ' + t(m[2]) + ' was not finished. If you start a new one, the sets you logged in it will be discarded. To keep them, tap Cancel and finish the old workout in the Workout tab.']]);

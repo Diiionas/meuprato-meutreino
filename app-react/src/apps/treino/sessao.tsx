@@ -3,6 +3,7 @@
  * e plano do treino, sessões, aeróbios, histórico de treinos, dias e dieta). Substitui o objeto global S do original
  * (iniciar() e ouvintes); as telas leem por hooks e gravam pelo banco.
  */
+import { treinoVencido } from '../../domain/treino/treinoAtivo';
 import { ADMIN_UID } from '../../services/firebase/config';
 import { configurarUso, registrarConta } from '../../services/uso';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
@@ -201,7 +202,7 @@ export function SessaoTreinoProvider({ children }: { children: ReactNode }) {
     if (banco.current !== b) return; // saiu da conta enquanto carregava
     // dias de superiores sem tríceps (planos antigos): ajusta ao entrar, se não houver treino em andamento
     const ativo = lerAtivo(u.uid);
-    const emAndamento = ativo && !(ativo.data !== hoje() && Date.now() - ativo.ini > 12 * 36e5);
+    const emAndamento = ativo && !treinoVencido(ativo, hoje());
     const { repararBracos } = await montagemP;
     if (!emAndamento && parcial.plano && repararBracos({ cad: parcial.cad || {}, cfg: parcial.cfg || {}, plano: parcial.plano, hoje: hoje() }, parcial.plano)) {
       parcial.plano.alterado = hoje();

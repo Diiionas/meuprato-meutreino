@@ -35,6 +35,7 @@ import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, liga
 import { conferirTecladoTreino, ligarTecladoTreino } from '../tecladoTreino';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
+import { treinoVencido } from '../../../domain/treino/treinoAtivo';
 
 /** local escolhido para hoje (fica guardado no aparelho só para hoje, como no original) */
 function lerLocalHoje(h: string): string | null {
@@ -143,7 +144,18 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }
   /** "Começar treino" do Início (data-act="comecar" do original) */
   async function comecar(k: string) {
-    setDia(k);
+    // treino esquecido de outro dia: pergunta antes, em vez de abrir o antigo com dias no relógio
+    const velho = ativo.current;
+    if (velho && treinoVencido(velho, c.hoje)) {
+      const d = new Date(velho.ini), p2 = (n: number) => String(n).padStart(2, '0');
+      const novo = await dlg.confirmar('Treino antigo em aberto', `O Treino ${velho.dia} de ${p2(d.getDate())}/${p2(d.getMonth() + 1)} não foi concluído. Se começar um novo, as séries marcadas nele serão descartadas. Para guardar, toque em Cancelar e conclua o treino antigo na aba Treino.`, 'Começar novo', true);
+      if (!novo) return;
+      ativo.current = null;
+      encerrarRelogio();
+      guardaAtivo();
+      redesenhar();
+    }
+    if (!ativo.current) setDia(k);
     location.hash = '#treino';
     if (ativo.current) return;
     await new Promise((r) => setTimeout(r, 0));

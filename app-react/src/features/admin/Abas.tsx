@@ -1,4 +1,4 @@
-import { continuidade, diaDe, mesBr, normBusca, pct, planoDe, RS, somaDias, statusAss, varTxt, type CalcBI, type DadosBI } from '../../domain/admin/bi';
+import { continuidade, diaDe, mesBr, normBusca, pct, planoDe, RS, somaDias, statusAss, varTxt, type CalcBI, type DadosBI, contratou } from '../../domain/admin/bi';
 import { br, hoje, n0, nf } from '../../shared/lib/format';
 import { Barras, Kpi, LinhasH } from './Graficos';
 import { mudarAdmin, useAdmin } from './estado';
@@ -103,7 +103,7 @@ export function Uso({ B, C, onCsv }: { B: DadosBI; C: CalcBI; onCsv(t: string): 
 
 export function Conversao({ B, C }: { B: DadosBI; C: CalcBI }) {
   const [a, b, c] = C.funil, [a0, b0, c0] = C.funilA;
-  const mens = C.porMes((m) => { const cs = B.contas.filter((x) => diaDe(x.criado).startsWith(m)).map((x) => x.uid); return cs.length ? Math.round((cs.filter((u) => B.assin.some((s) => s.uid === u)).length / cs.length) * 1000) / 10 : 0; });
+  const mens = C.porMes((m) => { const cs = B.contas.filter((x) => diaDe(x.criado).startsWith(m)).map((x) => x.uid); return cs.length ? Math.round((cs.filter((u) => B.assin.some((s) => s.uid === u && contratou(s))).length / cs.length) * 1000) / 10 : 0; });
   return (
     <>
       <div className="card">

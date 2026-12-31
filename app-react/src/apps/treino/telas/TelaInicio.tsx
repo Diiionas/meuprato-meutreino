@@ -13,6 +13,7 @@ import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
 import { dcv } from '../../../shared/lib/unidades';
 import { lerAtivo, useSessaoTreino } from '../sessao';
+import { treinoVencido } from '../../../domain/treino/treinoAtivo';
 import { DlgDiaI, DlgMesT, type AcoesCal } from './DialogosInicio';
 import { MED_NOME, medalhasNovas } from '../../../domain/treino/conquistas';
 import { cuidadosAberto, marcaCuidados, salvarCuidados } from '../../../domain/treino/cuidados';
@@ -334,18 +335,20 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
     </>
   );
   // layout da prévia "Mistura" (ambiente de teste)
-  if (!COMPAT.original && temaMistura())
+  if (!COMPAT.original && temaMistura()) {
+    const emAberto = lerAtivo(uid);
     return (
       <InicioMisturaT
         c={c} u={u} px={px} loc={loc} ehDia={ehDia} leve={!!C.leve} feito={hojeFeito ? hero : null} seg={seg}
         feitosSemana={sem.length} alvo={alvo} minSemana={min}
-        prontidao={selo}
+        prontidao={selo} andamento={emAberto && !treinoVencido(emAberto, c.hoje) ? emAberto.dia : null}
         comecar={() => { if (comecar) comecar(px.k); else location.hash = '#treino'; }}
         abrirDia={cal.dia} abrirMes={() => cal.mes(0)}
       >
         {avisos}
       </InicioMisturaT>
     );
+  }
   return (
     <>
       {topo}

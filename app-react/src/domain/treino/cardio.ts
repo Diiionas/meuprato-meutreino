@@ -76,7 +76,7 @@ export function lerRapido(st: FormRapido, data: string): string | Omit<Aerobio, 
 /* ----- prescrição ----- */
 export const NIV = ['Iniciante', 'Intermediário', 'Avançado'];
 const PSE_T: Record<string, string> = { leve: '3–4', mod: '5–6', forte: '7–8', max: '9' };
-const pseTxt = (k: string) => (PSE_T[k] ? `<span> · PSE ${PSE_T[k]}</span>` : '');
+const pseTxt = (k: string) => (PSE_T[k] ? (COMPAT.original ? `<span> · PSE ${PSE_T[k]}</span>` : `<span> · esforço ${PSE_T[k]} de 10</span>`) : '');
 export function vHist(c: CtxHist): number | null {
   const L = aeroL(c).filter((x) => ['corrida', 'esteira'].includes(x.mod as string) && (x.km ?? 0) > 0 && +(x.min ?? 0) >= 10 && (!x.met || x.met === 'continuo')).slice(0, 6).map((x) => x.km! / (+x.min! / 60)).filter((v) => v > 5 && v < 22).sort((a, b) => a - b);
   return L.length >= 2 ? L[Math.floor(L.length / 2)]! : null;

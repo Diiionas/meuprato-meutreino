@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { BI_ABAS, biCalc, biPeriodo } from '../../domain/admin/bi';
 import { br, hoje } from '../../shared/lib/format';
@@ -93,8 +93,8 @@ export function TelaAdmin() {
   const s = useSessao();
   const A = useAdmin();
   const ac = useAcoesAdmin();
-  const [, setX] = useState(0);
-  useEffect(() => { if (s.estado.dados.admin && A.aba !== 'comentarios' && !A.bi) void ac.carregar().then(() => setX((x) => x + 1)); }); // eslint-disable-line react-hooks/exhaustive-deps
+  const admin = !!s.estado.dados.admin, semDados = !A.bi;
+  useEffect(() => { if (admin && A.aba !== 'comentarios' && semDados) void ac.carregar(); }, [admin, A.aba, semDados]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!s.estado.dados.admin) return <><Cabecalho id="admin" titulo="Painel do administrador" /><div className="card empty">Acesso restrito ao administrador.</div></>;
   if (A.aba === 'comentarios') return <Comentarios />;
   const B = A.bi;
@@ -105,7 +105,7 @@ export function TelaAdmin() {
   const datas = (ini: string, fim: string) => mudarAdmin({ per: ini > fim ? { dias: 0, ini: fim, fim: ini } : { dias: 0, ini, fim } });
   return (
     <>
-      <Cabecalho id="admin" titulo="Administração" sub={`${B.demo ? 'Dados fictícios da demonstração · ' : ''}Atualizado às ${new Date(B.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`} acoes={<button className="btn sec" data-act="bi-recarregar" onClick={async () => { mudarAdmin({ bi: null }); await ac.carregar(true); }}>Atualizar</button>} />
+      <Cabecalho id="admin" titulo="Administração" sub={`${B.demo ? 'Dados fictícios da demonstração · ' : ''}Atualizado às ${new Date(B.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`} acoes={<button className="btn sec" data-act="bi-recarregar" onClick={async () => { mudarAdmin({ bi: null, carregando: true }); await ac.carregar(true); }}>Atualizar</button>} />
       <Abas />
       {['geral', 'usuarios', 'uso', 'conversao', 'churn', 'financeiro'].includes(aba) ? (
         <div className="biper">

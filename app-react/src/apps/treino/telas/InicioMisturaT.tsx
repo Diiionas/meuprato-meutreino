@@ -27,6 +27,8 @@ interface Props {
   alvo: number;
   minSemana: number;
   prontidao: ReactNode;
+  /** dia do treino em andamento (o botão vira "Continuar") */
+  andamento?: string | null;
   comecar(): void;
   abrirDia(d: string): void;
   abrirMes(): void;
@@ -115,7 +117,7 @@ export function InicioMisturaT(P: Props) {
           )}
           {linhas.length > 3 ? <a className="mt14-link mt14-all" href="#treino">{`Ver os ${linhas.length} exercícios`}</a> : null}
           {P.ehDia ? null : <p className="mt14-rest">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
-          <button type="button" className="btn mt14-primary" data-act="comecar" data-k={px.k} onClick={P.comecar}><IcoT k="play" />{P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}</button>
+          <button type="button" className="btn mt14-primary" data-act="comecar" data-k={px.k} onClick={P.comecar}><IcoT k="play" />{P.andamento ? `Continuar Treino ${P.andamento}` : P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}</button>
         </section>
       )}
 

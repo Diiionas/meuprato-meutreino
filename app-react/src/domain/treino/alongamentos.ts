@@ -23,8 +23,15 @@ const ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ICO_TROCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class=""><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>';
 
 export const AL_MO = (): Exercicio[] => EXL_IDS.map((x) => EX[x]!).filter((x) => x && x.pd === 'mo');
-export const AL_DIN = (): Exercicio[] => AL_MO().filter((x) => !ISO.has(x.id));
-export const AL_EST = (): Exercicio[] => AL_MO().filter((x) => ISO.has(x.id));
+/** contados em tempo, embora a lista ISO do original não marque: [dose, segundos no total, fica parado na posição] */
+const DOSE_X: Readonly<Record<string, readonly [string, number, boolean]>> = {
+  pombo: ['20–40 s cada lado', 80, true], couch_stretch: ['20–40 s cada lado', 80, true], sapo: ['20–40 s', 40, true],
+  respiracao_diafrag: ['1–2 min', 90, false], liberacao_adutor: ['1 min cada lado', 120, false], liberacao_pe: ['1 min cada lado', 120, false],
+};
+const doseX = (id: string) => (COMPAT.original ? undefined : DOSE_X[id]);
+const parado = (id: string): boolean => ISO.has(id) || !!doseX(id)?.[2];
+export const AL_DIN = (): Exercicio[] => AL_MO().filter((x) => !parado(x.id));
+export const AL_EST = (): Exercicio[] => AL_MO().filter((x) => parado(x.id));
 const AL_INF = ['ag', 'qd', 'un', 'gl', 'fl', 'ex', 'pa'], AL_SUP = ['eh', 'ev', 'ph', 'pv', 'el', 'po', 'cr', 'bi', 'tr'];
 
 export interface PlanoMob { aq: string[]; pos: string[]; ev: Map<string, string>; notas: string[] }
@@ -105,8 +112,8 @@ export function alDe(c: CtxHist, k: string): { aq: string[]; pos: string[] } {
   const f = (t: 'aq' | 'pos') => f0(t).filter((id) => !(noTreino(id) && !(Array.isArray(d[t]) && EX[id]!.pd === 'mo')) && !(!COMPAT.original && t === 'pos' && id === 'prancha_lat'));
   return { aq: f('aq'), pos: f('pos') };
 }
-export const alDose = (x: Exercicio): string => { const u = ladosEx(x.id); return ISO.has(x.id) ? (u ? '20–40 s cada lado' : '20–40 s') : (u ? '8–10 repetições cada lado' : '8–10 repetições'); };
-export const alMin = (L: string[]): number => Math.max(1, Math.round(L.reduce((t, id) => t + (ISO.has(id) ? 40 : 45) * ((FICHA[id] || {}).uni ? 2 : 1), 0) / 60));
+export const alDose = (x: Exercicio): string => { const u = ladosEx(x.id), dx = doseX(x.id); return dx ? dx[0] : ISO.has(x.id) ? (u ? '20–40 s cada lado' : '20–40 s') : (u ? '8–10 repetições cada lado' : '8–10 repetições'); };
+export const alMin = (L: string[]): number => Math.max(1, Math.round(L.reduce((t, id) => t + (doseX(id)?.[1] ?? (ISO.has(id) ? 40 : 45) * ((FICHA[id] || {}).uni ? 2 : 1)), 0) / 60));
 export const alThumb = (x: Exercicio): string => (ANIMS[x.id] && !DEMOS[x.id] ? `<span class="exth fg anfig" aria-hidden="true">${anSvg(ANIMS[x.id]!, false)}</span>` : IMG.has(x.id) ? `<img class="exth" src="ex/${thumbEx(x.id)}" alt="" loading="lazy" width="64" height="43">` : '<span class="exth vazio" aria-hidden="true"></span>');
 
 /** bloco de aquecimento ('aq') ou pós-treino ('pos') no treino; `ativo`: treino em andamento; `feitos`: marcados */
