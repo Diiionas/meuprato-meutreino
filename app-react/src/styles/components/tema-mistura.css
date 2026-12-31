@@ -235,7 +235,7 @@
 :root[data-tema=mistura] .mx-b.baixo i,:root[data-tema=mistura] .mx-b.hoje i{background:light-dark(#A9D3BC,#2B6A4F)}
 :root[data-tema=mistura] .mx-b.vazio i,:root[data-tema=mistura] .mx-b.fut i{background:var(--mx-campo)}
 :root[data-tema=mistura] .mx-b:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
-:root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] .mx-peso-vazio{all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
+:root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] :is(.mx-peso-vazio,.mx-peso-antigo){all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
 :root[data-tema=mistura] .mx-peso-t{font-size:12px;font-weight:700}
 :root[data-tema=mistura] .mx-peso-v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-tema=mistura] .mx-peso-r{font-size:12px;font-weight:700;color:var(--brand)}

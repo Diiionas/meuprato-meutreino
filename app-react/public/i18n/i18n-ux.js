@@ -219,3 +219,16 @@ I18N.add({
   'Você seguiu {n}% das refeições nos últimos {n} dias. Mexer nas calorias agora não resolve. Se o plano está difícil de seguir, troque os alimentos no seu plano.': 'You followed {n}% of the meals in the last {n} days. Changing calories now will not help. If the plan is hard to follow, swap foods in your plan.' }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+
+/* sugestões discretas em Metas (31/12/2026) */
+{ const D = {
+  'Mudar para {n}x': 'Change to {n}x',
+  'Atualizar peso': 'Update weight',
+  'Tem sugestão em Metas': 'There is a suggestion in Targets',
+  'Sugestões': 'Suggestions',
+  'Você treina {n}x por semana; o perfil diz {n}x.': 'You train {n}x a week; your profile says {n}x.',
+  'Seu último peso tem mais de {n} semanas.': 'Your last weight is more than {n} weeks old.',
+  'Seu tempo de treino subiu {n}% nas últimas {n} semanas. Se o peso cair rápido demais, revise a meta.': 'Your training time went up {n}% in the last {n} weeks. If your weight drops too fast, review your target.',
+  'Dispensar por {n} semanas': 'Dismiss for {n} weeks' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
