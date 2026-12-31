@@ -5,7 +5,7 @@
  * (`fin`) ou, se não sobrou tempo, a duração de cardio da meta da semana.
  */
 import { esc } from '../../shared/lib/format';
-import { cdEscolha, cdPresc, cdTemMaquina, cuidadoCardio, ESTADO_CARDIO0, nivelAero, nomeMod, prescHtml, type EstadoCardio, type Etapa } from './cardio';
+import { cdEscolha, cdPresc, cdTemMaquina, cuidadoCardio, ESTADO_CARDIO0, nivelAero, nivelCorrida, nomeMod, prescHtml, type EstadoCardio, type Etapa } from './cardio';
 import { CD_ICO } from './dados/aerobio';
 import { ico } from './icones';
 import { cardioPlano, type CardioPlano } from './montagem';
@@ -51,7 +51,7 @@ export function cardioDoTreino(c: CtxHist, dia: DiaPlano, local: string, off = 0
   const e = cdEscolha(c, st, agora, serve);
   if (!e) return null;
   const leve = poupar || e.int.k === 'leve', id = e.top.id === 'corrida' && leve ? 'caminhada' : e.top.id;
-  const r = cdPresc(c, st, id, { k: 'continuo', mot: '' }, leve ? 0 : nivelAero(c), agora);
+  const r = cdPresc(c, st, id, { k: 'continuo', mot: '' }, leve ? 0 : id === 'corrida' ? nivelCorrida(c) : nivelAero(c), agora);
   const min = leve ? Math.min(20, fin ? fin.min : meta.min) : fin ? fin.min : meta.min;
   const motivo = poupar ? 'Ritmo leve por segurança: pare se sentir dor no peito, falta de ar fora do normal ou tontura.'
     : e.int.k === 'leve' ? 'Você já passou dos 300 minutos de cardio na semana: hoje é opcional e bem leve.'

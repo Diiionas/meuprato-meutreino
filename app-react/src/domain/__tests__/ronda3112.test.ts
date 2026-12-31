@@ -5,6 +5,10 @@ import { ativosNoDia, biCalc, contratou, pct, type AssBI, type DadosBI } from '.
 import { AL_DIN, AL_EST, alDose, alMin } from '../treino/alongamentos';
 import { EX } from '../treino/dados/biblioteca';
 import { exerciciosHtml, FILTROS_EX0 } from '../treino/telaExercicios';
+import { semearDemoTreino } from '../../apps/treino/demo';
+import { cardCardioDia, cardCorrida, cdEscolha, ESTADO_CARDIO0, nivelCorrida } from '../treino/cardio';
+import { dorBloqueia, exclDor } from '../treino/dor';
+import type { CtxHist } from '../treino/sessoes';
 import { treinoVencido } from '../treino/treinoAtivo';
 
 const HJ = '2026-12-31';
@@ -51,5 +55,39 @@ describe('MeuTreino', () => {
     const nv = [...h.matchAll(/sw-nv">([^<]+)</g)].map((m) => m[1]);
     expect(nv).toHaveLength(24);
     expect(new Set(nv)).toEqual(new Set(['Iniciante']));
+  });
+});
+
+describe('cardio: nível da corrida e dor que desce para a perna', () => {
+  const DB = semearDemoTreino() as Record<string, Record<string, unknown>>, AG = Date.parse('2026-12-31T12:00:00Z');
+  const ctx = (cfg: object, n = 0, min = 40) => ({ cad: DB['users/demo']!.cad, cfg: { ...DB['users/demo/treino/config'], nivel: 'Avançado', esp: [], dores: [], corrida: undefined, ...cfg }, plano: null, hoje: HJ, sess: {}, dias: {}, regT: {}, avalT: [], integra: {}, dieta: null,
+    aero: Object.fromEntries([...Array(n)].map((_, i) => ['c' + i, { id: 'c' + i, data: `2026-12-${String(i + 10).padStart(2, '0')}`, mod: 'corrida', min, pse: 4 }])) }) as unknown as CtxHist;
+  const lombar = (ponto: string) => ({ dores: [{ reg: 'lombar', ponto, int: 3, provoca: [] }] });
+  it('avançado na musculação sem corridas começa como iniciante e sobe com as corridas registradas', () => {
+    expect([ctx({}), ctx({}, 5), ctx({}, 6, 20), ctx({}, 12, 20), ctx({}, 12)].map(nivelCorrida)).toEqual([0, 0, 1, 1, 2]);
+    expect(nivelCorrida(ctx({ corrida: { meta: '5k', nivel: 2, dias: 3, ini: HJ } }))).toBe(1);
+    expect(nivelCorrida(ctx({ nivel: 'Iniciante' }, 12))).toBe(0);
+  });
+  it('o cartão mostra corrida com caminhada e explica o nível', () => {
+    const evita = ['caminhada', 'ciclismo', 'natacao', 'corda', 'danca', 'boxe', 'circuito', 'escadas', 'trilha', 'esportes', 'aula', 'hidro', 'capoeira', 'bike', 'eliptico', 'remo', 'escada_erg', 'bike_h'];
+    const h = cardCardioDia(ctx({ aero: { gosta: ['corrida'], evita } }), ESTADO_CARDIO0, AG);
+    expect(h).toContain('<b>Corrida</b>');
+    expect(h).toContain('O nível da corrida vem das corridas que você registrou.');
+    expect(+h.match(/· (\d+) min ·/)![1]!).toBeLessThan(45);
+  });
+  it('dor lombar que desce tira corrida e saltos, mesmo sem marcar "Correr ou saltar"', () => {
+    const c = ctx({ ...lombar('Desce para o glúteo ou a perna'), mods: ['corrida'], aero: { gosta: ['corrida', 'corda'], locais: ['corda'] }, corrida: { meta: '5k', nivel: 1, dias: 3, ini: HJ } });
+    expect(exclDor(c).tag).toContain('X');
+    expect(dorBloqueia(c, EX.agacha_salto!)).toBe(true);
+    for (let i = 0; i < 14; i++) for (let off = 0; off < 12; off++) {
+      const e = cdEscolha(c, { ...ESTADO_CARDIO0, aeroOff: off }, AG + i * 864e5)!;
+      for (const x of [e.top, ...e.alt]) expect(['corrida', 'corda', 'circuito', 'danca', 'escadas']).not.toContain(x.id);
+    }
+    expect(cardCorrida(c)).toContain('Converse com um profissional antes de seguir este plano');
+  });
+  it('dor lombar que não desce continua como antes', () => {
+    const c = ctx({ ...lombar('No centro'), corrida: { meta: '5k', nivel: 1, dias: 3, ini: HJ } });
+    expect(exclDor(c).tag).not.toContain('X');
+    expect(cardCorrida(c)).not.toContain('Converse com um profissional antes');
   });
 });
