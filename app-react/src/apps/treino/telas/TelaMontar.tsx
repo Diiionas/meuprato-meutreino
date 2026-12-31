@@ -5,7 +5,7 @@
 import { registrarEvento } from '../../../services/uso';
 import { useRef, useState } from 'react';
 import { depoisTela } from '../../../domain/treino/dobra';
-import { avalTroca, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, montInfo, nvExtra, prevNovoHtml, type EstadoMontar, type NovoTreino } from '../../../domain/treino/telaMontar';
+import { avalTroca, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, nvExtra, prevNovoHtml, type NovoTreino } from '../../../domain/treino/telaMontar';
 import { estiloT } from '../../../domain/treino/nota';
 import type { TreinoArq } from '../../../domain/treino/telaPerfil';
 import type { CtxHist } from '../../../domain/treino/sessoes';
@@ -27,11 +27,9 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
   const ap = useAcoesPlano();
   const uid = s.estado.usuario?.uid ?? '';
   const treinos = ((s.estado.dados as unknown as { treinos?: TreinoArq[] }).treinos) || [];
-  // estilo escolhido redesenha a tela; equipamentos e divisão só mudam os botões (como no original)
+  // o estilo é a única escolha da tela (30/12/2026); trocar redesenha o quadro
   const [montEst, setMontEst] = useState<string | null>(null);
-  const M = useRef<EstadoMontar>(ESTADO_MONTAR0);
-  const est: EstadoMontar = { ...M.current, montEst };
-  const html = () => montarHtml(c, est);
+  const html = () => montarHtml(c, { ...ESTADO_MONTAR0, montEst });
   const nv = useRef<NovoTreino | null>(null);
 
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
@@ -94,7 +92,7 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
     const N = nv.current!, cand = N.cand as Plano, m = N.m, mudouEst = N.estilo != null || N.estiloT != null || N.eqPref != null || N.conj != null;
     const cfg = { ...c.cfg } as Record<string, unknown>;
     for (const k of ['conj', 'foco', 'estilo', 'estiloT', 'eqPref'] as const) if (N[k] != null) cfg[k] = N[k];
-    setMontEst(null); M.current = ESTADO_MONTAR0;
+    setMontEst(null);
     await ap.arquivar(c.plano as Plano, m);
     cand.motivo = m; cand.alterado = c.hoje;
     if (N.txt) cand.motivoTxt = N.txt;
@@ -130,25 +128,15 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
-    const a = b.dataset.act, n = ((c.cfg.diasSem as number[]) || []).length;
+    const a = b.dataset.act;
     if (a === 'mont-est') { e.preventDefault(); setMontEst(b.dataset.v!); requestAnimationFrame(() => { document.querySelector('.montini')?.scrollIntoView({ block: 'nearest' }); }); }
-    else if (a === 'mont-eq') {
-      e.preventDefault();
-      const pf = new Set((M.current.montEq != null ? M.current.montEq : ((c.cfg.eqPref as string) || '')).split('').filter(Boolean)), k = b.dataset.v!;
-      if (pf.has(k)) pf.delete(k); else pf.add(k);
-      M.current = { ...M.current, montEq: [...pf].join(''), montEqAb: true };
-      b.setAttribute('aria-pressed', String(pf.has(k)));
-    } else if (a === 'mont-tipo') {
-      e.preventDefault();
-      M.current = { ...M.current, montSel: b.dataset.v! };
-      document.querySelectorAll('.mtipo').forEach((x) => x.setAttribute('aria-checked', String((x as HTMLElement).dataset.v === b.dataset.v)));
-      const av = document.getElementById('montAviso'); if (av) av.innerHTML = montInfo(c, b.dataset.v!, n);
-    } else if (a === 'mont-prev') {
+    else if (a === 'mont-prev') {
       e.preventDefault();
       if (c.plano && !s.exigir('Criar um novo treino')) return;
       const g = await guardaT('trocar de treino');
       if (!g.ok) return;
-      const st = montEst || estiloT(c), div = st === 'func' ? 'func' : (M.current.montSel || (c.cfg.estilo === 'func' ? 'auto' : ((c.cfg.estilo as string) || 'auto'))), eq = M.current.montEq != null ? M.current.montEq : ((c.cfg.eqPref as string) || ''), igual = div === ((c.cfg.estilo as string) || 'auto') && st === estiloT(c) && eq === ((c.cfg.eqPref as string) || '');
+      // só o estilo é escolhido aqui: a divisão volta a ser a do app, e equipamentos, dias e saúde vêm do perfil
+      const st = montEst || estiloT(c), div = st === 'func' ? 'func' : 'auto', eq = (c.cfg.eqPref as string) || '', igual = div === ((c.cfg.estilo as string) || 'auto') && st === estiloT(c);
       nv.current = { m: g.m || 'estilo', off: igual ? 1 : 0, atuais: idsLocal(c), evitar: [], estilo: div, estiloT: st, eqPref: eq, conj: 'auto', foco: null, txt: g.txt || '' };
       abrirPrevia();
     } else if (a === 'refazer') {

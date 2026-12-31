@@ -15,6 +15,8 @@ import { estiloT, exsDoDia, type DiaPlano } from './nota';
 import { nivelN } from './prescricao';
 import { fmtR } from './progressao';
 import { nomeEstiloT } from './blocos';
+import { COMPAT } from './compat';
+import { APP_MONTA, fichaEstilo, sugestaoEstilo } from './sugestao';
 import { pronto, sessL, type CtxHist } from './sessoes';
 import type { TreinoArq } from './telaPerfil';
 
@@ -37,8 +39,19 @@ export function cardMontar(c: CtxHist): string {
 }
 export interface EstadoMontar { montEst: string | null; montEq: string | null; montSel: string | null; montEqAb: boolean }
 export const ESTADO_MONTAR0: EstadoMontar = { montEst: null, montEq: null, montSel: null, montEqAb: false };
+/** cartão da tela (30/12/2026): a pessoa escolhe só o estilo; divisão, exercícios e séries o app monta com o perfil */
+function cardMontarNovo(c: CtxHist, n: number, est: string): string {
+  const sg = sugestaoEstilo(c), atual = estiloT(c);
+  return `<div class="card montini mnova"><p class="mn-top">Atual: <b>${esc((c.plano as Plano).nome)}</b> · ${esc(nomeEstiloT(atual))} · ${n} ${n === 1 ? 'dia' : 'dias'}/semana</p>
+   <h3>Estilo de treinamento</h3><div class="mtipos" role="radiogroup" aria-label="Estilo de treinamento">${ESTILOS_T.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === est}" class="mtipo" data-act="mont-est" data-v="${k}"><span>${esc(l)}</span>${sg && sg[0] === k ? '<span class="mn-selo">sugerido para você</span>' : k === atual ? '<span class="mat">atual</span>' : ''}</button>`).join('')}</div>
+   <div class="mficha" aria-live="polite">${fichaEstilo(c, est, true)}</div>
+   <div class="mn-app"><p>${esc(APP_MONTA)}</p><a href="#perfil">Mudar no Perfil</a></div>
+   <div class="mn-acoes"><button type="button" class="btn" data-act="mont-prev">${ico('play')}Ver prévia do treino</button><button type="button" class="btn sec" data-act="refazer">Outros motivos</button></div>
+   <p class="note">Você vê os exercícios antes de trocar. O treino atual fica guardado em Perfil → Treinos anteriores.</p></div>`;
+}
 export function cardMontarIni(c: CtxHist, M: EstadoMontar): string {
   const g = c.cfg as Record<string, unknown>, n = ((g.diasSem as number[]) || []).length, at = (g.estilo as string) || 'auto', sel = M.montSel || (at === 'func' ? 'auto' : at), est = M.montEst || estiloT(c), eq = M.montEq != null ? M.montEq : ((g.eqPref as string) || ''), eInfo = ESTILOS_T.find((x) => x[0] === est) || ESTILOS_T[0]!;
+  if (!COMPAT.original) return cardMontarNovo(c, n, est);
   return `<div class="card montini"><div class="chead"><h3>Trocar ou criar treino</h3><a class="btn ghost sm" href="#perfil">Dias e locais</a></div>
    <p class="note" style="margin-top:0">Atual: <b>${esc((c.plano as Plano).nome)}</b> · ${esc(nomeEstiloT(estiloT(c)))} · ${n} ${n === 1 ? 'dia' : 'dias'}/semana</p>
    <span class="lab">1. Estilo de treinamento</span><div class="mtipos" role="radiogroup" aria-label="Estilo de treinamento">${ESTILOS_T.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === est}" class="mtipo" data-act="mont-est" data-v="${k}">${esc(l)}${k === estiloT(c) ? '<span class="mat">atual</span>' : ''}</button>`).join('')}</div>
@@ -53,7 +66,7 @@ export function cardMontarIni(c: CtxHist, M: EstadoMontar): string {
 }
 export function montarHtml(c: CtxHist, M: EstadoMontar): string {
   if (!pronto(c)) return vhead('montar', 'Trocar ou criar treino') + cardMontar(c);
-  return vhead('montar', 'Trocar ou criar treino', 'Escolha o estilo, os equipamentos e veja a prévia antes de trocar.', `<a class="btn sec" href="#inicio">‹ Voltar</a>`) + `<div class="montpage">${cardMontarIni(c, M)}</div>`;
+  return vhead('montar', 'Trocar ou criar treino', COMPAT.original ? 'Escolha o estilo, os equipamentos e veja a prévia antes de trocar.' : 'Escolha só o estilo. O resto o app monta para você.', `<a class="btn sec" href="#inicio">‹ Voltar</a>`) + `<div class="montpage">${cardMontarIni(c, M)}</div>`;
 }
 
 /* ----- aviso de troca cedo demais ----- */
@@ -91,7 +104,7 @@ export function avalTroca(m: string): { html: string; ok: string; desligado: boo
 
 /* ----- motivo e prévia ----- */
 export const dlgNovoHtml = (): string => `<h3 id="dlgTit">Criar um novo treino</h3><p class="note">Seu treino atual não muda até você confirmar, e fica guardado no histórico.</p>
-   <form id="fNovo" novalidate><fieldset class="chkset"><legend>Por qual motivo deseja criar um novo treino?</legend><div class="chks one">${MOTIVOS.map(([k, l]) => `<label class="chk"><input type="radio" name="nv_m" value="${k}" data-ch="nv-m"><span>${l}</span></label>`).join('')}</div></fieldset>
+   <form id="fNovo" novalidate><fieldset class="chkset"><legend>Por qual motivo deseja criar um novo treino?</legend><div class="chks one">${MOTIVOS.filter(([k]) => COMPAT.original || k !== 'estilo').map(([k, l]) => `<label class="chk"><input type="radio" name="nv_m" value="${k}" data-ch="nv-m"><span>${l}</span></label>`).join('')}</div></fieldset>
    <div id="nvExtra"></div><span class="err" id="nvErr"></span>
    <div class="dlgbtns"><button type="button" class="btn sec" data-act="dlg-no">Cancelar</button><button type="button" class="btn" data-act="novo-cont">Continuar</button></div></form>`;
 export function nvExtra(c: CtxHist, m: string): string {
