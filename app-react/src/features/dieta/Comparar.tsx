@@ -56,7 +56,7 @@ export function Comparar({ F }: { F: Catalogo }) {
         <label className="f">Quantidade (g ou ml)<input type="text" inputMode="numeric" id="cmpQb" value={tb} onChange={(e) => setTb(e.target.value)} /></label>
       </div>
       <div id="cmpOut">{tabela}</div>
-      <p className="note">Valores da base do app (Tabela TACO e USDA, arredondados), não análise do produto que você compra. Produtos lidos pelo código de barras usam o rótulo do Open Food Facts.</p>
+      <p className="note">Valores aproximados: TACO, USDA e Open Food Facts.</p>
       <div className="dlgbtns"><button className="btn" onClick={() => dlg.fechar()}>Fechar</button></div>
     </>
   );

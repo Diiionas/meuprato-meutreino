@@ -144,7 +144,7 @@ export function FormAvaliacao({ id }: { id: string | null }) {
       <CampoMed k="altura" x={{ altura: alt }} u={u} dica="Em adultos, só muda se a primeira medida estiver errada." />
     </>,
     <>
-      <p className="note">Estas medidas calculam seus indicadores de saúde e o % de gordura estimado. Use uma fita métrica de costura.</p>
+      <p className="note">Use uma fita métrica de costura.</p>
       <CampoMed k="cintura" x={x} u={u} />
       {f ? null : <CampoMed k="abdomen" x={x} u={u} dica="Usada na estimativa de gordura para homens." />}
       <CampoMed k="quadril" x={x} u={u} />
@@ -164,7 +164,7 @@ export function FormAvaliacao({ id }: { id: string | null }) {
       </div>
     </>,
     <>
-      <p className="note">Fotos mostram mudanças que a balança não mostra. Mesmo lugar, mesma luz e mesma roupa a cada avaliação.</p>
+      <p className="note">Mesmo lugar, luz e roupa a cada avaliação.</p>
       <div className="upl">
         {POSES.map(([k, n]) => {
           const pv = previas[k];

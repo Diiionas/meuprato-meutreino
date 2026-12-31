@@ -6,7 +6,7 @@
  * (S.aq, S.aeNv, S.crEst, S.aeroOff, S.crOff, S.local) vem em `EstadoCardio`.
  */
 import { addD, br, dt, esc, iso, n0, nf, num } from '../../shared/lib/format';
-import { COMPAT } from './compat';
+import { COMPAT, enx } from './compat';
 import { minEq } from './conquistas';
 import { ACAD, AERO, CD_DICA, CD_FAM, CD_ICO, CR_META, CR_NIV, CR_WR, INT_T, INTS, METODOS, MODS, AQ_MODS, ZDESC } from './dados/aerobio';
 import { EX } from './dados/biblioteca';
@@ -376,13 +376,13 @@ export function crSemana(cr: PlanoCorrida, w: number, cuidado = false): { tot: n
 export function cardCorrida(c: CtxHist): string {
   const cr = c.cfg.corrida as PlanoCorrida | undefined;
   if (temEsp(c, 'g')) return `<div class="card"><div class="chead"><h3>Plano de corrida</h3></div><p class="note">Na gestação, a corrida deve ser combinada com seu médico. Prefira caminhada e os treinos contínuos leves desta página.</p></div>`;
-  if (!cr) return `<div class="card"><div class="chead"><h3>Plano de corrida</h3></div><p class="note" style="margin-top:0">Monte um plano para começar a correr ou para 5 km, 10 km, meia maratona ou maratona, com a intensidade pelo esforço que você sente e cerca de 80% do tempo em ritmo leve.</p><button class="btn sm" data-act="cr-cfg">Montar plano de corrida</button></div>`;
+  if (!cr) return `<div class="card"><div class="chead"><h3>Plano de corrida</h3></div><p class="note" style="margin-top:0">${enx('Monte um plano para começar a correr ou para 5 km, 10 km, meia maratona ou maratona, com a intensidade pelo esforço que você sente e cerca de 80% do tempo em ritmo leve.', 'Do começo aos 5 km, 10 km, meia maratona ou maratona.')}</p><button class="btn sm" data-act="cr-cfg">Montar plano de corrida</button></div>`;
   const [nome, N] = CR_META[cr.meta]!, w = Math.min(N, Math.max(1, Math.floor((dt(c.hoje).getTime() - dt(cr.ini).getTime()) / 864e5 / 7) + 1)), sm = crSemana(cr, w, cuidadoCardio(c)), feitas = aeroL(c).filter((x) => x.mod === 'corrida' && x.data >= addD(cr.ini, (w - 1) * 7) && x.data <= addD(cr.ini, w * 7 - 1)).length, Z = fcZonas(c), fim = dt(c.hoje) > dt(addD(cr.ini, N * 7));
   return `<div class="card"><div class="chead"><h3>Plano de corrida: ${esc(nome)}</h3><button class="btn ghost sm" data-act="cr-cfg">${ico('edit')}<span class="hide-s">Ajustar</span></button></div>
    ${fim ? '<p><b>Plano concluído!</b> Monte um novo para continuar evoluindo.</p>' : `<p class="note" style="margin-top:0">Semana ${w} de ${N}${sm.deload ? ' · semana mais leve para recuperar' : ''}${sm.tot ? ` · cerca de ${sm.tot} min no total` : ''} · ${feitas} de ${sm.S.length} treinos registrados</p>
    <ol class="sessao">${sm.S.map((x) => `<li><b>${x.t}:</b> ${esc(x.txt)} <button class="btn ghost sm" data-act="ae-reg" data-mod="corrida" data-met="${x.met}">Registrar</button></li>`).join('')}</ol>`}
    <details class="aedet"><summary><b>Zonas de frequência cardíaca (opcional, com relógio)</b><small>${Z[0]!.karv ? 'pela FC de repouso (Karvonen)' : 'pela idade'}</small></summary><table><tbody>${Z.map((x, i) => `<tr><td>Zona ${x.z}</td><td class="n">${x.f[0]}–${x.f[1]} bpm</td><td>${ZDESC[i]}</td></tr>`).join('')}</tbody></table>
-   <p class="note">FC máxima estimada: ${Z[0]!.max} bpm (fórmula de Tanaka, erro típico de ±10 bpm). Sem relógio, use a conversa: na zona 2 você fala frases inteiras. A zona 2 fica abaixo do primeiro limiar ventilatório e a zona 4 perto do segundo; um teste de esforço com análise de gases mede esses limiares e o VO₂ máximo com precisão.</p></details>
+   <p class="note">FC máxima estimada: ${Z[0]!.max} bpm (fórmula de Tanaka, erro típico de ±10 bpm).${enx(' Sem relógio, use a conversa: na zona 2 você fala frases inteiras. A zona 2 fica abaixo do primeiro limiar ventilatório e a zona 4 perto do segundo; um teste de esforço com análise de gases mede esses limiares e o VO₂ máximo com precisão.', ' Na zona 2 você fala frases inteiras.')}</p></details>
    <p class="note" style="margin-bottom:0">Aumente o volume aos poucos (cerca de 10% por semana), com uma semana mais leve a cada 4. ${cuidadoCardio(c) ? 'Por causa da pressão alta, este plano não tem treinos fortes: converse com seu médico antes de aumentar a intensidade.' : 'Treinos fortes em dias separados.'} Força de pernas 2 vezes por semana ajuda a economia de corrida.</p></div>`;
 }
 export function dlgCorridaHtml(c: CtxHist): string {
@@ -411,7 +411,7 @@ export function cardEvolCorrida(c: CtxHist): string {
   const sem = [...Array(8)].map((_, i) => { const ini = addD(segDe(hj), -(7 - i) * 7); return [ini, L.filter((x) => x.data >= ini && x.data <= addD(ini, 6)).reduce((s, x) => s + x.km!, 0)] as [string, number]; }), mx = Math.max(5, ...sem.map((x) => x[1]));
   return `<div class="card"><div class="chead"><h3>Evolução na corrida</h3></div><div class="rdkpi"><div><b>${fmtPace(pa)}</b><span>ritmo médio, 4 semanas${pa && pb ? ` (${pa < pb ? 'mais rápido' : 'mais lento'} que antes)` : ''}</span></div><div><b>${fmtPace(melhor && pace(melhor))}</b><span>melhor ritmo (${nf(melhor.km!)} km)</span></div><div><b>${nf(sem.at(-1)![1])} km</b><span>nesta semana</span></div><div><b>${ea ? nf(ea, 1) : '–'}</b><span>eficiência${ea && eb ? ` (${ea > eb ? 'subiu' : 'caiu'})` : ''}</span></div></div>
    <div class="bars8" role="img" aria-label="Quilômetros por semana nas últimas 8 semanas">${sem.map(([d, k]) => `<div><i style="height:${Math.round(k / mx * 100)}%"></i><span>${br(d).slice(0, 5)}</span></div>`).join('')}</div>
-   <p class="note" style="margin-bottom:0">Eficiência = velocidade dividida pela frequência cardíaca média. Se ela sobe correndo no mesmo esforço, sua economia de corrida está melhorando. Compare treinos parecidos (mesma distância e terreno).</p></div>`;
+   <p class="note" style="margin-bottom:0">${enx('Eficiência = velocidade dividida pela frequência cardíaca média. Se ela sobe correndo no mesmo esforço, sua economia de corrida está melhorando. Compare treinos parecidos (mesma distância e terreno).', 'Se sobe no mesmo esforço, sua corrida está melhorando. Compare treinos parecidos.')}</p></div>`;
 }
 
 /* ----- tela Cardio ----- */
@@ -429,7 +429,7 @@ export function aerobioHtml(c: CtxHist, st: EstadoCardio, agora = Date.now()): s
     <p class="note">Minutos de atividade moderada; minutos intensos contam em dobro. A OMS recomenda de 150 a 300 min moderados por semana para adultos.</p>
     <div class="bars8" role="img" aria-label="Minutos por semana nas últimas 8 semanas">${w8.map(([d, m]) => `<div><i style="height:${Math.round(m / mx * 100)}%"></i><span>${br(d).slice(0, 5)}</span></div>`).join('')}</div></div>
    <div class="card"><div class="chead"><h3>Histórico</h3></div>${L.length ? `<ul class="dorlist">${L.slice(0, 12).map((x) => `<li><div><b>${esc(nomeMod(x.mod))}</b><small>${br(x.data)} · ${x.min} min${x.km ? ` · ${nf(x.km)} km · ${fmtPace(pace(x))}` : ''}${x.fc ? ` · ${x.fc} bpm` : ''} · ${intLabel(x.pse)}${x.met && METODOS[x.met as string] ? ` · ${esc(METODOS[x.met as string]![0].toLowerCase())}` : ''}${x.sens ? ` · ${x.sens === 'facil' ? 'achou fácil' : x.sens === 'puxado' ? 'achou puxado' : 'na medida'}` : ''}</small></div><button class="btn ghost sm" data-act="ae-del" data-id="${esc(x.id)}" aria-label="Apagar">✕</button></li>`).join('')}</ul><p class="note">Total: ${L.length} treinos · ${n0(L.reduce((s, x) => s + (+(x.min ?? 0) || 0), 0))} min${L.some((x) => x.km) ? ` · ${nf(L.reduce((s, x) => s + (+(x.km ?? 0) || 0), 0))} km` : ''}</p>` : '<p class="note">Registre seus treinos aeróbios para acompanhar o tempo, a distância e a evolução.</p>'}</div>
-   <div class="card"><p class="note" style="margin:0">Pare se sentir dor no peito, falta de ar fora do normal, tontura ou palpitação. Fontes: OMS (2020); Tanaka et al. (2001) para a FC máxima; Helgerud et al. (2007) para o intervalado 4x4; Wewege et al. (2017) e Lundberg et al. (2022) para a escolha da sugestão do dia.</p></div>
+   <div class="card"><p class="note" style="margin:0">Pare se sentir dor no peito, falta de ar fora do normal, tontura ou palpitação.${enx(' Fontes: OMS (2020); Tanaka et al. (2001) para a FC máxima; Helgerud et al. (2007) para o intervalado 4x4; Wewege et al. (2017) e Lundberg et al. (2022) para a escolha da sugestão do dia.</p>', '</p><details class="fontes"><summary>Fontes</summary><p class="note">OMS (2020); Tanaka et al. (2001) para a FC máxima; Helgerud et al. (2007) para o intervalado 4x4; Wewege et al. (2017) e Lundberg et al. (2022) para a escolha da sugestão do dia.</p></details>')}</div>
   </div></div>`;
 }
 

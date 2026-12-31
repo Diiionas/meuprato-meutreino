@@ -5,3 +5,5 @@
  * idêntico ao original. No app, fica sempre false.
  */
 export const COMPAT = { original: false };
+/** texto enxuto (31/12/2026): a versão longa só aparece na comparação com o original */
+export const enx = (longo: string, curto: string): string => (COMPAT.original ? longo : curto);

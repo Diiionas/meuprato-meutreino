@@ -72,7 +72,7 @@ export function CardPartes({ m }: { m: Metas }) {
         <li><b>Exercício:</b>{` pelos ${ex.fonte}, com valores médios de gasto por atividade (Compêndio de Atividades Físicas).`}</li>
         <li><b>Dia a dia:</b> é o que sobra (andar, ficar em pé, tarefas). É a parte que mais varia entre as pessoas.</li>
       </ul>
-      <p className="note pg-nota0">{`O gasto total tem margem de cerca de 15% (±${n0(m.get * 0.15)} kcal). Em dietas longas, o corpo pode gastar um pouco menos do que o previsto (adaptação metabólica). Por isso o app compara o que você come com a tendência do seu peso no card "Gasto estimado pelos seus dados".`}</p>
+      <p className="note pg-nota0">{`O gasto total tem margem de cerca de 15% (±${n0(m.get * 0.15)} kcal).`}</p>
     </div>
   );
 }
