@@ -19,9 +19,11 @@ const DIAS: Record<string, any> = {
   longo: {}, // usado num domingo: faltam os 150 min
   leve: reg('2026-12-22', 320, 4), // mais de 300 min na semana
 };
+/** 13 corridas de 40 min antes desta semana: na corrida, o nível do perfil só vale para quem já corre */
+const CORRIDAS = Object.fromEntries([...Array(13)].map((_, i) => ['c' + i, { id: 'c' + i, data: `2026-12-${String(i + 7).padStart(2, '0')}`, mod: 'corrida', min: 40, pse: 4 }]));
 function ctx(id: string, nivel: string, tipo: string, esp: string[] = []): CtxHist {
   const cfg = { ...DB['users/demo/treino/config'], nivel, esp, dores: [], locais: ['academia'], aero: { gosta: [id], evita: TODAS.filter((x) => x !== id), locais: ['piscina', 'aula', 'bicicleta', 'corda'] } };
-  return { cad: DB['users/demo'].cad, cfg, plano: null, hoje: tipo === 'longo' ? '2026-12-27' : HOJE, sess: {}, aero: DIAS[tipo], dias: {}, regT: {}, avalT: [], integra: {}, dieta: null } as unknown as CtxHist;
+  return { cad: DB['users/demo'].cad, cfg, plano: null, hoje: tipo === 'longo' ? '2026-12-27' : HOJE, sess: {}, aero: id === 'corrida' ? { ...CORRIDAS, ...DIAS[tipo] } : DIAS[tipo], dias: {}, regT: {}, avalT: [], integra: {}, dieta: null } as unknown as CtxHist;
 }
 const treino = (h: string) => h.match(/<ol class="presc">.*?<\/ol>/s)![0];
 const minutos = (h: string) => +h.match(/· (\d+) min ·/)![1]!;

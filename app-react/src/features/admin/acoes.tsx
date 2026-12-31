@@ -46,7 +46,7 @@ export function useAcoesAdmin() {
   const B = () => lerAdmin().bi!;
 
   async function carregar(forcar = false) {
-    if (lerAdmin().bi && !forcar) return;
+    if ((lerAdmin().bi || lerAdmin().carregando) && !forcar) return; // já carregado, ou carregando
     if (demo) {
       const d = biDemo(hoje());
       mudarAdmin({ bi: d });

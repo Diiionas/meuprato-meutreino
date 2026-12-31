@@ -11,6 +11,7 @@ import { acharAlimentos, equivalentes, migrarPlano, mk, momento, substituto, sug
 import { alternarAlergia, ALERG, criarRestricoes, perf } from '../alimentos/restricoes';
 import { FORA, OBJ, PERFIS, GEST_FASES, type Cadastro } from '../cadastro/questoes';
 import { metas } from '../metas/calculo';
+import { COMPAT } from '../treino/compat';
 import { adesao, conselho, tendencia } from '../metas/acompanhamento';
 import { bloqueioPlano, situacaoPeso } from '../metas/situacao';
 import { gerarPlano } from '../plano/gerar';
@@ -199,7 +200,10 @@ describe('acompanhamento do peso', () => {
       expect(t).toEqual(O.tendencia() ? JSON.parse(JSON.stringify(O.tendencia())) : null);
       const a = adesao(plano, dd);
       expect(a).toBe(O.adesao());
-      expect(conselho(m, t, a, 'kg')).toEqual(O.conselho());
+      COMPAT.original = true; // o texto novo não cita mais a aba Dieta
+      const cs = conselho(m, t, a, 'kg');
+      COMPAT.original = false;
+      expect(cs).toEqual(O.conselho());
     }
   });
 });

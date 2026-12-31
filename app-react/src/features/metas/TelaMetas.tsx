@@ -97,7 +97,7 @@ function Ajuste({ m, R }: { m: Metas; R(s: string): string }) {
       <label className="f">Proteína total (g/dia)<input type="text" inputMode="numeric" id="ajProt" min="40" max="350" {...campo('pr')} /><span className="help">{`Automático: ${Math.round(m.protA)} g`}</span><span className="err" id="ajErr">{erro}</span></label>
       <div className="ajprev" id="ajPrev" aria-live="polite">{editado ? <Previa m={m} fa={v.fa} de={v.de} pr={v.pr} R={R} /> : <Previa m={m} fa={m.fator} de={m.def * 100} pr={m.prot} R={R} />}</div>
       <div className="mt-btns"><button className="btn" type="submit">Salvar ajuste</button><button className="btn sec" type="button" onClick={() => void automatico()}>Voltar ao automático</button></div>
-      <p className="note mt-n12">Depois de ajustar, gere um novo plano na aba Dieta para aplicar as novas metas.</p>
+      <p className="note mt-n12">Depois de ajustar, gere um novo plano em Trocar ou criar, na tela do seu plano, para aplicar as novas metas.</p>
     </form>
   );
 }
@@ -163,7 +163,7 @@ export function TelaMetas() {
               <div><b>{n0(m.get)}</b><span>Gasto total (kcal)</span></div>
             </div>
             <p className="mt-imc"><b>{`IMC ${nf(m.imc)} kg/m²`}</b>{` (${classeImc(m)}). O IMC não diferencia músculo de gordura e serve só como referência.`}</p>
-            {m.ajustado ? <div className="alert info">Você ajustou manualmente algum valor. Para voltar ao cálculo automático, use o painel ao lado.</div> : null}
+            {m.ajustado ? <div className="alert info">Você ajustou manualmente algum valor. Para desfazer, toque em Voltar ao automático, em Ajustar manualmente.</div> : null}
           </div>
           <h2 className="mt-ent">Entenda seus números</h2>
           <div {...dbFluxo.card('card')}>

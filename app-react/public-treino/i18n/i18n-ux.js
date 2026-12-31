@@ -347,3 +347,20 @@ I18N.pat([[/^FC máxima estimada: (\d+) bpm \(fórmula de Tanaka, erro típico d
 I18N.pat([
   [/^(Feminino|Masculino|—), (\S+) anos, (\S+) (kg|lb), (\S+) cm$/, ([, s, i, p, u, a]) => `${{ Feminino: 'Female', Masculino: 'Male' }[s] || s}, ${i} years old, ${p.replace(',', '.')} ${u}, ${a} cm`],
   [/^((?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom)(?:, (?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom))*) · (\d+) min$/, ([, d, m]) => `${d.split(', ').map((x) => ({ Seg: 'Mon', Ter: 'Tue', Qua: 'Wed', Qui: 'Thu', Sex: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' })[x]).join(', ')} · ${m} min`]]);
+/* treino esquecido, dose em tempo e esforço do cardio (31/12/2026) */
+{ const D = {
+  'Treino antigo em aberto': 'Old workout still open', 'Começar novo': 'Start new', '{n} min cada lado': '{n} min each side',
+  'esforço {n}–{n} de {n}': 'effort {n}–{n} out of {n}', 'esforço {n} de {n}': 'effort {n} out of {n}' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
+  [/^O Treino (\S+) de (\d+\/\d+) não foi concluído\. Se começar um novo, .+ na aba Treino\.$/, (m, t) => 'Workout ' + m[1] + ' from ' + t(m[2]) + ' was not finished. If you start a new one, the sets you logged in it will be discarded. To keep them, tap Cancel and finish the old workout in the Workout tab.']]);
+/* nível da corrida e dor que desce para a perna (31/12/2026) */
+{ const D = {
+  'O nível da corrida vem das corridas que você registrou. Se você já corre há mais tempo, mude acima.': 'Your running level comes from the runs you logged. If you have been running for longer, change it above.',
+  'Você registrou uma dor que pede evitar impacto.': 'You logged a pain that calls for avoiding impact.',
+  'Converse com um profissional antes de seguir este plano. Enquanto isso, prefira a sugestão de cardio do dia.': 'Talk to a professional before following this plan. Meanwhile, prefer the cardio suggestion of the day.',
+  'Dor que desce para a perna:': 'Pain that travels down the leg:',
+  'corrida e saltos ficam de fora. Procure uma avaliação antes de voltar ao impacto.': 'running and jumping are left out. Get assessed before going back to impact.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

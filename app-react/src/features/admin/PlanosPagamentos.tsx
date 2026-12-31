@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { diaDe, pct, planoDe, RS, statusAss, TIPO_EV, type CalcBI, type DadosBI } from '../../domain/admin/bi';
+import { diaDe, pct, planoDe, RS, statusAss, TIPO_EV, type CalcBI, type DadosBI, contratou } from '../../domain/admin/bi';
 import { gatewayMP, NOME_APP, type App } from '../../domain/assinaturas/regras';
 import { br, hoje, n0, num, dt } from '../../shared/lib/format';
 import { Emo } from '../../shared/ui/Emo';
@@ -73,7 +73,7 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
               <thead><tr><th>Plano</th><th className="n">Preço</th><th>Período</th><th className="n">Ativos</th><th className="n">Receita aprovada</th><th className="n">Conversão</th><th className="n">Cancelamento</th><th className="n">Permanência</th><th>Recursos mais usados</th><th /></tr></thead>
               <tbody>
                 {B.planos.map((p) => {
-                  const as = B.assin.filter((a) => a.plano === p.id), at = C.atv.filter((a) => a.plano === p.id).length;
+                  const as = B.assin.filter((a) => a.plano === p.id && contratou(a)), at = C.atv.filter((a) => a.plano === p.id).length;
                   const rec = B.pag.filter((g) => g.plano === p.id && g.status === 'aprovado').reduce((s, g) => s + (+g.valor || 0), 0);
                   const ca = as.filter((a) => a.canceladaEm).length;
                   const perm = as.length ? as.reduce((s, a) => s + Math.max(0, (dt(a.canceladaEm || hoje()).getTime() - dt(a.inicio).getTime()) / 864e5), 0) / as.length : null;

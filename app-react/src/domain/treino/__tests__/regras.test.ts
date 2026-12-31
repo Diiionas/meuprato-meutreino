@@ -1,6 +1,6 @@
 // @vitest-environment node
 /** MeuTreino: equivalência com o original da biblioteca, da prescrição, das dores e da escolha de candidatos. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { hoje, iso } from '../../../shared/lib/format';
@@ -11,6 +11,7 @@ import { ciclo, nivelN, presc } from '../prescricao';
 import { dorAlerta, dorBloqueia, exclDe, letrasDor, provEf } from '../dor';
 import { candidatos, eqDe, limExcl, limLetras, limOk } from '../escolha';
 import { idoso, jovem } from '../perfil';
+import { COMPAT } from '../compat';
 import type { CtxTreino, Dor } from '../tipos';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -88,6 +89,8 @@ describe('prescrição, ciclo e perfil', () => {
 });
 
 describe('dores e limitações', () => {
+  beforeAll(() => { COMPAT.original = true; });
+  afterAll(() => { COMPAT.original = false; });
   it('exclusões, alertas e bloqueio de cada exercício em 400 dores', () => {
     const r = rng(11);
     for (let i = 0; i < 400; i++) {

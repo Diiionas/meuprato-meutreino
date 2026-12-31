@@ -1,4 +1,5 @@
 /** Tendência do peso, adesão ao plano e conselho da semana. */
+import { enx } from '../treino/compat';
 import { dt, iso, nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import type { Plano } from '../alimentos/tipos';
@@ -66,7 +67,7 @@ export function conselho(m: Metas | null, t: Tendencia | null, a: number | null,
   const [lo, hi] = faixaObj(m);
   const gan = m.obj === 'Hipertrofia';
   const fx = `${nf(Math.abs(lo))}–${nf(Math.abs(hi))}% do peso por semana`;
-  if (a != null && a < 0.7) return { t: 'Foque em seguir o plano antes de mudar calorias', p: `Você seguiu ${Math.round(a * 100)}% das refeições nos últimos 7 dias. Mexer nas calorias agora não resolve. Se o plano está difícil de seguir, ajuste os alimentos na aba Dieta.` };
+  if (a != null && a < 0.7) return { t: 'Foque em seguir o plano antes de mudar calorias', p: `Você seguiu ${Math.round(a * 100)}% das refeições nos últimos 7 dias. Mexer nas calorias agora não resolve. Se o plano está difícil de seguir, ${enx('ajuste os alimentos na aba Dieta.', 'troque os alimentos no seu plano.')}` };
   if (pct < lo && !gan && m.imc < 18.5) return { t: 'Peso estável', p: 'Com o IMC abaixo de 18,5, perder peso não é indicado. Mantenha o plano e, se o peso cair, acrescente um lanche.' };
   if (pct < lo)
     return gan

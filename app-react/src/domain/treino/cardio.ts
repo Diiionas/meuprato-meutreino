@@ -30,6 +30,19 @@ export const semanaIni = segDe;
 export const intLabel = (pse: unknown): string => (Number(pse) >= 7 ? 'intenso' : Number(pse) >= 4 ? 'moderado' : 'leve');
 export const nomeMod = (k: unknown): string => (AE.find((a) => a.id === k) || AC.find((a) => a.id === k) || { n: (MODS.find((m) => m[0] === k) || [, k])[1] as string }).n;
 export const nivelAero = (c: CtxHist): number => Math.max(0, ['Iniciante', 'Intermediário', 'Avançado'].indexOf(c.cfg.nivel as string));
+/**
+ * nível na corrida (31/12/2026): vem das corridas das últimas 6 semanas, não do nível da musculação, que é só o teto.
+ * Intermediário: 6 corridas de 20 min ou mais, ou plano de corrida de quem já corre. Avançado: 12 de 30 min ou mais.
+ */
+export function nivelCorrida(c: CtxHist): number {
+  const teto = nivelAero(c), plano = c.cfg.corrida as PlanoCorrida | undefined;
+  if (COMPAT.original) return teto;
+  const R = aeroL(c).filter((x) => x.data >= addD(c.hoje, -42) && x.data <= c.hoje && (x.mod === 'corrida' || (x.mod === 'esteira' && !!x.met && x.met !== 'caminhada')));
+  const n = (min: number) => R.filter((x) => (Number(x.min) || 0) >= min).length;
+  return Math.min(teto, n(30) >= 12 ? 2 : n(20) >= 6 || (plano && +plano.nivel > 0) ? 1 : 0);
+}
+/** a dor registrada tira corrida e saltos */
+const dorImpacto = (c: CtxHist): boolean => { const e = exclDor(c); return e.tag.includes('X') || e.id.has('corrida'); };
 interface PrefAero { locais?: string[]; gosta?: string[]; evita?: string[] }
 /** gestante ou pressão alta: nenhum cardio com trechos fortes, em nenhum nível (dez/2026) */
 export const cuidadoCardio = (c: CtxHist): boolean => !COMPAT.original && (temEsp(c, 'g') || temEsp(c, 'h'));
@@ -76,7 +89,7 @@ export function lerRapido(st: FormRapido, data: string): string | Omit<Aerobio, 
 /* ----- prescrição ----- */
 export const NIV = ['Iniciante', 'Intermediário', 'Avançado'];
 const PSE_T: Record<string, string> = { leve: '3–4', mod: '5–6', forte: '7–8', max: '9' };
-const pseTxt = (k: string) => (PSE_T[k] ? `<span> · PSE ${PSE_T[k]}</span>` : '');
+const pseTxt = (k: string) => (PSE_T[k] ? (COMPAT.original ? `<span> · PSE ${PSE_T[k]}</span>` : `<span> · esforço ${PSE_T[k]} de 10</span>`) : '');
 export function vHist(c: CtxHist): number | null {
   const L = aeroL(c).filter((x) => ['corrida', 'esteira'].includes(x.mod as string) && (x.km ?? 0) > 0 && +(x.min ?? 0) >= 10 && (!x.met || x.met === 'continuo')).slice(0, 6).map((x) => x.km! / (+x.min! / 60)).filter((v) => v > 5 && v < 22).sort((a, b) => a - b);
   return L.length >= 2 ? L[Math.floor(L.length / 2)]! : null;
@@ -193,13 +206,13 @@ export function prescHtml(p: Prescricao): string {
    <p class="note pr-t"><b>Total: ${p.tot} min</b>${p.km > 0.3 ? ` · distância prevista ≈ ${nf(r1(p.km))} km` : ''}${p.obs ? ` · ${esc(p.obs.replace('{i}', 'como indicado em cada etapa'))}` : ''}</p>`;
 }
 export const nvTabs = (id: string, nv: number): string => `<div class="segf nvtab" role="group" aria-label="Nível">${NIV.map((n, i) => `<button type="button" aria-pressed="${i === nv}" data-act="ae-nv" data-id="${id}" data-v="${i}">${n}</button>`).join('')}</div>`;
-export const nvDe = (c: CtxHist, st: EstadoCardio, id: string): number => (st.aeNv && st.aeNv[id] != null ? st.aeNv[id]! : nivelAero(c));
+export const nvDe = (c: CtxHist, st: EstadoCardio, id: string): number => (st.aeNv && st.aeNv[id] != null ? st.aeNv[id]! : id === 'cr' || id === 'corrida' ? nivelCorrida(c) : nivelAero(c));
 
 /* ----- sugestão do dia ----- */
 const QUAL = ['intervalado', 'fartlek', 'subidas', 'progressivo'];
 const dia864 = (agora: number) => Math.floor(agora / 864e5);
 export function corridaDoDia(c: CtxHist, st: EstadoCardio, agora = Date.now()): { met: string; nQ: number; lim: number; ontemQ: boolean } {
-  const nv = nivelAero(c), hj = c.hoje, si = semanaIni(hj), C = aeroL(c).filter((x) => ['corrida', 'esteira'].includes(x.mod as string)), sem = C.filter((x) => x.data >= si), ult = C[0], ontemQ = C.some((x) => x.data >= addD(hj, -1) && QUAL.includes(x.met as string));
+  const nv = nivelCorrida(c), hj = c.hoje, si = semanaIni(hj), C = aeroL(c).filter((x) => ['corrida', 'esteira'].includes(x.mod as string)), sem = C.filter((x) => x.data >= si), ult = C[0], ontemQ = C.some((x) => x.data >= addD(hj, -1) && QUAL.includes(x.met as string));
   const lim = nv ? 2 : 1, nQ = sem.filter((x) => QUAL.includes(x.met as string)).length, ordem = [['continuo', 'intervalado', 'continuo', 'fartlek', 'longo', 'progressivo'], ['continuo', 'intervalado', 'longo', 'fartlek', 'progressivo', 'subidas'], ['intervalado', 'continuo', 'fartlek', 'longo', 'progressivo', 'subidas']][nv]!;
   let L = ordem.filter((m) => !(QUAL.includes(m) && (nQ >= lim || ontemQ))).filter((m) => !ult || m !== ult.met);
   if (temEsp(c, 'h')) L = L.filter((m) => m !== 'intervalado');
@@ -332,7 +345,7 @@ export function cardCardioDia(c: CtxHist, st: EstadoCardio, agora = Date.now()):
   const vh = vHist(c);
   return `<div class="card crdia sugc"><div class="chead"><h3>Sugestão de cardio do dia</h3><span class="pill">${esc(nome)}</span></div>
    <p class="sug1"><b>${esc(nome)}</b> · ${p.tot} min · ${esc(intTxt)}</p>
-   ${cuidadoCardio(c) ? '' : `<div class="cdgrp"><span class="lab">Seu nível nesta atividade</span>${nvTabs(nvKey, nv)}</div>`}${igual && !COMPAT.original ? `<p class="note">${esc(igual)}</p>` : ''}${onde}
+   ${cuidadoCardio(c) ? '' : `<div class="cdgrp"><span class="lab">Seu nível nesta atividade</span>${nvTabs(nvKey, nv)}</div>`}${id === 'corrida' && !cuidadoCardio(c) && !igual && st.aeNv?.[nvKey] == null && nv < nivelAero(c) ? '<p class="note">O nível da corrida vem das corridas que você registrou. Se você já corre há mais tempo, mude acima.</p>' : ''}${igual && !COMPAT.original ? `<p class="note">${esc(igual)}</p>` : ''}${onde}
    ${prescHtml(p)}${id === 'corrida' ? (vh ? `<p class="note">Velocidades calculadas a partir das suas últimas corridas contínuas (≈ ${kmh(vh)}).</p>` : '<p class="note">Registre a distância das suas corridas para as velocidades ficarem sob medida.</p>') : CD_DICA[id] ? `<p class="note">${esc(CD_DICA[id])}</p>` : a ? `<p class="note">${esc(a.ex)}</p>` : ''}
    <div class="acts2"><button type="button" class="btn sm" data-act="ae-reg" data-mod="${idReg}" data-met="${met}" data-min="${p.tot}" data-km="${p.km > 0.3 ? r1(p.km) : ''}">Registrar este cardio</button><button type="button" class="btn sec sm" data-act="ae-outra">Trocar sugestão</button><button type="button" class="btn ghost sm" data-act="ae-pref">Preferências</button></div></div>`;
 }
@@ -378,7 +391,7 @@ export function cardCorrida(c: CtxHist): string {
   if (temEsp(c, 'g')) return `<div class="card"><div class="chead"><h3>Plano de corrida</h3></div><p class="note">Na gestação, a corrida deve ser combinada com seu médico. Prefira caminhada e os treinos contínuos leves desta página.</p></div>`;
   if (!cr) return `<div class="card"><div class="chead"><h3>Plano de corrida</h3></div><p class="note" style="margin-top:0">${enx('Monte um plano para começar a correr ou para 5 km, 10 km, meia maratona ou maratona, com a intensidade pelo esforço que você sente e cerca de 80% do tempo em ritmo leve.', 'Do começo aos 5 km, 10 km, meia maratona ou maratona.')}</p><button class="btn sm" data-act="cr-cfg">Montar plano de corrida</button></div>`;
   const [nome, N] = CR_META[cr.meta]!, w = Math.min(N, Math.max(1, Math.floor((dt(c.hoje).getTime() - dt(cr.ini).getTime()) / 864e5 / 7) + 1)), sm = crSemana(cr, w, cuidadoCardio(c)), feitas = aeroL(c).filter((x) => x.mod === 'corrida' && x.data >= addD(cr.ini, (w - 1) * 7) && x.data <= addD(cr.ini, w * 7 - 1)).length, Z = fcZonas(c), fim = dt(c.hoje) > dt(addD(cr.ini, N * 7));
-  return `<div class="card"><div class="chead"><h3>Plano de corrida: ${esc(nome)}</h3><button class="btn ghost sm" data-act="cr-cfg">${ico('edit')}<span class="hide-s">Ajustar</span></button></div>
+  return `<div class="card"><div class="chead"><h3>Plano de corrida: ${esc(nome)}</h3><button class="btn ghost sm" data-act="cr-cfg">${ico('edit')}<span class="hide-s">Ajustar</span></button></div>${!COMPAT.original && dorImpacto(c) ? '<p class="note"><b>Você registrou uma dor que pede evitar impacto.</b> Converse com um profissional antes de seguir este plano. Enquanto isso, prefira a sugestão de cardio do dia.</p>' : ''}
    ${fim ? '<p><b>Plano concluído!</b> Monte um novo para continuar evoluindo.</p>' : `<p class="note" style="margin-top:0">Semana ${w} de ${N}${sm.deload ? ' · semana mais leve para recuperar' : ''}${sm.tot ? ` · cerca de ${sm.tot} min no total` : ''} · ${feitas} de ${sm.S.length} treinos registrados</p>
    <ol class="sessao">${sm.S.map((x) => `<li><b>${x.t}:</b> ${esc(x.txt)} <button class="btn ghost sm" data-act="ae-reg" data-mod="corrida" data-met="${x.met}">Registrar</button></li>`).join('')}</ol>`}
    <details class="aedet"><summary><b>Zonas de frequência cardíaca (opcional, com relógio)</b><small>${Z[0]!.karv ? 'pela FC de repouso (Karvonen)' : 'pela idade'}</small></summary><table><tbody>${Z.map((x, i) => `<tr><td>Zona ${x.z}</td><td class="n">${x.f[0]}–${x.f[1]} bpm</td><td>${ZDESC[i]}</td></tr>`).join('')}</tbody></table>

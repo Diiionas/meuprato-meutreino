@@ -212,3 +212,10 @@ I18N.add({
   "Preencha todos os campos.": "Fill in all the fields." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* ajustes de textos das metas (31/12/2026) */
+{ const D = {
+  'Depois de ajustar, gere um novo plano em Trocar ou criar, na tela do seu plano, para aplicar as novas metas.': 'After adjusting, generate a new plan under Switch or create, on your plan screen, to apply the new targets.',
+  'Você ajustou manualmente algum valor. Para desfazer, toque em Voltar ao automático, em Ajustar manualmente.': 'You changed a value by hand. To undo it, tap Back to automatic under Adjust manually.',
+  'Você seguiu {n}% das refeições nos últimos {n} dias. Mexer nas calorias agora não resolve. Se o plano está difícil de seguir, troque os alimentos no seu plano.': 'You followed {n}% of the meals in the last {n} days. Changing calories now will not help. If the plan is hard to follow, swap foods in your plan.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
