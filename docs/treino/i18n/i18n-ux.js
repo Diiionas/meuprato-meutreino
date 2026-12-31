@@ -300,3 +300,50 @@ I18N.add({
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
 I18N.pat([[/^FC máxima estimada: (\d+) bpm \(fórmula de Tanaka, erro típico de ±10 bpm\)\. Na zona 2 você fala frases inteiras\.$/, ([, n]) => `Estimated max HR: ${n} bpm (Tanaka formula, typical error ±10 bpm). In zone 2 you can speak full sentences.`]]);
+
+/* Questionário rápido (31/12/2026). */
+{ const D = {
+  "Qual é o seu objetivo?": "What is your goal?",
+  "Pergunta {n} de {n}": "Question {n} of {n}",
+  "Emagrecer": "Lose weight",
+  "Ganhar massa": "Build muscle",
+  "Manter": "Maintain",
+  "Perder gordura e ganhar massa": "Lose fat and build muscle",
+  "Melhorar no esporte": "Get better at a sport",
+  "Nenhuma dessas": "None of these",
+  "Trabalho físico": "Physical job",
+  "Responda {n} perguntas rápidas e o app monta tudo.": "Answer {n} quick questions and the app builds everything.",
+  "Você já treina?": "Do you already work out?",
+  "Quando você treina?": "When do you work out?",
+  "Seg": "Mon",
+  "Ter": "Tue",
+  "Qua": "Wed",
+  "Qui": "Thu",
+  "Sex": "Fri",
+  "Sáb": "Sat",
+  "Dom": "Sun",
+  "Quanto tempo por treino?": "How long per workout?",
+  "Onde você treina?": "Where do you work out?",
+  "Alguma dor ou limitação?": "Any pain or limitation?",
+  "Alguma resposta é sim?": "Is any answer yes?",
+  "Escolha uma opção.": "Choose an option.",
+  "Seu treino está pronto": "Your workout is ready",
+  "Confira e comece.": "Check it and start.",
+  "Toque no que quiser mudar.": "Tap what you want to change.",
+  "Trocar estilo": "Change style",
+  "Suas respostas": "Your answers",
+  "Dias e tempo": "Days and time",
+  "Saúde e dores": "Health and pain",
+  "Perguntas de segurança": "Safety questions",
+  "Nenhuma com sim": "None answered yes",
+  "{n} com sim": "{n} answered yes",
+  "Nada marcado": "Nothing selected",
+  "Ajustes finos (opcional)": "Fine-tuning (optional)",
+  "Foco extra": "Extra focus",
+  "Equipamentos que você prefere": "Equipment you prefer",
+  "Começar a treinar": "Start training" }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([
+  [/^(Feminino|Masculino|—), (\S+) anos, (\S+) (kg|lb), (\S+) cm$/, ([, s, i, p, u, a]) => `${{ Feminino: 'Female', Masculino: 'Male' }[s] || s}, ${i} years old, ${p.replace(',', '.')} ${u}, ${a} cm`],
+  [/^((?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom)(?:, (?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom))*) · (\d+) min$/, ([, d, m]) => `${d.split(', ').map((x) => ({ Seg: 'Mon', Ter: 'Tue', Qua: 'Wed', Qui: 'Thu', Sex: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' })[x]).join(', ')} · ${m} min`]]);

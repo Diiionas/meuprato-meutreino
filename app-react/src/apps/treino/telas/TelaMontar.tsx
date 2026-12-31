@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { depoisTela } from '../../../domain/treino/dobra';
 import { avalTroca, dlgNovoHtml, ESTADO_MONTAR0, estiloHelp, guardaHtml, idsAtuais, idsLocal, montarHtml, nvExtra, prevNovoHtml, type NovoTreino } from '../../../domain/treino/telaMontar';
 import { estiloT } from '../../../domain/treino/nota';
+import { PASSO } from '../../../domain/treino/questionario';
 import type { TreinoArq } from '../../../domain/treino/telaPerfil';
 import type { CtxHist } from '../../../domain/treino/sessoes';
 import { limpa } from '../../../services/dados/banco';
@@ -110,7 +111,7 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
       if (!b) return;
       const m = (document.querySelector<HTMLInputElement>('input[name=nv_m]:checked') || { value: '' }).value;
       if (!m) { const e = document.getElementById('nvErr'); if (e) e.textContent = 'Escolha um motivo.'; return; }
-      if (m === 'freq' || m === 'horario' || m === 'objetivo') { dlg.fechar(); perfil.abrirWiz(m === 'objetivo' ? 0 : 1, m); return; }
+      if (m === 'freq' || m === 'horario' || m === 'objetivo') { dlg.fechar(); perfil.abrirWiz(m === 'objetivo' ? PASSO.objetivo : PASSO.quando, m); return; }
       if (m === 'desconforto') { perfil.abrirDor(null, m); return; }
       const v = (id: string) => (document.getElementById(id) as HTMLInputElement | null);
       nv.current = { m, off: 1, atuais: idsAtuais(c), evitar: m === 'estilo' ? [] : idsAtuais(c), estilo: v('nv_estilo') ? v('nv_estilo')!.value : null, foco: v('nv_foco') ? v('nv_foco')!.value : null, txt: v('nv_txt') ? v('nv_txt')!.value.trim() : '' };
@@ -145,7 +146,7 @@ export function useTelaMontar(c: CtxHist, perfil: Perfil): TelaHtml {
       const g = await guardaT('criar um novo treino');
       if (!g.ok) return;
       abrirNovo();
-    } else if (a === 'ir-wiz') perfil.abrirWiz(0);
+    } else if (a === 'ir-wiz') perfil.abrirWiz(PASSO.resumo);
   }
   return { get html() { return html(); }, depois: (el) => depoisTela(el), onClick: (e) => void onClick(e) };
 }

@@ -64,6 +64,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   pessoa escolhe só o estilo e o app monta o resto com o perfil. A tela mostra uma frase por estilo e o selo "sugerido" (regras em
   `src/domain/treino/sugestao.ts`; com cuidado de saúde, sempre o Tradicional). Explicações longas foram cortadas nos dois apps;
   avisos de saúde ficaram. No MeuTreino, o texto antigo segue em `enx()` só para a comparação com o original.
+- **Questionário rápido nos dois apps (31/12), montado em `docs/`; falta o Johnny testar, `pronto-para-publicar/` e publicar:** uma pergunta
+  por tela e o plano pronto no fim (MeuTreino 7, MeuPrato 6). Pula o que o outro app já respondeu. No MeuTreino, o estilo sugerido já vem
+  escolhido no primeiro treino e dá para trocar; quem já tem treino cai num resumo e muda só um item. No MeuPrato, os campos
+  opcionais ficam nos cartões do Perfil. Perguntas de segurança e bloqueios iguais. Regras em `src/domain/treino/questionario.ts` e
+  `src/domain/cadastro/questionario.ts`.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente

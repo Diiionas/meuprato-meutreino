@@ -10,7 +10,7 @@ import { REG } from '../dados/regras';
 import { gerarPlano } from '../montagem';
 import type { CtxHist } from '../sessoes';
 import { depoisTela } from '../dobra';
-import { coletaEtapa, meuPlanoHtml, perfilHtml, verTreinoHtml, wizHtml } from '../telaPerfil';
+import { meuPlanoHtml, perfilHtml, verTreinoHtml } from '../telaPerfil';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let W: any, O: any;
@@ -47,7 +47,7 @@ beforeAll(() => { COMPAT.original = true; });
 afterAll(() => { COMPAT.original = false; });
 
 describe('Perfil', () => {
-  it('tela, assistente, treinos anteriores e leitura do formulário em 120 perfis', async () => {
+  it('tela e treinos anteriores em 120 perfis', async () => {
     try {
       const r = rng(81);
       const DB = semearDemoTreino() as Record<string, any>;
@@ -69,26 +69,6 @@ describe('Perfil', () => {
             st();
           }
           if (treinos.length) { let html = ''; O.abrir = (h: string) => { html = h; }; O.verTreino(treinos[0]); expect(ser(verTreinoHtml(c, treinos[0] as any)), `${i} ver`).toBe(ser(html)); }
-        }
-        for (const k of [0, 1, 2]) {
-          st(); O.S.wiz = k;
-          O.renderPerfil();
-          expect(ser(wizHtml(c, k, u as any)), `${i} wiz ${k}`).toBe(el.innerHTML);
-          // preenche o formulário de um jeito aleatório e compara o que cada um lê
-          for (const inp of el.querySelectorAll('input[type=checkbox],input[type=radio]')) inp.checked = r() < 0.4;
-          for (const sel of el.querySelectorAll('select')) sel.selectedIndex = Math.floor(r() * sel.options.length);
-          const tx: Record<string, string> = { w_idade: pick(r, ['', '30', '8', '45']), w_peso: pick(r, ['', '72,5', '20', '180']), w_altura: pick(r, ['170', '', '300']) };
-          for (const [id, v] of Object.entries(tx)) { const e = W.document.getElementById(id); if (e) e.value = v; }
-          const leitor = { v: (id: string) => W.document.getElementById(id)?.value?.trim() ?? '', chk: (n: string) => [...W.document.querySelectorAll(`input[name="${n}"]:checked`)].map((x: any) => x.value) };
-          const meu = coletaEtapa(c, k, leitor, u as any);
-          const antes = clone({ cad: O.S.cad, cfg: O.S.cfg });
-          const err = O.coletaEtapa(k);
-          if (typeof meu === 'string') { expect(meu, `${i} coleta ${k}`).toBe(err); continue; }
-          expect(err, `${i} coleta ${k} erro`).toBe('');
-          const cad = { ...antes.cad, ...meu.cad }, cfg: any = { ...antes.cfg, ...meu.cfg };
-          for (const t of meu.tirar || []) delete cfg[t];
-          if (k === 2) cfg.lims = O.letrasDor();
-          { const a = JSON.stringify(clone({ cad, cfg })), b = JSON.stringify(clone({ cad: O.S.cad, cfg: O.S.cfg })); let q = 0; while (q < a.length && a[q] === b[q]) q++; expect(a.slice(q - 30, q + 80), `${i} coleta ${k} dados`).toBe(b.slice(q - 30, q + 80)); }
         }
       }
     } catch (e) { const x = new Error(String((e as Error).message).slice(0, 4000)); x.stack = x.message; throw x; }

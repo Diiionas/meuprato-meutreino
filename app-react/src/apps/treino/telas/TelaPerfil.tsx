@@ -1,5 +1,5 @@
 /**
- * Tela Perfil do MeuTreino (renderPerfil do original) e o assistente "Montar meu treino", com a mesma marcação e os
+ * Tela Perfil do MeuTreino (renderPerfil do original) e o questionário (questionario.ts), com a mesma marcação e os
  * mesmos cliques. Criar o treino (novoPlano), guardar o anterior (arquivarPlano) e voltar a um antigo (usarAntigo)
  * ficam aqui porque o assistente, as modalidades e os treinos anteriores usam as mesmas ações.
  */
@@ -10,8 +10,8 @@ import { depoisTela } from '../../../domain/treino/dobra';
 import { pdfHtml } from '../../../domain/treino/fichaPdf';
 import { gerarPlano, cardioPlano } from '../../../domain/treino/montagem';
 import { letrasDor } from '../../../domain/treino/dor';
-import { indicadoHtml } from '../../../domain/treino/sugestao';
-import { coletaEtapa, modalidadeTxt, perfilHtml, dlgCpfHtml, prepararNovo, verTreinoHtml, wizHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
+import { cfgEstilo, coletaPasso, diasHtml, estiloDe, PASSO, primeiroPasso, questionarioHtml } from '../../../domain/treino/questionario';
+import { modalidadeTxt, perfilHtml, dlgCpfHtml, prepararNovo, verTreinoHtml, dorListaHtml, migrarLims, type TreinoArq } from '../../../domain/treino/telaPerfil';
 import { pronto, type CtxHist } from '../../../domain/treino/sessoes';
 import { dorTitulo } from '../../../domain/treino/blocos';
 import type { Dor } from '../../../domain/treino/tipos';
@@ -82,7 +82,11 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   const { treinos, consent } = s.estado.dados as unknown as { treinos: TreinoArq[]; consent: { em?: string } | null };
   // o assistente abre sozinho para quem ainda não montou o treino (S.wiz no original)
   const [wiz0, setWiz] = useState<number | null>(null);
-  const wiz = wiz0 == null && !pronto(c) ? 0 : wiz0;
+  const wiz = wiz0 == null && !pronto(c) ? primeiroPasso(c) : wiz0;
+  // já passou por todas as perguntas: cada mudança volta para o resumo
+  const [completo, setCompleto] = useState(false);
+  const ajAberto = useRef(false);
+  const [, redesenhar] = useState(0);
   const [modsMudou, setModsMudou] = useState(false);
   // motivo da troca quando o assistente foi aberto pela tela Trocar treino (S.novoMotivo no original)
   const motivoWiz = useRef('');
@@ -98,7 +102,16 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     s.banco.ler<{ cpf?: string }>(caminhoPrivado(uid)).then((d) => { if (vivo) setCpf(cpfOculto(d && d.cpf)); }).catch(() => { if (vivo) setCpf(''); });
     return () => { vivo = false; };
   }, [uid, s.estado.demo, s.banco]);
-  const htmlBase = () => wiz != null ? wizHtml(cW, wiz, u) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf, colab: colabHtml(colab) });
+  /** contexto com o que será salvo: respostas, estilo e as letras das dores */
+  const comEstilo = (x: CtxHist): CtxHist => { const cfg = { ...x.cfg, ...cfgEstilo(x, estiloDe(x)) } as typeof c.cfg; cfg.lims = letrasDor({ ...x, cfg }); return { ...x, cfg }; };
+  const diasCache = useRef<{ k: string; dias: { k: string; nome: string }[] }>({ k: '', dias: [] });
+  /** os dias do treino com as respostas atuais (só refaz a conta quando algo muda) */
+  function diasDe(x: CtxHist) {
+    const cc = comEstilo(x), k = JSON.stringify([cc.cad, cc.cfg]);
+    if (diasCache.current.k !== k) diasCache.current = { k, dias: gerarPlano(cc).dias };
+    return diasCache.current.dias;
+  }
+  const htmlBase = () => wiz != null ? questionarioHtml(cW, wiz, { u, dias: wiz === PASSO.resumo ? diasDe(cW) : [], ajustes: ajAberto.current, completo: completo || pronto(c) }) : perfilHtml(c, { email: s.estado.usuario?.email ?? '', u, tema, treinos: treinos || [], consent, modsMudou, vendas: E, agoraMs: Date.now(), cpf, colab: colabHtml(colab) });
   // administrador: atalho para o painel (fica no MeuPrato) no começo do Perfil
   const html = () => wiz == null && s.estado.dados.admin ? htmlBase().replace('<div class="card dorcard">', `<p><a class="btn sec" href="${enderecoAdmin()}" target="_blank" rel="noopener">Painel do admin</a></p>$&`) : htmlBase();
   function editarCpf() {
@@ -148,29 +161,33 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   async function dorAplicarCfg(mudou: Record<string, unknown>, msg: string) {
     const cfg = { ...cW.cfg, ...mudou } as typeof c.cfg;
     cfg.lims = letrasDor({ ...cW, cfg });
-    if (wiz != null) { rascunho.current = { cad: rascunho.current?.cad || {}, cfg: { ...(rascunho.current?.cfg || {}), ...mudou, lims: cfg.lims } }; const b = document.getElementById('dorBox'); if (b) b.innerHTML = dorListaHtml({ ...cW, cfg }, true); return; }
+    if (wiz != null) { rascunho.current = { cad: rascunho.current?.cad || {}, cfg: { ...(rascunho.current?.cfg || {}), ...mudou, lims: cfg.lims } }; const b = document.getElementById('dorBox'); if (b) b.innerHTML = (cfg.dores as unknown[]).length ? dorListaHtml({ ...cW, cfg }, true) : ''; rotuloGo(); return; }
     s.mudar({ cfg });
     const ok = await s.salvarCfg(cfg);
     if (c.plano) { await ap.novoPlano({ ...c, cfg }, msg + '. O treino foi ajustado. O anterior ficou no histórico.', motivoWiz.current || 'dor'); motivoWiz.current = ''; }
     else toast(ok ? msg + '.' : 'Não consegui salvar.', !ok);
   }
-  async function enviarWiz(f: HTMLFormElement) {
-    const leitor = { v: (id: string) => (f.querySelector<HTMLInputElement>('#' + id)?.value ?? '').trim(), chk: (n: string) => [...f.querySelectorAll<HTMLInputElement>(`input[name="${n}"]:checked`)].map((x) => x.value) };
-    const r = coletaEtapa(cW, wiz!, leitor, u);
-    if (typeof r === 'string') { const e = document.getElementById('wErr'); if (e) e.textContent = r; return; }
-    const cad = { ...(rascunho.current?.cad || {}), ...r.cad }, cfg: Record<string, unknown> = { ...(rascunho.current?.cfg || {}), ...r.cfg };
-    if (wiz === 2) { for (const t of r.tirar || []) cfg[t] = undefined; cfg.lims = letrasDor({ ...cW, cfg: { ...cW.cfg, ...cfg } }); }
-    rascunho.current = { cad, cfg };
-    if (wiz! < 2) { setWiz(wiz! + 1); window.scrollTo(0, 0); return; }
-    // última etapa: salva e monta o treino
-    const novo = !pronto(c);
-    const cfgF = { ...c.cfg, ...cfg, criado: c.cfg.criado || c.hoje, parqOk: false } as typeof c.cfg;
-    for (const t of r.tirar || []) delete (cfgF as Record<string, unknown>)[t];
-    const cadF = { ...c.cad, ...cad } as typeof c.cad;
+  /** junta ao rascunho o que está na tela; devolve o rascunho novo ou null com o erro já mostrado */
+  function lerPasso(toque?: string) {
+    const f = document.getElementById('fWiz') as HTMLFormElement;
+    const r = coletaPasso(cW, wiz!, { v: (id) => (f.querySelector<HTMLInputElement>('#' + id)?.value ?? '').trim(), chk: (n) => [...f.querySelectorAll<HTMLInputElement>(`input[name="${n}"]:checked`)].map((x) => x.value), toque }, u);
+    if (typeof r === 'string') { const e = document.getElementById('wErr'); if (e) e.textContent = r; return null; }
+    rascunho.current = { cad: { ...(rascunho.current?.cad || {}), ...r.cad }, cfg: { ...(rascunho.current?.cfg || {}), ...r.cfg } };
+    return { ...c, cad: { ...c.cad, ...rascunho.current.cad }, cfg: { ...c.cfg, ...rascunho.current.cfg } } as CtxHist;
+  }
+  const irPasso = (k: number) => { if (k === PASSO.resumo) setCompleto(true); setWiz(k); window.scrollTo(0, 0); requestAnimationFrame(() => { const h = document.getElementById('h-perfil'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }); };
+  const sairWiz = () => { rascunho.current = null; ajAberto.current = false; setCompleto(false); setWiz(null); };
+  async function enviarWiz(toque?: string) {
+    const x = lerPasso(toque);
+    if (!x) return;
+    if (wiz! < PASSO.resumo) { irPasso(completo || pronto(c) ? PASSO.resumo : wiz! + 1); return; }
+    // resumo: salva e monta o treino
+    const novo = !pronto(c), cadF = { ...x.cad } as typeof c.cad;
+    const cfgF = { ...comEstilo(x).cfg, criado: c.cfg.criado || c.hoje, parqOk: false } as typeof c.cfg;
+    for (const [k, v] of Object.entries(cfgF)) if (v === undefined) delete (cfgF as Record<string, unknown>)[k];
     const cc = { sexo: cadF.sexo, idade: cadF.idade, peso: cadF.peso, altura: cadF.altura, objetivo: cadF.objetivo, treinos: String(((cfgF.diasSem as number[]) || []).length), duracao: cfgF.duracao + ' min', modalidade: 'Musculação' + (cardioPlano({ ...c, cad: cadF, cfg: cfgF }) ? ' e aeróbico' : '') };
     Object.assign(cadF, cc);
-    rascunho.current = null;
-    setWiz(null);
+    sairWiz();
     s.mudar({ cfg: cfgF, cad: cadF });
     const okC = await s.salvarCfg(cfgF);
     await s.gravar(`users/${uid}`, { cad: limpa(cc as Record<string, unknown>) }, true);
@@ -179,11 +196,16 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     if (!okC) toast('Não consegui salvar suas preferências.', true);
     location.hash = novo ? '#treino' : '#perfil';
   }
+  /** "Nenhuma dessas" vira "Continuar" quando há algo marcado */
+  function rotuloGo() {
+    const b = document.getElementById('wGo');
+    if (b && b.dataset.nada != null) b.textContent = document.querySelector('#fWiz input:checked, #dorBox li') ? 'Continuar' : 'Nenhuma dessas';
+  }
 
   /** questionário de dor (abrirDor, dorEtapa, dorColeta e dorSalvar do original) */
-  function abrirDor(idx: number | null) {
+  function abrirDor(idx: number | null, reg = '') {
     const lista = (migrarLims(cW) || ((cW.cfg.dores as Dor[]) || [])) as DorQ[];
-    const Q = { d: (idx != null ? structuredClone(lista[idx]!) : dorNova()) as DorQ, idx, et: 0 };
+    const Q = { d: (idx != null ? structuredClone(lista[idx]!) : { ...dorNova(), reg }) as DorQ, idx, et: 0 };
     const leitor = () => {
       const F = document.getElementById('fDor') as HTMLFormElement;
       return { val: (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? '', rv: (n: string) => F.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '', cv: (n: string) => [...F.querySelectorAll<HTMLInputElement>(`input[name="${n}"]:checked`)].map((x) => x.value) };
@@ -246,6 +268,8 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
     const a = b.dataset.act;
+    // o questionário de dor redesenha a tela: guarda antes o que já foi marcado
+    if (wiz === PASSO.saude && /^(q-dor|dor-)/.test(a || '')) lerPasso();
     if (a === 'conq-ver') dlg.abrirHtml(dlgConquistasHtml(c, u));
     // assinatura ("Seu plano"): mesmas ações do original
     else if (a === 'novidades') { e.preventDefault(); nov?.mostraNovidades(); }
@@ -296,9 +320,19 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
       const t = (treinos || []).find((x) => x.id === b.dataset.id);
       if (t) dlg.abrirHtml(verTreinoHtml(c, t), (ev) => { const u2 = (ev.target as Element).closest<HTMLElement>('[data-act="tr-usar"]'); if (u2) { dlg.fechar(); void ap.usarAntigo(c, t, dlg.confirmar); } });
     } else if (a === 'tr-usar') { const t = (treinos || []).find((x) => x.id === b.dataset.id); if (t) await ap.usarAntigo(c, t, dlg.confirmar); }
-    else if (a === 'ir-wiz') { rascunho.current = null; setWiz(0); }
-    else if (a === 'wiz-volta') setWiz((wiz || 1) - 1);
-    else if (a === 'wiz-sair') { rascunho.current = null; setWiz(null); }
+    else if (a === 'ir-wiz') { rascunho.current = null; irPasso(pronto(c) ? PASSO.resumo : primeiroPasso(c)); }
+    else if (a === 'wiz-volta') irPasso(wiz! < PASSO.resumo && (completo || pronto(c)) ? PASSO.resumo : Math.max(0, wiz! - 1));
+    else if (a === 'wiz-sair') { motivoWiz.current = ''; sairWiz(); }
+    else if (a === 'q-esc') await enviarWiz(b.dataset.v);
+    else if (a === 'q-dor') abrirDor(null, b.dataset.r);
+    else if (a === 'q-ir' || a === 'q-estilo') {
+      // guarda os ajustes finos que estão na tela antes de redesenhar
+      if (!lerPasso()) return;
+      ajAberto.current = !!(document.getElementById('wAj') as HTMLDetailsElement | null)?.open;
+      if (a === 'q-ir') { irPasso(Number(b.dataset.v)); return; }
+      Object.assign(rascunho.current!.cfg, cfgEstilo(cW, b.dataset.v!));
+      irPasso(PASSO.resumo); redesenhar((n) => n + 1);
+    }
     else if (a === 'dor-add') abrirDor(null);
     else if (a === 'dor-edit') abrirDor(Number(b.dataset.i));
     else if (a === 'lembretes') { e.preventDefault(); abrirLembretes(); }
@@ -314,8 +348,13 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   }
   function onChange(e: Event) {
     const t = e.target as HTMLInputElement;
+    rotuloGo();
+    if (t.closest('#wAj')) {
+      const as = document.getElementById('wAsBox'), x = lerPasso(), d = document.getElementById('wDias');
+      if (as) as.hidden = (document.getElementById('w_as_tipo') as HTMLSelectElement).value === 'nao';
+      if (x && d) d.innerHTML = diasHtml(diasDe(x));
+    }
     if (t.dataset.ch === 'w-local') { const box = document.getElementById('w_casaBox'); if (box) box.hidden = !document.querySelector('input[name="w_local"][value="casa"]:checked'); }
-    else if (t.dataset.ch === 'w-est') { const h = document.getElementById('w_estInfo'); if (h) h.innerHTML = indicadoHtml(cW, t.value); }
     else if (t.dataset.ch === 'integra') {
       void (async () => { await s.salvarIntegra(t.value, t.checked); toast(t.checked ? 'Compartilhamento ligado.' : 'Compartilhamento desligado. Os dados já registrados continuam na sua conta.'); })();
     }
@@ -324,11 +363,11 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     get html() { return html(); },
     dorAplicarCfg,
     abrirDor: (i, motivo) => { if (motivo) motivoWiz.current = motivo; abrirDor(i); },
-    abrirWiz: (k, motivo) => { rascunho.current = null; motivoWiz.current = motivo || ''; setWiz(k); location.hash = '#perfil'; },
+    abrirWiz: (k, motivo) => { rascunho.current = null; motivoWiz.current = motivo || ''; setWiz(pronto(c) ? k : primeiroPasso(c)); location.hash = '#perfil'; },
     depois: (el) => {
       depoisTela(el);
       const f = el.querySelector<HTMLFormElement>('#fWiz');
-      if (f && !f.dataset.ok) { f.dataset.ok = '1'; f.addEventListener('submit', (ev) => { ev.preventDefault(); void envRef.current(f); }); }
+      if (f && !f.dataset.ok) { f.dataset.ok = '1'; f.addEventListener('submit', (ev) => { ev.preventDefault(); void envRef.current(); }); }
     },
     onClick: (e) => void onClick(e),
     onChange,

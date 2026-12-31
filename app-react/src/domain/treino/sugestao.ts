@@ -1,6 +1,7 @@
 /**
  * Para quem cada estilo é mais indicado, e a sugestão pelo objetivo (30/12/2026). Os textos seguem só o
- * que a pesquisa no PubMed sustentou. É recomendação: nada é bloqueado, trocado sozinho ou usado para montar o treino.
+ * que a pesquisa no PubMed sustentou. É recomendação: nada é bloqueado nem trocado sozinho. No primeiro treino, o
+ * estilo sugerido já vem escolhido no resumo do questionário, e a pessoa troca com um toque (31/12/2026).
  * A ligação entre objetivo e estilo é uma escolha do app baseada nos estudos; nenhum estudo testou essa regra.
  */
 import { num } from '../../shared/lib/format';
@@ -35,5 +36,3 @@ export function sugestaoEstilo(c: CtxTreino): string | null {
   // sem a etapa de saúde respondida, só o Tradicional pode ser sugerido
   return o === 'trad' || saudeInformada(c) ? o : null;
 }
-/** questionário: para quem é o estilo e, quando é o sugerido, o selo */
-export const indicadoHtml = (c: CtxTreino, k: string): string => `<span>${INDICADO[k] || ''}</span>${sugestaoEstilo(c) === k ? ' <b class="mn-selo">sugerido</b>' : ''}`;

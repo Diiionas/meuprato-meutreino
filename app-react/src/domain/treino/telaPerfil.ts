@@ -1,30 +1,28 @@
 /**
- * Tela Perfil do MeuTreino (renderPerfil) e o assistente "Montar meu treino" (etapaHtml, coletaEtapa), com os cartões
+ * Tela Perfil do MeuTreino (renderPerfil; o questionário fica em questionario.ts), com os cartões
  * que ela mostra: dores, modalidades, conquistas, seu treino, idioma, seu plano (assinatura), comentários, lembretes,
  * aparência, unidade, treinos anteriores, integração, privacidade, ligação com o MeuPrato e metodologia.
  * Geram a mesma marcação (texto) do original.
  */
 import { enderecoApp } from '../../shared/lib/enderecos';
 import { COMPAT, enx } from './compat';
-import { br, esc, num } from '../../shared/lib/format';
+import { br, esc } from '../../shared/lib/format';
 import { LUC } from '../../shared/ui/icones-lucide';
-import { LB, paraTela, type UnidadePeso } from '../../shared/lib/unidades';
+import { type UnidadePeso } from '../../shared/lib/unidades';
 import { diasAte, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, stAss, type App, type Assinatura, type EstadoVendas } from '../assinaturas/regras';
 import { dorTitulo, nomeEstiloT, vhead } from './blocos';
 import { conquistas, medalha } from './conquistas';
 import { EQ, LIMS, LOCAIS, PAD } from './dados/biblioteca';
-import { ASSIM_R, ASSIM_T, CONJ_OPC, DSEML, ETAPAS, INTEGRA_ITENS, MOD_DICA, MOD_ICO, MODALIDADES, MOTIVOS } from './dados/perfil';
-import { indicadoHtml } from './sugestao';
-import { EQ_OPC, ESP, ESTILOS, ESTILOS_T, NIVEIS, OBJ, PARQ, REG } from './dados/regras';
+import { DSEML, INTEGRA_ITENS, MOD_DICA, MOD_ICO, MODALIDADES, MOTIVOS } from './dados/perfil';
+import { EQ_OPC, ESP, ESTILOS, REG } from './dados/regras';
 import { dorAlerta, dores, exclDe } from './dor';
 import { ico } from './icones';
 import { estiloT, exsDoDia, type DiaPlano } from './nota';
 import { idoso } from './perfil';
-import { integ, pronto, type CtxHist } from './sessoes';
+import { integ, type CtxHist } from './sessoes';
 import type { Dor } from './tipos';
 
 export const icoL = (n: string, cls = ''): string => (LUC[n] ? `<svg class="li ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUC[n]}</svg>` : '');
-const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 export const somLigado = (c: CtxHist): boolean => c.cfg.som !== false;
 export const botaoSom = (c: CtxHist): string => `<button type="button" class="btn ghost sm tsom" data-act="som" aria-pressed="${somLigado(c)}" aria-label="${somLigado(c) ? 'Desligar' : 'Ligar'} o apito do descanso" title="Apito no fim do descanso">${somLigado(c) ? '🔔' : '🔕'}</button>`;
 export const estiloNome = (k: string): string => (ESTILOS.find((x) => x[0] === k) || ESTILOS[0]!)[1];
@@ -106,62 +104,6 @@ export function meuPlanoHtml(E: EstadoVendas | null, hj: string, agoraMs: number
   const st = stAss(a, hj), px = a.tipo === 'pix', mp = a.gateway === 'mercadopago' && !px, det = st === 'ativa' ? `ativo até ${br(a.vencimento!)}${px ? (en ? ' · paid with Pix, no automatic renewal' : ' · pago com Pix, sem renovação automática') : ''}${a.proximaCobranca && mp ? ` · próxima cobrança em ${br(a.proximaCobranca)}` : ''}` : st === 'cancelada_acesso' ? `cancelada · acesso até ${br(a.vencimento!)}, sem novas cobranças` : ST_ASS[st] || st;
   const aviso = st === 'pendente' && px ? 'Pix aguardando pagamento. Abra o QR Code e pague no app do seu banco; o acesso é liberado sozinho em poucos segundos.' : st === 'ativa' && px && (diasAte(a.vencimento, hj) ?? 0) <= 7 ? 'Para continuar depois dessa data, pague de novo com Pix (o novo período começa quando este terminar) ou assine com cartão quando ele terminar.' : st === 'pendente' && mp ? 'O acesso é liberado quando o Mercado Pago confirmar o pagamento, o que costuma levar poucos minutos. Voltar do checkout não confirma o pagamento.' : st === 'recusado' ? 'A cobrança não foi aprovada. O Mercado Pago tenta de novo nos próximos dias; confira o cartão na sua conta do Mercado Pago ou assine com outro cartão.' : st === 'pausada' ? `A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada lá.${a.vencimento && a.vencimento >= hj ? ' O acesso continua até ' + br(a.vencimento) + '.' : ''}` : '';
   return `<div class="card"><div class="chead"><h3>Seu plano</h3><span class="pill${st === 'ativa' ? ' ok' : ''}">${esc(({ ativa: 'ativo', pendente: 'pendente', recusado: 'recusado', pausada: 'pausada', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' } as Record<string, string>)[st] || st)}</span></div><p><b>${esc(a.planoNome || 'Plano')}</b> · ${esc(det)}${a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${a.periodo === 'anual' ? '1 year' : '1 month'}` : ` por ${a.periodo === 'anual' ? '1 ano' : '1 mês'}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : ''}${a.promo && a.promoAte ? ` (oferta até ${br(a.promoAte)})` : ''}</p>${aviso ? `<p class="note">${aviso}</p>` : ''}<p class="note">Inclui: ${(a.apps || []).map((x) => NOME_APP[x]).join(' e ')}.${a.simulada ? ' Assinatura de teste, sem cobrança.' : ''}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${px && st === 'pendente' ? `<button class="btn sm" data-act="pix-ver" data-id="${esc(a.id)}">Ver QR Code do Pix</button>` : ''}${px && st === 'ativa' ? `<button class="btn sm" data-act="pagar-pix" data-id="${esc(a.plano)}">Renovar com Pix</button>` : ''}${(mp || (px && st === 'pendente')) && st !== 'cancelada_acesso' && st !== 'expirada' ? `<button class="btn sec sm" data-act="meu-consultar" data-id="${esc(a.id)}">Atualizar status</button>` : ''}${px && st === 'ativa' ? '' : px && st === 'pendente' ? `<button class="btn ghost sm" data-act="meu-cancelar" data-id="${esc(a.id)}">Cancelar Pix</button>` : ['ativa', 'pendente', 'recusado', 'pausada'].includes(st) ? `<button class="btn ghost sm" data-act="meu-cancelar" data-id="${esc(a.id)}">Cancelar assinatura</button>` : `<button class="btn sec sm" data-act="ver-planos">Ver planos</button>`}</div></div>`;
-}
-
-/* ----- assistente ----- */
-const opt = (v: string, l: string, cur: unknown) => `<option ${v === cur ? 'selected' : ''} value="${esc(v)}">${esc(l || v)}</option>`;
-function espIni(c: CtxHist): string[] {
-  if (Array.isArray(c.cfg.esp)) return c.cfg.esp as string[];
-  const p = String(c.cad.perfis || ''), o: string[] = [];
-  if (/Gestante/.test(p)) o.push('g'); if (/Pressão alta/.test(p)) o.push('h'); if (/Diabetes/.test(p)) o.push('d'); if (/Mounjaro/.test(p)) o.push('m');
-  return o;
-}
-export function etapaHtml(c: CtxHist, s: number, u: UnidadePeso): string {
-  const k = c.cad as Record<string, string | undefined>, g = c.cfg as Record<string, unknown>;
-  if (s === 0) return `<h2>Sobre você</h2><p class="note">${['sexo', 'idade', 'peso', 'altura'].some((x) => k[x]) ? 'Os dados que você já informou no MeuPrato vieram preenchidos. Se mudar aqui, muda lá também.' : 'Esses dados são compartilhados com o MeuPrato, para você não precisar preencher duas vezes.'}</p>
-   <div class="grid2f"><label class="f">Sexo<select id="w_sexo">${opt('', 'Escolha', k.sexo)}${opt('Feminino', '', k.sexo)}${opt('Masculino', '', k.sexo)}</select></label><label class="f">Idade<input id="w_idade" inputmode="numeric" value="${esc(k.idade || '')}" placeholder="anos"></label>
-   <label class="f">Peso (${u})<input id="w_peso" inputmode="decimal" value="${esc(k.peso ? (u === 'lb' ? String(Math.round(paraTela(+k.peso, u) * 10) / 10).replace('.', ',') : k.peso) : '')}"></label><label class="f">Altura (cm)<input id="w_altura" inputmode="numeric" value="${esc(k.altura || '')}"></label>
-   <label class="f wide">Objetivo principal<select id="w_obj">${opt('', 'Escolha', k.objetivo)}${OBJ.map((o) => opt(o, '', k.objetivo)).join('')}</select></label></div>
-   <fieldset class="chkset"><legend>Experiência com musculação</legend><div class="chks">${NIVEIS.map(([n, d]) => `<label class="chk"><input type="radio" name="w_nivel" value="${n}" ${g.nivel === n ? 'checked' : ''}><span><b>${n}</b><br><small class="note">${d}</small></span></label>`).join('')}</div></fieldset>`;
-  if (s === 1) return `<h2>Sua rotina de treino</h2><fieldset class="chkset"><legend>Em quais dias você pode treinar?</legend><div class="dsem">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="chk"><input type="checkbox" name="w_dia" value="${d}" ${((g.diasSem as number[]) || []).includes(d) ? 'checked' : ''}><span>${DSEM[d]}</span></label>`).join('')}</div><p class="help">De 2 a 6 dias.${enx(' Para quem está começando, 2 ou 3 já trazem ótimos resultados.', '')}</p></fieldset>
-   <label class="f">Estilo de treinamento<select id="w_estT"${COMPAT.original ? '' : ' data-ch="w-est"'}>${ESTILOS_T.map(([kk, l]) => opt(kk, l, estiloT(c))).join('')}</select>${enx('<span class="help">A divisão dos treinos (corpo inteiro, superior/inferior etc.) é definida pelo app de acordo com seus dias; dá para mudar depois no Início.</span>', '')}${COMPAT.original ? '' : `<span class="help" id="w_estInfo" aria-live="polite">${indicadoHtml(c, estiloT(c))}</span>`}</label>
-   <fieldset class="chkset"><legend>Equipamentos que você tem ou prefere usar</legend><div class="chks">${EQ_OPC.map(([cc, n]) => `<label class="chk"><input type="checkbox" name="w_eqp" value="${cc}" ${((g.eqPref as string) || '').includes(cc) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>${enx('<p class="help">O treino dá prioridade a esses equipamentos. Quando faltar algum, entra uma alternativa equivalente. Sem marcar nada, usamos o que cada local oferece.</p>', '')}</fieldset>
-   <label class="f">Tempo disponível por treino<select id="w_dur">${[30, 45, 60, 75, 90].map((m) => opt(String(m), m + ' minutos', String(g.duracao || 60))).join('')}</select></label>
-    <label class="f">Exercícios conjugados (dois seguidos, sem descanso entre eles)<select id="w_conj">${CONJ_OPC.map(([kk, l]) => opt(kk, l, g.conj || 'auto')).join('')}</select>${enx('<span class="help">Com conjugados cabem mais exercícios no mesmo tempo. Sem conjugados, o treino fica com menos exercícios e as mesmas séries.</span>', '')}</label>
-   <fieldset class="chkset"><legend>Onde você costuma treinar? Pode marcar mais de um.</legend><div class="chks">${Object.entries(LOCAIS).filter(([kk]) => kk !== 'viagem').map(([kk, [n, , d]]) => `<label class="chk"><input type="checkbox" name="w_local" value="${kk}" ${((g.locais as string[]) || []).includes(kk) ? 'checked' : ''} data-ch="w-local"><span><b>${n}</b>${d ? `<br><small class="note">${d}</small>` : ''}</span></label>`).join('')}</div>${enx('<p class="help">O modo "Viagem (só o corpo)" fica sempre disponível no dia do treino.</p>', '')}</fieldset>
-   <fieldset class="chkset" id="w_casaBox" ${((g.locais as string[]) || []).includes('casa') ? '' : 'hidden'}><legend>O que você tem em casa?</legend><div class="chks">${['h', 'k', 'e', 'f', 'n', 's', 'q', 'c', 'w', 'o', 'r', 'a', 't', 'g'].map((cc) => `<label class="chk"><input type="checkbox" name="w_eq" value="${cc}" ${((g.casaEq as string) || '').includes(cc) ? 'checked' : ''}><span>${EQ[cc]}</span></label>`).join('')}</div><p class="help">${enx('Sem nada? Tudo bem: montamos com o peso do corpo.', 'Sem nada? Montamos com o peso do corpo.')}</p></fieldset>`;
-  const as = (g.assim as { tipo?: string; reg?: string; lado?: string } | null) || {};
-  return `<h2>Saúde e preferências</h2><fieldset class="chkset"><legend>Tem alguma dor ou limitação?</legend><div id="dorBox">${dorListaHtml(c, true)}</div><button type="button" class="btn sec sm" data-act="dor-add">${ico('mais')}Adicionar dor ou limitação</button><p class="help">${enx('Algumas perguntas rápidas sobre onde dói, como é e quais movimentos incomodam. Você continua treinando: tiramos só o que incomoda e incluímos reforço da região. O site não faz diagnóstico.', 'Tiramos do treino o que incomoda. O app não faz diagnóstico.')}</p></fieldset>
-   <fieldset class="chkset"><legend>Alguma dessas situações?</legend><div class="chks">${ESP.map(([kk, l]) => `<label class="chk"><input type="checkbox" name="w_esp" value="${kk}" ${espIni(c).includes(kk) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div><p class="help">Ajustamos os exercícios e mostramos cuidados específicos.${idoso(c) ? ' Como você tem 65 anos ou mais, incluímos exercícios de equilíbrio.' : ''}</p></fieldset>
-   <fieldset class="chkset"><legend>Tem um lado do corpo diferente do outro?</legend><label class="f">Tipo<select id="w_as_tipo">${ASSIM_T.map(([kk, l]) => `<option value="${kk}" ${as.tipo === kk ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Onde<select id="w_as_reg">${ASSIM_R.map(([kk, l]) => `<option value="${kk}" ${as.reg === kk ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Qual lado é o mais fraco, menor ou mais curto?<select id="w_as_lado"><option value="esq" ${as.lado === 'esq' ? 'selected' : ''}>Esquerdo</option><option value="dir" ${as.lado === 'dir' ? 'selected' : ''}>Direito</option></select></label>${enx('<p class="help">Uma diferença pequena entre os lados é normal. O treino passa a ter exercícios de um lado só e começa sempre pelo lado mais fraco.</p>', '')}</fieldset> <fieldset class="chkset"><legend>Prontidão para atividade física (PAR-Q+)</legend><p class="help" style="margin-top:0">Marque só as perguntas em que a resposta é <b>sim</b>.</p><div class="chks one">${PARQ.map((q, i) => `<label class="chk"><input type="checkbox" name="w_parq" value="${i}" ${((g.parq as unknown[]) || [])[i] ? 'checked' : ''}><span>${q}</span></label>`).join('')}</div></fieldset>
-   <div class="grid2f"><label class="f">Foco extra (opcional)<select id="w_foco">${opt('', 'Equilibrado', g.foco || '')}${opt('inf', 'Mais pernas e glúteos', g.foco || '')}${opt('sup', 'Mais parte de cima', g.foco || '')}</select></label>
-   <label class="f">Cardio<select id="w_cardio">${opt('auto', 'Recomendado para meu objetivo', g.cardio || 'auto')}${opt('sim', 'Quero mais cardio', g.cardio || 'auto')}${opt('nao', 'Sem cardio por enquanto', g.cardio || 'auto')}</select></label></div>`;
-}
-export function wizHtml(c0: CtxHist, wiz: number, u: UnidadePeso): string {
-  const c = wiz === 2 ? comDores(c0) : c0;
-  return vheadP('Montar meu treino', 'Etapa ' + (wiz + 1) + ' de 3') + `<div class="wiz card"><div class="prog">${ETAPAS.map((e, i) => `<div class="${i <= wiz ? 'on' : ''}"><div class="bar"></div><span>${e}</span></div>`).join('')}</div><form id="fWiz" novalidate>${etapaHtml(c, wiz, u)}<p class="err" id="wErr" role="alert"></p><div class="wizbtns">${wiz ? '<button type="button" class="btn sec" data-act="wiz-volta">Voltar</button>' : pronto(c) ? '<button type="button" class="btn sec" data-act="wiz-sair">Cancelar</button>' : '<span></span>'}<button class="btn" type="submit">${wiz < 2 ? 'Continuar' : pronto(c) ? 'Salvar e refazer o treino' : 'Montar meu treino'}</button></div></form></div>`;
-}
-/** lê o formulário da etapa (valores por id e caixas marcadas por nome); devolve o erro ou o que muda em cad e cfg */
-export interface LeitorForm { v(id: string): string; chk(nome: string): string[] }
-export function coletaEtapa(c: CtxHist, s: number, f: LeitorForm, u: UnidadePeso): string | { cad: Record<string, unknown>; cfg: Record<string, unknown>; tirar?: string[] } {
-  if (s === 0) {
-    const idade = num(f.v('w_idade')), pesoT = num(f.v('w_peso')), peso = pesoT == null ? null : Math.round((u === 'lb' ? pesoT / LB : pesoT) * 10) / 10 /* o dcv do MeuTreino não arredonda antes */, alt = num(f.v('w_altura')), niv = f.chk('w_nivel')[0];
-    if (!f.v('w_sexo') || !idade || !peso || !alt || !f.v('w_obj') || !niv) return 'Preencha todos os campos.';
-    if (idade < 12 || idade > 100) return 'Idade entre 12 e 100 anos.';
-    if (peso < 30 || peso > 300) return u === 'lb' ? 'Peso entre 66 e 661 lb.' : 'Peso entre 30 e 300 kg.';
-    if (alt < 120 || alt > 230) return 'Altura entre 120 e 230 cm.';
-    return { cad: { sexo: f.v('w_sexo'), idade: String(idade), peso: String(peso), altura: String(alt), objetivo: f.v('w_obj') }, cfg: { nivel: niv } };
-  }
-  if (s === 1) {
-    const d = f.chk('w_dia').map(Number), l = f.chk('w_local');
-    if (d.length < 2 || d.length > 6) return 'Escolha de 2 a 6 dias.';
-    if (!l.length) return 'Escolha pelo menos um local.';
-    const eT = f.v('w_estT') || 'trad';
-    return { cad: {}, cfg: { diasSem: d, estiloT: eT, estilo: eT === 'func' ? 'func' : (c.cfg.estilo === 'func' ? 'auto' : (c.cfg.estilo || 'auto')), duracao: +f.v('w_dur') || 60, conj: f.v('w_conj') || 'auto', locais: l, casaEq: f.chk('w_eq').join(''), eqPref: f.chk('w_eqp').join('') } };
-  }
-  const pq = f.chk('w_parq').map(Number), pqA = JSON.stringify(c.cfg.parq || []), pqN = PARQ.map((_, i) => pq.includes(i)), tipo = f.v('w_as_tipo');
-  const cfg: Record<string, unknown> = { assim: tipo && tipo !== 'nao' ? { tipo, reg: tipo === 'dismetria' ? 'pernas' : (f.v('w_as_reg') || 'pernas'), lado: f.v('w_as_lado') || 'esq' } : null, esp: f.chk('w_esp'), parq: PARQ.map((_, i) => pq.includes(i)), foco: f.v('w_foco'), cardio: f.v('w_cardio') || 'auto' };
-  return { cad: {}, cfg, tirar: JSON.stringify(pqN) !== pqA ? ['parqLib'] : [] };
 }
 
 /* ----- tela ----- */

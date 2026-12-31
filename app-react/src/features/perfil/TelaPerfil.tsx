@@ -16,7 +16,8 @@ import { useToast } from '../../shared/ui/Toasts';
 import { Cabecalho } from '../progresso/Cabecalho';
 import { useNovidades } from '../novidades/Novidades';
 import { CardSeuPlano } from '../assinaturas/Planos';
-import { AssistenteCadastro } from './Cadastro';
+import { EditarCadastro } from './Cadastro';
+import { Questionario } from './Questionario';
 import { CardPrivacidade } from './Privacidade';
 
 const LEMB_KEY = 'lemb_prato';
@@ -174,14 +175,15 @@ export function TelaPerfil() {
   const c = useContexto();
   const dlg = useDialogo();
   const toast = useToast();
-  const { wiz } = useTela();
+  const { wiz, quest } = useTela();
   const dbAp = useDobra('Aparência');
   const dbUn = useDobra('Unidade de peso');
   const dbCt = useDobra('Conta');
   const dbIn = useDobra('Integração com o MeuTreino');
   const nov = useNovidades();
   const [tema, setTema] = useState(() => document.documentElement.dataset.theme || 'auto');
-  if (wiz != null) return <AssistenteCadastro key={wiz} s={wiz} />;
+  if (quest != null) return <Questionario key={quest} i={quest} />;
+  if (wiz != null) return <EditarCadastro key={wiz} s={wiz} />;
   const d = s.estado.dados;
   const u = s.estado.usuario!;
   const naoLidos = d.coments.filter((x) => !x.lido).length;
@@ -204,7 +206,7 @@ export function TelaPerfil() {
 
   return (
     <>
-      <Cabecalho id="perfil" titulo="Seu perfil" sub="Seus dados ficam na sua conta e só você tem acesso." acoes={<button className="btn" onClick={() => { mudarTela({ wiz: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
+      <Cabecalho id="perfil" titulo="Seu perfil" sub="Seus dados ficam na sua conta e só você tem acesso." acoes={<button className="btn" onClick={() => { mudarTela({ quest: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
       {d.admin ? <p><a className="btn sec" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a></p> : null}
       <div className="grid gmain">
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>

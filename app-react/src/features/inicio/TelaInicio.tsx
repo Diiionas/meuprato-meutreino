@@ -6,7 +6,8 @@ import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
 import { consumoDoDia, soma, tagsTreino } from '../../domain/alimentos/itens';
-import { essOk, etapasOk } from '../../domain/cadastro/questoes';
+import { PASSOS, primeiroPasso } from '../../domain/cadastro/questionario';
+import { essOk } from '../../domain/cadastro/questoes';
 import { adesao, conselho, tendencia } from '../../domain/metas/acompanhamento';
 import { metas } from '../../domain/metas/calculo';
 import { revisoes, riscoREDs, type Revisao } from '../../domain/metas/energia';
@@ -40,13 +41,13 @@ const lerRedsAte = (): string | null => {
 export const proximaRefeicao = (p: Plano | null, marcadas: boolean[]): number => (p ? p.refeicoes.findIndex((_r, i) => !marcadas[i]) : -1);
 
 export function CardCompletar({ cad }: { cad: Record<string, string | undefined> }) {
-  const n = etapasOk(cad).filter(Boolean).length;
+  const k = primeiroPasso(cad);
   return (
     <div className="card hero">
       <svg className="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="8"><circle cx="100" cy="100" r="80" /><circle cx="100" cy="100" r="50" /></svg>
       <h2>Vamos montar seu plano</h2>
-      <p>{`Complete seu perfil (${n} de 3 etapas) para calcular metas e gerar seu plano alimentar. Leva cerca de 3 minutos.`}</p>
-      <a className="btn hero-acao" href="#perfil" onClick={() => mudarTela({ wiz: Math.max(0, etapasOk(cad).indexOf(false)) })}>{n ? 'Continuar perfil' : 'Começar agora'}</a>
+      <p>{`Faltam ${PASSOS.length - k} perguntas rápidas e o app monta tudo.`}</p>
+      <a className="btn hero-acao" href="#perfil" onClick={() => mudarTela({ quest: k })}>{k ? 'Continuar' : 'Começar agora'}</a>
     </div>
   );
 }
