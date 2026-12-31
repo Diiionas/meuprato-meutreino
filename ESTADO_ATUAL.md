@@ -77,7 +77,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   Pix vem primeiro e em destaque (cartão ao lado, só a ordem e a cor dos botões mudaram); `robots.txt` dos dois apps libera a
   busca. Séries de peito medidas em 600 planos novos do estilo tradicional: com 60 min ou mais e 3 dias ou mais, de 9 a 12 por
   semana. Com 2 dias ou 30 min ficam abaixo de 10, porque não cabem no tempo. Plano já salvo não muda sozinho.
-- **"Revisões sugeridas" fora da tela Hoje (31/12), só no código; falta o Johnny aprovar, montar em `docs/` e publicar:** peso antigo
+- **"Revisões sugeridas" fora da tela Hoje (31/12), montado em `docs/prato`; falta `pronto-para-publicar/` e publicar:** peso antigo
   vira "Atualizar peso" no quadro de peso; as sugestões ficam em uma linha no alto de Metas, com um ponto na aba Progresso e um X que
   dispensa por 2 semanas. As regras não mudaram. Tela em `src/features/metas/Revisoes.tsx`.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
