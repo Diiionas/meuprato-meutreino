@@ -6,10 +6,11 @@ import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
 import { consumoDoDia, soma, tagsTreino } from '../../domain/alimentos/itens';
-import { essOk, etapasOk } from '../../domain/cadastro/questoes';
+import { PASSOS, primeiroPasso } from '../../domain/cadastro/questionario';
+import { essOk } from '../../domain/cadastro/questoes';
 import { adesao, conselho, tendencia } from '../../domain/metas/acompanhamento';
 import { metas } from '../../domain/metas/calculo';
-import { revisoes, riscoREDs, type Revisao } from '../../domain/metas/energia';
+import { revisoes, riscoREDs } from '../../domain/metas/energia';
 import type { Metas } from '../../domain/metas/tipos';
 import type { ItemRefeicao, Plano } from '../../domain/alimentos/tipos';
 import { AlimentosRegistrados } from '../registro/RegistroAlimento';
@@ -19,7 +20,6 @@ import { inicioMacro } from '../../domain/rotina/calendario';
 import { dt, hoje, iso, n0, nf } from '../../shared/lib/format';
 import { Icone } from '../../shared/ui/Icone';
 import { useDialogo } from '../../shared/ui/Dialogo';
-import { useToast } from '../../shared/ui/Toasts';
 import { BotaoDia } from '../calendario/BotaoDia';
 import { useCalendario } from '../calendario/DialogosCalendario';
 import { useAcoesDia } from '../dia/useAcoesDia';
@@ -40,13 +40,13 @@ const lerRedsAte = (): string | null => {
 export const proximaRefeicao = (p: Plano | null, marcadas: boolean[]): number => (p ? p.refeicoes.findIndex((_r, i) => !marcadas[i]) : -1);
 
 export function CardCompletar({ cad }: { cad: Record<string, string | undefined> }) {
-  const n = etapasOk(cad).filter(Boolean).length;
+  const k = primeiroPasso(cad);
   return (
     <div className="card hero">
       <svg className="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="8"><circle cx="100" cy="100" r="80" /><circle cx="100" cy="100" r="50" /></svg>
       <h2>Vamos montar seu plano</h2>
-      <p>{`Complete seu perfil (${n} de 3 etapas) para calcular metas e gerar seu plano alimentar. Leva cerca de 3 minutos.`}</p>
-      <a className="btn hero-acao" href="#perfil" onClick={() => mudarTela({ wiz: Math.max(0, etapasOk(cad).indexOf(false)) })}>{n ? 'Continuar perfil' : 'Começar agora'}</a>
+      <p>{`Faltam ${PASSOS.length - k} perguntas rápidas e o app monta tudo.`}</p>
+      <a className="btn hero-acao" href="#perfil" onClick={() => mudarTela({ quest: k })}>{k ? 'Continuar' : 'Começar agora'}</a>
     </div>
   );
 }
@@ -105,29 +105,10 @@ function CardREDs({ r, onAdiar }: { r: { mot: string[]; f: boolean } | null; onA
   );
 }
 
-function CardRevisoes({ L, onAcao }: { L: Revisao[]; onAcao(r: Revisao): void }) {
-  if (!L.length) return null;
-  return (
-    <div className="card">
-      <div className="chead"><h3>Revisões sugeridas</h3></div>
-      <ul className="revl">
-        {L.map((x) => (
-          <li key={x.t}>
-            <b>{x.t}</b>
-            <p className="note">{x.p}</p>
-            {x.acao.tipo === 'atualizarTreinos' ? <button className="btn sm" onClick={() => onAcao(x)}>{`Atualizar para ${x.acao.n}`}</button> : x.acao.tipo === 'verMetas' ? <a className="btn sec sm" href="#metas">Ver minhas metas</a> : <button className="btn sm" onClick={() => onAcao(x)}>Registrar peso</button>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function TelaInicio() {
   const s = useSessao();
   const c = useContexto();
   const dlg = useDialogo();
-  const toast = useToast();
   const cal = useCalendario();
   const { marcarRefeicao, agua } = useAcoesDia();
   const nome = s.estado.usuario?.nome || '';
@@ -156,7 +137,7 @@ export function TelaInicio() {
     if (s.estado.demo || !ok || rdDia(c, d)) return;
     if (!podeAbrirSozinha(d)) return;
     const t = setTimeout(() => {
-      if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open]')) dlg.abrir(<FormProntidao />);
+      if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open],#rsSheet,#bloqOv')) dlg.abrir(<FormProntidao />);
     }, 700);
     return () => clearTimeout(t);
     // só ao abrir a tela
@@ -216,22 +197,7 @@ export function TelaInicio() {
   const M = aguaMeta(c, d);
   const cons = conselho(m, tendencia(c.reg), a, c.unid);
   const reds = riscoREDs(c, m, lerRedsAte());
-  const rev = revisoes(c);
-
-  async function acaoRevisao(r: Revisao) {
-    if (r.acao.tipo === 'registrarPeso') return dlg.abrir(<RegistroPeso />);
-    if (r.acao.tipo !== 'atualizarTreinos') return;
-    const n = r.acao.n;
-    const ant = c.cad.treinos;
-    const m0 = metas({ cad: c.cad, aj: c.aj, reg: c.reg, avals: c.avals })!;
-    const m1 = metas({ cad: { ...c.cad, treinos: String(n) }, aj: c.aj, reg: c.reg, avals: c.avals })!;
-    if (!(await dlg.confirmar('Atualizar treinos por semana', `Seu perfil passa de ${ant} para ${n} treinos por semana. A meta diária estimada vai de ${n0(m0.meta)} para ${n0(m1.meta)} kcal. Seu plano alimentar atual não muda; gere um novo plano se quiser seguir a meta nova.`, 'Atualizar'))) return;
-    const cad = { ...c.cad, treinos: String(n) };
-    const hist = [...c.hist, { d: hoje(), t: `Treinos por semana: ${ant} → ${n} (pelos registros do MeuTreino)`.slice(0, 240) }];
-    s.mudar({ cad, hist });
-    if (s.repo) await s.repo.salvarPerfil({ cad, aj: c.aj, hist, livres: [...c.livres] });
-    toast('Perfil atualizado.');
-  }
+  const pesoAntigo = revisoes(c).some((r) => r.acao.tipo === 'registrarPeso');
 
   const cardReds = (
     <CardREDs
@@ -265,11 +231,10 @@ export function TelaInicio() {
         m={m} p={p} marcadas={marcadas} k={k} hoje={d} semana={semana} dias={c.dias} reg={c.reg} unid={c.unid}
         prontidao={<button type="button" className={'hj-selo' + (nota != null ? ' ok' : '')} onClick={() => dlg.abrir(<FormProntidao />)}>{nota != null ? `Prontidão ${nota}` : 'Como está hoje?'}</button>}
         marcar={(i) => void marcarRefeicao(i, true, 'Refeição marcada.')}
-        abrirDia={cal.abrirDia} abrirMes={() => cal.abrirMes(0)} registrarPeso={() => dlg.abrir(<RegistroPeso />)}
+        abrirDia={cal.abrirDia} abrirMes={() => cal.abrirMes(0)} registrarPeso={() => dlg.abrir(<RegistroPeso />)} pesoAntigo={pesoAntigo}
       >
         {cardReds}
         {cardAgua}
-        <CardRevisoes L={rev} onAcao={(r) => void acaoRevisao(r)} />
         {conselhoEl}
       </InicioMistura>
     );
@@ -304,7 +269,6 @@ export function TelaInicio() {
         </div>
         <button type="button" className="btn sec sm" onClick={() => void agua(250)}>+ Copo</button>
       </div>
-      <CardRevisoes L={rev} onAcao={(r) => void acaoRevisao(r)} />
       {/^No ritmo certo/.test(cons.t) ? null : <div className="advice"><b>{cons.t}</b><p>{cons.p}</p></div>}
     </>
   );

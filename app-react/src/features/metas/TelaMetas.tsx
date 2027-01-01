@@ -17,6 +17,7 @@ import { CardCompletar } from '../inicio/TelaInicio';
 import { comHist, usePlano } from '../plano/usePlano';
 import { Cabecalho } from '../progresso/Cabecalho';
 import { CardEsportiva, CardGasto, CardPartes, CardSuplementos } from './CardsEnergia';
+import { LinhasRevisao } from './Revisoes';
 import { AvisoSituacao, textoBloqueio } from './AvisoSituacao';
 
 /* "Ver referências" vale enquanto o app estiver aberto (S.verRefs no original) */
@@ -45,7 +46,7 @@ function Previa({ m, fa, de, pr, R }: { m: Metas; fa: string | number; de: strin
         <div><span>Em 4 semanas</span><b>{`${nf(uC(m.peso + x.kg * 4))} ${U}`}</b></div>
         <div><span>Em 12 semanas</span><b>{`${nf(uC(m.peso + x.kg * 12))} ${U}`}</b></div>
       </div>
-      <p className="note mt-n8">{R('Conta simples: cerca de 7.700 kcal equivalem a 1 kg. Na vida real o ritmo diminui com o tempo, porque o gasto cai junto com o peso (Hall et al., 2011). A balança mostra o ritmo verdadeiro.')}</p>
+      <p className="note mt-n8">{R('Estimativa: o ritmo real diminui com o tempo (Hall et al., 2011).')}</p>
     </>
   );
 }
@@ -68,10 +69,17 @@ function Ajuste({ m, R }: { m: Metas; R(s: string): string }) {
       setErro('Confira os valores: fator entre 1,1 e 2,2; déficit entre −20 e 30%; proteína entre 40 e 350 g.');
       return;
     }
+    const aj = { fator: fa, def: de, prot: pr };
+    const prev = metas({ ...s.dadosAtuais(), aj })!;
+    // proteína e gordura sozinhas passam da meta: não sobra espaço para carboidrato e os números não fecham
+    if (prev.prot * 4 + prev.gord * 9 > prev.meta) {
+      setErro('Essa proteína não cabe nas calorias da meta. Diminua a proteína ou o déficit.');
+      return;
+    }
+    setErro('');
     if (!(await pl.guarda('ajustar as metas'))) return;
     const d = s.dadosAtuais();
     const old = metas(d)!;
-    const aj = { fator: fa, def: de, prot: pr };
     const m2 = metas({ ...d, aj })!;
     const hist = comHist(d.hist, `Ajuste manual: meta ${n0(old.meta)} → ${n0(m2.meta)} kcal, proteína ${Math.round(old.prot)} → ${Math.round(m2.prot)} g`);
     s.mudar({ aj, hist });
@@ -91,13 +99,13 @@ function Ajuste({ m, R }: { m: Metas; R(s: string): string }) {
   return (
     <form {...db.card('card sticky')} id="fAj" noValidate hidden={m.ado} onSubmit={(e) => void salvar(e)}>
       <div className="chead" onClick={db.onClickTitulo}><h3>Ajustar manualmente</h3>{db.botao}</div>
-      <p className="note">Mexa nos valores e veja na hora o que muda: a meta, os macros e quanto peso você tende a perder ou ganhar por semana.</p>
+      <p className="note">Mude os valores e veja o resultado na hora.</p>
       <label className="f">Fator de atividade<input type="text" inputMode="decimal" id="ajFator" min="1.1" max="2.2" {...campo('fa')} /><span className="help">{`Automático: ${nf(m.fatorA, 3)}`}</span></label>
       <label className="f">Déficit (+) ou superávit (−), em %<input type="text" inputMode="numeric" id="ajDef" min="-20" max="30" {...campo('de')} /><span className="help">{`Automático: ${Math.round(m.defA * 100)}%`}</span></label>
       <label className="f">Proteína total (g/dia)<input type="text" inputMode="numeric" id="ajProt" min="40" max="350" {...campo('pr')} /><span className="help">{`Automático: ${Math.round(m.protA)} g`}</span><span className="err" id="ajErr">{erro}</span></label>
       <div className="ajprev" id="ajPrev" aria-live="polite">{editado ? <Previa m={m} fa={v.fa} de={v.de} pr={v.pr} R={R} /> : <Previa m={m} fa={m.fator} de={m.def * 100} pr={m.prot} R={R} />}</div>
       <div className="mt-btns"><button className="btn" type="submit">Salvar ajuste</button><button className="btn sec" type="button" onClick={() => void automatico()}>Voltar ao automático</button></div>
-      <p className="note mt-n12">Depois de ajustar, gere um novo plano na aba Dieta para aplicar as novas metas.</p>
+      <p className="note mt-n12">Depois de ajustar, gere um novo plano em Trocar ou criar, na tela do seu plano, para aplicar as novas metas.</p>
     </form>
   );
 }
@@ -151,6 +159,7 @@ export function TelaMetas() {
   return (
     <>
       {cab}
+      <LinhasRevisao />
       <div className="grid gmain">
         <div className="grid pg-col">
           <div className="card">
@@ -163,7 +172,7 @@ export function TelaMetas() {
               <div><b>{n0(m.get)}</b><span>Gasto total (kcal)</span></div>
             </div>
             <p className="mt-imc"><b>{`IMC ${nf(m.imc)} kg/m²`}</b>{` (${classeImc(m)}). O IMC não diferencia músculo de gordura e serve só como referência.`}</p>
-            {m.ajustado ? <div className="alert info">Você ajustou manualmente algum valor. Para voltar ao cálculo automático, use o painel ao lado.</div> : null}
+            {m.ajustado ? <div className="alert info">Você ajustou manualmente algum valor. Para desfazer, toque em Voltar ao automático, em Ajustar manualmente.</div> : null}
           </div>
           <h2 className="mt-ent">Entenda seus números</h2>
           <div {...dbFluxo.card('card')}>

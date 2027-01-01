@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { enderecoApp } from '../../shared/lib/enderecos';
 import { abrirRegistro } from '../../features/progresso/Cabecalho';
+import { Ponto } from '../../features/metas/Revisoes';
 import { Icone, Logo } from '../../shared/ui/Icone';
 import { SeletorIdioma } from '../../shared/ui/SeletorIdioma';
 import { Emo } from '../../shared/ui/Emo';
@@ -35,7 +36,7 @@ function TrocaProduto() {
 }
 
 /** Barra de baixo (celular): acende a aba no toque, antes de a tela nova terminar de montar. */
-function BarraBaixo({ admin }: { admin: boolean }) {
+function BarraBaixo({ admin, ponto }: { admin: boolean; ponto?: boolean }) {
   const view = resolverView(useHashAgora(), admin);
   const inferior: [View, string, boolean][] = [
     ['inicio', 'Hoje', view === 'inicio'],
@@ -46,7 +47,7 @@ function BarraBaixo({ admin }: { admin: boolean }) {
   return (
     <nav className="bottom" id="navBottom" aria-label="Menu principal">
       {inferior.map(([k, n, ativo]) => (
-        <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span></a>
+        <a key={k} href={'#' + k} aria-current={ativo ? 'page' : undefined}><Icone nome={k as 'inicio'} /><span>{n}</span>{k === 'progresso' && ponto ? <Ponto /> : null}</a>
       ))}
     </nav>
   );
@@ -55,6 +56,8 @@ function BarraBaixo({ admin }: { admin: boolean }) {
 export interface PropsShell {
   view: View;
   admin: boolean;
+  /** há sugestão em Metas: mostra um ponto na aba */
+  ponto?: boolean;
   demo: boolean;
   nome: string;
   email: string;
@@ -67,7 +70,7 @@ export interface PropsShell {
 }
 
 /** Moldura do app: menu lateral (computador), barra do topo e barra inferior (celular). */
-export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio, podeRegistrar }: PropsShell) {
+export function Shell({ view, admin, ponto, demo, nome, email, onAcao, telas, bloqueio, podeRegistrar }: PropsShell) {
   const registrar = (origem: HTMLElement) => { if (!podeRegistrar || podeRegistrar()) abrirRegistro(origem); };
   const mainRef = useRef<HTMLElement>(null);
   // troca de tela: título da aba, foco, posição de cada tela, toque na aba aberta e barra do topo (dez/2026)
@@ -87,7 +90,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio,
         <button type="button" className="btn navreg-side" aria-haspopup="dialog" onClick={(e) => registrar(e.currentTarget)}><Icone nome="mais" /><span>Registrar</span></button>
         <nav className="nav" id="navSide">
           {lateral.map(([k, n]) => (
-            <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Icone nome={k} /><span>{n}</span></a>
+            <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><Icone nome={k} /><span>{n}</span>{k === 'metas' && ponto ? <Ponto /> : null}</a>
           ))}
         </nav>
         <SeletorIdioma id="langSlotSide" className="langside" />
@@ -118,7 +121,7 @@ export function Shell({ view, admin, demo, nome, email, onAcao, telas, bloqueio,
           </section>
         ))}
       </main>
-      <BarraBaixo admin={admin} />
+      <BarraBaixo admin={admin} ponto={ponto} />
       <a className="fab" id="fab" href="#assistente" hidden={!ASSIST || view === 'assistente'}>
         <Icone nome="assistente" />
         <span>Pergunte</span>

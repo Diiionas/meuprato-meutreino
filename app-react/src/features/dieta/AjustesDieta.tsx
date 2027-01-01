@@ -1,6 +1,6 @@
 import { useSessao } from '../../app/sessao';
 import { useContexto } from '../../app/useContexto';
-import { ALERG, alergAtivas, alergBloq, alternarAlergia } from '../../domain/alimentos/restricoes';
+import { ALERG, alergAtivas, alergBloq, alergNaoReconhecidas, alternarAlergia } from '../../domain/alimentos/restricoes';
 import { OBJ } from '../../domain/cadastro/questoes';
 import { metas } from '../../domain/metas/calculo';
 import { situacaoPeso } from '../../domain/metas/situacao';
@@ -27,6 +27,7 @@ export function AjustesDieta() {
   const m = metas(c, c.agora);
   const sp = m ? situacaoPeso(m, c.cad) : null;
   const bloqueio = !!(sp && sp.bloq);
+  const algFora = alergNaoReconhecidas(c.cad, pl.F);
   const algPlano = alergNoPlano(p, alergBloq(c.cad));
 
   async function salvarCad(cad: typeof c.cad, txt: string) {
@@ -57,7 +58,7 @@ export function AjustesDieta() {
   return (
     <div className="ajdieta">
       <h3 id="dlgTit">{p ? 'Trocar ou criar dieta' : 'Criar minha dieta'}</h3>
-      <p className="note">{p ? 'Ajuste o objetivo, as refeições e as alergias e gere um novo plano. O plano atual vai para o histórico de dietas e pode ser restaurado.' : 'Confira o objetivo, as refeições e as alergias e gere o seu plano.'}</p>
+      <p className="note">{p ? 'O plano atual fica no histórico e pode ser restaurado.' : 'Confira e gere o seu plano.'}</p>
       <div className="cfg">
         <label className="f">Objetivo<select value={OBJ.includes(c.cad.objetivo as (typeof OBJ)[number]) ? c.cad.objetivo : OBJ[0]} onChange={(e) => void mudarObjetivo(e.target.value)}>{OBJ.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>
         <label className="f">Refeições por dia<select value={['3', '4', '5', '6'].includes(String(c.cad.refeicoes)) ? String(c.cad.refeicoes) : '3'} onChange={(e) => void mudarRefeicoes(e.target.value)}>{['3', '4', '5', '6'].map((o) => <option key={o}>{o}</option>)}</select></label>
@@ -69,7 +70,7 @@ export function AjustesDieta() {
       </div>
       {sp ? <div className="alert">{sp.bloq ? textoBloqueio(sp) : <AvisoSituacao s={sp} />}</div> : null}
       <div className="algbox">
-        <span className="note">Alergias e intolerâncias: toque para marcar. Esses alimentos saem do plano, das trocas e da lista para adicionar.</span>
+        <span className="note">Alergias e intolerâncias: o que você marcar sai do plano.</span>
         <div className="chips">
           {ALERG.map((a) => {
             const on = alergAtivas(c.cad).some((x) => x.id === a.id);
@@ -77,6 +78,7 @@ export function AjustesDieta() {
           })}
         </div>
       </div>
+      {algFora.length ? <div className="alert"><b>Não reconheci esta alergia:</b>{` ${algFora.join(', ')}. `}<span>O plano não consegue evitá-la sozinho. Confira os alimentos e os rótulos.</span></div> : null}
       {algPlano.length ? <div className="alert"><b>Seu plano atual tem alimentos que você marcou:</b>{` ${algPlano.join(', ')}.`}</div> : null}
       <p className="note dt-edu"><b>É uma sugestão educativa, não uma prescrição.</b> Se você tem alguma doença, está gestante ou amamentando, muito abaixo do peso ou tem dúvidas, mostre o plano a um nutricionista. O plano automático usa suas metas, preferências, restrições e horários. Ao mudar as refeições ou as alergias, o app oferece atualizar o plano na hora; o anterior fica no histórico.</p>
       <div className="dlgbtns">

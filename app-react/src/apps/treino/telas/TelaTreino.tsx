@@ -6,13 +6,15 @@
  */
 import { abrirTelaCheia } from '../telaCheia';
 import { COMPAT } from '../../../domain/treino/compat';
+import { dlgEmBrancoHtml, exerciciosEmBranco } from '../../../domain/treino/exerciciosEmBranco';
 import { validarRegistroManual } from '../registroManual';
 import { registrarEvento } from '../../../services/uso';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EX, ISO, LOCAIS } from '../../../domain/treino/dados/biblioteca';
+import { EX, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
-import { rdAj, sugestao } from '../../../domain/treino/progressao';
+import { espacoEx, trocarNoEspaco } from '../../../domain/treino/troca';
+import { ehTempo, rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
 import { ciclo } from '../../../domain/treino/prescricao';
 import { respostaDor } from '../../../domain/treino/perguntasDor';
@@ -30,11 +32,11 @@ import { addD, br, num } from '../../../shared/lib/format';
 import { dcv, type UnidadePeso } from '../../../shared/lib/unidades';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
-import { convidarAviso } from '../avisoDescanso';
-import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, type PausaTreino } from '../descanso';
+import { ajustarDescanso, configurarDescanso, encerrarRelogio, iniciaTimer, ligarDescanso, ligarRelogio, pausado, pausar, pularDescanso, retomar, tickTimer, volumeApito, type PausaTreino } from '../descanso';
 import { conferirTecladoTreino, ligarTecladoTreino } from '../tecladoTreino';
 import type { TelaHtml } from '../Shell';
 import { lerAtivo, useSessaoTreino } from '../sessao';
+import { treinoVencido } from '../../../domain/treino/treinoAtivo';
 
 /** local escolhido para hoje (fica guardado no aparelho só para hoje, como no original) */
 function lerLocalHoje(h: string): string | null {
@@ -68,6 +70,8 @@ function DlgParq({ fim }: { fim(v: 'lib' | 'leve' | null): void }) {
 /** estado que a tela Treino divide com Alongamentos (S.dia e S.alDia no original) */
 export interface CompartilhadoTreino {
   setAlDia(k: string): void;
+  /** registrar e preferências do cardio que aparece junto ao treino (tratados pela tela Cardio) */
+  cardio?(e: Event): void;
   /** dorAplicar do original (vem do Perfil): volta gradual e lado mais fraco mudam as limitações e refazem o treino */
   dorAplicar?(mudou: Record<string, unknown>, msg: string): Promise<void>;
 }
@@ -91,6 +95,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   const ativo = useRef<TreinoAtivo | null>(lerAtivo(uid) as TreinoAtivo | null);
   const [exFoco, setExFoco] = useState<number | null>(null);
   const [alFeito, setAlFeito] = useState<Record<string, Record<string, boolean>>>({});
+  const [cardioOff, setCardioOff] = useState(0);
   const [versao, setVersao] = useState(0);
   const redesenhar = () => setVersao((v) => v + 1);
   const guardaAtivo = () => { try { if (ativo.current) localStorage.setItem(LS, JSON.stringify(ativo.current)); else localStorage.removeItem(LS); } catch { /* sem armazenamento */ } };
@@ -99,7 +104,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   useEffect(() => {
     ligarDescanso();
     configurarDescanso({
-      toast: (t) => toast(t), ativo: () => !!ativo.current,
+      som: () => cfgRef.current.som !== false, volume: () => volumeApito((cfgRef.current as Record<string, unknown>).somVol), toast: (t) => toast(t), ativo: () => !!ativo.current,
       sessao: () => (ativo.current ? { ini: ativo.current.ini, pausa: ativo.current.pausa as PausaTreino | undefined } : null),
       salvarPausa: (p) => { if (ativo.current) { ativo.current.pausa = p; guardaAtivo(); } },
     });
@@ -113,7 +118,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => { let h: string | undefined; return () => (h ??= treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito }).html); }, [c, dia, local, u, exFoco, alFeito, versao]);
+  const html = useMemo(() => { let h: string | undefined; return () => (h ??= treinoHtml(c, { dia, local, u, ativo: ativo.current, exFoco, alFeito, cardioOff }).html); }, [c, dia, local, u, exFoco, alFeito, cardioOff, versao]);
   const mudarCfg = (cfg: typeof c.cfg, msg?: string) => { s.mudar({ cfg }); void s.salvarCfg(cfg); if (msg) toast(msg); };
   const diaAtivo = (): DiaPlano | undefined => ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === ativo.current?.dia);
 
@@ -130,7 +135,6 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     ativo.current = { dia: k, local: l, ini: Date.now(), data: c.hoje, itens: [] };
     guardaAtivo();
     ligarRelogio(); // o tempo do treino começa a contar sozinho
-    convidarAviso(toast);
     void registrarEvento('treino_iniciado', { dia: k, local: l });
     redesenhar();
     if (!rolar) { window.scrollTo(0, 0); return; }
@@ -141,7 +145,18 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
   }
   /** "Começar treino" do Início (data-act="comecar" do original) */
   async function comecar(k: string) {
-    setDia(k);
+    // treino esquecido de outro dia: pergunta antes, em vez de abrir o antigo com dias no relógio
+    const velho = ativo.current;
+    if (velho && treinoVencido(velho, c.hoje)) {
+      const d = new Date(velho.ini), p2 = (n: number) => String(n).padStart(2, '0');
+      const novo = await dlg.confirmar('Treino antigo em aberto', `O Treino ${velho.dia} de ${p2(d.getDate())}/${p2(d.getMonth() + 1)} não foi concluído. Se começar um novo, as séries marcadas nele serão descartadas. Para guardar, toque em Cancelar e conclua o treino antigo na aba Treino.`, 'Começar novo', true);
+      if (!novo) return;
+      ativo.current = null;
+      encerrarRelogio();
+      guardaAtivo();
+      redesenhar();
+    }
+    if (!ativo.current) setDia(k);
     location.hash = '#treino';
     if (ativo.current) return;
     await new Promise((r) => setTimeout(r, 0));
@@ -198,10 +213,10 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       // a escolha vale para os próximos treinos neste local
       const plano = structuredClone(P) as typeof P;
       const sl = ((plano.dias || []) as DiaPlano[]).find((x) => x.k === d.k)!.slots[Number(b.dataset.i)]!;
-      sl.esc = { ...(sl.esc || {}), [loc]: b.dataset.id! };
+      const faixa = trocarNoEspaco(c, sl, EX[b.dataset.id!]!, loc, t.SW.atual);
       dlg.fechar();
       s.mudar({ plano: plano as never });
-      void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? 'Exercício trocado. Vale para os próximos treinos neste local.' : 'Não consegui salvar a troca.', !ok));
+      void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? (faixa ? `Exercício trocado. Repetições: de ${faixa.de} para ${faixa.para}.` : 'Exercício trocado. Vale para os próximos treinos neste local.') : 'Não consegui salvar a troca.', !ok));
     });
     dlg.aposAbrir(() => {
       const q = document.getElementById('swBusca') as HTMLInputElement | null;
@@ -274,12 +289,19 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     inp.value = (window.I18N?.lang === 'en' ? String(nv) : String(nv).replace('.', ','));
     onInput({ target: inp } as unknown as Event);
   }
+  /** última pergunta antes de gravar: a resposta conclui o treino */
+  function perguntarEsforco() {
+    dlg.abrirHtml(`<h3 id="dlgTit">Como foi o treino?</h3><p class="note">Isso ajuda a ajustar a intensidade das próximas semanas.</p><div class="pdf-ops">${[['Leve', 'Sobrou bastante energia'], ['Na medida', 'Cansativo, mas com folga'], ['Difícil', 'Cheguei perto do limite'], ['Muito difícil', 'Passei do ponto']].map(([t, d]) => `<button class="pdf-op" data-act="rpe" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="dlgbtns"><button class="btn sec" data-act="dlg-no">Voltar</button></div>`,
+      (ev) => { const r = (ev.target as Element).closest<HTMLElement>('[data-act="rpe"]'); if (r) void concluir(r.dataset.v!); });
+  }
   async function onClick(e: Event) {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');
     if (!b) return;
     const a = b.dataset.act, A = ativo.current;
     if (a === 'dia') setDia(b.dataset.k!);
     else if (['dor-resp', 'dor-volta', 'dor-volta-nao', 'dor-desvolta', 'dor-desvolta-nao', 'assim-on', 'assim-nao'].includes(a!)) await perguntasDor(a!, b);
+    else if (a === 'cdt-outra') setCardioOff((n) => n + 1);
+    else if (a === 'ae-reg' || a === 'ae-pref') comp?.cardio?.(e);
     else if (a === 'al-ir') comp?.setAlDia(b.dataset.k!); // o link segue para #alongamentos
     else if (a === 'folga-info') dlg.abrir(<DlgFolga fechar={() => dlg.fechar()} />);
     else if (a === 'leve-on') { const ate = addD(c.hoje, 6); mudarCfg({ ...c.cfg, leveIni: c.hoje, leveAte: ate }, 'Semana leve ativada até ' + br(ate) + '.'); }
@@ -318,7 +340,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
       const d = diaAtivo();
       if (!d || !Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || !d.slots[i]) return;
-      const sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
+      const exs = exsDoDia(c, d, A.local), ex = exs[i], sl = espacoEx(c, d.slots[i]!, ex, A.local);
       if (!ex) return;
       const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
       // campo em branco ao tocar no ✓: repete a carga da série anterior ou usa a sugestão, que é o que aparece no campo
@@ -327,7 +349,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
         const ant = COMPAT.original ? undefined : ser.slice(0, j).reverse().find((z) => z && !z.x && z.kg != null && z.kg !== '');
         if ((r.kg == null || r.kg === '') && ant) { r.kg = ant.kg; if (ant.u) r.u = ant.u; if (ant.uv != null) r.uv = ant.uv; }
         if (r.kg == null || r.kg === '') r.kg = sg && sg.kg ? String(sg.kg) : '';
-        if (r.r == null || r.r === '') r.r = String(ISO.has(ex.id) ? 30 : sl.hi);
+        if (r.r == null || r.r === '') r.r = String(ehTempo(ex.id) ? 30 : sl.hi);
       }
       if (!r.ok && (!b.dataset.x || (r.r != null && r.r !== ''))) {
         const erro = validarRegistroManual(r);
@@ -371,8 +393,13 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
     else if (a === 'concluir' && A) {
       const n = A.itens.reduce((t, x) => t + ((x && x.ser) || []).filter((z) => z && z.ok).length, 0);
       if (!n) { toast('Marque pelo menos uma série como feita.', true); return; }
-      dlg.abrirHtml(`<h3 id="dlgTit">Como foi o treino?</h3><p class="note">Isso ajuda a ajustar a intensidade das próximas semanas.</p><div class="pdf-ops">${[['Leve', 'Sobrou bastante energia'], ['Na medida', 'Cansativo, mas com folga'], ['Difícil', 'Cheguei perto do limite'], ['Muito difícil', 'Passei do ponto']].map(([t, d]) => `<button class="pdf-op" data-act="rpe" data-v="${t}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="dlgbtns"><button class="btn sec" data-act="dlg-no">Voltar</button></div>`,
-        (ev) => { const r = (ev.target as Element).closest<HTMLElement>('[data-act="rpe"]'); if (r) void concluir(r.dataset.v!); });
+      const branco = exerciciosEmBranco(c, A);
+      if (!branco.length) { perguntarEsforco(); return; }
+      dlg.abrirHtml(dlgEmBrancoHtml(branco), (ev) => {
+        const x = (ev.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act;
+        if (x === 'branco-seguir') perguntarEsforco();
+        else if (x === 'branco-voltar') { const i = branco[0]!.i; dlg.fechar(); setExFoco(i); rolarPara(i, true); }
+      });
     }
     else if (a === 'cancelar' && A) {
       if (!(await dlg.confirmar('Cancelar o treino?', 'As séries marcadas não serão salvas.', 'Cancelar treino', true))) return;

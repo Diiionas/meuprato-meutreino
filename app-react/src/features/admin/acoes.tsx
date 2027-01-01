@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSessao } from '../../app/sessao';
 import { biCalc, biDemo, diaDe, pct, planoDe, RS, somaDias, statusAss, type AssBI, type DadosBI, type PagBI, type PlanoBI } from '../../domain/admin/bi';
-import { diasPlano, enderecoServidor, mesesPlano, type Vendas, type Vendedor } from '../../domain/assinaturas/regras';
+import { diasPlano, mesesPlano, type Vendas, type Vendedor } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { br, hoje, num } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
@@ -46,7 +46,7 @@ export function useAcoesAdmin() {
   const B = () => lerAdmin().bi!;
 
   async function carregar(forcar = false) {
-    if (lerAdmin().bi && !forcar) return;
+    if ((lerAdmin().bi || lerAdmin().carregando) && !forcar) return; // já carregado, ou carregando
     if (demo) {
       const d = biDemo(hoje());
       mudarAdmin({ bi: d });
@@ -116,16 +116,6 @@ export function useAcoesAdmin() {
     toast('Dados de quem vende salvos.');
     return '';
   }
-  async function salvarServidorAviso(texto: string): Promise<string> {
-    const url = texto ? enderecoServidor(texto) : '';
-    if (texto && !url) return 'Cole o endereço completo, começando com https://';
-    const v: Vendas = { ...(vd.E.vendas || {}), servidorAviso: url };
-    if (!demo && !(await gravar('config', 'vendas', v as Record<string, unknown>))) return '';
-    vd.definirVendas(v);
-    await logar('Aviso do descanso', url ? 'servidor preenchido' : 'servidor apagado');
-    toast('Servidor do aviso salvo.');
-    return '';
-  }
   async function planosRecomendados() {
     const faltam = PLANOS_RECOMENDADOS.filter((p) => !planoDe(B(), p.id));
     const mudam = PLANOS_RECOMENDADOS.filter((p) => { const o = planoDe(B(), p.id); return !!o && (o.preco !== p.preco || mesesPlano(o) !== p.meses); });
@@ -178,7 +168,7 @@ export function useAcoesAdmin() {
     if (t === 'resumo') csv('resumo_indicadores', ['indicador', 'valor'], [['periodo', `${C.ini} a ${C.fim}`], ['contas_total', C.total], ['contas_novas', C.novos], ['usuarios_ativos', C.ativos], ['sem_acesso_30_dias', C.inativos], ['assinaturas_ativas', C.atv.length], ['conversao_gratuito_pagante', pct(C.funil[2], C.funil[1])], ...C.ret.map(([N, c, o]) => ['retencao_' + N + '_dias', pct(o, c)]), ['cancelamentos_periodo', C.canc.length], ['mrr_real', C.mrrReal.toFixed(2).replace('.', ',')], ['mrr_simulado', C.mrrSim.toFixed(2).replace('.', ',')], ['previsto_30_dias', C.prev30.toFixed(2).replace('.', ',')]]);
     void logar('Relatório exportado', t);
   }
-  return { carregar, logar, gravar, vendasMudou, salvarVendas, salvarVendedor, salvarServidorAviso, planosRecomendados, pagar, status, exportar, abrirPlano: (id: string | null) => dlg.abrir(<FormPlano id={id} />), abrirSimular: () => dlg.abrir(<FormSimular />) };
+  return { carregar, logar, gravar, vendasMudou, salvarVendas, salvarVendedor, planosRecomendados, pagar, status, exportar, abrirPlano: (id: string | null) => dlg.abrir(<FormPlano id={id} />), abrirSimular: () => dlg.abrir(<FormSimular />) };
 }
 
 function FormPlano({ id }: { id: string | null }) {

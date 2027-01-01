@@ -38,6 +38,8 @@ export interface DadosUsuario {
   admin: boolean;
   unid?: 'kg' | 'lb';
   consent: unknown;
+  /** quando autorizou enviar fotos do prato à IA (users/{uid}.fotoAceite) */
+  fotoAceite?: string;
   /** compartilhamento entre os apps (users/{uid}.integra) */
   integra: Record<string, boolean>;
   /** prontidão diária (users/{uid}/prontidao) */
@@ -107,6 +109,7 @@ const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Re
 /** campos da tela que vêm do documento principal da conta */
 const dePerfil = (p: Record<string, unknown>): Partial<DadosUsuario> => ({
   consent: p.consent || null,
+  fotoAceite: typeof p.fotoAceite === 'string' ? p.fotoAceite : undefined,
   integra: (p.integra as Record<string, boolean>) || {},
   cad: { ...((p.cad as Cadastro) || {}) },
   aj: { ...((p.aj as AjustesMetas) || {}) },
@@ -151,7 +154,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
       const c = caminhos(u.uid);
       // corre junto com a leitura dos dados (antes, a tela esperava uma consulta terminar para começar a outra)
-      const adminP: Promise<boolean> = demoRef.current || u.uid === ADMIN_UID ? Promise.resolve(true) : b.ler(c.admin).then((d) => d != null).catch(() => false);
+      // na demonstração o painel do administrador não aparece (01/01/2027)
+      const adminP: Promise<boolean> = demoRef.current ? Promise.resolve(false) : u.uid === ADMIN_UID ? Promise.resolve(true) : b.ler(c.admin).then((d) => d != null).catch(() => false);
       const parcial: Partial<DadosUsuario> = {};
       const ouvir = <T,>(col: string, f: (docs: { id: string; data: T }[]) => Partial<DadosUsuario>, filtro?: { campo: string; valor: unknown }) =>
         parar.current.push(b.observar<T>(col, (d) => despachar({ t: 'dados', parcial: f(d) }), filtro));
@@ -172,7 +176,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       if (banco.current !== b) return;
       if (pL && plL && pL.consent && Object.keys((pL.cad as object) || {}).length) {
         migrarPlano(CATALOGO_BASE, plL); // só na tela: quem grava é a leitura do servidor
-        despachar({ t: 'pronto', parcial: { ...dePerfil(pL), plano: plL, admin: demoRef.current || u.uid === ADMIN_UID } });
+        despachar({ t: 'pronto', parcial: { ...dePerfil(pL), plano: plL, admin: !demoRef.current && u.uid === ADMIN_UID } });
         ligarBase();
       }
       try {

@@ -6,6 +6,7 @@ import type { Alimento, Catalogo, ItemRefeicao, ProdutoUsuario } from '../../dom
 import { n0, nf, num } from '../../shared/lib/format';
 import { Icone } from '../../shared/ui/Icone';
 import { useDialogo } from '../../shared/ui/Dialogo';
+import { criarLeitor } from './leitorCodigo';
 import { buscarProduto, codigoValido, type ResultadoCodigo } from './codigoBarras';
 
 type Grupos = Record<string, [string, Alimento][]>;
@@ -65,10 +66,15 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
   // código de barras
   const [cod, setCod] = useState('');
   const [msgCb, setMsgCb] = useState<ResultadoCodigo | { tipo: 'texto'; texto: string } | null>(null);
-  const [cam, setCam] = useState(false);
+  const [cam, setCam] = useState<MediaStream | null>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const parar = useRef<() => void>(() => {});
-  useEffect(() => () => parar.current(), []);
+  const abrindo = useRef(false);
+  const aberto = useRef(true);
+  useEffect(() => {
+    aberto.current = true;
+    return () => { aberto.current = false; };
+  }, []);
+  const parar = () => setCam(null);
 
   async function buscar(c: string) {
     const x = String(c || '').replace(/\D/g, '');
@@ -93,47 +99,54 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
   async function lerCamera() {
-    const BD = (window as unknown as { BarcodeDetector?: new (o: unknown) => { detect(v: HTMLVideoElement): Promise<{ rawValue: string }[]> } }).BarcodeDetector;
-    if (!BD || !navigator.mediaDevices?.getUserMedia) return setMsgCb({ tipo: 'texto', texto: 'Este navegador não lê códigos pela câmera. Digite os números que ficam embaixo das barras.' });
-    let det: InstanceType<typeof BD>;
+    if (cam || abrindo.current) return;
+    if (!navigator.mediaDevices?.getUserMedia) return setMsgCb({ tipo: 'texto', texto: 'Este navegador não abre a câmera. Digite os números que ficam embaixo das barras.' });
+    abrindo.current = true;
+    setMsgCb({ tipo: 'texto', texto: 'Abrindo a câmera…' });
     try {
-      det = new BD({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
-    } catch {
-      return setMsgCb({ tipo: 'texto', texto: 'Este navegador não lê códigos pela câmera. Digite os números do código.' });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
+      // a janela pode ter sido fechada enquanto o navegador pedia a permissão
+      if (!aberto.current) return stream.getTracks().forEach((t) => t.stop());
+      setMsgCb(null);
+      setCam(stream);
+    } catch (e) {
+      const negada = (e as Error)?.name === 'NotAllowedError';
+      setMsgCb({ tipo: 'texto', texto: negada ? 'A câmera está bloqueada para este site. Libere nos ajustes do navegador ou digite os números.' : 'Não consegui abrir a câmera. Tente de novo ou digite os números.' });
+    } finally {
+      abrindo.current = false;
     }
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    } catch {
-      return setMsgCb({ tipo: 'texto', texto: 'Não consegui abrir a câmera. Confira a permissão do navegador ou digite os números.' });
-    }
-    setCam(true);
-    requestAnimationFrame(async () => {
-      const v = video.current;
-      if (!v) return;
-      v.srcObject = stream;
-      await v.play().catch(() => {});
-      const loop = setInterval(async () => {
-        try {
-          const r = await det.detect(v);
-          const c = r && r[0] && r[0].rawValue;
-          if (c && codigoValido(c)) {
-            parar.current();
-            setCod(c);
-            void buscar(c);
-          }
-        } catch {
-          /* segue tentando */
-        }
-      }, 350);
-      parar.current = () => {
-        clearInterval(loop);
-        stream.getTracks().forEach((t) => t.stop());
-        setCam(false);
-        parar.current = () => {};
-      };
-    });
   }
+  // câmera ligada: mostra a imagem e procura o código até achar, parar ou fechar a janela
+  useEffect(() => {
+    if (!cam) return;
+    let ativo = true;
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const v = video.current!;
+    v.srcObject = cam;
+    void Promise.resolve(v.play()).catch(() => {});
+    criarLeitor().then((ler) => {
+      const tentar = async () => {
+        const c = await ler(v).catch(() => null);
+        if (!ativo) return;
+        if (c && codigoValido(c)) {
+          setCam(null);
+          setCod(c);
+          void buscar(c);
+        } else espera = setTimeout(() => void tentar(), 250);
+      };
+      if (ativo) void tentar();
+    }, () => {
+      if (!ativo) return;
+      setCam(null);
+      setMsgCb({ tipo: 'texto', texto: 'Não consegui carregar o leitor. Confira a internet ou digite os números.' });
+    });
+    return () => {
+      ativo = false;
+      clearTimeout(espera);
+      cam.getTracks().forEach((t) => t.stop());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cam]);
 
   const it = kAtual ? mk(Fx, kAtual, num(q) || 0) : null;
   const f = kAtual ? Fx[kAtual] : null;
@@ -153,31 +166,31 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
     if (!kAtual) return;
     const qq = num(q);
     if (!qq || qq < 1 || qq > 2000) return setErroQ('Use uma quantidade entre 1 e 2000.');
-    parar.current();
+    parar();
     onAdicionar(mk(Fx, kAtual, qq), prod && kAtual === prod.k ? prod : undefined);
   }
 
   return (
     <>
       <h3 id="dlgTit">{registro ? 'Registrar alimento' : bebida ? 'Adicionar bebida' : 'Adicionar alimento'}</h3>
-      {bebida ? <p className="note">Bebidas sem açúcar e sem calorias não mudam o total do dia. Sucos e bebidas com açúcar entram nas calorias e nos carboidratos.</p> : null}
+      {bebida ? <p className="note">Bebidas com açúcar entram nas calorias do dia.</p> : null}
       <p className="note">{registro ? 'No registro de hoje' : `Em ${nomeRef}`}</p>
       <form id="fAdd" noValidate onSubmit={enviar}>
         {bebida ? null : (
           <div className="cbx">
             <div className="cbx-h"><b>Produto embalado?</b><span className="note">Busque pelo código de barras.</span></div>
             <div className="cbx-r">
-              <button type="button" className="btn sec sm" onClick={() => void lerCamera()}><Icone nome="camera" />Ler com a câmera</button>
-              <input type="text" id="cbCod" inputMode="numeric" placeholder="ou digite os números" aria-label="Código de barras" maxLength={14} value={cod} data-autofocus={registro && camera ? '' : undefined} onChange={(e) => setCod(e.target.value)} />
+              <button type="button" className="btn sec sm" data-autofocus={registro && camera ? '' : undefined} onClick={() => void lerCamera()}><Icone nome="camera" />Ler com a câmera</button>
+              <input type="text" id="cbCod" inputMode="numeric" placeholder="ou digite os números" aria-label="Código de barras" maxLength={14} value={cod} onChange={(e) => setCod(e.target.value)} />
               <button type="button" className="btn sm" onClick={() => void buscar(cod)}>Buscar</button>
             </div>
             <div id="cbCam" hidden={!cam}>
-              {cam ? <><video ref={video} playsInline muted /><p className="note">Aponte para o código de barras.</p><button type="button" className="btn ghost sm" onClick={() => parar.current()}>Parar</button></> : null}
+              {cam ? <><video ref={video} playsInline muted /><p className="note">Aponte para o código de barras.</p><button type="button" className="btn ghost sm" onClick={() => parar()}>Parar</button></> : null}
             </div>
             <p className="msgline" id="cbMsg" role="status">
               {msgCb == null ? '' : msgCb.tipo === 'texto' ? msgCb.texto : msgCb.tipo === 'ok' ? (
                 <>
-                  Encontrado: <b>{msgCb.produto.n}</b>{` · ${msgCb.produto.k} kcal, P ${nf(+msgCb.produto.p, 1)} g, C ${nf(+msgCb.produto.c, 1)} g, G ${nf(+msgCb.produto.g, 1)} g a cada 100 g. Ajuste a quantidade e toque em Adicionar. `}
+                  Encontrado: <b>{msgCb.produto.n}</b>{` · ${msgCb.produto.k} kcal, P ${nf(+msgCb.produto.p, 1)} g, C ${nf(+msgCb.produto.c, 1)} g, G ${nf(+msgCb.produto.g, 1)} g a cada 100 g. Ajuste a quantidade e toque em ${registro ? 'Registrar' : 'Adicionar'}. `}
                   <small>Dados: <a href={`https://world.openfoodfacts.org/product/${msgCb.codigo}`} target="_blank" rel="noopener">Open Food Facts</a> (ODbL), preenchidos pela comunidade: confira com o rótulo.</small>
                 </>
               ) : msgCb.texto}
@@ -202,7 +215,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
           <span className="help" id="aPrev">{erroQ || prev}</span>
         </label>
         <div className="dlgbtns">
-          <button type="button" className="btn sec" onClick={() => { parar.current(); dlg.fechar(); }}>Cancelar</button>
+          <button type="button" className="btn sec" onClick={() => { parar(); dlg.fechar(); }}>Cancelar</button>
           <button className="btn" type="submit" disabled={!kAtual}>{registro ? 'Registrar' : 'Adicionar'}</button>
         </div>
       </form>

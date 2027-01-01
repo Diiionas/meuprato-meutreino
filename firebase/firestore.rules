@@ -99,7 +99,9 @@ service cloud.firestore {
         && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
         && request.resource.data.keys().hasOnly(['uid','nome','email','tipo','texto','criado','lido','resposta']);
       allow read: if isAdmin() || (logado() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      // a própria pessoa pode apagar os comentários dela ao apagar a conta (LGPD)
+      allow delete: if isAdmin() || (logado() && resource.data.uid == request.auth.uid);
     }
 
     // Lista de administradores: só leitura da própria entrada; gravação só pelo console

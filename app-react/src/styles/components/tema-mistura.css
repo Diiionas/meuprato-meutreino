@@ -235,7 +235,7 @@
 :root[data-tema=mistura] .mx-b.baixo i,:root[data-tema=mistura] .mx-b.hoje i{background:light-dark(#A9D3BC,#2B6A4F)}
 :root[data-tema=mistura] .mx-b.vazio i,:root[data-tema=mistura] .mx-b.fut i{background:var(--mx-campo)}
 :root[data-tema=mistura] .mx-b:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
-:root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] .mx-peso-vazio{all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
+:root[data-tema=mistura] .mx-peso a,:root[data-tema=mistura] :is(.mx-peso-vazio,.mx-peso-antigo){all:unset;cursor:pointer;display:flex;flex-direction:column;height:100%;width:100%}
 :root[data-tema=mistura] .mx-peso-t{font-size:12px;font-weight:700}
 :root[data-tema=mistura] .mx-peso-v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
 :root[data-tema=mistura] .mx-peso-r{font-size:12px;font-weight:700;color:var(--brand)}
@@ -394,3 +394,5 @@
 :root[data-tema=mistura][data-app=treino] .tbox .tb-b.tb-pular{background:#FFFFFF;color:#1E2A24}
 :root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc){background:transparent;padding:0;justify-content:flex-end}
 :root[data-tema=mistura][data-app=treino] .fimbar .tbox:not(.desc) .tb-b{background:#FFFFFF;color:#1E2A24;border:1px solid #E0DBD0}
+/* celular muito estreito: a data quebra a linha em vez de ficar por baixo do botão */
+@media(max-width:340px){:root[data-tema=mistura] .mx-topo h1{white-space:normal;min-width:0}}

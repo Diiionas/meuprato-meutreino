@@ -4,12 +4,17 @@
  */
 import { EX, EXL_IDS, ISOH, LOCAIS, NOVOS_IDS, REFL } from './dados/biblioteca';
 import { REG } from './dados/regras';
+import { COMPAT } from './compat';
 import { dorBloqueia, dores } from './dor';
 import { temEsp } from './perfil';
 import type { CtxTreino, Exercicio } from './tipos';
 
 /** Exercícios novos da biblioteca só entram em planos montados depois deles (bib ≥ 2) ou enquanto um plano é gerado. */
 export const novoOk = (c: CtxTreino, x: Exercicio): boolean => !NOVOS_IDS.has(x.id) || !!c.gerando || !c.plano || (c.plano.bib || 0) >= 2;
+
+/** Regras de escolha de 30/12/2026 (calistenia só com o corpo, circuito final variado...): valem para planos montados
+ *  depois delas (bib ≥ 3) ou enquanto um plano é gerado. Treinos já salvos continuam com os mesmos exercícios. */
+export const regrasNovas = (c: CtxTreino): boolean => !COMPAT.original && (!!c.gerando || !c.plano || (c.plano.bib || 0) >= 3);
 
 /** letras de equipamento disponíveis no local */
 export function eqDe(c: CtxTreino, local: string): string {

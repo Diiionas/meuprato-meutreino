@@ -6,7 +6,8 @@
 import { addD, dt, iso, num } from '../../shared/lib/format';
 import { EX, ISO } from './dados/biblioteca';
 import { ciclo, nivelN } from './prescricao';
-import type { DiaPlano } from './nota';
+import { COMPAT } from './compat';
+import { exsDoDia, type DiaPlano } from './nota';
 import type { CtxTreino } from './tipos';
 
 export interface Serie { kg?: number | string; r?: number | string; ok?: boolean; x?: unknown; rir?: unknown; [k: string]: unknown }
@@ -43,7 +44,10 @@ export function proximoDia(c: CtxHist): DiaPlano | null {
   return P.dias[(i + 1) % P.dias.length]!;
 }
 
-export const volSess = (s: Sessao): number => (s.itens || []).reduce((t, it) => t + it.ser.reduce((a, x) => a + (Number(x.kg) || 0) * (Number(x.r) || 0), 0), 0);
+/** exercícios em que o número anotado é a AJUDA da máquina (mais kg = mais fácil), não a carga levantada */
+const AJUDA: ReadonlySet<string> = new Set(['barra_maq']);
+export const ehAjuda = (id: string): boolean => !COMPAT.original && AJUDA.has(id);
+export const volSess = (s: Sessao): number => (s.itens || []).reduce((t, it) => t + (ehAjuda(it.ex) ? 0 : 1) * it.ser.reduce((a, x) => a + (Number(x.kg) || 0) * (Number(x.r) || 0), 0), 0);
 export const seriesSess = (s: Sessao): number => (s.itens || []).reduce((t, it) => t + it.ser.filter((z) => !z.x).length, 0);
 export function semanaSess(c: Pick<CtxHist, 'sess'>, seg: string): Sessao[] {
   const fim = addD(seg, 6);
@@ -67,6 +71,12 @@ export const rm1 = (kg: number, r: number): number => kg * (1 + r / 30);
 /* estagnação: o melhor 1RM estimado do exercício não melhora há 2 semanas ou mais, com 2 ou mais treinos depois dele */
 const PD_FORCA = new Set(['eh', 'cr', 'ph', 'pv', 'ev', 'el', 'po', 'bi', 'tr', 'ag', 'ex', 'un', 'qd', 'fl', 'gl', 'pa']);
 export interface Estagnado { ex: string; desde: string; sem: number; n: number }
+/** exercícios do treino atual, em todos os locais escolhidos */
+export function exsDoPlano(c: CtxHist): Set<string> {
+  const locais = (c.cfg.locais as string[] | undefined) || [], o = new Set<string>();
+  for (const d of c.plano?.dias || []) for (const l of locais.length ? locais : ['academia']) for (const x of exsDoDia(c, d, l)) if (x) o.add(x.id);
+  return o;
+}
 export function estagnados(c: CtxHist): Estagnado[] {
   const ini = addD(c.hoje, -35), por: Record<string, { data: string; e: number }[]> = {};
   for (const s of sessL(c)) {
@@ -79,7 +89,10 @@ export function estagnados(c: CtxHist): Estagnado[] {
     }
   }
   const out: Estagnado[] = [];
+  // só o que ainda está no treino (30/12/2026): antes, exercícios já trocados continuavam na lista por até 2 semanas
+  const atuais = COMPAT.original || !Object.keys(por).length ? null : exsDoPlano(c);
   for (const [ex, L0] of Object.entries(por)) {
+    if (atuais && (!atuais.has(ex) || ehAjuda(ex))) continue;
     const L = L0.sort((a, b) => (a.data < b.data ? -1 : 1));
     if (L.length < 3 || L.at(-1)!.data < addD(c.hoje, -14)) continue;
     let iB = 0;

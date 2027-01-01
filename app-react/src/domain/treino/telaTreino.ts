@@ -7,6 +7,7 @@ import { br, esc, nf } from '../../shared/lib/format';
 import { trocarEmojis } from '../../shared/lib/emojisDom';
 import type { UnidadePeso } from '../../shared/lib/unidades';
 import { alTreinoHtml } from './alongamentos';
+import { cuidadosAberto, marcaCuidados, salvarCuidados } from './cuidados';
 import { assimSugHtml, barraMontar, bannerRd, calHtml, dorRespHtml, dorVoltaHtml, vhead, wodHtml } from './blocos';
 import { EX, ISO, LOCAIS, PAD, PAD_G } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
@@ -20,11 +21,13 @@ import { circuitoEx, tempoDia } from './montagem';
 import { exsDoDia, type DiaPlano, type Espaco } from './nota';
 import { idoso, jovem, temEsp } from './perfil';
 import { ciclo, nivelN } from './prescricao';
-import { ehBarra, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao, ultimo } from './progressao';
+import { ehBarra, ehTempo, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, sugestao, ultimo } from './progressao';
 import { temaMistura } from '../../shared/lib/tema';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
-import { COMPAT } from './compat';
+import { diaNoLocal } from './troca';
+import { cardioDoTreino, cardioTreinoHtml } from './cardioTreino';
+import { COMPAT, enx } from './compat';
 import { exThumb } from './telaExercicios';
 import { sessaoNavegacaoHtml } from './sessaoNavegacao';
 import { descansoApos, grupoDe, rotuloGrupo, tecAuto, tecPode, tecResumoHtml, TECNICAS, alvoPiramide, type TecK } from './tecnicas';
@@ -32,7 +35,7 @@ import { descansoApos, grupoDe, rotuloGrupo, tecAuto, tecPode, tecResumoHtml, TE
 /* ----- cartões compartilhados com o Início (versão em texto, como no original) ----- */
 export function cardMontarHtml(c: CtxHist): string {
   const temCad = ['sexo', 'idade', 'peso', 'objetivo'].every((k) => c.cad[k]);
-  return `<div class="card hero"><svg class="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100"/></svg><h2>Vamos montar seu treino</h2><p>${temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : 'Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.'}</p><a class="btn" href="#perfil" data-act="ir-wiz" style="margin-top:10px">Começar agora</a></div>`;
+  return `<div class="card hero"><svg class="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100"/></svg><h2>Vamos montar seu treino</h2><p>${temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : enx('Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.', 'Responda 7 perguntas rápidas e o app monta tudo.')}</p><a class="btn" href="#perfil" data-act="ir-wiz" style="margin-top:10px">Começar agora</a></div>`;
 }
 export function cardLeveHtml(c: CtxHist): string {
   const m = pedeLeve(c);
@@ -65,7 +68,8 @@ export function notasEspHtml(c: CtxHist): string {
     if (d.reg === 'lombar' && d.cond === 'hernia') L.push('<b>Hérnia de disco:</b> sem carga nas costas, sem inclinar o tronco com peso e sem abdominais que dobram a coluna. Se a dor descer pela perna ou aparecer formigamento, pare o exercício.');
     if (cirRecente(d)) L.push('<b>Cirurgia no joelho há menos de 6 meses:</b> siga o protocolo do fisioterapeuta. O treino evita agachar, escadas e impacto até a liberação.');
   }
-  return L.length ? `<div class="card esp"><div class="chead"><h3>Cuidados no seu treino</h3></div><p class="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '';
+  const m = COMPAT.original ? '' : marcaCuidados(c);
+  return L.length ? `<div class="card esp${m && cuidadosAberto(m, c.hoje) ? ' aberta' : ''}"${m ? ` data-dobra data-cuid="${m}" data-hoje="${c.hoje}"` : ''}><div class="chead"><h3>Cuidados no seu treino</h3></div><p class="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '';
 }
 export function assimHtml(c: CtxHist, ex: Exercicio, sl: Espaco): string {
   const a = c.cfg.assim as { tipo?: string; reg?: string; lado?: string } | undefined;
@@ -97,6 +101,8 @@ export interface OpcoesTreino {
   ativo?: TreinoAtivo | null;
   exFoco?: number | null;
   alFeito?: Record<string, Record<string, boolean>>;
+  /** cardio junto ao treino: quantas vezes a pessoa tocou em trocar (sem o campo, o cartão não aparece) */
+  cardioOff?: number;
 }
 
 const LB = 2.20462;
@@ -181,16 +187,17 @@ const numTela = (n: number) => String(n).replace('.', ',');
 export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: string | null; local: string | null } {
   if (!pronto(c)) return { html: vhead('treino', 'Treino') + cardMontarHtml(c), dia: null, local: null };
   const P = c.plano!, dias = P.dias as DiaPlano[], px = proximoDia(c)!, A = o.ativo || null;
-  const dia = dias.find((d) => d.k === (A ? A.dia : o.dia)) || px;
+  const dia0 = dias.find((d) => d.k === (A ? A.dia : o.dia)) || px;
   const EST = new Set(ciclo(c).leve ? [] : estagnados(c).map((x) => x.ex)), AJ = rdAj(c);
   const locais = (c.cfg.locais as string[] | undefined) || [];
-  const loc = A ? A.local : (o.local || locais[0]!), exs = exsDoDia(c, dia, loc), C = ciclo(c), u = o.u;
+  const loc = A ? A.local : (o.local || locais[0]!), exs = exsDoDia(c, dia0, loc), dia = diaNoLocal(c, dia0, loc, exs), C = ciclo(c), u = o.u;
   /* layout da prévia "Mistura" (ambiente de teste) com treino em andamento: cabeçalho próprio, sem sub-abas */
   const MX = !COMPAT.original && temaMistura() && !!A;
   let h = MX ? '' : !A && !COMPAT.original
     ? vhead('treino', 'Treinos', `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, `<a class="btn sec sm" href="#montar">${ico('troca')}Trocar ou criar</a>`)
     : vhead('treino', A ? `Treino ${dia.k} em andamento` : 'Treino', A ? `Começou às ${new Date(A.ini).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${esc(LOCAIS[loc]![0])}` : `${esc(String(P.nome))} · ${dias.length} treinos que se revezam`, '');
-  const resumo = `${exs.filter(Boolean).length} exercícios · cerca de ${tempoDia(dia)} min · ${AJ ? RD_AJ[AJ].t.toLowerCase() + ' pela prontidão · ' : ''}${cautela(c) ? 'intensidade leve por segurança: folga de ' + Math.max(3, dia.slots[0]!.rir ?? 0) + '+ repetições' : C.leve ? 'semana leve (1 série a menos)' : 'folga de ' + dia.slots[0]!.rir + ' repetições'} <button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button>`;
+  const CD = o.cardioOff == null ? null : cardioDoTreino(c, dia, loc, o.cardioOff, A ? A.ini : undefined, !!A);
+  const resumo = `${exs.filter(Boolean).length} exercícios · cerca de ${tempoDia(dia)} min · ${CD && CD.extra ? `+ ${CD.min} min de cardio · ` : ''}${AJ ? RD_AJ[AJ].t.toLowerCase() + ' pela prontidão · ' : ''}${cautela(c) ? 'intensidade leve por segurança: folga de ' + Math.max(3, dia.slots[0]!.rir ?? 0) + '+ repetições' : C.leve ? 'semana leve (1 série a menos)' : 'folga de ' + dia.slots[0]!.rir + ' repetições'} <button type="button" class="ibtn" data-act="folga-info" aria-label="O que é folga?">${ico('info')}</button>`;
   if (!A) {
     h += dorRespHtml(c, false) + dorVoltaHtml(c, false) + assimSugHtml(c, false);
     const L = Object.keys(LOCAIS).filter((k) => locais.includes(k) || k === 'viagem');
@@ -244,7 +251,7 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
     const _ft = !!A && okN(i) >= s, _mini = !!A && !_ft && !ehFoco(i), _fc = !!A && !_ft && !_mini;
     let corpo = '';
     if (A) {
-      const iso = ISO.has(ex.id);
+      const iso = ehTempo(ex.id);
       /* modo foco: botões − e + pequenos dentro da carga da próxima série do exercício da vez (digitar continua valendo) */
       const jProx = Array.from({ length: s }, (_, j) => j).find((j) => !(reg[j] || {}).ok) ?? -1, stp = !COMPAT.original && _fc && !iso && jProx >= 0, ps = passoCarga(ex, ue);
       /* carga sugerida para cada série: a da série anterior deste exercício (é o mais comum repetir) ou a sugestão do app */
@@ -288,13 +295,13 @@ export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: st
     const g = grupoDe(dia, i);
     const abre = g && g.pos === 0 ? `<div class="cjg" role="group" aria-label="${esc(TECNICAS[g.tipo].nome)} ${g.num}">${cabGrupo(i)}` : '', fecha = g && g.pos === g.n - 1 ? '</div>' : '';
     return cbH + abre + cartao(sl, i) + fecha;
-  }).join('') + '</div>';
+  }).join('') + (CD ? cardioTreinoHtml(CD, !!A, !_fe.includes(false)) : '') + '</div>';
   h += alTreinoHtml(c, dia, 'pos', !!A, (o.alFeito || {})[dia.k + 'pos']);
   const fin = dia.fin as ({ min: number; tipo: string; cross?: boolean }) | undefined;
   if (dia.wod) h += wodHtml(c, dia.wod, loc, !!A && A.dia === dia.k, A ? A.wod : null);
   else if (fin && fin.cross) h += `<div class="card"><h3>Final: condicionamento de ${fin.min} min (AMRAP)</h3><p class="note">O máximo de voltas possível em ${fin.min} min, com técnica limpa: ${esc(circuitoEx(c, loc).join(' → '))}, ${nivelN(c) <= 1 ? '8' : '12'} repetições de cada (ou 30 s nos exercícios de tempo). Anote quantas voltas fez para tentar superar na próxima.</p></div>`;
-  else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
-  else if (fin) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
+  else if (fin && fin.tipo === 'circuito') h += `<div class="card"><h3>Final: ${fin.min} min de circuito</h3><p class="note">Faça em sequência, 40 segundos de esforço e 20 de descanso, e repita até fechar o tempo: ${esc(circuitoEx(c, loc, Math.max(0, (c.plano!.dias || []).findIndex((x) => x.k === dia.k))).join(' → '))}. Ritmo forte, mas com a técnica sempre limpa.</p></div>`;
+  else if (fin && !CD) h += `<div class="card"><h3>Final: ${fin.min} min de cardio moderado</h3><p class="note">${esc(candidatos(c, 'ca', loc).slice(0, 3).map((x) => x.n).join(', ') || 'Caminhada rápida')}. Ritmo em que dá para conversar, mas não cantar.</p></div>`;
   if (!A) h += calHtml(c);
   if (A) h += `<div class="fimbar${MX ? ' mt15-dock' : ''}"><div id="timerBox" class="tbox" hidden></div><button class="btn sec" data-act="cancelar">Cancelar</button><button class="btn" data-act="concluir">${ico('ok')}Concluir treino</button></div>`;
   return { html: h + (A || !COMPAT.original ? '' : barraMontar(c)), dia: dia.k, local: loc };
@@ -347,9 +354,10 @@ export function prepDobra(r: Element): void {
     b.type = 'button';
     b.className = 'btn ghost sm dobra-b';
     const set = () => { const o = c.classList.contains('aberta'); b.setAttribute('aria-expanded', String(o)); b.setAttribute('aria-label', titCard(c)); b.innerHTML = '<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'; };
-    if (abertas.has(titCard(c))) c.classList.add('aberta');
+    const cuid = (c as HTMLElement).dataset.cuid;
+    if (!cuid && abertas.has(titCard(c))) c.classList.add('aberta');
     set();
-    b.addEventListener('click', () => { c.classList.toggle('aberta'); const t = titCard(c); if (c.classList.contains('aberta')) abertas.add(t); else abertas.delete(t); set(); });
+    b.addEventListener('click', () => { c.classList.toggle('aberta'); if (cuid) { salvarCuidados(cuid, (c as HTMLElement).dataset.hoje || '', c.classList.contains('aberta')); set(); return; } const t = titCard(c); if (c.classList.contains('aberta')) abertas.add(t); else abertas.delete(t); set(); });
     h.addEventListener('click', (e) => { const t = e.target as Element; if (t.closest('button,a,input,select,label') && !t.closest('.dobra-b')) return; if (t.closest('.dobra-b')) return; b.click(); });
     h.appendChild(b);
   });
@@ -371,11 +379,11 @@ export function depoisTreino(el: Element): void {
 
 /** sessão gravada ao concluir o treino (concluirTreino do original): só as séries feitas, com a técnica e a dor */
 export function montarSessao(c: CtxHist, A: TreinoAtivo, rpe: string, agora = Date.now()): Sessao & { id: string; dia: string; min: number } {
-  const dia = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === A.dia)!, exs = exsDoDia(c, dia, A.local);
+  const dia0 = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === A.dia)!, exs = exsDoDia(c, dia0, A.local), dia = diaNoLocal(c, dia0, A.local, exs);
   const num0 = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
   const itens = dia.slots.map((sl, i) => ({
     ex: exs[i]?.id, pd: sl.pd,
-    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ISO.has(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}), ...(x.x && x.lab ? { lab: String(x.lab) } : {}) })),
+    ser: ((A.itens[i] || {}).ser || []).filter((x) => x && x.ok).map((x) => ({ kg: num0(x.kg) || 0, r: num0(x.r) || (ehTempo(exs[i]?.id ?? '') ? 30 : sl.hi), ...(x.rir != null && x.rir !== '' && num0(x.rir) != null ? { rir: num0(x.rir) } : {}), ...(x.x ? { x: 1 } : {}), ...(x.x && x.lab ? { lab: String(x.lab) } : {}) })),
     ...(exs[i] && tecDe(c, A, i, exs[i]!, sl) ? { tec: tecDe(c, A, i, exs[i]!, sl) } : {}),
     ...((A.itens[i] || {}).dor != null ? { dor: A.itens[i]!.dor } : {}),
   })).filter((x) => x.ex && x.ser.length);

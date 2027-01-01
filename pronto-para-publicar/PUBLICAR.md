@@ -1,6 +1,15 @@
 # Nova versão (React) pronta para publicar
 
-## Pausa das vendas até 3 de janeiro de 2027 (27/12/2026, aguardando "pode publicar")
+## Pacote do lançamento (remontado em 01/01/2027, ainda não publicado)
+Páginas dos **dois apps** no Firebase, com tudo o que entrou no `main` desde 27/12. Netlify e regras do Firestore ficam como estão
+(a função `foto-prato.mjs` continua fora do ar: calorias por foto está desligada).
+1. Juntar o PR no `main` (isso já atualiza o site de testes) e deixar `nova-versao` igual ao `main`.
+2. Testar no iPhone pelo site de testes: diiionas.github.io/meuprato-meutreino/treino/
+3. Com o "pode publicar" do Johnny: Firebase, os dois apps (alvos `prato` e `treino`).
+4. Conferir no ar: Alongamentos > "Aquecimento sugerido" mostra um X vermelho em cada linha, e a ficha termina com o cardio. No Perfil > Novidades aparece
+   "Atualização de janeiro de 2027".
+
+## Pausa das vendas até 3 de janeiro de 2027 (publicado em 27/12/2026)
 **Pausa imediata, sem publicar nada:** Admin > Planos e pagamentos > desmarcar "Pagamentos reais (Mercado Pago)". Os botões de
 pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmarcado. Reabrir é marcar de novo, à mão, no dia 3.
 
@@ -13,17 +22,11 @@ pagar somem e o servidor recusa pagamentos novos. Deixe "Vendas de teste" desmar
 A pausa só trava compras novas: webhook, consulta, cancelamento e renovação de Pix em dia continuam. Um checkout de cartão já
 aberto no Mercado Pago ainda pode ser pago por lá. As regras do Firestore não mudaram.
 
-## Aviso do fim do descanso (27/12/2026)
-1. O servidor (`teste-notificacao/`, na Cloudflare) se atualiza sozinho quando o `main` muda. Confira em Workers & Pages se deu certo.
-2. Firebase: páginas do MeuTreino (aviso) e do MeuPrato (campo no Admin).
-3. Admin > Planos e pagamentos > "Aviso do descanso (MeuTreino)": colar o endereço que termina em `workers.dev`. Ele não fica no repositório.
-4. No iPhone: fechar e abrir o MeuTreino, Configurações > Aviso do descanso > Ligado > "Testar em 10 segundos".
-
 > **Situação em 26/12/2026.** As páginas dos dois apps vão para o **Firebase Hosting** (`hospedagem/publicar.sh`, que lê o
-> branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas estão abertas**:
+> branch `nova-versao`); o Netlify fica só com as funções de pagamento. **A cobrança está ligada e as vendas abrem em 3 de janeiro de 2027**:
 > o que for publicado aqui atinge clientes de verdade. Trechos abaixo que falam em cobrança desligada são histórico.
 
-## Falta publicar (26/12/2026)
+## Publicado em 27/12/2026, junto com a pausa das vendas
 1. **Netlify** (gasta créditos): `meuprato/netlify/lib/pagamentos.mjs`, com 3 dias de tolerância no cartão. Nenhuma variável nova.
    Só vale para cobranças aprovadas depois da publicação; os vencimentos já gravados não mudam.
 2. **Firebase, os dois apps:** aviso do e-mail no cartão, troca de idioma PT/EN e "Ver dicas" do MeuTreino.
@@ -226,3 +229,12 @@ Na aba Plano do MeuPrato, logo acima de "Ajustes: refeições, alergias e novo p
 - No celular, a barra do topo se recolhe ao rolar para baixo e volta ao rolar para cima; as sub-abas (Treino/Cardio/Exercícios e Progresso/Avaliação/Metas) ficam fixas ao rolar.
 - Áreas de toque de pelo menos 44 px (troca Prato/Treino, sub-abas, idioma, Sair da demonstração, campos, botões de abrir refeição, ícones de ajuda).
 - Código: shared/ui/navegacao.ts (+ testes) e o fim de components/partes.css.
+
+## Calorias por foto: como ligar (hoje está DESLIGADA)
+Só funciona com as duas travas abertas: a variável `ANTHROPIC_API_KEY` no Netlify **e** o campo `fotoPrato` = `true` (booleano) no documento
+`config/vendas` do Firestore. Sem elas, o botão não aparece e o servidor recusa qualquer pedido. Cada passo precisa do ok do Johnny:
+1. Conta paga em platform.claude.com, com um limite mensal de gasto, e a chave cadastrada só no Netlify.
+2. Atualizar os termos: envio da foto à Anthropic (Estados Unidos) e o registro de uso `foto_uso` (código da conta e dia), que fica depois de apagar a conta.
+3. Publicar as funções no Netlify (gasta créditos) e as páginas no Firebase.
+4. Testar com fotos reais, conferindo gramas, tempo de resposta e custo, e só então deixar `fotoPrato` ligado. O campo vale para todos os assinantes adultos.
+Para desligar na hora: `fotoPrato` = `false`.

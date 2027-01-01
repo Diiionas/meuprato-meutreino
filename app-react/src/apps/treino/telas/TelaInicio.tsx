@@ -6,15 +6,17 @@
  */
 import { enderecoApp } from '../../../shared/lib/enderecos';
 import { registrarEvento } from '../../../services/uso';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { FormProntidaoBase } from '../../../features/prontidao/FormProntidao';
 import { podeAbrirSozinha } from '../../../features/prontidao/preferencias';
 import { useDialogo } from '../../../shared/ui/Dialogo';
 import { useToast } from '../../../shared/ui/Toasts';
 import { dcv } from '../../../shared/lib/unidades';
 import { lerAtivo, useSessaoTreino } from '../sessao';
+import { treinoVencido } from '../../../domain/treino/treinoAtivo';
 import { DlgDiaI, DlgMesT, type AcoesCal } from './DialogosInicio';
 import { MED_NOME, medalhasNovas } from '../../../domain/treino/conquistas';
+import { cuidadosAberto, marcaCuidados, salvarCuidados } from '../../../domain/treino/cuidados';
 import { cirRecente, dores } from '../../../domain/treino/dor';
 import { tempoDia } from '../../../domain/treino/montagem';
 import { exsDoDia } from '../../../domain/treino/nota';
@@ -25,12 +27,13 @@ import {
 } from '../../../domain/treino/sessoes';
 import { dlgEstagHtml } from '../../../domain/treino/telaProgresso';
 import { rdDia, rdScore } from '../../../domain/prontidao/prontidao';
+import { minTreino } from '../../../domain/rotina/agua';
 import { addD, br, dt, n0, nf, num } from '../../../shared/lib/format';
 import { paraTela, resolverUnidade, type UnidadePeso } from '../../../shared/lib/unidades';
 import { ComEmojis } from '../../../shared/ui/ComEmojis';
 import { Emo } from '../../../shared/ui/Emo';
 import { IcoT } from '../icones';
-import { COMPAT } from '../../../domain/treino/compat';
+import { COMPAT, enx } from '../../../domain/treino/compat';
 import { temaMistura } from '../../../shared/lib/tema';
 import { InicioMisturaT } from './InicioMisturaT';
 import { ultimo } from '../../../domain/treino/progressao';
@@ -75,7 +78,7 @@ function resumoDieta(c: CtxHist) {
   if (!p || !Array.isArray(p.refeicoes)) return null;
   const kcal = p.refeicoes.reduce((s, r) => s + (r.itens || []).reduce((a, i) => a + (Number(i.kcal) || 0), 0), 0), n = p.refeicoes.length, dd = (c.dias[c.hoje] || {}) as Record<string, unknown>,
     seg = Array.isArray(dd.ref) ? (dd.ref as unknown[]).slice(0, n).filter(Boolean).length : 0;
-  const base = aguaBase(c.cad), ex = Math.round(Math.min(180, Math.max(20, num(String(c.cad.duracao || '').match(/\d+/)?.[0]) || 60)) / 60 * 500 / 50) * 50;
+  const base = aguaBase(c.cad), ex = Math.round(minTreino(String(c.cad.duracao || '')) / 60 * 500 / 50) * 50;
   return { kcal, n, seg, agua: Number(dd.agua) || 0, aguaMeta: base + (dd.treino ? ex : 0), treino: !!dd.treino };
 }
 
@@ -85,7 +88,7 @@ function CardMontar({ c }: { c: CtxHist }) {
     <div className="card hero">
       <svg className="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100" /></svg>
       <h2>Vamos montar seu treino</h2>
-      <p>{temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : 'Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.'}</p>
+      <p>{temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : enx('Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.', 'Responda 7 perguntas rápidas e o app monta tudo.')}</p>
       <a className="btn hero-ir" href="#perfil" data-act="ir-wiz">Começar agora</a>
     </div>
   );
@@ -142,6 +145,9 @@ function CardEstagCurto({ c, abrir }: { c: CtxHist; abrir(html: string): void })
 }
 
 function NotasEsp({ c }: { c: CtxHist }) {
+  const marca = marcaCuidados(c);
+  const [, redesenha] = useReducer((x: number) => x + 1, 0);
+  const aberto = cuidadosAberto(marca, c.hoje), alternar = () => { salvarCuidados(marca, c.hoje, !aberto); redesenha(); };
   const L: ReactNode[] = [];
   if (temEsp(c, 'g')) L.push(<><b>Gestação:</b> sem exercícios deitada de costas a partir do 2º trimestre, sem saltos ou risco de queda. Treine num ritmo em que dá para conversar. Pare e procure sua equipe obstétrica se houver sangramento, perda de líquido, contrações dolorosas, tontura ou dor no peito.</>);
   if (temEsp(c, 'h')) L.push(<><b>Pressão alta:</b> incluímos isometria (agachamento na parede ou prancha), o tipo de exercício que mais reduziu a pressão nos estudos. Não prenda a respiração durante o esforço.</>);
@@ -166,8 +172,10 @@ function NotasEsp({ c }: { c: CtxHist }) {
   }
   if (!L.length) return null;
   return (
-    <div className="card esp">
-      <div className="chead"><h3>Cuidados no seu treino</h3></div>
+    <div className={'card esp' + (aberto ? ' aberta' : '')} data-dobra="">
+      <div className="chead" onClick={alternar}><h3>Cuidados no seu treino</h3>
+        <button type="button" className="btn ghost sm dobra-b" aria-expanded={aberto} aria-label="Cuidados no seu treino"><svg className="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      </div>
       <p className="esp-prof"><b>Procure um profissional.</b> <span>Seu treino é uma sugestão montada com as recomendações mais seguras para o seu caso, mas não substitui o acompanhamento de um profissional de Educação Física e do seu médico. Mostre este treino a eles antes de começar e sempre que tiver dúvidas.</span></p>
       <ul>{L.map((x, i) => <li key={i}>{x}</li>)}</ul>
     </div>
@@ -265,7 +273,7 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
   /* "Como você está hoje?": abre sozinha uma vez por dia, só se ainda não respondeu (rdPopAuto do original) */
   useEffect(() => {
     if (s.estado.demo || !okRd || respondeu || !podeAbrirSozinha(c.hoje)) return;
-    const t = setTimeout(() => { if ((location.hash.replace('#', '') || 'inicio') === 'inicio' && !lerAtivo(uid) && !document.querySelector('dialog[open]')) abrirRd(); }, 700);
+    const t = setTimeout(() => { if ((location.hash.replace('#', '') || 'inicio') === 'inicio' && !lerAtivo(uid) && !document.querySelector('dialog[open],#rsSheet,#bloqOv')) abrirRd(); }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.estado.demo, okRd, respondeu]);
@@ -328,18 +336,20 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
     </>
   );
   // layout da prévia "Mistura" (ambiente de teste)
-  if (!COMPAT.original && temaMistura())
+  if (!COMPAT.original && temaMistura()) {
+    const emAberto = lerAtivo(uid);
     return (
       <InicioMisturaT
         c={c} u={u} px={px} loc={loc} ehDia={ehDia} leve={!!C.leve} feito={hojeFeito ? hero : null} seg={seg}
         feitosSemana={sem.length} alvo={alvo} minSemana={min}
-        prontidao={selo}
+        prontidao={selo} andamento={emAberto && !treinoVencido(emAberto, c.hoje) ? emAberto.dia : null}
         comecar={() => { if (comecar) comecar(px.k); else location.hash = '#treino'; }}
         abrirDia={cal.dia} abrirMes={() => cal.mes(0)}
       >
         {avisos}
       </InicioMisturaT>
     );
+  }
   return (
     <>
       {topo}

@@ -5,7 +5,7 @@
 import { esc } from '../../shared/lib/format';
 import { dorTitulo, ladoTxt } from './blocos';
 import { ALERTAS, REG } from './dados/regras';
-import { cirRecente, exclDe, provAuto, provEf } from './dor';
+import { cirRecente, exclDe, lombarDesce, provAuto, provEf } from './dor';
 import { dorResumo } from './telaPerfil';
 import type { Dor } from './tipos';
 
@@ -34,6 +34,7 @@ export function dorPorqueHtml(d: DorQ): string {
   if (e.pd.size || e.id.size || e.tag) L.push('<b>Por que sai:</b> são os movimentos que mais carregam a região que dói. Tirar por um tempo deixa a dor acalmar sem parar de treinar o resto.');
   if (e.ok.size && !cirRecente(d)) L.push('<b>O que fica:</b> leg press e cadeira extensora, que deixam controlar a amplitude e mantêm as costas apoiadas.');
   if (d.reg === 'lombar' && d.cond === 'hernia') L.push('<b>Hérnia de disco:</b> saem carga nas costas, inclinar o tronco com peso e abdominais que dobram a coluna, porque comprimem e dobram o disco. As pernas treinam em máquinas com as costas apoiadas.');
+  if (lombarDesce(d)) L.push('<b>Dor que desce para a perna:</b> corrida e saltos ficam de fora. Procure uma avaliação antes de voltar ao impacto.');
   if (d.reg === 'joelho' && d.cir && d.cir !== 'nao') L.push(({ '6m': '<b>Cirurgia há menos de 6 meses:</b> siga o protocolo do seu fisioterapeuta. Até a liberação, o treino evita agachar, escadas e impacto.', '12m': '<b>Cirurgia entre 6 e 12 meses:</b> impacto e saltos ficam de fora; o resto entra na amplitude sem dor.', '24m': '<b>Cirurgia há mais de 1 ano:</b> a cirurgia em si não limita mais o treino; vale a dor que você sente hoje.', mais: '<b>Cirurgia há mais de 1 ano:</b> a cirurgia em si não limita mais o treino; vale a dor que você sente hoje.' } as Record<string, string>)[d.cirTempo || ''] || '');
   if (REG[d.reg]?.letra) L.push('<b>Reforço:</b> um exercício leve da região no início do treino fortalece sem irritar.' + (d.reg === 'joelho' ? ' Segurar parado (isometria) costuma aliviar a dor no joelho.' : ''));
   L.push('<b>Como executar:</b> nos exercícios que ainda usam a região, 3 s para descer e 3 s para subir, só na amplitude sem dor (até 3 de 10).');

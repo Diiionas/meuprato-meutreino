@@ -12,6 +12,9 @@ export const CLIMAS = [['ameno', 'Ameno', 'média de 20 °C', 20], ['quente', 'Q
 
 export function minTreino(duracao: string | undefined): number {
   const s = String(duracao || '');
+  // "1h30", "1h30min", "1:30", "1 hora e 30 minutos": soma horas e minutos (antes valia só um dos dois)
+  const hm = /(\d+)\s*(?:h(?:oras?|rs?)?|:)\s*(?:e\s*)?(\d{1,2})(?!\d)/i.exec(s);
+  if (hm) return Math.min(180, Math.max(20, +hm[1]! * 60 + +hm[2]!));
   const mm = /(\d+)\s*min/i.exec(s);
   const hh = /(\d+(?:[.,]\d+)?)\s*h/i.exec(s);
   let v: number | null = mm ? +mm[1]! : hh ? num(hh[1])! * 60 : null;

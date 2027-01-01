@@ -21,7 +21,7 @@ export const BI_ABAS = [['geral', 'Visão geral'], ['usuarios', 'Usuários'], ['
 export const TIPO_EV: Record<string, string> = { acesso: 'acessos', dieta_gerada: 'dietas criadas', dieta_editada: 'edição de dieta', registro_dia: 'registro de refeições', avaliacao: 'avaliações', peso: 'pesagens', treino_gerado: 'treinos criados', treino_novo: 'troca de treino', sessao_concluida: 'treinos concluídos', biblioteca: 'biblioteca', aerobio_registrado: 'aeróbio', aerobio_visto: 'área de aeróbio', conta_criada: 'cadastro', erro_js: 'erros no app' };
 
 export const RS = (v: unknown): string => 'R$ ' + (Math.round((+(v as number) || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const pct = (a: number, b: number): string => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—');
+export const pct = (a: number, b: number): string => (b ? String(Math.round((a / b) * 1000) / 10).replace('.', ',') + '%' : '—');
 export const diaDe = (s: unknown): string => String(s || '').slice(0, 10);
 export const somaDias = (d: string, n: number): string => iso(new Date(dt(d).getTime() + n * 864e5));
 export const mesBr = (m: string): string => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
@@ -68,7 +68,9 @@ export function precoMes(p: PlanoBI | undefined, a: AssBI | undefined, hj: strin
   return !p ? v : v / mesesPlano(p);
 }
 export const planoDe = (B: DadosBI, id: string): PlanoBI | undefined => (B.planos || []).find((p) => p.id === id);
-export const ativosNoDia = (B: DadosBI, d: string): AssBI[] => B.assin.filter((a) => a.inicio <= d && (!a.canceladaEm || a.canceladaEm > d) && (!a.vencimento || a.vencimento >= d));
+/** chegou a valer: uma tentativa de compra (Pix aguardando, cartão em análise ou recusado) não conta como plano contratado */
+export const contratou = (a: AssBI): boolean => (a.gateway === 'mercadopago' ? !!a.vencimento && a.vencimento >= a.inicio : !['pendente', 'recusado'].includes(a.status));
+export const ativosNoDia = (B: DadosBI, d: string): AssBI[] => B.assin.filter((a) => contratou(a) && !['pendente', 'recusado'].includes(a.status) && a.inicio <= d && (!a.canceladaEm || a.canceladaEm > d) && (!a.vencimento || a.vencimento >= d));
 
 /** Indicadores do período (biCalc no original). */
 export function biCalc(B: DadosBI, per: PeriodoBI | undefined, hj: string) {
@@ -83,7 +85,7 @@ export function biCalc(B: DadosBI, per: PeriodoBI | undefined, hj: string) {
   const atv = ativosNoDia(B, hj), porPlano: Record<string, number> = {};
   for (const a of atv) porPlano[a.plano] = (porPlano[a.plano] || 0) + 1;
   const usaram = new Set(B.eventos.filter((e) => ['dieta_gerada', 'treino_gerado', 'treino_novo', 'sessao_concluida', 'aerobio_registrado'].includes(e.tipo)).map((e) => e.uid));
-  const assinou = new Set(B.assin.map((a) => a.uid));
+  const contratadas = B.assin.filter(contratou), assinou = new Set(contratadas.map((a) => a.uid));
   const funil = (L: Conta[]): [number, number, number] => { const u = L.map((c) => c.uid); return [u.length, u.filter((x) => usaram.has(x)).length, u.filter((x) => assinou.has(x)).length]; };
   const ret = [7, 30, 60, 90].map((N) => { const coh = B.contas.filter((c) => diaDe(c.criado) <= somaDias(hj, -N)); const ok = coh.filter((c) => [...(diasAc[c.uid] || [])].some((d) => d >= somaDias(diaDe(c.criado), N))); return [N, coh.length, ok.length] as [number, number, number]; });
   const canc = B.assin.filter((a) => a.canceladaEm && dentro(a.canceladaEm, ini, fim)), baseIni = ativosNoDia(B, ini).length;
@@ -94,7 +96,7 @@ export function biCalc(B: DadosBI, per: PeriodoBI | undefined, hj: string) {
   const real = (p: PagBI) => !p.simulado, aprov = B.pag.filter((p) => p.status === 'aprovado'), aprovP = aprov.filter((p) => dentro(p.data, ini, fim));
   const mrrSim = atv.filter((a) => a.simulada).reduce((s, a) => s + precoMes(planoDe(B, a.plano), a, hj), 0), mrrReal = atv.filter((a) => !a.simulada).reduce((s, a) => s + precoMes(planoDe(B, a.plano), a, hj), 0);
   const prev30 = atv.filter((a) => a.vencimento && a.vencimento >= hj && a.vencimento <= somaDias(hj, 30)).reduce((s, a) => s + (+(planoDe(B, a.plano) || { preco: 0 }).preco || 0), 0);
-  const permanencia = B.assin.length ? B.assin.reduce((s, a) => s + Math.max(0, (dt(a.canceladaEm || (statusAss(a, hj) === 'expirada' ? a.vencimento! : hj)).getTime() - dt(a.inicio).getTime()) / 864e5), 0) / B.assin.length : null;
+  const permanencia = contratadas.length ? contratadas.reduce((s, a) => s + Math.max(0, (dt(a.canceladaEm || (statusAss(a, hj) === 'expirada' ? a.vencimento! : hj)).getTime() - dt(a.inicio).getTime()) / 864e5), 0) / contratadas.length : null;
   const abandonoMes: Record<string, number> = {};
   for (const c of inativos) { const m = diaDe(c.ultimo || c.criado).slice(0, 7); abandonoMes[m] = (abandonoMes[m] || 0) + 1; }
   const evP = B.eventos.filter((e) => dentro(e.dia, ini, fim)), cont = (t: string) => evP.filter((e) => e.tipo === t).length;

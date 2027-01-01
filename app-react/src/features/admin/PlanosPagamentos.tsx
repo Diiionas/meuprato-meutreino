@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { diaDe, pct, planoDe, RS, statusAss, TIPO_EV, type CalcBI, type DadosBI } from '../../domain/admin/bi';
+import { diaDe, pct, planoDe, RS, statusAss, TIPO_EV, type CalcBI, type DadosBI, contratou } from '../../domain/admin/bi';
 import { gatewayMP, NOME_APP, type App } from '../../domain/assinaturas/regras';
 import { br, hoje, n0, num, dt } from '../../shared/lib/format';
 import { Emo } from '../../shared/ui/Emo';
@@ -18,7 +18,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
   const pr = V.promo || null;
   const [erro, setErro] = useState('');
   const [erroV, setErroV] = useState('');
-  const [erroA, setErroA] = useState('');
   const vv = V.vendedor || {};
   const pagS = B.pag.slice().sort((a, b) => ((b.data || '') > (a.data || '') ? 1 : -1));
   const caixa = (k: 'bloquear' | 'teste' | 'gw', on: boolean) => ({
@@ -29,10 +28,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
     e.preventDefault();
     const f = e.currentTarget, v = (k: string) => (f.querySelector('#' + k) as HTMLInputElement).value;
     setErro(await ac.salvarVendas(num(v('vdDias')), v('vdPlano'), num(v('vdPreco')), num(v('vdMeses')), num(v('vdVal')), num(v('vdVagas')), v('vdAbre')));
-  }
-  async function salvarAviso(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setErroA(await ac.salvarServidorAviso((e.currentTarget.querySelector('#vaUrl') as HTMLInputElement).value.trim()));
   }
   async function salvarVendedor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,14 +66,6 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
         </form>
       </div>
       <div className="card bi-mt">
-        <div className="chead"><h3>Aviso do descanso (MeuTreino)</h3></div>
-        <p className="note">Endereço do servidor que manda a notificação no fim do descanso, com a tela apagada ou em outro app. É o que termina em workers.dev, no projeto teste-notificacao da Cloudflare. Vazio = o aviso não aparece no app.</p>
-        <form id="fAviso" className="grid2f bi-mt12" noValidate onSubmit={(e) => void salvarAviso(e)}>
-          <label className="f">Endereço do servidor<input type="url" id="vaUrl" maxLength={200} defaultValue={V.servidorAviso || ''} placeholder="https://" /></label>
-          <div className="wide"><button className="btn sm" type="submit">Salvar servidor do aviso</button><span className="err" id="vaErr">{erroA}</span></div>
-        </form>
-      </div>
-      <div className="card bi-mt">
         <div className="chead"><h3>Planos</h3><button className="btn ghost sm" data-act="bi-planos-rec" onClick={() => void ac.planosRecomendados()}>Criar planos recomendados</button><button className="btn sm" data-act="bi-plano" onClick={() => ac.abrirPlano(null)}><Icone nome="mais" />Novo plano</button></div>
         {B.planos.length ? (
           <div className="pg-tab">
@@ -86,7 +73,7 @@ export function PlanosPagamentos({ B, C }: { B: DadosBI; C: CalcBI }) {
               <thead><tr><th>Plano</th><th className="n">Preço</th><th>Período</th><th className="n">Ativos</th><th className="n">Receita aprovada</th><th className="n">Conversão</th><th className="n">Cancelamento</th><th className="n">Permanência</th><th>Recursos mais usados</th><th /></tr></thead>
               <tbody>
                 {B.planos.map((p) => {
-                  const as = B.assin.filter((a) => a.plano === p.id), at = C.atv.filter((a) => a.plano === p.id).length;
+                  const as = B.assin.filter((a) => a.plano === p.id && contratou(a)), at = C.atv.filter((a) => a.plano === p.id).length;
                   const rec = B.pag.filter((g) => g.plano === p.id && g.status === 'aprovado').reduce((s, g) => s + (+g.valor || 0), 0);
                   const ca = as.filter((a) => a.canceladaEm).length;
                   const perm = as.length ? as.reduce((s, a) => s + Math.max(0, (dt(a.canceladaEm || hoje()).getTime() - dt(a.inicio).getTime()) / 864e5), 0) / as.length : null;

@@ -8,7 +8,7 @@ import type { UnidadePeso } from '../../shared/lib/unidades';
 import { AL_DIN, AL_EST, AL_MO, alDe, alDose, alMin, alSugestao, alThumb, mobNotasHtml, mobPlano } from './alongamentos';
 import { anSvg, figSvg } from './animacao';
 import { vhead } from './blocos';
-import { COMPAT } from './compat';
+import { COMPAT, enx } from './compat';
 import { EX, EXL_IDS, GRUPOS, ISO, LOCAIS, PAD } from './dados/biblioteca';
 import { FICHA } from './dados/ficha';
 import { ANIMS, DEMOS, FIG, IMG } from './dados/midia';
@@ -20,7 +20,7 @@ import { ico } from './icones';
 import type { DiaPlano } from './nota';
 import { nivelN } from './prescricao';
 import { grupoEx, kgf } from './progressao';
-import { pronto, rm1, sessL, type CtxHist } from './sessoes';
+import { ehAjuda, pronto, rm1, sessL, type CtxHist } from './sessoes';
 import type { Exercicio } from './tipos';
 
 export const TIPOS_EX = ['Peso livre', 'Máquinas', 'Peso do corpo', 'Elásticos', 'Funcional'];
@@ -40,7 +40,7 @@ export function recDados(c: CtxHist): Recorde[] {
   const L = sessL(c).slice().sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)), rec: Record<string, Omit<Recorde, 'ganho' | 'novo'>> = {};
   for (const s of L) for (const it of s.itens || []) for (const x of it.ser || []) {
     const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0;
-    if (!kg || !r || ISO.has(it.ex) || !EX[it.ex]) continue;
+    if (!kg || !r || ISO.has(it.ex) || !EX[it.ex] || ehAjuda(it.ex)) continue;
     const e = rm1(kg, r), o = rec[it.ex] || (rec[it.ex] = { ex: it.ex, e: 0, kg: 0, r: 0, data: '', hist: [] });
     if (e > o.e + 0.01) { o.hist.push({ e, kg, r, data: s.data }); Object.assign(o, { e, kg, r, data: s.data }); }
   }
@@ -62,7 +62,7 @@ export const RM_INFO = `<h3 id="dlgTit">Força estimada (1RM)</h3><p>É a carga 
 
 export function cardMetodos(c: CtxHist): string {
   const nv = nivelN(c);
-  return `<div class="card" style="margin-top:16px"><div class="chead"><h3>Métodos e técnicas de treino</h3></div><p class="note" style="margin-top:0">Técnicas avançadas não são melhores que as séries tradicionais. Com o mesmo número de séries, o ganho de massa é parecido; elas servem para economizar tempo ou variar. Use no máximo uma por exercício e nos exercícios finais do treino.</p>
+  return `<div class="card" style="margin-top:16px"><div class="chead"><h3>Métodos e técnicas de treino</h3></div><p class="note" style="margin-top:0">${enx('Técnicas avançadas não são melhores que as séries tradicionais. Com o mesmo número de séries, o ganho de massa é parecido; elas servem para economizar tempo ou variar. Use no máximo uma por exercício e nos exercícios finais do treino.', 'Servem para variar ou ganhar tempo. Use no máximo uma por exercício, no fim do treino.')}</p>
   ${METODOS_T.map(([n, como, quando, lim, para, lv]) => `<details class="aedet"><summary><b>${esc(n)}</b><small>${['', 'Para todos', 'Intermediário ou mais', 'Avançado'][lv]}${lv > nv ? ' · acima do seu nível atual' : ''}</small></summary><dl class="exficha"><dt>Como fazer</dt><dd>${esc(como)}</dd><dt>Quando usar</dt><dd>${esc(quando)}</dd><dt>Limitações</dt><dd>${esc(lim)}</dd><dt>Para quem</dt><dd>${esc(para)}</dd></dl></details>`).join('')}</div>`;
 }
 
@@ -81,6 +81,7 @@ export function exerciciosHtml(c: CtxHist, sec: SecaoEx, F: FiltrosEx, u: Unidad
   const I = (globalThis as { I18N?: { lang?: string; t?: (s: string) => string } }).I18N, en = I?.lang === 'en' && I.t ? I.t : null;
   const texto = (x: Exercicio) => norm(x.n + ' ' + (en ? en(x.n) + ' ' : '') + (PAD[x.pd] || [''])[0]);
   const L = EXL_IDS.map((x) => EX[x]!).filter((x) => (!g || grupoEx(x) === g) && (!l || temEq(x, eqDe(c, l))) && (!q || texto(x).includes(q)) && (!tp || tipoEx(x) === tp) && (!nv || x.lv === nv) && (!ob || objEx(x) === ob));
+  if (!COMPAT.original) L.sort((a, b) => a.lv - b.lv); // os mais simples primeiro
   const nf = [tp, nv, ob, l].filter(Boolean).length;
   const h = vhead('exercicios', 'Exercícios', `${EXL_IDS.length} exercícios para academia, casa, praça e viagem`) + exSeg('lib') + `<div class="card" style="margin-bottom:16px"><label class="f" style="margin:0 0 12px">${COMPAT.original ? 'Buscar' : '<span class="sr">Buscar</span>'}<input type="search" id="exBusca" value="${esc(F.busca)}" placeholder="Ex.: agachamento, remada, elástico"></label>
    <div class="fil"><span class="lab${COMPAT.original ? '' : ' sr'}">Grupo</span><div class="chipsf">${['', ...GRUPOS].map((x) => `<button class="cf" aria-pressed="${x === g}" data-act="f-grupo" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>
@@ -89,14 +90,14 @@ export function exerciciosHtml(c: CtxHist, sec: SecaoEx, F: FiltrosEx, u: Unidad
    <div class="fil"><span class="lab">Objetivo</span><div class="chipsf">${['', ...OBJ_EX].map((x) => `<button class="cf" aria-pressed="${x === ob}" data-act="f-obj" data-v="${esc(x)}">${x || 'Todos'}</button>`).join('')}</div></div>
    <div class="fil"><span class="lab">Complexidade</span><div class="chipsf">${[0, 1, 2, 3].map((x) => `<button class="cf" aria-pressed="${x === nv}" data-act="f-nivel" data-v="${x}">${['Todas', 'Iniciante', 'Intermediário', 'Avançado'][x]}</button>`).join('')}</div></div>
    <div class="fil"><span class="lab">Dá para fazer em</span><div class="chipsf">${['', ...Object.keys(LOCAIS)].map((x) => `<button class="cf" aria-pressed="${x === l}" data-act="f-local" data-v="${x}">${x ? esc(LOCAIS[x]![0]) : 'Qualquer lugar'}</button>`).join('')}</div></div></details></div>
-   <p class="note">${L.length} ${L.length === 1 ? 'exercício' : 'exercícios'}</p><ul class="exlib">${L.slice(0, lim).map((x) => `<li><button class="sw-o" data-act="como" data-id="${x.id}">${exThumb(x)}<span class="sw-n"><b>${esc(x.n)}</b><small>${esc(grupoEx(x))} · ${x.eq ? esc(eqNomes(x.eq)) : 'Peso do corpo'}</small></span><span class="sw-q">${'●'.repeat(x.lv)}<span class="dim">${'●'.repeat(3 - x.lv)}</span></span></button></li>`).join('') || '<li class="sw-vazio">Nada encontrado com esses filtros.</li>'}</ul>${L.length > lim ? `<div class="exmaisb"><button class="btn sec" data-act="ex-mais">Mostrar mais ${Math.min(24, L.length - lim)}</button></div>` : ''}`;
+   <p class="note">${L.length} ${L.length === 1 ? 'exercício' : 'exercícios'}</p><ul class="exlib">${L.slice(0, lim).map((x) => `<li><button class="sw-o" data-act="como" data-id="${x.id}">${exThumb(x)}<span class="sw-n"><b>${esc(x.n)}</b><small>${esc(grupoEx(x))} · ${x.eq ? esc(eqNomes(x.eq)) : 'Peso do corpo'}</small></span>${COMPAT.original ? `<span class="sw-q">${'●'.repeat(x.lv)}<span class="dim">${'●'.repeat(3 - x.lv)}</span></span>` : `<span class="sw-q sw-nv">${['', 'Iniciante', 'Intermediário', 'Avançado'][x.lv]}</span>`}</button></li>`).join('') || '<li class="sw-vazio">Nada encontrado com esses filtros.</li>'}</ul>${L.length > lim ? `<div class="exmaisb"><button class="btn sec" data-act="ex-mais">Mostrar mais ${Math.min(24, L.length - lim)}</button></div>` : ''}`;
   return h + cardMetodos(c);
 }
 
 /* ----- Alongamentos ----- */
 type Tipo = 'aq' | 'pos';
 export function alSecao(k: string, t: Tipo, L: string[]): string {
-  return `<div class="alsec"><div class="chead"><h4>${t === 'aq' ? 'Aquecimento' : 'Pós-treino'}</h4><span class="note">${L.length ? `${L.length} ${L.length === 1 ? 'exercício' : 'exercícios'} · cerca de ${alMin(L)} min` : 'Nada ainda'}</span></div>${L.length ? `<ul class="alul">${L.map((id) => { const x = EX[id]!; return `<li><button class="alcomo" data-act="como" data-id="${id}">${alThumb(x)}<span><b>${esc(x.n)}</b><small>${alDose(x)}</small></span></button><button class="btn ghost sm alx" data-act="al-del" data-k="${k}" data-t="${t}" data-id="${id}" aria-label="Remover ${esc(x.n)}">${ico('x')}</button></li>`; }).join('')}</ul><button class="btn ghost sm" data-act="al-limpar" data-k="${k}" data-t="${t}" style="margin-top:6px">Apagar a lista</button>` : `<p class="note" style="margin:6px 0 0">${t === 'aq' ? 'Escolha abaixo a mobilidade para antes do treino, ou use a sugestão pronta.' : 'Escolha abaixo os alongamentos para depois do treino, ou use a sugestão pronta.'}</p>`}</div>`;
+  return `<div class="alsec"><div class="chead"><h4>${t === 'aq' ? 'Aquecimento' : 'Pós-treino'}</h4><span class="note">${L.length ? `${L.length} ${L.length === 1 ? 'exercício' : 'exercícios'} · cerca de ${alMin(L)} min` : 'Nada ainda'}</span></div>${L.length ? `<ul class="alul">${L.map((id) => { const x = EX[id]!; return `<li><button class="alcomo" data-act="como" data-id="${id}">${alThumb(x)}<span><b>${esc(x.n)}</b><small>${alDose(x)}</small></span></button><button class="btn ghost sm alx" data-act="al-del" data-k="${k}" data-t="${t}" data-id="${id}" aria-label="Remover ${esc(x.n)}">${ico('x')}</button></li>`; }).join('')}</ul><button class="btn ghost sm" data-act="al-limpar" data-k="${k}" data-t="${t}" style="margin-top:6px">Apagar a lista</button>` : `<p class="note" style="margin:6px 0 0">${t === 'aq' ? enx('Escolha abaixo a mobilidade para antes do treino, ou use a sugestão pronta.', 'Escolha abaixo ou use a sugestão.') : enx('Escolha abaixo os alongamentos para depois do treino, ou use a sugestão pronta.', 'Escolha abaixo ou use a sugestão.')}</p>`}</div>`;
 }
 const diasP = (c: CtxHist): DiaPlano[] => (pronto(c) ? ((c.plano!.dias || []) as DiaPlano[]) : []);
 /** treino escolhido na tela (alDia), como o original corrige quando não existe mais */
@@ -109,16 +110,16 @@ export function alongamentosHtml(c: CtxHist, o: { alDia: string | null; dia: str
   h += mobNotasHtml(c);
   const MP = mobPlano(c), dias = diasP(c), k = alDiaEfetivo(c, o.alDia, o.dia);
   const cur = dias.length && k !== '*' ? alDe(c, k) : { aq: [] as string[], pos: [] as string[] };
-  if (!dias.length) h += `<div class="card"><p class="note" style="margin:0">Monte seu treino primeiro para escolher em quais treinos entram o aquecimento e o pós-treino. Enquanto isso, veja os exercícios abaixo.</p></div>`;
+  if (!dias.length) h += `<div class="card"><p class="note" style="margin:0">${enx('Monte seu treino primeiro para escolher em quais treinos entram o aquecimento e o pós-treino. Enquanto isso, veja os exercícios abaixo.', 'Monte seu treino para usar o aquecimento e o pós-treino.')}</p></div>`;
   else {
     h += `<div class="card"><div class="chead"><h3>Adicionar a qual treino?</h3></div><div class="segf" role="group" aria-label="Escolha o treino">${dias.map((d) => `<button aria-pressed="${d.k === k}" data-act="al-dia" data-k="${d.k}">Treino ${d.k}</button>`).join('')}<button aria-pressed="${k === '*'}" data-act="al-dia" data-k="*">Todos os treinos</button></div>`;
-    if (k === '*') h += `<p class="note">O que você adicionar agora entra no aquecimento ou no pós-treino de todos os treinos. Para tirar um exercício, escolha o treino.</p>`;
+    if (k === '*') h += `<p class="note">${enx('O que você adicionar agora entra no aquecimento ou no pós-treino de todos os treinos. Para tirar um exercício, escolha o treino.', 'O que você adicionar entra em todos os treinos. Para tirar, escolha o treino.')}</p>`;
     else { const d = dias.find((x) => x.k === k)!; h += `<p class="note" style="margin-top:10px">Treino ${k} · ${esc(d.nome)}</p>` + alSecao(k, 'aq', cur.aq) + alSecao(k, 'pos', cur.pos); }
     h += `<div class="albtns"><button class="btn sec sm" data-act="al-sug" data-t="aq">${ico('mais')}Aquecimento sugerido</button><button class="btn sec sm" data-act="al-sug" data-t="pos">${ico('mais')}Pós-treino sugerido</button></div><p class="note" style="margin-top:8px">A sugestão escolhe os exercícios pelos músculos que o treino trabalha.</p></div>`;
   }
   const f = o.alFil == null ? 'aq' : o.alFil;
   h += `<div class="fil" style="margin:16px 0 8px"><div class="chipsf">${[['aq', 'Para aquecer'], ['pos', 'Para depois do treino'], ['', 'Todos']].map(([v, n]) => `<button class="cf" aria-pressed="${v === f}" data-act="al-fil" data-v="${v}">${n}</button>`).join('')}</div></div>`;
-  h += `<p class="note">${f === 'aq' ? 'Antes do treino, prefira a mobilidade em movimento: prepara as articulações sem tirar força. Faça de 8 a 10 repetições de cada.' : f === 'pos' ? 'Depois do treino ou em outro horário, segure cada alongamento de 20 a 40 segundos, sem dor e respirando devagar.' : 'Todos os exercícios de mobilidade e alongamento do app.'}</p>`;
+  h += `<p class="note">${f === 'aq' ? enx('Antes do treino, prefira a mobilidade em movimento: prepara as articulações sem tirar força. Faça de 8 a 10 repetições de cada.', 'Antes do treino: 8 a 10 repetições de cada.') : f === 'pos' ? enx('Depois do treino ou em outro horário, segure cada alongamento de 20 a 40 segundos, sem dor e respirando devagar.', 'Depois do treino: 20 a 40 segundos cada, sem dor.') : 'Todos os exercícios de mobilidade e alongamento do app.'}</p>`;
   const L = f === 'aq' ? AL_DIN() : f === 'pos' ? AL_EST() : AL_MO();
   h += `<ul class="exlib allist">${L.map((x) => { const na = cur.aq.includes(x.id), np = cur.pos.includes(x.id); return `<li><div class="sw-o alit"><button class="alcomo" data-act="como" data-id="${x.id}">${alThumb(x)}<span class="sw-n"><b>${esc(x.n)}</b><small>${esc(((FICHA[x.id] || {}).m || [[]])[0]!.join(', '))} · ${alDose(x)}</small>${MP.ev.has(x.id) ? `<small class="warn-t"><span>Evite no seu caso:</span> <span>${esc(MP.ev.get(x.id))}</span></small>` : ''}</span></button>${dias.length ? `<span class="alacts"><button class="btn ghost sm" data-act="al-add" data-t="aq" data-id="${x.id}" aria-pressed="${na}">${ico(na ? 'ok' : 'mais')}Aquecimento</button><button class="btn ghost sm" data-act="al-add" data-t="pos" data-id="${x.id}" aria-pressed="${np}">${ico(np ? 'ok' : 'mais')}Pós-treino</button></span>` : ''}</div></li>`; }).join('')}</ul>`;
   return h;

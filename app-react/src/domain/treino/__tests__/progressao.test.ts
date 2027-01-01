@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** MeuTreino: equivalência com o original da sugestão de carga, do ajuste pela prontidão e dos detalhes do exercício. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, afterAll } from 'vitest';
+import { COMPAT } from '../compat';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { addD, hoje } from '../../../shared/lib/format';
@@ -33,6 +34,10 @@ function ctx(r: () => number): CtxHist {
 }
 
 beforeAll(() => { O = carregarOriginal().__O; });
+
+// mudanças de 30/12/2026 (cargas paradas, barra assistida, posição parada) ficam fora da comparação com o original
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('progressão e detalhes', () => {
   it('sugestão de carga igual ao original para cada exercício do plano, em kg e lb', () => {

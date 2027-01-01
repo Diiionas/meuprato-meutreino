@@ -4,6 +4,7 @@
  * condicionamento (cardWod), recordes, histórico, o treino feito (dlgSess), conquistas (dlgConquistas) e o relatório
  * de 30 dias (relatorioHtml). Geram a mesma marcação (texto) do original.
  */
+import { enx } from './compat';
 import { addD, br, esc, n0, nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import type { RespostaProntidao } from '../contexto';
@@ -16,7 +17,7 @@ import { somaVol, volGrupos } from './montagem';
 import type { DiaPlano } from './nota';
 import { ciclo, nivelN } from './prescricao';
 import { kgf } from './progressao';
-import { aeroL, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist, type Estagnado } from './sessoes';
+import { aeroL, ehAjuda, estagnados, pronto, rm1, semanaSess, segDe, seqSemanas, seriesSess, sessL, volSess, integ, type CtxHist, type Estagnado } from './sessoes';
 
 type Pront = Record<string, RespostaProntidao>;
 const APP = 'treino';
@@ -74,7 +75,7 @@ export function rdHistHtml(c: CtxHist, pront: Pront, rdPer: number): string {
   return `<div class="card"><div class="chead"><h3>Prontidão</h3><div class="segf" role="group" aria-label="Período"><button aria-pressed="${n === 7}" data-act="rd-per" data-n="7">7 dias</button><button aria-pressed="${n === 30}" data-act="rd-per" data-n="30">30 dias</button></div></div>
    <svg viewBox="0 0 ${W} ${H + 16}" class="rdchart" role="img" aria-label="Prontidão diária nos últimos ${n} dias"><line x1="0" x2="${W}" y1="${H - 75 / 100 * H}" y2="${H - 75 / 100 * H}" class="rdg"/><line x1="0" x2="${W}" y1="${H - 40 / 100 * H}" y2="${H - 40 / 100 * H}" class="rdg"/>${bars}</svg>
    <div class="rdkpi"><div><b>${ms != null ? Math.round(ms) : '–'}</b><span>média${mp != null && ms != null ? ` (${ms - mp >= 0 ? '+' : ''}${Math.round(ms - mp)} vs. período anterior)` : ''}</span></div><div><b>${hs != null ? nf(hs, 1) + ' h' : '–'}</b><span>sono médio</span></div><div><b>${es != null ? nf(es, 1) : '–'}</b><span>estresse (1 a 5)</span></div><div><b>${rm != null ? nf(rm, 1) : '–'}</b><span>recuperação (1 a 5)</span></div></div>
-   <p class="note" style="margin-bottom:0">${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino. Ver duas coisas mudando juntas não quer dizer que uma causou a outra.</p></div>`;
+   <p class="note" style="margin-bottom:0">${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino.${enx(' Ver duas coisas mudando juntas não quer dizer que uma causou a outra.', '')}</p></div>`;
 }
 export function barrasSemanas(c: CtxHist): string {
   const seg0 = segDe(c.hoje), alvo = Math.max(1, ((c.cfg.diasSem as number[] | undefined) || []).length), W = 8, L = Array.from({ length: W }, (_, i) => { const s = addD(seg0, -(W - 1 - i) * 7); return [s, semanaSess(c, s).length] as [string, number]; }), mx = Math.max(alvo, ...L.map((x) => x[1]), 1);
@@ -141,7 +142,7 @@ export function progressoHtml(c: CtxHist, o: OpcoesProgresso): string {
   if (!L.length) return h + `<div class="empty">Seu histórico aparece aqui depois do primeiro treino.<br>${pronto(c) ? '<a class="btn" href="#treino">Ir para o treino</a>' : '<a class="btn" href="#perfil" data-act="ir-wiz">Montar meu treino</a>'}</div>`;
   const mes = c.hoje.slice(0, 7), noMes = L.filter((s) => s.data.startsWith(mes)), seg = segDe(c.hoje), va = semanaSess(c, seg).reduce((t, s) => t + volSess(s), 0), vb = semanaSess(c, addD(seg, -7)).reduce((t, s) => t + volSess(s), 0);
   const rec: Record<string, { e: number; kg: number; r: number; data: string }> = {};
-  for (const s of L) for (const it of s.itens || []) for (const x of it.ser) { const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0; if (!kg || !r || ISO.has(it.ex)) continue; const e = rm1(kg, r); if (!rec[it.ex] || e > rec[it.ex]!.e) rec[it.ex] = { e, kg, r, data: s.data }; }
+  for (const s of L) for (const it of s.itens || []) for (const x of it.ser) { const kg = +(x.kg ?? 0) || 0, r = +(x.r ?? 0) || 0; if (!kg || !r || ISO.has(it.ex) || ehAjuda(it.ex)) continue; const e = rm1(kg, r); if (!rec[it.ex] || e > rec[it.ex]!.e) rec[it.ex] = { e, kg, r, data: s.data }; }
   const R = Object.entries(rec).filter(([k]) => EX[k]).sort((a, b) => b[1].e - a[1].e).slice(0, 10);
   h += cardIntegrado(painelDadosT(c, o.pront), u);
   h += `<div class="grid g4" style="margin-bottom:18px"><div class="card kpi"><div class="lab">Treinos no mês</div><div class="val">${noMes.length}</div><div class="sub">${L.length} no total</div></div><div class="card kpi"><div class="lab">Sequência</div><div class="val">${seqSemanas(c)}</div><div class="sub">semanas no ritmo</div></div>

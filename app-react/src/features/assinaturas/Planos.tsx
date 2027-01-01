@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { COMPAT } from '../../domain/treino/compat';
-import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diaPorExtenso, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, vendasPausadas, type App, type Assinatura, type Vendedor } from '../../domain/assinaturas/regras';
+import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diaPorExtenso, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, textoPeriodo, vendasPausadas, type App, type Assinatura, type Vendedor } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { useGarantirCpf } from './Cpf';
 import { registrarEvento } from '../../services/uso';
@@ -30,32 +30,38 @@ export interface CupomAp { codigo: string; desconto: number; precos: Record<stri
 /** Campo "Tem um cupom?": confere o código na função cupom-validar e mostra os preços com desconto. */
 export function CampoCupom({ planos, cupom, setCupom }: { planos: string[]; cupom: CupomAp | null; setCupom(c: CupomAp | null): void }) {
   const [txt, setTxt] = useState('');
-  const [msg, setMsg] = useState('');
+  // recusado: o servidor conferiu e não aceitou; sem resposta (internet, login), o cupom ainda pode valer
+  const [falha, setFalha] = useState<{ titulo: string; motivo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const aplicado = cupom?.codigo;
+  useEffect(() => { if (aplicado || falha) caixa.current?.scrollIntoView?.({ block: 'nearest' }); }, [aplicado, falha]);
   if (cupom) return (
-    <div className="pl2-cupom" role="status">
-      <span>{`Cupom ${cupom.codigo} aplicado: ${cupom.desconto}% de desconto no 1º período. Não vale junto com a oferta de lançamento.`}</span>
-      <button type="button" className="btn ghost sm" data-act="cupom-tirar" onClick={() => { setCupom(null); setMsg(''); }}>Remover</button>
+    <div className="pl2-cupom ok" role="status" ref={caixa}>
+      <div className="pl2-cupres ok"><b><span aria-hidden="true">✓ </span><span>Cupom aplicado</span></b>
+        <p>{`${cupom.codigo}: ${cupom.desconto}% de desconto no 1º período.`}</p>
+        <small>O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.</small></div>
+      <button type="button" className="btn ghost sm" data-act="cupom-tirar" onClick={() => { setCupom(null); setFalha(null); }}>Remover</button>
     </div>
   );
   const aplicar = async (e: FormEvent) => {
     e.preventDefault();
     const c = txt.trim().toUpperCase();
     if (!c) return;
-    setOcupado(true); setMsg('');
+    setOcupado(true); setFalha(null);
     try {
       const j = await chamarFn<{ ok: boolean; erro?: string; codigo?: string; desconto?: number; precos?: Record<string, number> }>('cupom-validar', { cupom: c, planos });
       if (j.ok && j.codigo) { setCupom({ codigo: j.codigo, desconto: j.desconto || 10, precos: j.precos || {} }); void registrarEvento('cupom_aplicado'); }
-      else setMsg(j.erro || 'Cupom inválido.');
-    } catch (x) { setMsg((x as Error).message); }
+      else setFalha({ titulo: 'Cupom recusado', motivo: j.erro || 'Cupom inválido.' });
+    } catch (x) { setFalha({ titulo: 'Cupom não conferido', motivo: x instanceof TypeError ? 'Falha na conexão.' : (x as Error).message }); }
     setOcupado(false);
   };
   return (
     <form className="pl2-cupom" onSubmit={(e) => void aplicar(e)}>
       <label htmlFor="cupomCod">Tem um cupom?</label>
-      <input id="cupomCod" value={txt} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="CÓDIGO" onChange={(e) => setTxt(e.target.value)} />
+      <input id="cupomCod" value={txt} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="CÓDIGO" onChange={(e) => { setTxt(e.target.value); setFalha(null); }} />
       <button className="btn sm sec" data-act="cupom-aplicar" disabled={ocupado || !txt.trim()}>{ocupado ? 'Conferindo…' : 'Aplicar'}</button>
-      {msg ? <p className="note" role="alert">{msg}</p> : null}
+      {falha ? <div className="pl2-cupres nao" role="alert" ref={caixa}><b><span aria-hidden="true">✕ </span><span>{falha.titulo}</span></b><p>{falha.motivo}</p></div> : null}
     </form>
   );
 }
@@ -71,16 +77,20 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
   const pausada = mp && vendasPausadas(E, hj);
   const [cupom, setCupom] = useState<CupomAp | null>(null);
   const cp = (promo?: boolean) => (promo || !cupom ? undefined : cupom); // o cupom não vale junto com a oferta
+  /** Pix em destaque (31/12/2026): vem antes do cartão e é o botão principal */
+  const pixAntes = (id: string) => pix && pixOk(id) && !COMPAT.original;
+  const btPix = (id: string, promo?: boolean): ReactNode => <button className={`btn ${promo ? '' : 'sm'}${pixAntes(id) ? '' : ' sec'}`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button>;
   const bt = (id: string, promo?: boolean): ReactNode =>
     // antes da abertura ninguém começa um plano; quem já tem um Pix ativo continua podendo renovar
     pausada && !(ja && pix && pixOk(id)) ? <span className="note">{`Assinaturas a partir de ${diaPorExtenso(E.vendas!.abreEm!)}.`}</span> : mp ? (
       <div className="pagbts">
-        <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
-        {pix && pixOk(id) ? <button className={`btn ${promo ? '' : 'sm'} sec`} data-act="pagar-pix" onClick={() => void a.pagarPix(id, !!promo, cp(promo))}>{ja ? 'Renovar com Pix' : 'Pagar com Pix'}</button> : null}
+        {pixAntes(id) ? btPix(id, promo) : null}
+        <button className={`btn ${promo ? '' : 'sm'}${pixAntes(id) ? ' sec' : ''}`} data-act="assinar-mp" disabled={!!ja} onClick={() => void a.assinarMP(id, !!promo, cp(promo))}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta no cartão' : 'Assinar no cartão'}</button>
+        {pix && pixOk(id) && !pixAntes(id) ? btPix(id, promo) : null}
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
-    ) : <span className="note">Assinaturas a partir de 3 de janeiro.</span>;
+    ) : <span className="note">As assinaturas não estão disponíveis agora. Tente de novo mais tarde.</span>;
   const f = fimTeste(E);
   if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} vendedor={E.vendas?.vendedor} cupom={mp && !ja && !pausada ? { valor: cupom, mudar: setCupom } : undefined} />;
   return (
@@ -246,7 +256,7 @@ export function CardSeuPlano({ semVerPlanos = false, dobra }: { semVerPlanos?: b
     : st === 'recusado' ? 'A cobrança não foi aprovada. O Mercado Pago tenta de novo nos próximos dias; confira o cartão na sua conta do Mercado Pago ou assine com outro cartão.'
     : st === 'pausada' ? `A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada lá.${a.vencimento && a.vencimento >= hj ? ' O acesso continua até ' + br(a.vencimento) + '.' : ''}` : '';
   const pill = ({ ativa: 'ativo', pendente: 'pendente', recusado: 'recusado', pausada: 'pausada', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' } as Record<string, string>)[st] || st;
-  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${({ 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year' } as Record<number, string>)[mesesPlano(a)]}` : ` por ${({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' } as Record<number, string>)[mesesPlano(a)]}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : '';
+  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${textoPeriodo(a, px, en)}` : '';
   return (
     <div {...cardProps}>
       {cab(<span className={`pill${st === 'ativa' ? ' ok' : ''}`}>{pill}</span>)}

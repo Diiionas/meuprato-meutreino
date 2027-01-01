@@ -1,10 +1,11 @@
 // @vitest-environment node
 /** MeuTreino: equivalência com o original da montagem do plano inteiro (divisão, tempo, pares, estilos e reparos). */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
 import { hoje, iso } from '../../../shared/lib/format';
 import { EX, LOCAIS } from '../dados/biblioteca';
+import { COMPAT } from '../compat';
 import { NIVEIS, OBJ, REG } from '../dados/regras';
 import { cardioPlano, divRecomendada, divisao, estiloAviso, gerarPlano } from '../montagem';
 import type { CtxTreino, Dor } from '../tipos';
@@ -52,6 +53,10 @@ function noOriginal(c: CtxTreino) {
 }
 
 beforeAll(() => { O = carregarOriginal().__O; });
+
+// comparação com o app original: regras novas de dez/2026 desligadas (ver compat.ts)
+beforeAll(() => { COMPAT.original = true; });
+afterAll(() => { COMPAT.original = false; });
 
 describe('montagem do plano', () => {
   it('divisao, divRecomendada, estiloAviso e cardioPlano', () => {

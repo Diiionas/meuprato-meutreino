@@ -1,6 +1,7 @@
 /**
  * Dores e lesões: que padrões, exercícios e marcas saem do treino (exclDe, exclDor, dorBloqueia... do original).
  */
+import { COMPAT } from './compat';
 import { HERNIA_X, IMPACTO, J_OK, REG } from './dados/regras';
 import type { CtxTreino, Dor, Exercicio } from './tipos';
 
@@ -14,10 +15,14 @@ export interface Exclusao {
 /** cirurgia no joelho há menos de 6 meses */
 export const cirRecente = (d: Dor): boolean => d.reg === 'joelho' && !!d.cir && d.cir !== 'nao' && d.cirTempo === '6m';
 
-/** movimentos evitados automaticamente pela condição (hérnia de disco, cirurgia no joelho) */
+/** dor lombar que desce para o glúteo ou a perna: sem corrida nem saltos até ser avaliada (31/12/2026) */
+export const lombarDesce = (d: Dor): boolean => !COMPAT.original && d.reg === 'lombar' && /Desce/.test(d.ponto || '');
+
+/** movimentos evitados automaticamente pela condição (hérnia de disco, dor que desce para a perna, cirurgia no joelho) */
 export function provAuto(d: Dor): string[] {
   const a: string[] = [];
   if (d.reg === 'lombar' && d.cond === 'hernia') a.push('carga', 'inclinar', 'dobrar');
+  if (lombarDesce(d)) a.push('impacto');
   if (d.reg === 'joelho' && d.cir && d.cir !== 'nao') {
     if (d.cirTempo === '6m') a.push('agachar', 'escada', 'impacto');
     else if (d.cirTempo === '12m') a.push('impacto');
@@ -65,7 +70,7 @@ export const letrasDor = (c: CtxTreino): string => [...new Set(dores(c).map((d) 
 // mesma memória do original (EXCLD/EXCLK): recalcula só quando a lista de dores muda
 let EXCLD: Exclusao | null = null, EXCLK = '';
 export function exclDor(c: CtxTreino): Exclusao {
-  const k = JSON.stringify(c.cfg.dores || []);
+  const k = COMPAT.original + JSON.stringify(c.cfg.dores || []);
   if (k === EXCLK && EXCLD) return EXCLD;
   const o: Exclusao = { pd: new Set(), id: new Set(), tag: '', ok: new Set() };
   for (const d of dores(c)) {

@@ -4,10 +4,11 @@
  */
 import { esc } from '../../shared/lib/format';
 import { EX, EXL_IDS, MOD_T, PI } from './dados/biblioteca';
+import { dicaEx, musculosEx, passosEx } from './dados/correcoes';
 import { FICHA } from './dados/ficha';
 import { ANIMS, FIG, IMG } from './dados/midia';
 import { CROSS_X, FUNC_X } from './dados/regras';
-import { FASES, FASES_X, MODS_X, MUSC, PADI, PADI_X, PASSOS } from './dados/textos';
+import { FASES, FASES_X, MODS_X, PADI, PADI_X } from './dados/textos';
 
 export interface InfoEx {
   prim: string; sec: string; passos: readonly string[]; amp: string; ori: string[]; erros: readonly string[]; cuid: string; varia: string[]; subs: string[]; mods: string[]; img: boolean;
@@ -43,11 +44,11 @@ export function subsEx(id: string): string[] {
 }
 
 export function infoEx(id: string): InfoEx {
-  const x = EX[id]!, t = PADI_X[PI[id] ?? ''] || PADI[x.pd] || PADI.co!, m = MUSC[id], f = FICHA[id] || {};
-  const prim = f.m && f.m[0].length ? f.m[0].join(', ') : m && m[0].length ? m[0].join(', ') : t[0], sec = f.m ? f.m[1] : m ? m[1] : t[1];
+  const x = EX[id]!, t = PADI_X[PI[id] ?? ''] || PADI[x.pd] || PADI.co!, m = musculosEx(id), f = FICHA[id] || {};
+  const prim = m && m[0].length ? m[0].join(', ') : t[0], sec = m ? m[1] : t[1];
   const varia = EXL_IDS.map((e) => EX[e]!).filter((e) => e.pd === x.pd && e.id !== id).slice(0, 6).map((e) => e.n);
   return {
-    prim, sec: sec.length ? sec.join(', ') : '—', passos: f.p || PASSOS[id] || [x.dica], amp: t[2],
+    prim, sec: sec.length ? sec.join(', ') : '—', passos: passosEx(id) || [dicaEx(x)], amp: t[2],
     ori: [...new Map([...(f.t || []), ...t[3]].map((z) => [z.toLowerCase().replace(/[.]$/, ''), z])).values()].slice(0, 5),
     erros: t[4], cuid: (f.c && f.c !== '—' ? f.c + ' ' : '') + t[5], varia, subs: subsEx(id), mods: modsEx(id), img: IMG.has(id) || !!FIG[id] || !!ANIMS[id],
   };
@@ -59,7 +60,7 @@ export function passos7(id: string): [string, string][] {
   if (!x) return [];
   const i = infoEx(id), f = FASES_X[PI[id] ?? ''] || FASES[x.pd] || FASES.co!, p = (i.passos || []).filter(Boolean), exT = (p.slice(1).join(' ') || i.amp || '').toLowerCase(),
     semRep = (z: string | undefined) => (z && exT.includes(z.toLowerCase().replace(/[.]$/, '')) ? '' : z), fim = (s: string) => (s && !/[.!?]$/.test(s) ? s + '.' : s);
-  return ([['Posição inicial', p[0] || x.dica || ''], ['Posicionamento do corpo', (i.ori || []).map(fim).join(' ')], ['Execução', p.slice(1).join(' ') || i.amp],
+  return ([['Posição inicial', p[0] || dicaEx(x) || ''], ['Posicionamento do corpo', (i.ori || []).map(fim).join(' ')], ['Execução', p.slice(1).join(' ') || i.amp],
     ['Fase concêntrica (esforço)', semRep(f[0])], ['Fase excêntrica (volta)', semRep(f[1])], ['Respiração', f[2]],
     ['Cuidados e erros a evitar', [(i.erros || []).length ? 'Evite: ' + (i.erros || []).map((e) => e.charAt(0).toLowerCase() + e.slice(1)).join('; ') + '.' : '', i.cuid || ''].filter(Boolean).join(' ')]] as [string, string | undefined][])
     .filter(([, t]) => t && t !== '—') as [string, string][];

@@ -35,6 +35,8 @@ export function criarRepositorio(banco: Banco, c: Caminhos) {
     salvarPlano: (plano: Dados) => gravarComRetentativa(() => banco.gravar(c.plano, limpa(plano))),
     salvarRegistro: (data: string, r: Dados) => gravarComRetentativa(() => banco.gravar(`${c.registros}/${data}`, r)),
     salvarDia: (data: string, d: Dados) => gravarComRetentativa(() => banco.gravar(`${c.dias}/${data}`, d, { mergeFields: Object.keys(d) })),
+    /** autorização (LGPD) para enviar fotos do prato à IA; o servidor confere */
+    salvarAceiteFoto: (em: string) => gravarComRetentativa(() => banco.gravar(c.perfil, { fotoAceite: em }, { merge: true })),
     salvarUnidade: (u: 'kg' | 'lb') => banco.gravar(c.perfil, { unid: u }, { merge: true }),
   };
 }

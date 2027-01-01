@@ -2,6 +2,7 @@
  * Textos de cada exercício no treino: como fazer no par/bloco/circuito (metodoHtml), aquecimento específico
  * (aquecHtml) e cuidado com a dor (dorExecHtml). Geram a mesma marcação (texto) do original.
  */
+import { COMPAT } from './compat';
 import { esc } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import { ISO } from './dados/biblioteca';
@@ -30,7 +31,9 @@ export function metodoHtml(c: CtxHist, i: number, ex: Exercicio, sl: Espaco, dia
     if (sl.bs && prox) L.push([sl.bs === 2 ? 'Bi-set com o próximo' : 'Conjugado com o próximo', sl.bs === 2 ? `Faça 1 série deste e, sem pausa, 1 série do próximo exercício (mesmo músculo). Descanse ${fmtDesc(prox.d)} depois do segundo.` : `Faça 1 série deste e, em até 30 s, 1 série do próximo exercício (músculo oposto). Descanse ${fmtDesc(prox.d)} depois do segundo.`]);
     if (ant && ant.bs) L.push([(ant.bs === 2 ? 'Bi-set' : 'Conjugado') + ': 2º exercício', `Depois desta série, descanse ${fmtDesc(sl.d)} e volte ao exercício anterior até completar as séries.`]);
   }
-  if (sl.skill || sl.pot || sl.mod) L.push([sl.skill ? 'Habilidade' : sl.pot ? 'Potência' : sl.st === 'motor' ? 'Ritmo' : (sl.st === 'calis' || sl.st === 'cross') ? 'Dica do estilo' : 'Para a sua modalidade', sl.mod || '']);
+  /* a dica não vale quando o exercício do dia é outro: carregamento que virou prancha, salto trocado por agachamento */
+  const foraDaDica = !COMPAT.original && ((/^Carregamento:/.test(sl.mod || '') && !/fazendeiro|carregamento|garcom/.test(ex.id)) || (/salte o mais/.test(sl.mod || '') && !ex.lim.includes('X')));
+  if (!foraDaDica && (sl.skill || sl.pot || sl.mod)) L.push([sl.skill ? 'Habilidade' : sl.pot ? 'Potência' : sl.st === 'motor' ? 'Ritmo' : (sl.st === 'calis' || sl.st === 'cross') ? 'Dica do estilo' : 'Para a sua modalidade', sl.mod || '']);
   if (sl.t === 'R') L.push(['Reforço', 'Protege a região que você indicou em Dores e limitações. Faça devagar, sem dor.']);
   /* espectro de cargas: com séries perto da falha, cargas leves e pesadas dão ganho de massa parecido; a força máxima
      depende mais de carga alta (Schoenfeld et al., 2017). Útil quando falta carga em casa, na praça ou em viagem. */

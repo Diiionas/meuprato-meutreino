@@ -16,7 +16,8 @@ import { useToast } from '../../shared/ui/Toasts';
 import { Cabecalho } from '../progresso/Cabecalho';
 import { useNovidades } from '../novidades/Novidades';
 import { CardSeuPlano } from '../assinaturas/Planos';
-import { AssistenteCadastro } from './Cadastro';
+import { EditarCadastro } from './Cadastro';
+import { Questionario } from './Questionario';
 import { CardPrivacidade } from './Privacidade';
 
 const LEMB_KEY = 'lemb_prato';
@@ -49,7 +50,7 @@ function Lembretes() {
   return (
     <>
       <h3 id="dlgTit">Lembretes no celular</h3>
-      <p className="note">Escolha os lembretes e baixe o arquivo. Ao abrir, o celular oferece adicionar os eventos ao calendário, com alarme no horário, mesmo com o app fechado.</p>
+      <p className="note">Escolha, baixe o arquivo e abra para pôr no calendário.</p>
       <form id="fLemb" noValidate onSubmit={enviar}>
         <div className="lembl">
           {I.map((x) => {
@@ -90,7 +91,7 @@ function CardIdioma() {
   return (
     <div {...db.card('card')} id="cardIdioma">
       <div className="chead" onClick={db.onClickTitulo}><h3>Idioma</h3>{db.botao}</div>
-      <p className="note mt-n0">Escolha o idioma do app. A escolha vale para o MeuPrato e o MeuTreino e fica salva na sua conta.</p>
+      <p className="note mt-n0">Vale para os dois apps.</p>
       {/* os botões são tratados pelo núcleo de idiomas (clique em [data-lang]) */}
       <div className="langopts" role="radiogroup" aria-label="Language / Idioma" data-i18n-off="">{Object.keys(I.nomes).map((l) => <button key={l} type="button" role="radio" aria-checked={l === I.lang} data-lang={l}>{I.nomes![l]}</button>)}</div>
     </div>
@@ -174,14 +175,15 @@ export function TelaPerfil() {
   const c = useContexto();
   const dlg = useDialogo();
   const toast = useToast();
-  const { wiz } = useTela();
+  const { wiz, quest } = useTela();
   const dbAp = useDobra('Aparência');
   const dbUn = useDobra('Unidade de peso');
   const dbCt = useDobra('Conta');
   const dbIn = useDobra('Integração com o MeuTreino');
   const nov = useNovidades();
   const [tema, setTema] = useState(() => document.documentElement.dataset.theme || 'auto');
-  if (wiz != null) return <AssistenteCadastro key={wiz} s={wiz} />;
+  if (quest != null) return <Questionario key={quest} i={quest} />;
+  if (wiz != null) return <EditarCadastro key={wiz} s={wiz} />;
   const d = s.estado.dados;
   const u = s.estado.usuario!;
   const naoLidos = d.coments.filter((x) => !x.lido).length;
@@ -204,7 +206,7 @@ export function TelaPerfil() {
 
   return (
     <>
-      <Cabecalho id="perfil" titulo="Seu perfil" sub="Seus dados ficam na sua conta e só você tem acesso." acoes={<button className="btn" onClick={() => { mudarTela({ wiz: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
+      <Cabecalho id="perfil" titulo="Seu perfil" sub="Só você vê sua dieta, sua saúde e suas fotos." acoes={<button className="btn" onClick={() => { mudarTela({ quest: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
       {d.admin ? <p><a className="btn sec" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a></p> : null}
       <div className="grid gmain">
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>
@@ -214,7 +216,7 @@ export function TelaPerfil() {
           <CardColaborador />
           <div className="card" data-cortado="" data-dobra="">
             <div className="chead"><h3>Lembretes</h3></div>
-            <p className="note mt-n0">Alarmes das refeições, da água e da pesagem no calendário do seu celular, mesmo com o app fechado.</p>
+            <p className="note mt-n0">Refeições, água e pesagem no calendário do celular.</p>
             <button className="btn sec" onClick={() => { if (!itensLembrete(c.plano).length) { toast('Complete seu plano para criar lembretes.', true); return; } dlg.abrir(<Lembretes />); }}><Icone nome="relogio" />Criar lembretes no calendário</button>
           </div>
           <div {...dbAp.card('card')}>
@@ -231,7 +233,7 @@ export function TelaPerfil() {
             <div className="segf" role="group" aria-label="Unidade de peso">
               {([['kg', 'Quilos (kg)'], ['lb', 'Libras (lb)']] as const).map(([v, l]) => <button key={v} aria-pressed={c.unid === v} onClick={() => void unidade(v)}>{l}</button>)}
             </div>
-            <p className="note pg-nota0">Vale para o peso, as medidas de peso e as metas no MeuPrato e no MeuTreino. O que já foi registrado é convertido automaticamente.</p>
+            <p className="note pg-nota0">Vale para os dois apps. O que já foi registrado é convertido.</p>
           </div>
           <div {...dbCt.card('card')}>
             <div className="chead" onClick={dbCt.onClickTitulo}><h3>Conta</h3>{dbCt.botao}</div>
@@ -244,7 +246,7 @@ export function TelaPerfil() {
           </div>
           <div {...dbIn.card('card')}>
             <div className="chead" onClick={dbIn.onClickTitulo}><h3>Integração com o MeuTreino</h3>{dbIn.botao}</div>
-            <p className="note mt-n0">Cada app funciona sozinho. Com a mesma conta, você escolhe o que os dois compartilham. Seus dados básicos (idade, sexo, altura, peso e objetivo) são da conta e valem para os dois.</p>
+            <p className="note mt-n0">Escolha o que os dois apps compartilham. Idade, sexo, altura, peso e objetivo valem sempre para os dois.</p>
             <div className="chks one">
               {INTEGRA_ITENS.map(([k, t, dd]) => (
                 <label key={k} className="chk"><input type="checkbox" value={k} checked={(d.integra || {})[k] !== false} onChange={(e) => void integra(k, e.target.checked)} /><span><b>{t}</b><br /><small className="note">{dd}</small></span></label>

@@ -44,7 +44,7 @@ export function HistProntidao({ dobra = false }: { dobra?: boolean }) {
         <div><b>{es != null ? nf(es, 1) : '–'}</b><span>estresse (1 a 5)</span></div>
         <div><b>{rm != null ? nf(rm, 1) : '–'}</b><span>recuperação (1 a 5)</span></div>
       </div>
-      <p className="note pg-nota0">{`${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino. Ver duas coisas mudando juntas não quer dizer que uma causou a outra.`}</p>
+      <p className="note pg-nota0">{`${ok.length} de ${n} dias respondidos. Linhas: 75 (boa) e 40 (baixa). Pontos embaixo: dias com treino.`}</p>
     </div>
   );
 }

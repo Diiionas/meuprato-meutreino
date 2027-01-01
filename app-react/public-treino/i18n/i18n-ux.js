@@ -53,31 +53,15 @@ I18N.add({
 });
 I18N.pat([[/^Descanso: (?:(troca) )?(.+)$/, ([, troca, t]) => (troca ? 'Switch: ' : 'Rest: ') + t.replace(',', '.')]]);
 
-/* Aviso de fim do descanso por notificação (27/12/2026). */
+/* Ajustes de som do descanso (dez/2026). */
 I18N.add({
-  [I18N.h('Aviso do descanso')]: 'Rest alert',
-  [I18N.h('Ligado')]: 'On',
+  [I18N.h('Som do descanso')]: 'Rest sound',
+  [I18N.h('Volume do apito')]: 'Beep volume',
+  [I18N.h('Alto')]: 'High',
+  [I18N.h('Normal')]: 'Normal',
+  [I18N.h('Baixo')]: 'Low',
   [I18N.h('Desligado')]: 'Off',
-  [I18N.h('Testar em 10 segundos')]: 'Test in 10 seconds',
-  [I18N.h('No iPhone, o aviso só funciona no app instalado. No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra o MeuTreino pelo ícone novo e ligue o aviso aqui.')]: 'On iPhone, the alert only works in the installed app. In Safari, tap Share and then Add to Home Screen. Then open MeuTreino from the new icon and turn the alert on here.',
-  [I18N.h('Este navegador não recebe avisos. No iPhone, é preciso o iOS 16.4 ou mais novo.')]: 'This browser cannot receive alerts. On iPhone, you need iOS 16.4 or later.',
-  [I18N.h('As notificações estão bloqueadas. Libere nos Ajustes do celular, em Notificações, MeuTreino.')]: 'Notifications are blocked. Allow them in your phone settings, under Notifications, MeuTreino.',
-  [I18N.h('O celular avisa quando o descanso acaba, mesmo com a tela apagada ou em outro app.')]: 'Your phone alerts you when the rest is over, even with the screen off or in another app.',
-  [I18N.h('O som é o de notificação do celular. No modo silencioso ele não toca, e sem internet o aviso não chega.')]: 'The sound is your phone’s notification sound. It does not play in silent mode, and without internet the alert does not arrive.',
-  [I18N.h('Aviso ligado.')]: 'Alert on.',
-  [I18N.h('Aviso desligado.')]: 'Alert off.',
-  [I18N.h('Apague a tela agora: o aviso chega em 10 segundos.')]: 'Turn the screen off now: the alert arrives in 10 seconds.',
-  [I18N.h('O servidor do aviso não respondeu. Confira a internet e tente de novo.')]: 'The alert server did not respond. Check your internet and try again.',
-  [I18N.h('Espere o descanso terminar para testar.')]: 'Wait for the rest to end before testing.',
-  [I18N.h('As notificações não foram permitidas.')]: 'Notifications were not allowed.',
-  [I18N.h('O app acabou de atualizar. Feche o MeuTreino por completo, abra de novo e ligue o aviso.')]: 'The app was just updated. Close MeuTreino completely, open it again and turn the alert on.',
-  [I18N.h('Não deu para ligar o aviso. Confira a internet e tente de novo.')]: 'Could not turn the alert on. Check your internet and try again.',
-  [I18N.h('Quer ser avisado no fim do descanso, até com a tela apagada? Ligue em Configurações.')]: 'Want an alert when your rest is over, even with the screen off? Turn it on in Settings.',
-  [I18N.h('Descanso terminado')]: 'Rest is over',
-  [I18N.h('Hora da próxima série.')]: 'Time for the next set.',
-  [I18N.h('Aviso no fim do descanso')]: 'Alert at the end of the rest',
-  [I18N.h('O celular avisa quando o descanso acaba, mesmo com a tela apagada. Ligue em Configurações, Aviso do descanso.')]: 'Your phone alerts you when the rest is over, even with the screen off. Turn it on in Settings, Rest alert.',
-  [I18N.h('O aviso de fim do descanso do MeuTreino é opcional e usa um servidor na Cloudflare. Ele recebe só o endereço de notificação do aparelho e quanto falta para o descanso acabar, e apaga os dois ao enviar o aviso.')]: 'The MeuTreino rest alert is optional and uses a server on Cloudflare. It receives only your device’s notification address and how long until the rest ends, and deletes both when it sends the alert.',
+  [I18N.h('O apito toca junto com a sua música, sem parar a música. Ele só toca com o MeuTreino aberto na tela. Toque num volume para ouvir um exemplo. Não ouviu? Tire o iPhone do modo silencioso e aumente o volume.')]: 'The beep plays along with your music without stopping it. It only plays while MeuTreino is open on the screen. Tap a volume to hear a sample. Can’t hear it? Take the iPhone out of silent mode and turn the volume up.',
 });
 
 /* Teclado do treino, com − e + (dez/2026). */
@@ -203,3 +187,286 @@ I18N.ent({
     [/^Minisséries de (.+)$/, ([, n], tr) => 'Mini-sets of ' + tr(n)],
     [/^(Carga|Repetições|Concluir) (Drop \d+|Mini \d+|\+ \d+ s)$/, ([, a, l]) => ({ Carga: 'Weight', 'Repetições': 'Reps', Concluir: 'Complete' })[a] + ' ' + l],
   ]); }
+
+/* Cardio junto ao treino (28/12/2026). */
+I18N.add({
+  [I18N.h('+ {n} min de cardio')]: '+ {n} min of cardio',
+  [I18N.h('+ {n} min de cardio no fim')]: '+ {n} min of cardio at the end',
+  [I18N.h('Inclui {n} min de cardio no fim')]: 'Includes {n} min of cardio at the end',
+  [I18N.h('Cardio moderado')]: 'Moderate cardio',
+  [I18N.h('Cardio leve')]: 'Easy cardio',
+  [I18N.h('Cardio de hoje feito')]: 'Today\'s cardio done',
+  [I18N.h('Ritmo leve')]: 'Easy pace',
+  [I18N.h('Trocar o cardio')]: 'Change cardio',
+  [I18N.h('Registrar cardio')]: 'Log cardio',
+  [I18N.h('Ritmo leve por segurança: pare se sentir dor no peito, falta de ar fora do normal ou tontura.')]: 'Easy pace for safety: stop if you feel chest pain, unusual shortness of breath or dizziness.',
+  [I18N.h('Você já passou dos {n} minutos de cardio na semana: hoje é opcional e bem leve.')]: 'You are already past {n} minutes of cardio this week: today is optional and very easy.',
+  [I18N.h('Pelos cuidados de saúde do seu perfil, o cardio não tem trechos fortes. Pare se sentir tontura ou falta de ar fora do normal.')]: 'Because of the health precautions in your profile, this cardio has no hard parts. Stop if you feel dizziness or unusual shortness of breath.',
+  [I18N.h('Hoje o treino é de pernas: o cardio fica sem impacto e em ritmo moderado.')]: 'Today is leg day: cardio is low impact and at a moderate pace.',
+  [I18N.h('Depois da força, em ritmo moderado, para não tirar energia dos exercícios.')]: 'After strength, at a moderate pace, so it does not take energy away from your exercises.',
+  [I18N.h('Meta de cardio da semana cumprida ({n} de {n}): hoje é opcional.')]: 'Weekly cardio goal reached ({n} of {n}): today is optional.',
+  [I18N.h('Cardio da semana: {n} de {n}. Sem tempo hoje? Faça em outro dia.')]: 'Cardio this week: {n} of {n}. No time today? Do it another day.',
+});
+
+/* Aviso de exercício em branco ao concluir o treino (28/12/2026). */
+I18N.add({
+  [I18N.h('Ficou algo em branco')]: 'Something was left blank',
+  [I18N.h('O que não for marcado como feito não entra no seu histórico.')]: 'Anything not marked as done is not saved to your history.',
+  [I18N.h('Nenhuma série feita')]: 'No sets done',
+  [I18N.h('Preenchido, mas falta marcar como feito')]: 'Filled in, but not marked as done',
+  [I18N.h('Sem a carga anotada')]: 'No weight entered',
+  [I18N.h('Concluir mesmo assim')]: 'Finish anyway',
+  [I18N.h('Voltar e preencher')]: 'Go back and fill in',
+});
+
+/* Cupom de colaborador na tela de planos (29/12/2026). O código tem números, por isso as frases com ele usam modelo. */
+{ const D = {
+  'Tem um cupom?': 'Have a coupon?', 'CÓDIGO': 'CODE', 'Conferindo…': 'Checking…', 'Aplicar': 'Apply', 'Remover': 'Remove',
+  'Cupom aplicado': 'Coupon applied', 'Cupom recusado': 'Coupon declined', 'Cupom não conferido': 'Coupon not checked',
+  'O preço com desconto já aparece em cada plano. Não vale junto com a oferta de lançamento.': 'The discounted price now shows on each plan. It cannot be combined with the launch offer.',
+  'Cupom inválido.': 'Invalid coupon.', 'Cupom inválido ou desativado.': 'This coupon is invalid or no longer active.',
+  'Você não pode usar o seu próprio cupom.': 'You cannot use your own coupon.',
+  'O cupom vale só para a primeira compra.': 'The coupon is only valid for a first purchase.',
+  'Não foi possível conferir o cupom agora.': 'We could not check the coupon right now.',
+  'Entre de novo na sua conta e tente outra vez.': 'Sign in to your account again and retry.',
+  'Entre na sua conta primeiro.': 'Sign in to your account first.', 'Falha na conexão.': 'Connection failed.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k]; I18N.add(d);
+  const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.pat([
+    [/^([A-Z0-9_-]{3,20}): (\d+)% de desconto no 1º período\.$/, ([, c, n]) => `${c}: ${n}% off your 1st period.`],
+    [/^Com o cupom ([A-Z0-9_-]{3,20}): (R\$\s?[\d.,]+) no 1º (mês|período)$/, ([, c, v, q]) => `With coupon ${c}: ${rs(v)} for the 1st ${q === 'mês' ? 'month' : 'period'}`]]); }
+
+/* Painel do colaborador, nos dois apps (30/12/2026). */
+{ const rs = v => v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',');
+  I18N.add({
+    [I18N.h('Seu cupom de colaborador')]: 'Your partner coupon',
+    [I18N.h('A comissão entra quando o pagamento do cliente é confirmado pelo Mercado Pago e é paga por Pix. Por privacidade, você não vê quem comprou.')]: 'Your commission is added when Mercado Pago confirms the customer\'s payment, and it is paid by Pix. For privacy, you cannot see who bought.',
+  });
+  I18N.pat([
+    [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
+    [/^· desativado$/, () => '· inactive'],
+    [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }
+
+/* Ajustes de 30/12/2026: posição mantida parada e barra assistida (o peso anotado é a ajuda da máquina). */
+{ const D = {
+  'Fique parado na posição, sem balançar, e respire devagar.': 'Hold still in the position, without bouncing, and breathe slowly.',
+  'Posição inicial e posição a manter. Ilustração do MeuTreino; em vermelho, os músculos mais trabalhados.': 'Starting position and position to hold. MeuTreino illustration; the most worked muscles are in red.',
+  'Anote quantos kg de ajuda você usou na máquina.': 'Write down how much assistance you used on the machine.',
+  'Você bateu o topo da faixa: tente sem a ajuda da máquina.': 'You hit the top of the range: try it without machine assistance.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  for (const u of ['kg', 'lb']) Object.assign(d, {
+    [I18N.h(`Por causa da dor, aumente a ajuda da máquina para {n} ${u} ou troque o exercício.`)]: `Because of the pain, increase the machine assistance to {n} ${u} or swap the exercise.`,
+    [I18N.h(`Você bateu o topo da faixa: diminua a ajuda da máquina para {n} ${u}.`)]: `You hit the top of the range: lower the machine assistance to {n} ${u}.`,
+    [I18N.h(`Faltaram repetições: aumente a ajuda da máquina para {n} ${u}.`)]: `You fell short on reps: increase the machine assistance to {n} ${u}.`,
+    [I18N.h(`Mantenha a ajuda em {n} ${u} e tente {n} repetição a mais por série.`)]: `Keep the assistance at {n} ${u} and try {n} more rep per set.` });
+  I18N.add(d); }
+
+/* Textos enxutos (31/12/2026). */
+{ const D = {
+  "{n} de {n} dias respondidos. Linhas: {n} (boa) e {n} (baixa). Pontos embaixo: dias com treino.": "{n} of {n} days answered. Lines: {n} (good) and {n} (low). Dots below: training days.",
+  "Escolha, baixe o arquivo e abra para pôr no calendário.": "Choose, download the file and open it to add to your calendar.",
+  "Para ganhar massa e força.": "For building muscle and strength.",
+  "Para agilidade, equilíbrio e movimentos do dia a dia.": "For agility, balance and everyday movements.",
+  "Para condicionamento geral. Aprenda a técnica antes de acelerar.": "For general conditioning. Learn the technique before speeding up.",
+  "Para ganhar força e fôlego em pouco tempo.": "For strength and stamina in little time.",
+  "Para ganhar força com pouco equipamento.": "For building strength with little equipment.",
+  "Para unir força, massa e saúde do coração.": "For combining strength, muscle and heart health.",
+  "sugerido": "suggested",
+  "Mudar dias, locais ou saúde": "Change days, places or health",
+  "Escolha o estilo e o app monta o treino.": "Choose the style and the app builds the workout.",
+  "Escolha os novos dias, tempo e locais.": "Choose the new days, time and places.",
+  "Escolha o novo objetivo no questionário.": "Choose your new goal in the questionnaire.",
+  "Diga onde dói e tiramos o que incomoda.": "Tell us where it hurts and we remove what bothers you.",
+  "Outros exercícios para os mesmos músculos.": "Other exercises for the same muscles.",
+  "De 2 a 6 dias.": "2 to 6 days.",
+  "Sem nada? Montamos com o peso do corpo.": "Nothing? We use your body weight.",
+  "Tiramos do treino o que incomoda. O app não faz diagnóstico.": "We remove what bothers you from the workout. The app does not diagnose.",
+  "O treino evita o que pode piorar e reforça a região.": "The workout avoids what could make it worse and strengthens the area.",
+  "Mesma conta nos dois apps: peso, objetivo e dias de treino são compartilhados.": "Same account in both apps: weight, goal and training days are shared.",
+  "Seus dados são seus: veja os termos, baixe uma cópia ou apague sua conta.": "Your data is yours: see the terms, download a copy or delete your account.",
+  "Servem para variar ou ganhar tempo. Use no máximo uma por exercício, no fim do treino.": "Good for variety or saving time. Use at most one per exercise, at the end of the workout.",
+  "Monte seu treino para usar o aquecimento e o pós-treino.": "Build your workout to use the warm-up and cool-down.",
+  "O que você adicionar entra em todos os treinos. Para tirar, escolha o treino.": "What you add goes into every workout. To remove, choose the workout.",
+  "Escolha abaixo ou use a sugestão.": "Choose below or use the suggestion.",
+  "Antes do treino: 8 a 10 repetições de cada.": "Before your workout: 8 to 10 reps of each.",
+  "Depois do treino: 20 a 40 segundos cada, sem dor.": "After your workout: 20 to 40 seconds each, without pain.",
+  "Do começo aos 5 km, 10 km, meia maratona ou maratona.": "From your first runs to 5 km, 10 km, half marathon or marathon.",
+  "Se sobe no mesmo esforço, sua corrida está melhorando. Compare treinos parecidos.": "If it rises at the same effort, your running is improving. Compare similar workouts.",
+  "Pare se sentir dor no peito, falta de ar fora do normal, tontura ou palpitação.": "Stop if you feel chest pain, unusual shortness of breath, dizziness or palpitations.",
+  "Fontes": "Sources",
+  "OMS (2020); Tanaka et al. (2001) para a FC máxima; Helgerud et al. (2007) para o intervalado 4x4; Wewege et al. (2017) e Lundberg et al. (2022) para a escolha da sugestão do dia.": "WHO (2020); Tanaka et al. (2001) for max HR; Helgerud et al. (2007) for 4x4 intervals; Wewege et al. (2017) and Lundberg et al. (2022) for the suggestion of the day.",
+  "Estimativa pelo tempo de descanso.": "Estimate based on rest time.",
+  "seguem a diretriz do American College of Sports Medicine de {n}, que reuniu {n} revisões sistemáticas: todos os grandes grupos musculares pelo menos {n} vezes por semana, o que ajuda a força, e cerca de {n} séries por músculo por semana para ganhar massa.": "follow the {n} American College of Sports Medicine guideline, which brought together {n} systematic reviews: all major muscle groups at least {n} times per week, which helps strength, and about {n} sets per muscle per week to build muscle." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^FC máxima estimada: (\d+) bpm \(fórmula de Tanaka, erro típico de ±10 bpm\)\. Na zona 2 você fala frases inteiras\.$/, ([, n]) => `Estimated max HR: ${n} bpm (Tanaka formula, typical error ±10 bpm). In zone 2 you can speak full sentences.`]]);
+
+/* Questionário rápido (31/12/2026). */
+{ const D = {
+  "Qual é o seu objetivo?": "What is your goal?",
+  "Pergunta {n} de {n}": "Question {n} of {n}",
+  "Emagrecer": "Lose weight",
+  "Ganhar massa": "Build muscle",
+  "Manter": "Maintain",
+  "Perder gordura e ganhar massa": "Lose fat and build muscle",
+  "Melhorar no esporte": "Get better at a sport",
+  "Nenhuma dessas": "None of these",
+  "Trabalho físico": "Physical job",
+  "Responda {n} perguntas rápidas e o app monta tudo.": "Answer {n} quick questions and the app builds everything.",
+  "Você já treina?": "Do you already work out?",
+  "Quando você treina?": "When do you work out?",
+  "Seg": "Mon",
+  "Ter": "Tue",
+  "Qua": "Wed",
+  "Qui": "Thu",
+  "Sex": "Fri",
+  "Sáb": "Sat",
+  "Dom": "Sun",
+  "Quanto tempo por treino?": "How long per workout?",
+  "Onde você treina?": "Where do you work out?",
+  "Alguma dor ou limitação?": "Any pain or limitation?",
+  "Alguma resposta é sim?": "Is any answer yes?",
+  "Escolha uma opção.": "Choose an option.",
+  "Seu treino está pronto": "Your workout is ready",
+  "Confira e comece.": "Check it and start.",
+  "Toque no que quiser mudar.": "Tap what you want to change.",
+  "Trocar estilo": "Change style",
+  "Suas respostas": "Your answers",
+  "Dias e tempo": "Days and time",
+  "Saúde e dores": "Health and pain",
+  "Perguntas de segurança": "Safety questions",
+  "Nenhuma com sim": "None answered yes",
+  "{n} com sim": "{n} answered yes",
+  "Nada marcado": "Nothing selected",
+  "Ajustes finos (opcional)": "Fine-tuning (optional)",
+  "Foco extra": "Extra focus",
+  "Equipamentos que você prefere": "Equipment you prefer",
+  "Começar a treinar": "Start training" }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([
+  [/^(Feminino|Masculino|—), (\S+) anos, (\S+) (kg|lb), (\S+) cm$/, ([, s, i, p, u, a]) => `${{ Feminino: 'Female', Masculino: 'Male' }[s] || s}, ${i} years old, ${p.replace(',', '.')} ${u}, ${a} cm`],
+  [/^((?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom)(?:, (?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom))*) · (\d+) min$/, ([, d, m]) => `${d.split(', ').map((x) => ({ Seg: 'Mon', Ter: 'Tue', Qua: 'Wed', Qui: 'Thu', Sex: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' })[x]).join(', ')} · ${m} min`]]);
+/* treino esquecido, dose em tempo e esforço do cardio (31/12/2026) */
+{ const D = {
+  'Treino antigo em aberto': 'Old workout still open', 'Começar novo': 'Start new', '{n} min cada lado': '{n} min each side',
+  'esforço {n}–{n} de {n}': 'effort {n}–{n} out of {n}', 'esforço {n} de {n}': 'effort {n} out of {n}' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
+  [/^O Treino (\S+) de (\d+\/\d+) não foi concluído\. Se começar um novo, .+ na aba Treino\.$/, (m, t) => 'Workout ' + m[1] + ' from ' + t(m[2]) + ' was not finished. If you start a new one, the sets you logged in it will be discarded. To keep them, tap Cancel and finish the old workout in the Workout tab.']]);
+/* nível da corrida e dor que desce para a perna (31/12/2026) */
+{ const D = {
+  'O nível da corrida vem das corridas que você registrou. Se você já corre há mais tempo, mude acima.': 'Your running level comes from the runs you logged. If you have been running for longer, change it above.',
+  'Você registrou uma dor que pede evitar impacto.': 'You logged a pain that calls for avoiding impact.',
+  'Converse com um profissional antes de seguir este plano. Enquanto isso, prefira a sugestão de cardio do dia.': 'Talk to a professional before following this plan. Meanwhile, prefer the cardio suggestion of the day.',
+  'Dor que desce para a perna:': 'Pain that travels down the leg:',
+  'corrida e saltos ficam de fora. Procure uma avaliação antes de voltar ao impacto.': 'running and jumping are left out. Get assessed before going back to impact.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* troca de exercício: mais parecidos primeiro e faixa de repetições (01/01/2027) */
+{ const D = {
+  'Mais parecidos': 'Most similar', 'Outras opções': 'Other options', 'já está neste treino': 'already in this workout',
+  'Exercício trocado. Repetições: de {n}–{n} para {n}–{n}.': 'Exercise swapped. Reps: from {n}–{n} to {n}–{n}.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* novidades de janeiro e ajustes do lançamento (01/01/2027) */
+{ const D = {
+  "Atualização de janeiro de 2027": "January 2027 update",
+  "Cartão:": "Card:",
+  "Manter o peso": "Maintain my weight",
+  "As assinaturas não estão disponíveis agora. Tente de novo mais tarde.": "Subscriptions are not available right now. Try again later.",
+  "Responda 7 perguntas rápidas e o app monta tudo.": "Answer 7 quick questions and the app builds everything.",
+  "Você ainda não montou seu treino.": "You haven't built your workout yet.",
+  "Montar meu treino": "Build my workout",
+  "Halteres + Bola suíça": "Dumbbells + Swiss ball",
+  "Treino pronto em 7 perguntas": "Your workout in 7 questions",
+  "Uma pergunta por tela e o treino no fim. O que você já respondeu no MeuPrato não é perguntado de novo.": "One question per screen and your workout at the end. What you already answered in MeuPrato is not asked again.",
+  "Seis estilos de treino": "Six workout styles",
+  "Tradicional, Funcional, Cross Training, Circuito, Calistenia ou Híbrido. Para mudar, abra Treinos e toque em Trocar ou criar.": "Traditional, Functional, Cross Training, Circuit, Calisthenics or Hybrid. To change, open Workouts and tap Swap or create.",
+  "Troca de exercício mais certeira": "Smarter exercise swaps",
+  "A lista mostra primeiro os mais parecidos e ajusta as repetições só quando o novo exercício pede.": "The list shows the most similar ones first and adjusts the reps only when the new exercise needs it.",
+  "Cardio junto do treino": "Cardio with your workout",
+  "Quando faz parte do seu plano, o cardio aparece no fim da ficha, no seu nível, com botão para registrar.": "When it is part of your plan, cardio appears at the end of the workout, at your level, with a button to log it.",
+  "Apito no fim do descanso": "Beep at the end of the rest",
+  "O cronômetro apita quando o descanso acaba, com o app aberto na tela. O volume fica nos ajustes do topo.": "The timer beeps when the rest is over, with the app open on screen. The volume is in the settings at the top.",
+  "Nada fica esquecido": "Nothing gets forgotten",
+  "Ao concluir o treino, o app mostra o que ficou em branco e deixa você voltar para preencher.": "When you finish a workout, the app shows what was left blank and lets you go back and fill it in.",
+  "Cuidados no seu treino": "Care in your workout",
+  "Gestação, pressão alta, diabetes, osteoporose e dores mudam os exercícios e o cardio, com avisos próprios.": "Pregnancy, high blood pressure, diabetes, osteoporosis and pain change the exercises and the cardio, with specific notices." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* termos: CPF na lista de dados (01/01/2027) */
+{ const D = {
+  "CPF: só para pagar, usado no Mercado Pago e na nota fiscal; você pode apagar no Perfil.": "CPF (Brazilian tax ID): only for payments, used by Mercado Pago and on the invoice; you can delete it in Profile.",
+  "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* revisão dos exercícios (1º/1/2027): passo a passo completo e correções */
+{ const D = {
+  "A ilustração mostra com elástico; na polia o movimento é o mesmo.": "The illustration shows a resistance band; on the cable the movement is the same.",
+  "A ilustração mostra a rosca alternada; aqui os dois braços sobem juntos.": "The illustration shows the alternating curl; here both arms go up together.",
+  "A ilustração mostra a barra reta; com a barra W o movimento é o mesmo.": "The illustration shows the straight bar; with the EZ bar the movement is the same.",
+  "A ilustração mostra com halter; na polia o movimento é o mesmo.": "The illustration shows a dumbbell; on the cable the movement is the same.",
+  "A ilustração mostra a barra reta; com a barra V o movimento é o mesmo.": "The illustration shows the straight bar; with the V-bar the movement is the same.",
+  "Deitado de bruços, elástico no tornozelo e preso em um ponto baixo atrás dos pés.": "Lying face down, band around the ankle and anchored at a low point behind your feet.",
+  "Deitado de bruços, elástico no tornozelo e preso em um ponto baixo e firme, atrás dos pés.": "Lying face down, band around the ankle and anchored at a low, solid point behind your feet.",
+  "Dobre o joelho levando o calcanhar em direção ao glúteo.": "Bend the knee, bringing the heel toward the glute.",
+  "Em pé, pés na largura dos ombros, pesos apoiados na altura dos ombros.": "Stand with feet shoulder-width apart, weights held at shoulder height.",
+  "Agache com o tronco firme e os calcanhares no chão.": "Squat with a firm torso and heels on the floor.",
+  "Suba com força e aproveite o impulso para empurrar os pesos acima da cabeça.": "Drive up hard and use the momentum to press the weights overhead.",
+  "Traga os pesos de volta aos ombros e emende a próxima repetição.": "Bring the weights back to your shoulders and flow into the next rep.",
+  "Em pé, barra apoiada na frente dos ombros, mãos pouco além da largura deles.": "Stand with the bar resting on the front of your shoulders, hands just outside shoulder width.",
+  "Flexione um pouco os joelhos, com o tronco reto.": "Bend your knees slightly, torso upright.",
+  "Estenda as pernas com força e empurre a barra acima da cabeça.": "Extend your legs hard and press the bar overhead.",
+  "Desça a barra aos ombros com controle, amortecendo com os joelhos.": "Lower the bar to your shoulders with control, absorbing with your knees.",
+  "Em posição de flexão, mãos segurando os halteres no chão e pés afastados.": "In a push-up position, hands gripping the dumbbells on the floor and feet apart.",
+  "Puxe um halter até a cintura sem girar o quadril.": "Row one dumbbell to your waist without rotating your hips.",
+  "Apoie de volta e repita com o outro braço.": "Put it back down and repeat with the other arm.",
+  "Em pé de frente para um banco firme, um halter em cada mão.": "Stand facing a sturdy bench, a dumbbell in each hand.",
+  "Apoie o pé inteiro no banco e suba empurrando com essa perna.": "Place your whole foot on the bench and step up by pushing with that leg.",
+  "Desça devagar, sem impulso da perna de trás. Complete e troque de perna.": "Step down slowly, without pushing off the back leg. Finish the reps and switch legs.",
+  "Deitado de costas, kettlebell em uma mão com o braço estendido para cima; joelho desse lado dobrado.": "Lie on your back, kettlebell in one hand with the arm straight up; knee on that side bent.",
+  "Apoie o cotovelo do outro braço, depois a mão, e sente-se olhando para o peso.": "Prop yourself on the other elbow, then the hand, and sit up with your eyes on the weight.",
+  "Eleve o quadril, passe a perna estendida para trás e fique de joelhos.": "Lift your hips, sweep the straight leg back and come to a kneeling position.",
+  "Levante-se com o braço sempre estendido acima da cabeça.": "Stand up, keeping the arm straight overhead the whole time.",
+  "Faça o caminho de volta, um passo de cada vez, até deitar.": "Reverse the path, one step at a time, until you are lying down.",
+  "De lado para a polia ou o elástico preso no alto, segure com as duas mãos.": "Stand side-on to the cable or band anchored up high and hold it with both hands.",
+  "Gire o tronco puxando na diagonal, do alto até o lado do quadril oposto, com os braços quase estendidos.": "Rotate your torso, pulling diagonally from up high to the opposite hip, arms almost straight.",
+  "Volte devagar. Complete e troque de lado.": "Return slowly. Finish the reps and switch sides.",
+  "Deitado de costas, braços estendidos atrás da cabeça e pernas esticadas.": "Lie on your back, arms extended behind your head and legs straight.",
+  "Cole a lombar no chão e tire do chão as pernas e os ombros.": "Press your lower back into the floor and lift your legs and shoulders.",
+  "Segure respirando. Se a lombar descolar, suba as pernas ou dobre os joelhos.": "Hold and keep breathing. If your lower back lifts, raise your legs or bend your knees.",
+  "Mãos nas paralelas, braços estendidos e ombros longe das orelhas.": "Hands on the parallel bars, arms straight and shoulders away from your ears.",
+  "Tire os pés do chão e estique as pernas à frente, na altura do quadril.": "Lift your feet and extend your legs in front of you at hip height.",
+  "Segure o tempo indicado. Se for difícil, mantenha os joelhos dobrados.": "Hold for the prescribed time. If it is hard, keep your knees bent.",
+  "Mãos no chão e pés em um banco, quadril alto e pernas quase retas.": "Hands on the floor and feet on a bench, hips high and legs almost straight.",
+  "Dobre os cotovelos e desça a cabeça em direção ao chão, entre as mãos.": "Bend your elbows and lower your head toward the floor, between your hands.",
+  "Empurre o chão até estender os braços.": "Push the floor away until your arms are straight.",
+  "Mãos no chão na largura dos ombros, perto de uma parede livre.": "Hands on the floor at shoulder width, close to a clear wall.",
+  "Suba os pés pela parede até o corpo ficar alinhado, com os braços estendidos.": "Walk your feet up the wall until your body is aligned, arms straight.",
+  "Segure com o abdômen firme e respirando.": "Hold with your abs braced and keep breathing.",
+  "Desça um pé de cada vez, com controle.": "Bring down one foot at a time, with control.",
+  "Em pé em uma perna, segurando em um apoio firme, a outra perna à frente.": "Stand on one leg, holding a sturdy support, the other leg in front.",
+  "Agache devagar, levando o quadril para trás, até onde controlar.": "Squat slowly, sending your hips back, as far as you can control.",
+  "Suba empurrando com o pé inteiro, usando o apoio só para ajudar. Troque de perna.": "Stand up by pushing through the whole foot, using the support only for help. Switch legs.",
+  "Posição de flexão com as mãos bem mais abertas que os ombros.": "Push-up position with hands much wider than your shoulders.",
+  "Desça levando o peito em direção a uma das mãos, com o outro braço quase estendido.": "Lower your chest toward one hand, keeping the other arm almost straight.",
+  "Empurre de volta ao centro e repita para o outro lado.": "Push back to the center and repeat on the other side." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* dor nos exercícios por tempo (01/01/2027) */
+{ const D = {
+  "Na última vez a dor foi {n}/{n}: segure menos tempo ou troque o exercício.": "Last time the pain was {n}/{n}: hold for less time or swap the exercise.",
+  "A dor piorou depois do último treino: segure menos tempo hoje.": "The pain got worse after the last workout: hold for less time today." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* privacidade e exclusão da conta (01/01/2027) */
+{ const D = {
+  "sua conta e todos os seus dados nos dois apps (MeuPrato e MeuTreino): perfil, planos, registros, treinos, avaliações, fotos e comentários enviados. Não dá para desfazer.": "deletes your account and all your data in both apps (MeuPrato and MeuTreino): profile, plans, logs, workouts, assessments, photos and the comments you sent. This can't be undone.",
+  "Sua conta foi apagada, mas não os comentários que você enviou.": "Your account was deleted, but not the comments you sent.",
+  "Só você vê sua dieta, sua saúde e suas fotos.": "Only you can see your diet, health data and photos.",
+  "O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.": "MeuPrato is an educational tool: it suggests meal plans based on equations and scientific studies. It is not a consultation or a prescription and does not replace a dietitian or a doctor. Only you can see your diet, workouts, health data and photos. The administrator can see your name, email, app usage, subscription and comments.",
+  "O MeuTreino é uma ferramenta educativa: sugere treinos a partir de diretrizes e estudos científicos. Não é avaliação nem prescrição e não substitui um profissional de Educação Física (CREF) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.": "MeuTreino is an educational tool: it suggests workouts based on guidelines and scientific studies. It is not an assessment or a prescription and does not replace an exercise professional or a doctor. Only you can see your diet, workouts, health data and photos. The administrator can see your name, email, app usage, subscription and comments." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

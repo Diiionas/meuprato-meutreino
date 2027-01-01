@@ -68,7 +68,13 @@ const T = {
   'Carga da série {n}': 'Weight for set {n}', 'Apito com a tela bloqueada': 'Beep with the screen locked',
   'Durante o descanso, o app toca um áudio silencioso que termina no apito, para ele tocar mesmo com a tela bloqueada. Como todo áudio, isso pausa a música de outros apps (Spotify, YouTube…) até o fim de cada descanso. No iPhone, funciona melhor pelo Safari do que pelo app instalado na tela de início.': 'During rest, the app plays silent audio that ends in the beep, so it sounds even with the screen locked. Like any audio, this pauses music from other apps (Spotify, YouTube…) until each rest ends. On iPhone, it works best in Safari rather than the app installed on the Home Screen.',
   'Apito com a tela bloqueada ligado.': 'Beep with the screen locked is on.', 'Apito com a tela bloqueada desligado.': 'Beep with the screen locked is off.', 'Ligar': 'Turn on',
+  // estilos de treino (30/12/2026)
+  'Sem peso: desça em {n} segundos, suba rápido e pare quando ainda daria para fazer {n} ou {n} repetições.': 'No weights: lower for {n} seconds, come up fast and stop when you could still do {n} or {n} more reps.',
+  '+ {n} min de circuito no final': '+ {n}-min circuit at the end', '+ {n} min de condicionamento no final': '+ {n} min of conditioning at the end',
 };
 const D = Object.fromEntries(Object.entries(T).map(([k, v]) => [h32(k), v]));
-fs.writeFileSync('public-treino/i18n/i18n-sessao.js', '/* traduções do treino em andamento (barra de tempo, técnicas, conjugados), unidade por exercício e CPF (dez/2026) */\nI18N.add(' + JSON.stringify(D) + ');\n');
+fs.writeFileSync('public-treino/i18n/i18n-sessao.js', '/* traduções do treino em andamento (barra de tempo, técnicas, conjugados), unidade por exercício e CPF (dez/2026) */\nI18N.add(' + JSON.stringify(D) + `);
+/* circuito final do funcional: frase com uma lista de exercícios que muda a cada dia */
+I18N.pat([[/^Faça em sequência, (\\d+) segundos de esforço e (\\d+) de descanso, e repita até fechar o tempo: (.+)\\. Ritmo forte, mas com a técnica sempre limpa\\.$/, ([, a, b, l], tr) => 'Do these in a row, ' + a + ' seconds of work and ' + b + ' of rest, and repeat until time is up: ' + l.split(' → ').map((x) => tr(x)).join(' → ') + '. Strong pace, but always with clean technique.']]);
+`);
 console.log(Object.keys(D).length, 'traduções');

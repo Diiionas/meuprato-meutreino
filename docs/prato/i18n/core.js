@@ -85,13 +85,15 @@ I.t=s=>tr(String(s));
 const ATTR=['placeholder','title','aria-label','alt'],FORA='script,style,textarea,[contenteditable],[data-i18n-off],code,pre';
 const FORA_A='script,style,[data-i18n-off],code,pre';
 const OT=new WeakMap(),OA=new WeakMap();
+/* com o app em português ainda não se conhece a tradução: não memoriza (memorizar "inglês = português" impedia a troca para inglês) */
+const semTrad=(v,pt,en)=>I.lang!=='en'&&en===v&&pt===v;
 function noTexto(n){const p=n.parentElement;if(!p||p.closest(FORA))return;const v=n.data,o=OT.get(n);
   if(o&&(v===o.en||v===o.pt)){const w=I.lang==='en'?o.en:o.pt;if(v!==w)n.data=w;return}
-  const en=tr(v);let pt=v;if(en===v&&I.R){const c=v.replace(/\s+/g,' ').trim(),b=I.R.get(c);if(b)pt=v.replace(v.trim(),b)}OT.set(n,{pt,en});if(I.lang==='en'&&en!==v)n.data=en;else if(I.lang!=='en'&&pt!==v)n.data=pt}
+  const en=tr(v);let pt=v;if(en===v&&I.R){const c=v.replace(/\s+/g,' ').trim(),b=I.R.get(c);if(b)pt=v.replace(v.trim(),b)}if(semTrad(v,pt,en)){OT.delete(n);return}OT.set(n,{pt,en});if(I.lang==='en'&&en!==v)n.data=en;else if(I.lang!=='en'&&pt!==v)n.data=pt}
 function noAttr(el){if(el.closest(FORA_A))return;let m=OA.get(el);for(const a of ATTR){const v=el.getAttribute(a);if(v==null)continue;const o=m&&m[a];
     if(o&&(v===o.en||v===o.pt)){const w=I.lang==='en'?o.en:o.pt;if(v!==w)el.setAttribute(a,w);continue}
-    const en=tr(v);let pt=v;if(en===v&&I.R){const b=I.R.get(v.trim());if(b)pt=b}if(!m){m={};OA.set(el,m)}m[a]={pt,en};if(I.lang==='en'&&en!==v)el.setAttribute(a,en);else if(I.lang!=='en'&&pt!==v)el.setAttribute(a,pt)}
-  if(el.tagName==='INPUT'&&/^(button|submit)$/i.test(el.type)&&el.value){const v=el.value,o=m&&m.value;if(o&&(v===o.en||v===o.pt)){const w=I.lang==='en'?o.en:o.pt;if(v!==w)el.value=w}else{const en=tr(v);if(!m){m={};OA.set(el,m)}m.value={pt:v,en};if(I.lang==='en')el.value=en}}}
+    const en=tr(v);let pt=v;if(en===v&&I.R){const b=I.R.get(v.trim());if(b)pt=b}if(semTrad(v,pt,en)){if(m)delete m[a];continue}if(!m){m={};OA.set(el,m)}m[a]={pt,en};if(I.lang==='en'&&en!==v)el.setAttribute(a,en);else if(I.lang!=='en'&&pt!==v)el.setAttribute(a,pt)}
+  if(el.tagName==='INPUT'&&/^(button|submit)$/i.test(el.type)&&el.value){const v=el.value,o=m&&m.value;if(o&&(v===o.en||v===o.pt)){const w=I.lang==='en'?o.en:o.pt;if(v!==w)el.value=w}else if(I.lang!=='en'){if(m)delete m.value}else{const en=tr(v);if(!m){m={};OA.set(el,m)}m.value={pt:v,en};if(I.lang==='en')el.value=en}}}
 function varre(root){if(!root)return;if(root.nodeType===3){noTexto(root);return}if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
   if(root.nodeType===1){if(root.matches(FORA)){if(!root.matches(FORA_A))noAttr(root);return}noAttr(root)}
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{if(n.nodeType===1&&n.matches(FORA)){if(!n.matches(FORA_A))noAttr(n);return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});
@@ -132,7 +134,11 @@ I.opcoes=()=>`<div class="langopts" role="radiogroup" aria-label="Language / Idi
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b){e.preventDefault();I.set(b.dataset.lang);document.querySelectorAll('.langpop').forEach(x=>x.remove());return}
   const m=e.target.closest&&e.target.closest('[data-lang-menu]');document.querySelectorAll('.langpop').forEach(x=>x.remove());
   if(m){e.preventDefault();const r=m.getBoundingClientRect(),p=document.createElement('div');p.className='langpop';p.setAttribute('data-i18n-off','');p.innerHTML=I.opcoes();
-    document.body.appendChild(p);const w=p.offsetWidth;p.style.top=(r.bottom+6+window.scrollY)+'px';p.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';p.querySelector('[aria-checked="true"]')?.focus()}},true);
+    /* dentro de uma janela modal (Configurações), o menu precisa nascer nela: fora, fica atrás e não recebe toque */
+    const jan=m.closest('dialog[open]');(jan||document.body).appendChild(p);const w=p.offsetWidth,x=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w));
+    if(jan){const j=jan.getBoundingClientRect(),h=p.offsetHeight,y=r.bottom+6+h>Math.min(j.bottom,window.innerHeight)?r.top-6-h:r.bottom+6;p.style.top=(y-j.top-jan.clientTop+jan.scrollTop)+'px';p.style.left=(x-j.left-jan.clientLeft+jan.scrollLeft)+'px'}
+    else{p.style.top=(r.bottom+6+window.scrollY)+'px';p.style.left=x+'px'}
+    p.querySelector('[aria-checked="true"]')?.focus()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.langpop').forEach(x=>x.remove())});
 /* coleta de textos sem tradução (testes) */
 if(/[?&]i18ncoleta=1/.test(location.search)||(()=>{try{return localStorage.getItem('i18n_coleta')==='1'}catch(_){return false}})()){I.coletar=true;

@@ -118,7 +118,7 @@ export function TelaDieta() {
   const comparar = (
     <div className="card dt-cmp" data-cortado="" data-dobra="">
       <div className="chead"><h3>Comparar alimentos</h3></div>
-      <p className="note dt-cmpnota">Veja lado a lado calorias e macronutrientes de dois alimentos e quanto de um equivale ao outro.</p>
+      <p className="note dt-cmpnota">Compare calorias e macros de dois alimentos.</p>
       <button className="btn sec sm" onClick={() => dlg.abrir(<Comparar F={F} />)}>Comparar</button>
     </div>
   );

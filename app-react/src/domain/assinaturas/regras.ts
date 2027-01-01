@@ -10,13 +10,19 @@ export const NOME_APP: Record<App, string> = { prato: 'MeuPrato', treino: 'MeuTr
 
 export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null;
   /** dia em que as vendas abrem (AAAA-MM-DD); antes dele ninguém começa um plano novo. Vazio = abertas (dez/2026) */ abreEm?: string;
-  /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null;
-  /** endereço do servidor do aviso de fim do descanso (MeuTreino). Preenchido no painel, nunca no código */ servidorAviso?: string }
+  /** calorias por foto (functions/foto-prato). Ausente = desligada e invisível (dez/2026) */ fotoPrato?: boolean;
+  /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null }
 export interface Vendedor { nome?: string; doc?: string; endereco?: string; email?: string }
 export interface Promo { plano: string; preco: number; meses?: number; validade?: number; /** oferta de lançamento: só para as primeiras N pessoas que pagarem (dez/2026) */ vagas?: number }
 
 /** Planos de 1, 3, 6 ou 12 meses (dez/2026); os antigos só têm periodo 'mensal' ou 'anual'. Mesma regra do servidor. */
-export const mesesPlano = (p: { meses?: number; periodo?: string } | null | undefined): number => ([1, 3, 6, 12].includes(+(p?.meses ?? 0)) ? +p!.meses! : p?.periodo === 'anual' ? 12 : 1);
+export const mesesPlano = (p: { meses?: number; periodo?: string } | null | undefined): number => ([1, 3, 6, 12].includes(+(p?.meses ?? 0)) ? +p!.meses! : ({ anual: 12, semestral: 6, trimestral: 3 } as Record<string, number>)[p?.periodo ?? ''] ?? 1);
+/** quanto vale o preço: Pix paga um período (" por 3 meses"); cartão se repete ("/3 meses") */
+export const textoPeriodo = (p: { meses?: number; periodo?: string }, px: boolean, en: boolean): string => {
+  const m = mesesPlano(p);
+  if (px) return en ? ` for ${({ 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year' } as Record<number, string>)[m]}` : ` por ${({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' } as Record<number, string>)[m]}`;
+  return `/${({ 1: 'mês', 3: '3 meses', 6: '6 meses', 12: 'ano' } as Record<number, string>)[m]}`;
+};
 export const diasPlano = (p: { meses?: number; periodo?: string } | null | undefined): number => ({ 1: 30, 3: 91, 6: 182, 12: 365 } as Record<number, number>)[mesesPlano(p)]!;
 /** assinatura que já usou a oferta (teve pagamento aprovado) */
 export const promoPaga = (a: Assinatura): boolean => !!(a.promo && !a.simulada && (a.ultimoPagamento || (a.status === 'ativa' && a.vencimento)));
@@ -106,8 +112,4 @@ export function avisoPlanoInfo(E: EstadoVendas, app: App, hj: string, agoraMs: n
   if (st === 'ativa' && mp && a.proximaCobranca) { const c = diasAte(a.proximaCobranca, hj); if (c != null && c >= 0 && c <= 3) return { k: 'cob' + a.id + a.proximaCobranca, so: 'inicio', t: 'Próxima cobrança automática em', dt: a.proximaCobranca, s: 'Renovação automática pelo Mercado Pago.' }; }
   if (st === 'expirada' && d != null && d >= -30 && !assAtiva(E, app, hj)) return { k: 'exp' + a.id, cls: 'erro', t: 'Seu plano venceu em', dt: a.vencimento, s: 'Assine de novo para continuar.' };
   return null;
-}
-/** servidor do aviso do descanso: só aceita um endereço https simples, sem usuário, senha nem caminho */
-export function enderecoServidor(v: unknown): string {
-  try { const u = new URL(String(v || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.origin : ''; } catch { return ''; }
 }

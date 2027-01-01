@@ -72,7 +72,7 @@ export function CardPartes({ m }: { m: Metas }) {
         <li><b>Exercício:</b>{` pelos ${ex.fonte}, com valores médios de gasto por atividade (Compêndio de Atividades Físicas).`}</li>
         <li><b>Dia a dia:</b> é o que sobra (andar, ficar em pé, tarefas). É a parte que mais varia entre as pessoas.</li>
       </ul>
-      <p className="note pg-nota0">{`O gasto total tem margem de cerca de 15% (±${n0(m.get * 0.15)} kcal). Em dietas longas, o corpo pode gastar um pouco menos do que o previsto (adaptação metabólica). Por isso o app compara o que você come com a tendência do seu peso no card "Gasto estimado pelos seus dados".`}</p>
+      <p className="note pg-nota0">{`O gasto total tem margem de cerca de 15% (±${n0(m.get * 0.15)} kcal).`}</p>
     </div>
   );
 }
@@ -85,7 +85,8 @@ export function CardEsportiva({ m }: { m: Metas }) {
   const cg0 = cargaSemanal(c);
   const h = cg0.min / 60;
   const res = /corr|cicl|bike|nata|tri|marat|remo/i.test(c.cad.modalidade || '');
-  const fx = h < 3 ? [3, 5] : h <= 7 ? [5, 7] : res ? [6, 10] : [5, 7];
+  // Burke et al. (2011): 5 a 7 g/kg é para cerca de 1 hora POR DIA; poucas horas por semana ficam na faixa leve
+  const fx = h < 5 ? [3, 5] : h <= 10 ? [5, 7] : res ? [6, 10] : [5, 7];
   const cg = m.carb / m.peso;
   const nr = c.plano ? c.plano.refeicoes.length : 0;
   const pm = c.plano ? c.plano.refeicoes.map((r) => ({ n: r.nome, p: soma(r.itens).p })) : [];

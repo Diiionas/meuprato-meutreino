@@ -5,8 +5,10 @@
 import type { ReactNode } from 'react';
 import { EX } from '../../../domain/treino/dados/biblioteca';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
+import { diaNoLocal } from '../../../domain/treino/troca';
 import { fmtR, grupoEx, kgf, sugestao, ultimo } from '../../../domain/treino/progressao';
 import { tempoDia } from '../../../domain/treino/montagem';
+import { cardioDoTreino } from '../../../domain/treino/cardioTreino';
 import { sessL, type CtxHist } from '../../../domain/treino/sessoes';
 import { addD, nf } from '../../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../../shared/lib/unidades';
@@ -26,6 +28,8 @@ interface Props {
   alvo: number;
   minSemana: number;
   prontidao: ReactNode;
+  /** dia do treino em andamento (o botão vira "Continuar") */
+  andamento?: string | null;
   comecar(): void;
   abrirDia(d: string): void;
   abrirMes(): void;
@@ -69,7 +73,7 @@ function ultimaTxt(c: CtxHist, exId: string, u: UnidadePeso): string {
 export function InicioMisturaT(P: Props) {
   const { c, u, px } = P;
   const brutos = exsDoDia(c as never, px, P.loc);
-  const linhas = px.slots.map((sl, i) => ({ sl, ex: brutos[i] })).filter((x) => !!x.ex);
+  const linhas = diaNoLocal(c as never, px, P.loc, brutos).slots.map((sl, i) => ({ sl, ex: brutos[i] })).filter((x) => !!x.ex);
   const gruposHoje = [...new Set(linhas.map((x) => grupoEx(x.ex!)).filter((g): g is string => !!g))];
   const rec = recuperacao(c, c.hoje);
   const outros = Object.keys(rec).filter((g) => !gruposHoje.includes(g)).sort((a, b) => rec[a]! - rec[b]!);
@@ -77,6 +81,7 @@ export function InicioMisturaT(P: Props) {
   const pct = (g: string) => rec[g] ?? 100;
   const cansados = gruposHoje.filter((g) => pct(g) < 70);
   const sessoes = sessL(c);
+  const cardio = cardioDoTreino(c, px, P.loc);
   const sessDia = new Map(sessoes.map((s) => [s.data, s]));
   const diasSem = (c.cfg.diasSem as number[] | undefined) || [];
 
@@ -99,6 +104,7 @@ export function InicioMisturaT(P: Props) {
           </div>
           <h2>{`Treino ${px.k}`}</h2>
           <p className="mt14-workout-meta">{`${px.nome ? px.nome + ' · ' : ''}${linhas.length} exercícios · ${tempoDia(px)} min`}</p>
+          {cardio && !cardio.feito ? <p className="mt14-workout-meta">{cardio.extra ? `+ ${cardio.min} min de cardio no fim` : `Inclui ${cardio.min} min de cardio no fim`}</p> : null}
           {linhas.length > 0 && (
             <table className="mt14-exercises">
               <thead><tr><th scope="col">Exercício</th><th scope="col">Última vez</th><th scope="col">Hoje</th></tr></thead>
@@ -112,7 +118,7 @@ export function InicioMisturaT(P: Props) {
           )}
           {linhas.length > 3 ? <a className="mt14-link mt14-all" href="#treino">{`Ver os ${linhas.length} exercícios`}</a> : null}
           {P.ehDia ? null : <p className="mt14-rest">Hoje não é um dos seus dias de treino. Descansar também faz parte do plano.</p>}
-          <button type="button" className="btn mt14-primary" data-act="comecar" data-k={px.k} onClick={P.comecar}><IcoT k="play" />{P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}</button>
+          <button type="button" className="btn mt14-primary" data-act="comecar" data-k={px.k} onClick={P.comecar}><IcoT k="play" />{P.andamento ? `Continuar Treino ${P.andamento}` : P.ehDia ? `Começar Treino ${px.k}` : 'Treinar mesmo assim'}</button>
         </section>
       )}
 
@@ -148,7 +154,7 @@ export function InicioMisturaT(P: Props) {
               </div>
             ))}
           </div>
-          <p className="mx-nota">Estimativa pelo tempo desde o último treino de cada grupo (cerca de 72 h para recuperar).</p>
+          <p className="mx-nota">Estimativa pelo tempo de descanso.</p>
         </section>
       ) : null}
 

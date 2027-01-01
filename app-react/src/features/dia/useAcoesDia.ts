@@ -57,13 +57,15 @@ export function useAcoesDia() {
     [c, s, gravarDia, toast],
   );
 
-  async function registrarAlimento(item: ItemRefeicao) {
+  const registrarAlimento = (item: ItemRefeicao) => registrarAlimentos([item]);
+  async function registrarAlimentos(itens: readonly ItemRefeicao[]) {
     const d = hoje();
     const dia = s.dadosAtuais().dias[d];
-    const alimentos = [...(dia?.alimentos ?? []), { ...item, id: crypto.randomUUID() }];
+    const alimentos = [...(dia?.alimentos ?? []), ...itens.map((item) => ({ ...item, id: crypto.randomUUID() }))];
     const ok = await gravarDia(d, { alimentos });
-    if (ok) toast('Alimento registrado.');
+    if (ok) toast(itens.length > 1 ? 'Alimentos registrados.' : 'Alimento registrado.');
     else toast('Não consegui salvar o alimento.', true);
+    return ok;
   }
 
   async function removerAlimento(id: string) {
@@ -74,5 +76,5 @@ export function useAcoesDia() {
     if (!(await gravarDia(d, { alimentos }))) toast('Não consegui salvar a remoção.', true);
   }
 
-  return { marcarRefeicao, agua, gravarDia, registrarAlimento, removerAlimento };
+  return { marcarRefeicao, agua, gravarDia, registrarAlimento, registrarAlimentos, removerAlimento };
 }
