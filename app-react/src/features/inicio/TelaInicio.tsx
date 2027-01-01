@@ -137,7 +137,7 @@ export function TelaInicio() {
     if (s.estado.demo || !ok || rdDia(c, d)) return;
     if (!podeAbrirSozinha(d)) return;
     const t = setTimeout(() => {
-      if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open]')) dlg.abrir(<FormProntidao />);
+      if (location.hash.replace('#', '') in { '': 1, inicio: 1 } && !document.querySelector('dialog[open],#rsSheet,#bloqOv')) dlg.abrir(<FormProntidao />);
     }, 700);
     return () => clearTimeout(t);
     // só ao abrir a tela

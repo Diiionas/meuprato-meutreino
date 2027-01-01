@@ -152,3 +152,8 @@
 .ponto-av{display:inline-block;flex:none;width:8px;height:8px;margin-left:6px;border-radius:50%;background:light-dark(#B86E00,#F0B75A)}
 nav.bottom#navBottom .ponto-av{position:absolute;top:6px;left:50%;margin-left:12px}
 nav.bottom#navBottom a:has(.ponto-av){position:relative}
+
+/* botão do cartão "Vamos montar...": branco sobre a cor do app, para não se confundir com o fundo (01/01/2027) */
+:root[data-tema=mistura][data-app] .card.hero .btn{background:#FFFFFF;color:var(--acao2)}
+/* "Recuperação": o título não encolhe, então o texto ao lado quebra linha em vez de passar por cima dele */
+:root[data-tema=mistura] .mx-rec-h b{flex:none}

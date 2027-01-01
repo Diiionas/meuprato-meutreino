@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { COMPAT } from '../../domain/treino/compat';
-import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diaPorExtenso, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, vendasPausadas, type App, type Assinatura, type Vendedor } from '../../domain/assinaturas/regras';
+import { assAtiva, assRecente, diasPlano, mesesPlano, avisoPlanoInfo, cobranca, diaPorExtenso, diasDepois, diasTeste, diasRestantes, emTeste, fimTeste, fmtRS, gatewayMP, NOME_APP, pixVelho, promoAtiva, stAss, textoPeriodo, vendasPausadas, type App, type Assinatura, type Vendedor } from '../../domain/assinaturas/regras';
 import { chamarFn } from '../../services/pagamentos/funcoes';
 import { useGarantirCpf } from './Cpf';
 import { registrarEvento } from '../../services/uso';
@@ -90,7 +90,7 @@ export function Planos({ L, app }: { L: PlanoPub[]; app: App }) {
       </div>
     ) : teste ? (
       <button className={`btn ${promo ? '' : 'sm'}`} data-act="assinar-teste" disabled={!!ja} onClick={() => void a.assinarTeste(id, !!promo)}>{ja ? 'Você já tem um plano ativo' : promo ? 'Quero a oferta (teste, sem cobrança)' : 'Assinar (teste, sem cobrança)'}</button>
-    ) : <span className="note">Assinaturas a partir de 3 de janeiro.</span>;
+    ) : <span className="note">As assinaturas não estão disponíveis agora. Tente de novo mais tarde.</span>;
   const f = fimTeste(E);
   if (!COMPAT.original) return <PlanosPorPeriodo L={L} pr={pp && pr ? pr : null} pp={pp} bt={bt} mp={mp} pix={pix} teste={!!teste} vendedor={E.vendas?.vendedor} cupom={mp && !ja && !pausada ? { valor: cupom, mudar: setCupom } : undefined} />;
   return (
@@ -256,7 +256,7 @@ export function CardSeuPlano({ semVerPlanos = false, dobra }: { semVerPlanos?: b
     : st === 'recusado' ? 'A cobrança não foi aprovada. O Mercado Pago tenta de novo nos próximos dias; confira o cartão na sua conta do Mercado Pago ou assine com outro cartão.'
     : st === 'pausada' ? `A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada lá.${a.vencimento && a.vencimento >= hj ? ' O acesso continua até ' + br(a.vencimento) + '.' : ''}` : '';
   const pill = ({ ativa: 'ativo', pendente: 'pendente', recusado: 'recusado', pausada: 'pausada', cancelada: 'cancelada', cancelada_acesso: 'cancelada', expirada: 'vencida' } as Record<string, string>)[st] || st;
-  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${px ? (en ? ` for ${({ 1: '1 month', 3: '3 months', 6: '6 months', 12: '1 year' } as Record<number, string>)[mesesPlano(a)]}` : ` por ${({ 1: '1 mês', 3: '3 meses', 6: '6 meses', 12: '1 ano' } as Record<number, string>)[mesesPlano(a)]}`) : `/${a.periodo === 'anual' ? 'ano' : 'mês'}`}` : '';
+  const valor = a.valor != null ? ` · ${fmtRS(a.valor)}${textoPeriodo(a, px, en)}` : '';
   return (
     <div {...cardProps}>
       {cab(<span className={`pill${st === 'ativa' ? ' ok' : ''}`}>{pill}</span>)}

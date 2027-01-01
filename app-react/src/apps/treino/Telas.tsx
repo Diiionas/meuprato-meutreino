@@ -63,6 +63,15 @@ export function Telas({ d }: { d: DadosTreino }) {
   const priv = usePrivacidade({ app: 'treino', banco: s.banco, usuario: estado.usuario, demo: estado.demo });
   const perfil = useTelaPerfil(c, u, treino.local, vendas.E, nov, priv);
   dorRef.current = perfil.dorAplicarCfg;
+  // fora do Perfil, o pedido "só o Perfil" acaba: "Começar agora" volta a abrir o questionário
+  // links diretos para o Perfil (menu, Configurações, tela de assinatura) mostram o Perfil, não o questionário
+  const perfilRef = useRef(perfil); perfilRef.current = perfil;
+  useEffect(() => {
+    const h = (e: MouseEvent) => { const a = (e.target as Element).closest('a[href="#perfil"]'); if (a && !a.hasAttribute('data-act')) perfilRef.current.verPerfil(true); };
+    document.addEventListener('click', h, true);
+    return () => document.removeEventListener('click', h, true);
+  }, []);
+  useEffect(() => { if (view !== 'perfil') perfil.verPerfil(false); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const montar = useTelaMontar(c, perfil);
   // folha "O que você quer registrar?" (botão Registrar das sub-abas)
   const [folha, setFolha] = useState<string | null>(null);
@@ -96,7 +105,7 @@ export function Telas({ d }: { d: DadosTreino }) {
       demo={estado.demo}
       nome={estado.usuario?.nome ?? ''}
       email={estado.usuario?.email ?? ''}
-      onAcao={(a) => { if (a === 'sair') void s.sair(); else if (a === 'meu-plano') ac.abrirMeuPlano(); else if (a === 'novidades') nov.mostraNovidades(); }}
+      onAcao={(a) => { if (a === 'sair') void s.sair(); else if (a === 'meu-plano') ac.abrirMeuPlano(); else if (a === 'perfil') perfil.verPerfil(true); else if (a === 'novidades') nov.mostraNovidades(); }}
       bloqueio={<><Bloqueio view={view} /><FolhaRegistroT html={folha} fechar={() => setFolha(null)} acoes={{
         comecar: treino.comecar, irTreino: () => { location.hash = '#treino'; }, aeReg: () => aerobio.abrirReg('', '', '', ''),
         dor: () => perfil.abrirDor(null), salvarPeso: (id, fecharFolha) => void salvarPesoT(id, fecharFolha),

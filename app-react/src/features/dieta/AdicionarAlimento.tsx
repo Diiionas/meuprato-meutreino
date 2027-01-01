@@ -190,7 +190,7 @@ export function AdicionarAlimento({ F, R, nomeRef, bebida, camera, registro, onA
             <p className="msgline" id="cbMsg" role="status">
               {msgCb == null ? '' : msgCb.tipo === 'texto' ? msgCb.texto : msgCb.tipo === 'ok' ? (
                 <>
-                  Encontrado: <b>{msgCb.produto.n}</b>{` · ${msgCb.produto.k} kcal, P ${nf(+msgCb.produto.p, 1)} g, C ${nf(+msgCb.produto.c, 1)} g, G ${nf(+msgCb.produto.g, 1)} g a cada 100 g. Ajuste a quantidade e toque em Adicionar. `}
+                  Encontrado: <b>{msgCb.produto.n}</b>{` · ${msgCb.produto.k} kcal, P ${nf(+msgCb.produto.p, 1)} g, C ${nf(+msgCb.produto.c, 1)} g, G ${nf(+msgCb.produto.g, 1)} g a cada 100 g. Ajuste a quantidade e toque em ${registro ? 'Registrar' : 'Adicionar'}. `}
                   <small>Dados: <a href={`https://world.openfoodfacts.org/product/${msgCb.codigo}`} target="_blank" rel="noopener">Open Food Facts</a> (ODbL), preenchidos pela comunidade: confira com o rótulo.</small>
                 </>
               ) : msgCb.texto}

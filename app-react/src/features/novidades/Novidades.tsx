@@ -62,7 +62,7 @@ function Novidades({ app }: { app: 'prato' | 'treino' }) {
   return (
     <>
       <h3 id="dlgTit">{`Novidades do ${T.nome}`}</h3>
-      <p className="note">Atualização de novembro de 2026</p>
+      <p className="note">Atualização de janeiro de 2027</p>
       <ol className="novs">{T.lista.map(([e, t, x], i) => <li key={t}><span aria-hidden="true"><ComEmojis texto={e} /></span><div><b>{`${i + 1}. ${t}`}</b><p><ComEmojis texto={x} /></p></div></li>)}</ol>
       <div className="dlgbtns novbtns"><button className="btn" data-act="dlg-no" data-autofocus="" onClick={() => dlg.fechar()}>Entendi</button></div>
     </>
@@ -87,6 +87,7 @@ function Promo({ app }: { app: 'prato' | 'treino' }) {
   );
 }
 
+const PROMO_DIAS = 14;
 const FB_DIAS = 21, FB_INI = 5, FB_TIPOS = ['Sugestão', 'Problema', 'Elogio', 'Dúvida'];
 const diasEntre = (a: string, b: string) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / 864e5);
 type InfoFb = { ini?: string; ult?: string; env?: string; de?: string };
@@ -146,7 +147,7 @@ export function useNovidadesBase(fonte: FonteNovidades) {
   const uid = fonte.usuario?.uid;
   const info = async (): Promise<InfoFb | null> => { try { const d = await fonte.banco!.ler<{ feedback?: InfoFb }>(`users/${uid}`); return (d && d.feedback) || {}; } catch { return null; } };
   const salvarInfo = async (o: InfoFb) => { try { await fonte.banco!.gravar(`users/${uid}`, { feedback: o }, { merge: true }); } catch { /* sem registro */ } };
-  const aberto = () => !!document.querySelector('dialog#dlg[open]');
+  const aberto = () => !!document.querySelector('dialog[open],#rsSheet');
   const mostraNovidades = () => { dlg.abrir(<Novidades app={fonte.app} />); try { localStorage.setItem(T.chave, T.versao); } catch { /* armazenamento indisponível */ } };
   const mostraPromo = () => dlg.abrir(<Promo app={fonte.app} />);
   const feedback = (manual: boolean) => dlg.abrir(<Feedback manual={manual} info={info} salvarInfo={salvarInfo} fonte={fonte} />);
@@ -167,10 +168,14 @@ export function useNovidadesBase(fonte: FonteNovidades) {
     feedback(false);
     return true;
   }
+  // o convite para instalar volta só depois de PROMO_DIAS, não a cada abertura do app
   const talvezPromo = () => setTimeout(async () => {
     if (aberto() || fonte.demo) return;
     if (await talvezFeedback()) return;
-    if (!instalado() && !aberto()) mostraPromo();
+    if (instalado() || aberto()) return;
+    const k = 'inst_' + fonte.app;
+    try { const ult = localStorage.getItem(k); if (ult && diasEntre(ult, hoje()) < PROMO_DIAS) return; localStorage.setItem(k, hoje()); } catch { /* armazenamento indisponível */ }
+    mostraPromo();
   }, 1200);
   function talvezNovidades() {
     let v: string | null = null;

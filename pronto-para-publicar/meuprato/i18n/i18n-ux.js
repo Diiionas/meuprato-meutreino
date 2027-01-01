@@ -124,3 +124,179 @@ I18N.add({
     [/^· quem usar ganha (\d+)% de desconto e você recebe (\d+)% do valor pago na 1ª compra\.$/, ([, a, b]) => `· whoever uses it gets ${a}% off and you receive ${b}% of the amount paid on the 1st purchase.`],
     [/^· desativado$/, () => '· inactive'],
     [/^Vendas confirmadas: (\d+) · A receber: (R\$\s?[\d.,]+) · Já recebido: (R\$\s?[\d.,]+?)(?: · Canceladas por estorno: (\d+))?$/, ([, n, a, b, e]) => `Confirmed sales: ${n} · To receive: ${rs(a)} · Already received: ${rs(b)}${e ? ` · Cancelled by refund: ${e}` : ''}`]]); }
+
+/* Textos enxutos (31/12/2026). */
+{ const D = {
+  "{n} de {n} dias respondidos. Linhas: {n} (boa) e {n} (baixa). Pontos embaixo: dias com treino.": "{n} of {n} days answered. Lines: {n} (good) and {n} (low). Dots below: training days.",
+  "Escolha, baixe o arquivo e abra para pôr no calendário.": "Choose, download the file and open it to add to your calendar.",
+  "Compare a cada 4 a 8 semanas.": "Compare every 4 to 8 weeks.",
+  "Cintura/altura: abaixo de 0,5 é o recomendado (NICE, 2022). Cintura/quadril: risco a partir de 0,90 em homens e 0,85 em mulheres (OMS, 2008). O % de gordura (Hodgdon e Beckett, 1984) pode errar 3 a 4 pontos.": "Waist/height: below 0.5 is recommended (NICE, 2022). Waist/hip: risk from 0.90 in men and 0.85 in women (WHO, 2008). Body fat % (Hodgdon and Beckett, 1984) can be off by 3 to 4 points.",
+  "Use sempre o mesmo lugar, luz, roupa e distância.": "Always use the same place, light, clothes and distance.",
+  "Use uma fita métrica de costura.": "Use a sewing tape measure.",
+  "Mesmo lugar, luz e roupa a cada avaliação.": "Same place, light and clothes at every assessment.",
+  "Pese-se 2 ou 3 vezes por semana, ao acordar. Meça a cintura a cada 2 semanas, na altura do umbigo.": "Weigh yourself 2 or 3 times a week, after waking up. Measure your waist every 2 weeks, at navel height.",
+  "Valores aproximados: TACO, USDA e Open Food Facts.": "Approximate values: TACO, USDA and Open Food Facts.",
+  "Bebidas com açúcar entram nas calorias do dia.": "Sugary drinks count toward your daily calories.",
+  "O plano atual fica no histórico e pode ser restaurado.": "Your current plan stays in the history and can be restored.",
+  "Confira e gere o seu plano.": "Check and generate your plan.",
+  "Alergias e intolerâncias: o que você marcar sai do plano.": "Allergies and intolerances: what you select is removed from the plan.",
+  "Compare calorias e macros de dois alimentos.": "Compare calories and macros of two foods.",
+  "Vale para os dois apps.": "Applies to both apps.",
+  "Refeições, água e pesagem no calendário do celular.": "Meals, water and weigh-ins in your phone calendar.",
+  "Vale para os dois apps. O que já foi registrado é convertido.": "Applies to both apps. What you already logged is converted.",
+  "Escolha o que os dois apps compartilham. Idade, sexo, altura, peso e objetivo valem sempre para os dois.": "Choose what the two apps share. Age, sex, height, weight and goal always apply to both.",
+  "Estimativa: o ritmo real diminui com o tempo (Hall et al., 2011).": "Estimate: the real pace slows over time (Hall et al., 2011).",
+  "Mude os valores e veja o resultado na hora.": "Change the values and see the result right away.",
+  "O gasto total tem margem de cerca de {n}% (±{n} kcal).": "Total expenditure has a margin of about {n}% (±{n} kcal)." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+
+/* Questionário rápido (31/12/2026). */
+{ const D = {
+  "Qual é o seu objetivo?": "What is your goal?",
+  "Pergunta {n} de {n}": "Question {n} of {n}",
+  "Emagrecer": "Lose weight",
+  "Ganhar massa": "Build muscle",
+  "Manter": "Maintain",
+  "Perder gordura e ganhar massa": "Lose fat and build muscle",
+  "Melhorar no esporte": "Get better at a sport",
+  "Nenhuma dessas": "None of these",
+  "Trabalho físico": "Physical job",
+  "Faltam {n} perguntas rápidas e o app monta tudo.": "{n} quick questions left and the app builds everything.",
+  "Quanto você se mexe?": "How active are you?",
+  "Fora do treino": "Outside of workouts",
+  "Quase o dia todo sentado": "Sitting most of the day",
+  "Um pouco ativo": "A little active",
+  "Ando bastante": "I walk a lot",
+  "Escolha uma opção em cada pergunta.": "Choose one option for each question.",
+  "O que você não come?": "What don't you eat?",
+  "Jeito de comer": "Way of eating",
+  "Como carne": "I eat meat",
+  "Alergia ou intolerância": "Allergy or intolerance",
+  "Glúten": "Gluten",
+  "Leite": "Milk",
+  "Castanhas": "Nuts",
+  "Não gosto": "I don't like",
+  "Queijo": "Cheese",
+  "Carne": "Beef",
+  "Porco": "Pork",
+  "Frango": "Chicken",
+  "Feijão": "Beans",
+  "Fígado": "Liver",
+  "Como de tudo": "I eat everything",
+  "Outra alergia": "Another allergy",
+  "Outros, separados por vírgula": "Others, separated by commas",
+  "Outros alimentos, separados por vírgula": "Other foods, separated by commas",
+  "O plano se adapta a elas.": "The plan adapts to them.",
+  "Fiz cirurgia bariátrica": "I had bariatric surgery",
+  "Uso remédio contínuo": "I take ongoing medication",
+  "Outra condição": "Another condition",
+  "Há quanto tempo foi a bariátrica?": "How long ago was the bariatric surgery?",
+  "Qual fase?": "Which stage?",
+  "Qual remédio? (opcional)": "Which medication? (optional)",
+  "Qual condição? (opcional)": "Which condition? (optional)",
+  "Diga há quanto tempo foi a cirurgia.": "Tell us how long ago the surgery was.",
+  "Escolha a fase da gestação ou da amamentação.": "Choose the stage of pregnancy or breastfeeding.",
+  "Sua rotina": "Your routine",
+  "Acordo às": "I wake up at",
+  "Durmo às": "I go to sleep at",
+  "Treino às (opcional)": "I work out at (optional)",
+  "Montar meu plano": "Build my plan",
+  "Completar perfil (opcional)": "Complete profile (optional)",
+  "Ver meu plano": "See my plan",
+  "Suas metas já usam as novas respostas. O plano atual continua igual até você gerar outro em Plano.": "Your targets already use the new answers. Your current plan stays the same until you generate another one in Plan.",
+  "Idade entre {n} e {n} anos.": "Age between {n} and {n}.",
+  "Peso entre {n} e {n} kg.": "Weight between {n} and {n} kg.",
+  "Peso entre {n} e {n} lb.": "Weight between {n} and {n} lb.",
+  "Altura entre {n} e {n} cm.": "Height between {n} and {n} cm.",
+  "Preencha todos os campos.": "Fill in all the fields." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* ajustes de textos das metas (31/12/2026) */
+{ const D = {
+  'Depois de ajustar, gere um novo plano em Trocar ou criar, na tela do seu plano, para aplicar as novas metas.': 'After adjusting, generate a new plan under Switch or create, on your plan screen, to apply the new targets.',
+  'Você ajustou manualmente algum valor. Para desfazer, toque em Voltar ao automático, em Ajustar manualmente.': 'You changed a value by hand. To undo it, tap Back to automatic under Adjust manually.',
+  'Você seguiu {n}% das refeições nos últimos {n} dias. Mexer nas calorias agora não resolve. Se o plano está difícil de seguir, troque os alimentos no seu plano.': 'You followed {n}% of the meals in the last {n} days. Changing calories now will not help. If the plan is hard to follow, swap foods in your plan.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+
+/* sugestões discretas em Metas (31/12/2026) */
+{ const D = {
+  'Mudar para {n}x': 'Change to {n}x',
+  'Atualizar peso': 'Update weight',
+  'Tem sugestão em Metas': 'There is a suggestion in Targets',
+  'Sugestões': 'Suggestions',
+  'Você treina {n}x por semana; o perfil diz {n}x.': 'You train {n}x a week; your profile says {n}x.',
+  'Seu último peso tem mais de {n} semanas.': 'Your last weight is more than {n} weeks old.',
+  'Seu tempo de treino subiu {n}% nas últimas {n} semanas. Se o peso cair rápido demais, revise a meta.': 'Your training time went up {n}% in the last {n} weeks. If your weight drops too fast, review your target.',
+  'Dispensar por {n} semanas': 'Dismiss for {n} weeks' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+
+/* leitor de código de barras pela câmera (31/12/2026) */
+{ const D = {
+  'Abrindo a câmera…': 'Opening the camera…',
+  'Este navegador não abre a câmera. Digite os números que ficam embaixo das barras.': 'This browser can\'t open the camera. Type the numbers printed below the bars.',
+  'A câmera está bloqueada para este site. Libere nos ajustes do navegador ou digite os números.': 'The camera is blocked for this site. Allow it in your browser settings or type the numbers.',
+  'Não consegui abrir a câmera. Tente de novo ou digite os números.': 'Couldn\'t open the camera. Try again or type the numbers.',
+  'Não consegui carregar o leitor. Confira a internet ou digite os números.': 'Couldn\'t load the scanner. Check your connection or type the numbers.',
+  'Ao adicionar um alimento, busque produtos embalados pelo código de barras: com a câmera ou digitando os números. Os valores vêm do Open Food Facts, uma base aberta e gratuita, e o produto fica salvo em "Seus produtos" para as próximas vezes.': 'When adding a food, look up packaged products by barcode: with the camera or by typing the numbers. Values come from Open Food Facts, a free and open database, and the product is saved in "Your products" for next time.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+
+/* calorias por foto (31/12/2026; função desligada) */
+{ const D = {
+  'Calorias por foto': 'Calories from a photo',
+  'Para analisar o prato, a foto é enviada a uma inteligência artificial da Anthropic, empresa dos Estados Unidos.': 'To analyze your plate, the photo is sent to an artificial intelligence from Anthropic, a company in the United States.',
+  'Vai só a foto, sem seu nome, e-mail ou local. Evite mostrar rostos.': 'Only the photo is sent, without your name, email or location. Avoid showing faces.',
+  'Nós não guardamos a foto. A Anthropic informa que apaga em até 30 dias, salvo exceções de segurança ou da lei.': 'We don\'t keep the photo. Anthropic states that it deletes it within 30 days, except for safety or legal reasons.',
+  'É opcional: você pode continuar registrando pelo nome ou pelo código de barras.': 'It\'s optional: you can keep logging by name or barcode.',
+  'Agora não': 'Not now',
+  'Autorizo o envio': 'I authorize sending',
+  'Não consegui salvar. Confira a internet e tente de novo.': 'Couldn\'t save. Check your connection and try again.',
+  'Fotografe de cima, com o prato inteiro. O resultado é uma estimativa: você confere antes de registrar.': 'Take it from above, with the whole plate. The result is an estimate: you review it before logging.',
+  'Foto do prato': 'Photo of your plate',
+  'Analisando a foto…': 'Analyzing the photo…',
+  'Não encontrei comida nessa foto. Tente de cima, com o prato inteiro e boa luz.': 'I couldn\'t find food in this photo. Try from above, with the whole plate and good light.',
+  'Sem conexão. Confira a internet e tente de novo.': 'No connection. Check your internet and try again.',
+  'Não consegui ler essa foto. Tente outra.': 'Couldn\'t read this photo. Try another one.',
+  'Escolha o alimento nos itens marcados ou remova.': 'Choose the food for the flagged items or remove them.',
+  'Estimativa por foto: pode errar bastante, principalmente em pratos cheios, óleo e molhos. Corrija os alimentos e as gramas.': 'Photo estimate: it can be quite wrong, especially with full plates, oil and sauces. Correct the foods and grams.',
+  'Escolha…': 'Choose…',
+  'g ou ml': 'g or ml',
+  'Incluir outro alimento': 'Add another food',
+  'Total estimado: {n} kcal': 'Estimated total: {n} kcal',
+  'Alimentos registrados.': 'Foods logged.',
+  'Você já usou as {n} fotos de hoje. Amanhã tem mais.': 'You\'ve used today\'s {n} photos. More tomorrow.',
+  'Não consegui analisar a foto agora. Tente de novo ou busque o alimento pelo nome.': 'Couldn\'t analyze the photo right now. Try again or search for the food by name.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d);
+  I18N.pat([[/^Não está na tabela: (.+)\. Escolha o mais parecido\.$/, ([, n], tr) => 'Not in the table: ' + tr(n) + '. Choose the closest one.']]); }
+/* novidades de janeiro e ajustes do lançamento (01/01/2027) */
+{ const D = {
+  "Atualização de janeiro de 2027": "January 2027 update",
+  "· {n} kcal, P {n} g, C {n} g, G {n} g a cada {n} g. Ajuste a quantidade e toque em Registrar.": "· {n} kcal, P {n} g, C {n} g, F {n} g per {n} g. Adjust the amount and tap Log.",
+  "Cartão:": "Card:",
+  "Manter o peso": "Maintain my weight",
+  "As assinaturas não estão disponíveis agora. Tente de novo mais tarde.": "Subscriptions are not available right now. Try again later.",
+  "Estimativa: o ritmo real diminui com o tempo.": "Estimate: the real pace slows over time.",
+  "Remover refeição livre": "Remove free meal",
+  "Remover dia livre": "Remove free day",
+  "Plano pronto em 6 perguntas": "Your plan in 6 questions",
+  "Uma pergunta por tela e o plano no fim. O que você já respondeu no MeuTreino não é perguntado de novo.": "One question per screen and your plan at the end. What you already answered in MeuTreino is not asked again.",
+  "Código de barras pela câmera": "Barcode with the camera",
+  "Agora também funciona no iPhone. Toque no + do topo, escolha o alimento pelo código de barras e aponte a câmera. A imagem não sai do aparelho.": "Now it also works on iPhone. Tap the + at the top, choose the food by barcode and point the camera. The image never leaves your device.",
+  "Hoje mais direto": "A more direct Today",
+  "Calorias que restam, sua semana, seu peso e as refeições do dia numa tela só. Sugestões de revisão ficam em Progresso, na aba Metas.": "Calories left, your week, your weight and today's meals on a single screen. Review suggestions are in Progress, under Targets.",
+  "Uma conta, dois apps": "One account, two apps",
+  "Peso, objetivo e dias de treino valem no MeuPrato e no MeuTreino. Em Perfil, escolha o que os dois compartilham.": "Weight, goal and training days apply to MeuPrato and MeuTreino. In Profile, choose what the two share.",
+  "Idioma e tema no topo": "Language and theme at the top",
+  "Toque nos ajustes do topo para trocar entre português e inglês e entre tema claro e escuro.": "Tap the settings at the top to switch between Portuguese and English and between light and dark theme." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* termos: CPF na lista de dados (01/01/2027) */
+{ const D = {
+  "CPF: só para pagar, usado no Mercado Pago e na nota fiscal; você pode apagar no Perfil.": "CPF (Brazilian tax ID): only for payments, used by Mercado Pago and on the invoice; you can delete it in Profile.",
+  "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

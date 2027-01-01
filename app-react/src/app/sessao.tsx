@@ -154,7 +154,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       despachar({ t: 'carregando', usuario: u, demo: demoRef.current });
       const c = caminhos(u.uid);
       // corre junto com a leitura dos dados (antes, a tela esperava uma consulta terminar para começar a outra)
-      const adminP: Promise<boolean> = demoRef.current || u.uid === ADMIN_UID ? Promise.resolve(true) : b.ler(c.admin).then((d) => d != null).catch(() => false);
+      // na demonstração o painel do administrador não aparece (01/01/2027)
+      const adminP: Promise<boolean> = demoRef.current ? Promise.resolve(false) : u.uid === ADMIN_UID ? Promise.resolve(true) : b.ler(c.admin).then((d) => d != null).catch(() => false);
       const parcial: Partial<DadosUsuario> = {};
       const ouvir = <T,>(col: string, f: (docs: { id: string; data: T }[]) => Partial<DadosUsuario>, filtro?: { campo: string; valor: unknown }) =>
         parar.current.push(b.observar<T>(col, (d) => despachar({ t: 'dados', parcial: f(d) }), filtro));
@@ -175,7 +176,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       if (banco.current !== b) return;
       if (pL && plL && pL.consent && Object.keys((pL.cad as object) || {}).length) {
         migrarPlano(CATALOGO_BASE, plL); // só na tela: quem grava é a leitura do servidor
-        despachar({ t: 'pronto', parcial: { ...dePerfil(pL), plano: plL, admin: demoRef.current || u.uid === ADMIN_UID } });
+        despachar({ t: 'pronto', parcial: { ...dePerfil(pL), plano: plL, admin: !demoRef.current && u.uid === ADMIN_UID } });
         ligarBase();
       }
       try {

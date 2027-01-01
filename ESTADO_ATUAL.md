@@ -3,9 +3,9 @@
 Atualizado em 01/01/2027. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
-## No ar hoje (conferido em 27/12/2026)
+## No ar hoje (conferido em 01/01/2027)
 - **A cobrança está LIGADA** desde 24/12, por decisão do Johnny: sem plano ativo, o app fica bloqueado (sem teste grátis).
-- **As vendas estão pausadas até 3 de janeiro de 2027** (Admin > Planos e pagamentos > "Vendas abrem em") e abrem sozinhas nesse dia.
+- **As vendas estão abertas** desde 29/12, por decisão do Johnny (Admin > Planos e pagamentos > "Vendas abrem em"). Lançamento na segunda, 4 de janeiro.
 - Páginas no Firebase e funções de pagamento no Netlify: versão do PR 24, publicada em 27/12 a partir de `nova-versao`
   (`index-B0jZZrqU.js` no MeuPrato e `index-BCvg8Pe2.js` no MeuTreino).
 - Evento "Pagamentos" ligado no Mercado Pago; compra e estorno reais já feitos.
@@ -36,6 +36,13 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   "Dados de quem vende" no Admin e nomes em inglês.
 
 ## Em andamento
+- **Pacote completo montado em 01/01/2027: `docs/` e `pronto-para-publicar/` estão iguais ao código.** Tudo o que os itens abaixo
+  listam como "falta `pronto-para-publicar/`" já está lá. Falta o Johnny testar e dizer "pode publicar" (só Firebase, os dois apps).
+- **Correções do diagnóstico de 01/01** (testes em `lancamento0101.test.ts`): MeuTreino mostra o Perfil (termos, plano, apagar conta) a
+  quem ainda não respondeu o questionário; assinatura trimestral e semestral com o período certo no Perfil; "Como você está hoje?" não
+  abre mais por cima de outra janela; convite para instalar volta a cada 14 dias, não a cada abertura; Novidades de janeiro; botão
+  "Começar agora" visível; título "Recuperação" sem sobreposição; altura em metros aceita; `robots.txt` do pacote libera a busca.
+- Decisões de 01/01: os termos citam o CPF na lista de dados; a demonstração não mostra mais o "Painel do admin".
 - **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** No MeuPrato só
   saem o campo do aviso no Admin e uma frase dos termos. Netlify e regras do Firestore não mudam. Contém:
   - apito do descanso de volta (decisão do Johnny em 29/12): toca junto com a música, só com o app aberto. A notificação saiu.
@@ -98,8 +105,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 
 ## Pendente
 - Testar o apito do descanso num iPhone, com música.
-- Antes de 3 de janeiro: preencher "Dados de quem vende" no Admin, testar no iPhone a tela de bloqueio com uma conta sem
-  plano e fazer uma compra com cupom.
+- Antes do lançamento: testar no iPhone a tela de bloqueio com uma conta sem plano e fazer a compra de teste.
 - `docs/divulgacao/` (textos, Story e Reel) ainda diz 4 de janeiro: a arte e a narração precisam ser refeitas junto com o texto.
 - Duas correções de CSS que não chegaram ao repositório: primeira letra das datas e quebra de linha na tela de
   recuperação de senha.

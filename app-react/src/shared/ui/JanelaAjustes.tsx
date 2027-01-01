@@ -48,7 +48,8 @@ export interface PropsAjustes {
   extra?: ReactNode;
   /** troca entre os dois apps */
   produto: ReactNode;
-  onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
+  /** 'perfil': avisa que a tela Perfil foi pedida (o MeuTreino mostra o Perfil mesmo sem o questionário respondido) */
+  onAcao(acao: 'meu-plano' | 'novidades' | 'sair' | 'perfil'): void;
 }
 
 export function JanelaAjustes({ ref, view, chaveTema, telas, seletorDados, extra, produto, onAcao }: PropsAjustes) {
@@ -110,8 +111,10 @@ export function JanelaAjustes({ ref, view, chaveTema, telas, seletorDados, extra
           {linha('privacidade', 'Privacidade e dados', () => {
             irDados.current = true;
             fechar();
-            if (view === 'perfil') mostrarDados();
+            // a tela pode mudar o que mostra antes de rolar até o cartão
+            if (view === 'perfil') requestAnimationFrame(() => requestAnimationFrame(mostrarDados));
             else location.hash = '#perfil';
+            onAcao('perfil');
           })}
           {linha('info', 'Novidades', () => acao('novidades'))}
           {linha('sair', 'Sair da conta', () => acao('sair'))}

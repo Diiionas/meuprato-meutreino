@@ -370,3 +370,35 @@ I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
   'Exercício trocado. Repetições: de {n}–{n} para {n}–{n}.': 'Exercise swapped. Reps: from {n}–{n} to {n}–{n}.' }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* novidades de janeiro e ajustes do lançamento (01/01/2027) */
+{ const D = {
+  "Atualização de janeiro de 2027": "January 2027 update",
+  "Cartão:": "Card:",
+  "Manter o peso": "Maintain my weight",
+  "As assinaturas não estão disponíveis agora. Tente de novo mais tarde.": "Subscriptions are not available right now. Try again later.",
+  "Responda 7 perguntas rápidas e o app monta tudo.": "Answer 7 quick questions and the app builds everything.",
+  "Você ainda não montou seu treino.": "You haven't built your workout yet.",
+  "Montar meu treino": "Build my workout",
+  "Halteres + Bola suíça": "Dumbbells + Swiss ball",
+  "Treino pronto em 7 perguntas": "Your workout in 7 questions",
+  "Uma pergunta por tela e o treino no fim. O que você já respondeu no MeuPrato não é perguntado de novo.": "One question per screen and your workout at the end. What you already answered in MeuPrato is not asked again.",
+  "Seis estilos de treino": "Six workout styles",
+  "Tradicional, Funcional, Cross Training, Circuito, Calistenia ou Híbrido. Para mudar, abra Treinos e toque em Trocar ou criar.": "Traditional, Functional, Cross Training, Circuit, Calisthenics or Hybrid. To change, open Workouts and tap Swap or create.",
+  "Troca de exercício mais certeira": "Smarter exercise swaps",
+  "A lista mostra primeiro os mais parecidos e ajusta as repetições só quando o novo exercício pede.": "The list shows the most similar ones first and adjusts the reps only when the new exercise needs it.",
+  "Cardio junto do treino": "Cardio with your workout",
+  "Quando faz parte do seu plano, o cardio aparece no fim da ficha, no seu nível, com botão para registrar.": "When it is part of your plan, cardio appears at the end of the workout, at your level, with a button to log it.",
+  "Apito no fim do descanso": "Beep at the end of the rest",
+  "O cronômetro apita quando o descanso acaba, com o app aberto na tela. O volume fica nos ajustes do topo.": "The timer beeps when the rest is over, with the app open on screen. The volume is in the settings at the top.",
+  "Nada fica esquecido": "Nothing gets forgotten",
+  "Ao concluir o treino, o app mostra o que ficou em branco e deixa você voltar para preencher.": "When you finish a workout, the app shows what was left blank and lets you go back and fill it in.",
+  "Cuidados no seu treino": "Care in your workout",
+  "Gestação, pressão alta, diabetes, osteoporose e dores mudam os exercícios e o cardio, com avisos próprios.": "Pregnancy, high blood pressure, diabetes, osteoporosis and pain change the exercises and the cardio, with specific notices." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* termos: CPF na lista de dados (01/01/2027) */
+{ const D = {
+  "CPF: só para pagar, usado no Mercado Pago e na nota fiscal; você pode apagar no Perfil.": "CPF (Brazilian tax ID): only for payments, used by Mercado Pago and on the invoice; you can delete it in Profile.",
+  "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

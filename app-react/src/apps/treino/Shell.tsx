@@ -86,7 +86,7 @@ export interface PropsShellTreino {
   demo: boolean;
   nome: string;
   email: string;
-  onAcao(acao: 'meu-plano' | 'novidades' | 'sair'): void;
+  onAcao(acao: 'meu-plano' | 'novidades' | 'sair' | 'perfil'): void;
   telas: Partial<Record<ViewT, ReactNode>>;
   /** telas montadas a partir de marcação em texto */
   telasHtml?: Partial<Record<ViewT, TelaHtml>>;

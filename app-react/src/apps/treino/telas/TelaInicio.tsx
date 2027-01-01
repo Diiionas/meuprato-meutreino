@@ -32,7 +32,7 @@ import { paraTela, resolverUnidade, type UnidadePeso } from '../../../shared/lib
 import { ComEmojis } from '../../../shared/ui/ComEmojis';
 import { Emo } from '../../../shared/ui/Emo';
 import { IcoT } from '../icones';
-import { COMPAT } from '../../../domain/treino/compat';
+import { COMPAT, enx } from '../../../domain/treino/compat';
 import { temaMistura } from '../../../shared/lib/tema';
 import { InicioMisturaT } from './InicioMisturaT';
 import { ultimo } from '../../../domain/treino/progressao';
@@ -87,7 +87,7 @@ function CardMontar({ c }: { c: CtxHist }) {
     <div className="card hero">
       <svg className="deco" viewBox="0 0 200 200" fill="none" stroke="#fff" strokeWidth="10"><path d="M50 60v80M150 60v80M25 80v40M175 80v40M50 100h100" /></svg>
       <h2>Vamos montar seu treino</h2>
-      <p>{temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : 'Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.'}</p>
+      <p>{temCad ? 'Já trouxemos seus dados do MeuPrato. Faltam só algumas perguntas sobre sua rotina de treino.' : enx('Responda 3 etapas rápidas: você, sua rotina e sua saúde. Leva uns 2 minutos.', 'Responda 7 perguntas rápidas e o app monta tudo.')}</p>
       <a className="btn hero-ir" href="#perfil" data-act="ir-wiz">Começar agora</a>
     </div>
   );
@@ -272,7 +272,7 @@ export function TelaInicioT({ c, nome, unid, pront, comecar, aqAbrir, verSaude }
   /* "Como você está hoje?": abre sozinha uma vez por dia, só se ainda não respondeu (rdPopAuto do original) */
   useEffect(() => {
     if (s.estado.demo || !okRd || respondeu || !podeAbrirSozinha(c.hoje)) return;
-    const t = setTimeout(() => { if ((location.hash.replace('#', '') || 'inicio') === 'inicio' && !lerAtivo(uid) && !document.querySelector('dialog[open]')) abrirRd(); }, 700);
+    const t = setTimeout(() => { if ((location.hash.replace('#', '') || 'inicio') === 'inicio' && !lerAtivo(uid) && !document.querySelector('dialog[open],#rsSheet,#bloqOv')) abrirRd(); }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.estado.demo, okRd, respondeu]);

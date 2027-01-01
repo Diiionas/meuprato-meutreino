@@ -1,12 +1,13 @@
 # Nova versão (React) pronta para publicar
 
-## Pacote do lançamento (montado em 29/12/2026, ainda não publicado)
-Páginas dos **dois apps** no Firebase (no MeuPrato só saem o campo do aviso no Admin e uma frase dos termos). Netlify e regras do
-Firestore ficam como estão.
+## Pacote do lançamento (remontado em 01/01/2027, ainda não publicado)
+Páginas dos **dois apps** no Firebase, com tudo o que entrou no `main` desde 27/12. Netlify e regras do Firestore ficam como estão
+(a função `foto-prato.mjs` continua fora do ar: calorias por foto está desligada).
 1. Juntar o PR no `main` (isso já atualiza o site de testes) e deixar `nova-versao` igual ao `main`.
 2. Testar no iPhone pelo site de testes: diiionas.github.io/meuprato-meutreino/treino/
 3. Com o "pode publicar" do Johnny: Firebase, os dois apps (alvos `prato` e `treino`).
-4. Conferir no ar: Alongamentos > "Aquecimento sugerido" mostra um X vermelho em cada linha, e a ficha termina com o cardio.
+4. Conferir no ar: Alongamentos > "Aquecimento sugerido" mostra um X vermelho em cada linha, e a ficha termina com o cardio. No Perfil > Novidades aparece
+   "Atualização de janeiro de 2027".
 
 ## Pausa das vendas até 3 de janeiro de 2027 (publicado em 27/12/2026)
 **Pausa imediata, sem publicar nada:** Admin > Planos e pagamentos > desmarcar "Pagamentos reais (Mercado Pago)". Os botões de

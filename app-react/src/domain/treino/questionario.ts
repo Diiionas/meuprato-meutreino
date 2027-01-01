@@ -3,7 +3,7 @@
  * o treino pronto. Quem já tem treino entra direto no resumo e muda só o que quiser.
  * As telas são texto (HTML) como o resto do Perfil; coletaPasso lê o formulário e diz o que muda em cad e cfg.
  */
-import { esc, num } from '../../shared/lib/format';
+import { alturaCm, esc, num } from '../../shared/lib/format';
 import { OBJ_NOME } from '../cadastro/questoes';
 import { LB, paraTela, type UnidadePeso } from '../../shared/lib/unidades';
 import { dorTitulo, nomeEstiloT, vhead } from './blocos';
@@ -142,7 +142,7 @@ export function coletaPasso(c: CtxHist, p: number, f: LeitorForm, u: UnidadePeso
   if (p === PASSO.objetivo) return OBJ.includes(f.toque || '') ? { cad: { objetivo: f.toque }, cfg: {} } : 'Escolha uma opção.';
   if (p === PASSO.nivel) return NIVEIS.some(([n]) => n === f.toque) ? { cad: {}, cfg: { nivel: f.toque } } : 'Escolha uma opção.';
   if (p === PASSO.voce) {
-    const sexo = f.chk('w_sexo')[0] || '', idade = num(f.v('w_idade')), pt = num(f.v('w_peso')), alt = num(f.v('w_altura'));
+    const sexo = f.chk('w_sexo')[0] || '', idade = num(f.v('w_idade')), pt = num(f.v('w_peso')), alt = alturaCm(f.v('w_altura'));
     const peso = pt == null ? null : Math.round((u === 'lb' ? pt / LB : pt) * 10) / 10, e = erroVoce(idade, peso, alt, sexo, u);
     return e || { cad: { sexo, idade: String(idade), peso: String(peso), altura: String(alt) }, cfg: {} };
   }
