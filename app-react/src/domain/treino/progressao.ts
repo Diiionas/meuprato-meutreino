@@ -71,6 +71,11 @@ export function sugestao(c: CtxHist, ex: Exercicio, sl: Espaco, u: UnidadePeso, 
   if (!ul) return null;
   const kgs = ul.ser.map((x) => Number(x.kg) || 0), rs = ul.ser.map((x) => Number(x.r) || 0), kg = Math.max(...kgs), seg = ehTempo(ex.id);
   const ult = `${ul.ser.length}×${seg ? rs[0] + ' s' : Math.round(rs.reduce((a, b) => a + b, 0) / rs.length)}${kg ? ' com ' + kgf(kg, u) + ' ' + u + '' : ''}`;
+  // dor vem antes de qualquer progressão, também nos exercícios por tempo (1º/1/2027)
+  if (seg && !COMPAT.original) {
+    if ((ul.dor ?? 0) > 5) return { ult, txt: `Na última vez a dor foi ${ul.dor}/10: segure menos tempo ou troque o exercício.` };
+    if (dorPiorou(c) && dorRegsEx(c, ex).length) return { ult, txt: 'A dor piorou depois do último treino: segure menos tempo hoje.' };
+  }
   if (seg) return { ult, txt: rs.every((r) => r >= 40) ? 'Tente segurar 5 a 10 segundos a mais.' : 'Mantenha e tente segurar um pouco mais.' };
   if (ehAjuda(ex.id)) return sugestaoAjuda(c, ex, sl, u, ul, ult);
   if ((ul.dor ?? 0) > 5) return { ult, txt: `Na última vez a dor foi ${ul.dor}/10: reduza a carga em cerca de 20% ou troque o exercício.`, kg: kg ? Math.round(kg * 0.8 * 2) / 2 : null };

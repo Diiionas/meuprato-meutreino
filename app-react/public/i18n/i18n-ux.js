@@ -300,3 +300,10 @@ I18N.add({
   "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* alergia não reconhecida e proteína que não cabe na meta (01/01/2027) */
+{ const D = {
+  "Não reconheci esta alergia:": "I didn't recognize this allergy:",
+  "O plano não consegue evitá-la sozinho. Confira os alimentos e os rótulos.": "The plan can't avoid it on its own. Check the foods and the labels.",
+  "Essa proteína não cabe nas calorias da meta. Diminua a proteína ou o déficit.": "That much protein doesn't fit in the calorie target. Lower the protein or the deficit." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

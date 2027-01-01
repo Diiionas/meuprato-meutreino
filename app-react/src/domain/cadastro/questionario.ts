@@ -2,7 +2,7 @@
  * Questionário do MeuPrato (31/12/2026): uma pergunta por tela, só com o que muda as metas e o plano. Os outros campos do
  * cadastro continuam em Perfil. Aqui ficam as regras puras; a tela está em features/perfil/Questionario.tsx.
  */
-import { ALERG, alergAtivas, perf } from '../alimentos/restricoes';
+import { ALERG, alergAtivas, falaDe, perf, separarAlergias } from '../alimentos/restricoes';
 import { norm } from '../alimentos/normalizar';
 import { num } from '../../shared/lib/format';
 import { FORA, OBJ, PERFIS, type Cadastro, type ChavePerfil } from './questoes';
@@ -37,7 +37,7 @@ export function alergiasDe(c: Cadastro): { ids: string[]; outras: string } {
   const p = perf(c), ids = new Set(alergAtivas(c).map((a) => DUPLA[a.id] || a.id));
   if (p.lac) ids.add('lac');
   if (p.cel) ids.add('cel');
-  return { ids: [...ids], outras: partes(c.alergias).filter((t) => !ALERG.some((a) => a.padrao.test(norm(t)))).join(', ') };
+  return { ids: [...ids], outras: separarAlergias(c.alergias).filter((t) => !ALERG.some((a) => falaDe(a, t))).join(', ') };
 }
 export function naoGostaDe(c: Cadastro): { marcados: string[]; outros: string } {
   const L = partes(c.naoGosta), ig = (a: string, b: string) => norm(a) === norm(b);

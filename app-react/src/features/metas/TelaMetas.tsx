@@ -69,10 +69,17 @@ function Ajuste({ m, R }: { m: Metas; R(s: string): string }) {
       setErro('Confira os valores: fator entre 1,1 e 2,2; déficit entre −20 e 30%; proteína entre 40 e 350 g.');
       return;
     }
+    const aj = { fator: fa, def: de, prot: pr };
+    const prev = metas({ ...s.dadosAtuais(), aj })!;
+    // proteína e gordura sozinhas passam da meta: não sobra espaço para carboidrato e os números não fecham
+    if (prev.prot * 4 + prev.gord * 9 > prev.meta) {
+      setErro('Essa proteína não cabe nas calorias da meta. Diminua a proteína ou o déficit.');
+      return;
+    }
+    setErro('');
     if (!(await pl.guarda('ajustar as metas'))) return;
     const d = s.dadosAtuais();
     const old = metas(d)!;
-    const aj = { fator: fa, def: de, prot: pr };
     const m2 = metas({ ...d, aj })!;
     const hist = comHist(d.hist, `Ajuste manual: meta ${n0(old.meta)} → ${n0(m2.meta)} kcal, proteína ${Math.round(old.prot)} → ${Math.round(m2.prot)} g`);
     s.mudar({ aj, hist });

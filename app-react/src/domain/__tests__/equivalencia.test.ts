@@ -74,6 +74,9 @@ beforeAll(() => {
 });
 
 describe('metas, situação e plano automático', () => {
+  // o original não entendia plurais ("ovos"); a correção de 1º/1/2027 fica desligada na comparação
+  beforeAll(() => { COMPAT.original = true; });
+  afterAll(() => { COMPAT.original = false; });
   it('600 cadastros aleatórios dão o mesmo resultado do original', () => {
     const r = rng(20261209);
     let planos = 0;
