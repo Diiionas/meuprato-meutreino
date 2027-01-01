@@ -110,6 +110,9 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   ("camarões", "ovos", "caseína") não tiravam o alimento; alergia não reconhecida agora gera aviso; prancha e outros exercícios por tempo
   sugeriam segurar mais mesmo com dor alta; "1h30" de treino contava 60 min (20 min no MeuTreino) na água; ajuste manual recusa proteína que
   não cabe nas calorias. Testes em `segundaOpiniao0101.test.ts`.
+- **Privacidade (01/01), falta publicar:** a frase "só você tem acesso" virou a versão exata (o administrador vê nome, e-mail, uso, assinatura e
+  comentários). Apagar a conta remove também os comentários e para com aviso se algo falhar (`src/services/dados/apagarConta.ts`). Exige publicar
+  `firebase/firestore.rules` **antes** dos apps; sem isso a conta é apagada, mas os comentários ficam e o app avisa.
 - **Ilustrações:** `alonga_quad_pe` já foi trocada. `alonga_quad_deitado`, `pant_balanco` e `flexao_relogio` ficam como estão (decisão do Johnny).
 
 ## Pendente

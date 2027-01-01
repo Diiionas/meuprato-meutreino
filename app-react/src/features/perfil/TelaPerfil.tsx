@@ -206,7 +206,7 @@ export function TelaPerfil() {
 
   return (
     <>
-      <Cabecalho id="perfil" titulo="Seu perfil" sub="Seus dados ficam na sua conta e só você tem acesso." acoes={<button className="btn" onClick={() => { mudarTela({ quest: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
+      <Cabecalho id="perfil" titulo="Seu perfil" sub="Só você vê sua dieta, sua saúde e suas fotos." acoes={<button className="btn" onClick={() => { mudarTela({ quest: 0 }); window.scrollTo(0, 0); }}><Icone nome="edit" />Editar perfil</button>} />
       {d.admin ? <p><a className="btn sec" href="#admin"><Icone nome="admin" />{`Painel do admin${naoLidos ? ` (${naoLidos})` : ''}`}</a></p> : null}
       <div className="grid gmain">
         <div className="grid pg-col">{QS.map((_, i) => <CardResumo key={i} i={i} />)}</div>

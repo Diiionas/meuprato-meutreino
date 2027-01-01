@@ -48,7 +48,7 @@ const MARCA = {
       </svg>
     ),
     nota: null,
-    disc: 'O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.',
+    disc: 'O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.',
   },
   treino: {
     logo: <LogoTreino />,
@@ -63,7 +63,7 @@ const MARCA = {
       </svg>
     ),
     nota: 'Já usa o MeuPrato? Entre com o mesmo e-mail e senha.',
-    disc: 'O MeuTreino é uma ferramenta educativa: sugere treinos a partir de diretrizes e estudos científicos. Não é avaliação nem prescrição e não substitui um profissional de Educação Física (CREF) ou médico. Seus dados ficam na sua conta, e só você tem acesso a eles.',
+    disc: 'O MeuTreino é uma ferramenta educativa: sugere treinos a partir de diretrizes e estudos científicos. Não é avaliação nem prescrição e não substitui um profissional de Educação Física (CREF) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.',
   },
 } as const;
 
