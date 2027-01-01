@@ -86,6 +86,8 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - **Calorias por foto (31/12): pronta no código e DESLIGADA, por decisão do Johnny.** Ninguém vê o botão. A IA (Claude) sugere alimentos e
   gramas, a pessoa corrige e a tabela do app calcula. Só assinantes de 18 anos ou mais, 5 fotos por dia, com autorização; a foto não é
   guardada. Função `foto-prato.mjs`, tela `src/features/registro/FotoDoPrato.tsx`. Ainda não foi testada com a IA de verdade. Para ligar: `PUBLICAR.md`.
+- **Busca de alimento e código de barras fora da tela Hoje (31/12), montado em `docs/prato`:** a barra fixa cobria a refeição; agora ficam
+  só no botão + do topo. O Johnny vai decidir depois onde a busca volta a aparecer.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente
