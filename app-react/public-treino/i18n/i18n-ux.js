@@ -396,3 +396,9 @@ I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
   "Gestação, pressão alta, diabetes, osteoporose e dores mudam os exercícios e o cardio, com avisos próprios.": "Pregnancy, high blood pressure, diabetes, osteoporosis and pain change the exercises and the cardio, with specific notices." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* termos: CPF na lista de dados (01/01/2027) */
+{ const D = {
+  "CPF: só para pagar, usado no Mercado Pago e na nota fiscal; você pode apagar no Perfil.": "CPF (Brazilian tax ID): only for payments, used by Mercado Pago and on the invoice; you can delete it in Profile.",
+  "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

@@ -294,3 +294,9 @@ I18N.add({
   "Toque nos ajustes do topo para trocar entre português e inglês e entre tema claro e escuro.": "Tap the settings at the top to switch between Portuguese and English and between light and dark theme." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* termos: CPF na lista de dados (01/01/2027) */
+{ const D = {
+  "CPF: só para pagar, usado no Mercado Pago e na nota fiscal; você pode apagar no Perfil.": "CPF (Brazilian tax ID): only for payments, used by Mercado Pago and on the invoice; you can delete it in Profile.",
+  "Dúvidas: use o envio de comentários no Perfil do MeuPrato. Última atualização: {n}º de janeiro de {n}.": "Questions: use the feedback form in your MeuPrato Profile. Last updated: January {n}, {n}." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

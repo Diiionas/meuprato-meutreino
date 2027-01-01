@@ -42,7 +42,7 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   quem ainda não respondeu o questionário; assinatura trimestral e semestral com o período certo no Perfil; "Como você está hoje?" não
   abre mais por cima de outra janela; convite para instalar volta a cada 14 dias, não a cada abertura; Novidades de janeiro; botão
   "Começar agora" visível; título "Recuperação" sem sobreposição; altura em metros aceita; `robots.txt` do pacote libera a busca.
-- **Espera decisão do Johnny:** citar o CPF na lista de dados dos termos; esconder o "Painel do admin" na demonstração.
+- Decisões de 01/01: os termos citam o CPF na lista de dados; a demonstração não mostra mais o "Painel do admin".
 - **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** No MeuPrato só
   saem o campo do aviso no Admin e uma frase dos termos. Netlify e regras do Firestore não mudam. Contém:
   - apito do descanso de volta (decisão do Johnny em 29/12): toca junto com a música, só com o app aberto. A notificação saiu.
