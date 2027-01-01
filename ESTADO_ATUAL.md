@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 31/12/2026. Mantenha em uma página: substitua o que mudou, não acumule histórico.
+Atualizado em 01/01/2027. Mantenha em uma página: substitua o que mudou, não acumule histórico.
 Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo nem planos de negócio.
 
 ## No ar hoje (conferido em 27/12/2026)
@@ -88,6 +88,10 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   guardada. Função `foto-prato.mjs`, tela `src/features/registro/FotoDoPrato.tsx`. Ainda não foi testada com a IA de verdade. Para ligar: `PUBLICAR.md`.
 - **Busca de alimento e código de barras fora da tela Hoje (31/12), montado em `docs/prato`:** a barra fixa cobria a refeição; agora ficam
   só no botão + do topo. O Johnny vai decidir depois onde a busca volta a aparecer.
+- **Troca de exercício (01/01), montado em `docs/treino`; falta o Johnny testar, `pronto-para-publicar/` e publicar:** a lista abre com os
+  mais parecidos (músculo, movimento, equipamento, nível) e marca o que já está no treino. A faixa de repetições só muda quando a do treino não
+  serve ao exercício novo (ex.: 6–8 no supino vira 10–12 no crucifixo), só naquele local, e volta ao desfazer. Circuitos, reforços e séries por
+  tempo não mudam. Regras em `src/domain/treino/troca.ts`. Falta um profissional de Educação Física conferir as faixas.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente

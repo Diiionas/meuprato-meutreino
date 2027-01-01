@@ -2940,6 +2940,19 @@ nav.bottom#navBottom .navreg:focus-visible .navreg-c{outline:3px solid var(--ink
 :root[data-app=prato] .shell-redesign .itlin+.item .qty{justify-content:flex-start}
 :root[data-app=prato] .shell-redesign .itlin+.item .acts{align-self:center;gap:6px}
 :root[data-app=prato] .shell-redesign .itlin+.item .acts .btn{background:var(--surface);min-width:44px;min-height:44px;justify-content:center}
+
+/* sugestões de revisão (31/12/2026): uma linha em Metas e um ponto na aba */
+.rev-linhas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.rev-linhas li{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 14px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px;line-height:1.35}
+.rev-linhas span{flex:1;min-width:0;padding:6px 0}
+.rev-linhas button{flex:none;min-height:44px;min-width:44px;border:0;background:none;font:inherit;cursor:pointer}
+.rev-linhas .rev-ok{padding:0 8px;font-weight:700;color:var(--brand)}
+.rev-linhas .rev-x{display:grid;place-items:center;color:var(--mut)}
+.rev-linhas .rev-x svg{width:18px;height:18px}
+.rev-linhas button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:10px}
+.ponto-av{display:inline-block;flex:none;width:8px;height:8px;margin-left:6px;border-radius:50%;background:light-dark(#B86E00,#F0B75A)}
+nav.bottom#navBottom .ponto-av{position:absolute;top:6px;left:50%;margin-left:12px}
+nav.bottom#navBottom a:has(.ponto-av){position:relative}
 /* Questionário rápido dos dois apps (31/12/2026): uma pergunta por tela, opções grandes. */
 :root[data-app] .q.card{max-width:560px;display:flex;flex-direction:column;gap:14px;padding:16px}
 :root[data-app] h1[tabindex="-1"]:focus{outline:none}

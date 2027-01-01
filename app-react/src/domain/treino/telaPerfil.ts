@@ -79,7 +79,7 @@ export function prepararNovo(gerado: PlanoP, velho: PlanoP | null, motivo: strin
   const P = gerado;
   P.motivo = motivo;
   P.alterado = hj;
-  if (velho) for (const d of (P.dias || []) as DiaPlano[]) { const o = ((velho.dias || []) as DiaPlano[]).find((x) => x.k === d.k && x.nome === d.nome); if (o) d.slots.forEach((s) => { const os = o.slots.find((z) => z.pd === s.pd && z.rot === s.rot); if (os && os.esc) s.esc = os.esc; }); }
+  if (velho) for (const d of (P.dias || []) as DiaPlano[]) { const o = ((velho.dias || []) as DiaPlano[]).find((x) => x.k === d.k && x.nome === d.nome); if (o) d.slots.forEach((s) => { const os = o.slots.find((z) => z.pd === s.pd && z.rot === s.rot); if (os && os.esc) s.esc = os.esc; if (os && os.tr) s.tr = os.tr; }); }
   return P;
 }
 
