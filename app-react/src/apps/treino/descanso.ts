@@ -54,6 +54,8 @@ function misturarSom(): void {
  * No iPhone, depois de ir a outro app (abrir a música, por exemplo) e voltar, o áudio da página pode dizer que está tocando
  * e não sair nenhum som: o Safari acha que a sessão ainda está ativa e não a reativa. Só um áudio novo resolve, com a sessão
  * passando por 'auto' antes de voltar a 'ambient' (mesma correção de github.com/moku-labs/game/pull/169).
+ * Mas o iPhone só liga um áudio novo dentro de um toque: a troca espera o próximo toque (clique), e até lá o áudio antigo, que já
+ * foi liberado, é reativado (reativarAudio). Trocar sem toque deixava o apito mudo até a pessoa tocar na tela.
  */
 let velho = false, resumoEm = 0, marca: { ac: AudioContext; som: number; hora: number } | null = null;
 function renovarAudio(): void {
@@ -65,13 +67,21 @@ function renovarAudio(): void {
   try { void antigo.close().catch(() => { /* já fechado */ }); } catch { /* já fechado */ }
   try { const n = navigator as Navigator & { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = 'auto'; } catch { /* sem sessão de áudio */ }
 }
+/** sem toque: pausa e retoma o áudio já liberado, com a sessão de novo em 'ambient', para o iPhone ligar o som outra vez */
+function reativarAudio(ac: AudioContext): Promise<void> {
+  try { const n = navigator as Navigator & { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = 'auto'; } catch { /* sem sessão de áudio */ }
+  misturarSom();
+  const zerar = () => { if (marca) marca = { ac, som: ac.currentTime, hora: Date.now() }; };
+  zerar();
+  return Promise.all([ac.suspend().catch(() => { /* já parado */ }), ac.resume()]).then(zerar);
+}
 /** o relógio do áudio quase não andou desde o começo do descanso: ele diz que toca, mas morreu */
 const audioMorto = (): boolean => !!marca && marca.ac === AC && Date.now() - marca.hora > 2000 && (marca.ac.currentTime - marca.som) * 1000 < (Date.now() - marca.hora) / 2;
-/** libera o som do apito; só mexe no áudio durante um treino e com o apito ligado, nunca ao abrir o app */
-function audioOn(forcar = false): void {
+/** libera o som do apito; só mexe no áudio durante um treino e com o apito ligado, nunca ao abrir o app. toque: dentro de um clique */
+function audioOn(forcar = false, toque = false): void {
   if (!forcar && (!somLigado() || !(timer || temAtivo()))) return;
   // voltou de outro app, ou o pedido anterior para acordar o áudio não foi atendido: começa um áudio novo
-  if (AC && (velho || (AC.state !== 'running' && resumoEm && Date.now() - resumoEm > 1000))) renovarAudio();
+  if (AC && toque && (velho || (AC.state !== 'running' && resumoEm && Date.now() - resumoEm > 1000))) renovarAudio();
   misturarSom();
   try {
     if (!AC || AC.state === 'closed') { const C = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!C) return; AC = new C(); }
@@ -93,14 +103,15 @@ function tocarNotas(ac: AudioContext): void {
 /** toca o apito por cima da música */
 export function apito(forcar = false): void {
   if (!somLigado() && !forcar) return;
-  if (audioMorto()) renovarAudio();
-  audioOn(forcar);
+  if (forcar && audioMorto()) renovarAudio();
+  audioOn(forcar, forcar);
   const ac = AC, pedido = Date.now();
   if (!ac) return;
   try {
-    if (ac.state === 'running') tocarNotas(ac);
+    const morto = audioMorto();
+    if (ac.state === 'running' && !morto) tocarNotas(ac);
     // áudio ainda acordando: toca se liberar logo; atrasado, o apito só confundiria
-    else ac.resume().then(() => { if (Date.now() - pedido < 2000) tocarNotas(ac); }).catch(() => { /* sem áudio: fica o aviso na tela */ });
+    else (morto ? reativarAudio(ac) : ac.resume()).then(() => { if (Date.now() - pedido < 2000) tocarNotas(ac); }).catch(() => { /* sem áudio: fica o aviso na tela */ });
   } catch { /* sem áudio */ }
 }
 /* Durante o descanso, um som baixo demais para ouvir (zero absoluto o Safari trata como silêncio) mantém o áudio acordado no modo que se mistura: sem isso, com a música de outro app
@@ -191,7 +202,7 @@ export function ligarRelogio(): void { clearInterval(tInt); tInt = setInterval(t
 export function iniciaTimer(seg: number, rot = 'Descanso'): void {
   if (pausado()) retomar();
   timer = { fim: Date.now() + seg * 1000, tot: seg, rot };
-  audioOn(); // o descanso começa num toque: é a hora de liberar o som
+  audioOn(false, true); // o descanso começa num toque: é a hora de liberar o som
   guardar();
   agendarApito();
   ligarRelogio();
@@ -255,14 +266,14 @@ export function ligarDescanso(): void {
   if (ligado) return;
   ligado = true;
   // no iPhone, só o fim do toque libera o som
-  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => audioOn(), { passive: true });
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => audioOn(false, ev === 'click' || ev === 'keydown'), { passive: true });
   setInterval(() => void wlSync(), 4000);
   document.addEventListener('visibilitychange', () => {
     void wlSync();
     if (document.visibilityState !== 'visible') { velho = !!AC; return; }
     tickTimer();
     // logo ao voltar o iPhone ainda recusa o áudio: espera 1 s, se nenhum toque vier antes
-    setTimeout(() => { if (document.visibilityState === 'visible') audioOn(); }, 1000);
+    setTimeout(() => { if (document.visibilityState === 'visible' && velho && AC && somLigado() && (timer || temAtivo())) reativarAudio(AC).catch(() => { /* espera o próximo toque */ }); }, 1000);
   });
   addEventListener('pointerdown', () => setTimeout(() => void wlSync(), 300), { passive: true });
 }
