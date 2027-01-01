@@ -461,3 +461,12 @@ I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
   "A dor piorou depois do último treino: segure menos tempo hoje.": "The pain got worse after the last workout: hold for less time today." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* privacidade e exclusão da conta (01/01/2027) */
+{ const D = {
+  "sua conta e todos os seus dados nos dois apps (MeuPrato e MeuTreino): perfil, planos, registros, treinos, avaliações, fotos e comentários enviados. Não dá para desfazer.": "deletes your account and all your data in both apps (MeuPrato and MeuTreino): profile, plans, logs, workouts, assessments, photos and the comments you sent. This can't be undone.",
+  "Sua conta foi apagada, mas não os comentários que você enviou.": "Your account was deleted, but not the comments you sent.",
+  "Só você vê sua dieta, sua saúde e suas fotos.": "Only you can see your diet, health data and photos.",
+  "O MeuPrato é uma ferramenta educativa: sugere planos alimentares a partir de equações e estudos científicos. Não é consulta nem prescrição e não substitui um nutricionista (CRN) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.": "MeuPrato is an educational tool: it suggests meal plans based on equations and scientific studies. It is not a consultation or a prescription and does not replace a dietitian or a doctor. Only you can see your diet, workouts, health data and photos. The administrator can see your name, email, app usage, subscription and comments.",
+  "O MeuTreino é uma ferramenta educativa: sugere treinos a partir de diretrizes e estudos científicos. Não é avaliação nem prescrição e não substitui um profissional de Educação Física (CREF) ou médico. Só você vê sua dieta, seus treinos, sua saúde e suas fotos. O administrador vê nome, e-mail, uso do app, assinatura e comentários.": "MeuTreino is an educational tool: it suggests workouts based on guidelines and scientific studies. It is not an assessment or a prescription and does not replace an exercise professional or a doctor. Only you can see your diet, workouts, health data and photos. The administrator can see your name, email, app usage, subscription and comments." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

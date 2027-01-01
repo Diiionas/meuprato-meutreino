@@ -5,14 +5,12 @@ import { useSessao } from '../../app/sessao';
 import { limparCopiaLocal } from '../../services/firebase/cliente';
 import { TERMOS_HTML } from '../../domain/conta/termos';
 import { apagarUsuario, codigoErro, contaTemSenha, googleCancelado, mensagemErro, reautenticar } from '../conta/autenticacao';
+import { apagarDados, PRIV_COLS, PRIV_DOCS } from '../../services/dados/apagarConta';
 import type { Banco } from '../../services/dados/banco';
 import { cancelarCobrancas } from '../../services/pagamentos/cancelarCobrancas';
 import { br, hoje } from '../../shared/lib/format';
 import { useDialogo } from '../../shared/ui/Dialogo';
 import { useToast } from '../../shared/ui/Toasts';
-
-const PRIV_COLS = ['registros', 'dias', 'dietas', 'avaliacoes', 'fotos', 'sessoes', 'treinos', 'aerobio', 'prontidao'];
-const PRIV_DOCS = [['dados', 'plano'], ['treino', 'config'], ['treino', 'plano']];
 
 export function Termos() {
   const dlg = useDialogo();
@@ -63,14 +61,7 @@ function useDados(fonte: FontePrivacidade) {
       toast('Não consegui juntar os dados. Verifique a internet e tente de novo.', true);
     }
   }
-  async function apagarTudo() {
-    const b = fonte.banco!, uid = fonte.usuario!.uid;
-    for (const c of PRIV_COLS) for (const d of await b.listar(`users/${uid}/${c}`)) await b.apagar(`users/${uid}/${c}/${d.id}`);
-    for (const [a, c] of PRIV_DOCS) await b.apagar(`users/${uid}/${a}/${c}`);
-    try { await b.apagar(`contas/${uid}`); } catch { /* sem permissão */ }
-    try { await b.apagar(`privado/${uid}`); } catch { /* sem CPF */ }
-    await b.apagar(`users/${uid}`);
-  }
+  const apagarTudo = () => apagarDados(fonte.banco!, fonte.usuario!.uid);
   return { exportar, apagarTudo };
 }
 
@@ -105,7 +96,8 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
       setErro('Não consegui cancelar sua assinatura do cartão, então nada foi apagado. Tente de novo em instantes.');
       return;
     }
-    try { await apagarTudo(); await apagarUsuario(u); } catch {
+    let comentarios = true;
+    try { comentarios = await apagarTudo(); await apagarUsuario(u); } catch {
       setBt({ t: 'Tentar de novo', off: false });
       setErro('Não consegui apagar tudo. Verifique a internet e tente de novo.');
       return;
@@ -113,13 +105,13 @@ function ApagarConta({ fonte }: { fonte: FontePrivacidade }) {
     try { localStorage.clear(); } catch { /* armazenamento indisponível */ }
     void limparCopiaLocal(); // apaga também a cópia offline guardada no navegador
     dlg.fechar();
-    toast('Sua conta foi apagada.');
+    toast(comentarios ? 'Sua conta foi apagada.' : 'Sua conta foi apagada, mas não os comentários que você enviou.');
     setTimeout(() => location.reload(), 1500);
   }
   return (
     <>
       <h3 id="dlgTit">Apagar minha conta</h3>
-      <p>Isto apaga <b>de vez</b> sua conta e todos os seus dados nos dois apps (MeuPrato e MeuTreino): perfil, planos, registros, treinos, avaliações e fotos. Não dá para desfazer.</p>
+      <p>Isto apaga <b>de vez</b> sua conta e todos os seus dados nos dois apps (MeuPrato e MeuTreino): perfil, planos, registros, treinos, avaliações, fotos e comentários enviados. Não dá para desfazer.</p>
       <p className="note">Ficam guardados só os registros de assinatura e pagamento, pelo tempo que a lei exige, e os registros de uso, que não têm nome, e-mail nem dados de saúde. Se quiser, <a href="#" onClick={(e) => { e.preventDefault(); void exportar(); }}>baixe uma cópia dos seus dados</a> antes.</p>
       <form id="fApagar" noValidate onSubmit={(e) => void enviar(e)}>
         <label className="f">Digite APAGAR para confirmar<input type="text" id="apConf" autoComplete="off" autoCapitalize="characters" /></label>

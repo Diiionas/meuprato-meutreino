@@ -55,6 +55,8 @@ describe('consentimento e privacidade do MeuTreino', () => {
           .replace(/<p>Os apps não são destinados a menores de 12 anos\.[^<]*<\/p>/, () => /<h4>Menores de 18 anos<\/h4>([\s\S]*?)<h4>/.exec(TERMOS_HTML)![1]!)
           .replace(/<details class="termosd">/, '<div>Tem de 12 a 17 anos? Quem lê, autoriza e paga a assinatura é o pai, a mãe ou o responsável legal. Menores de 12 anos não podem usar os apps.</div>$&')
           .replace('para gerar meus planos.', 'para gerar meus planos. Se a conta for de alguém de 12 a 17 anos, declaro que sou o pai, a mãe ou o responsável legal e autorizo o uso.');
+        // 01/01/2027: a exclusão da conta apaga também os comentários
+        html = html.replace('avaliações e fotos. Não dá', 'avaliações, fotos e comentários enviados. Não dá');
         if (norm(dl) !== texto(html)) throw new Error(qual + '\nR: ' + norm(dl) + '\nO: ' + texto(html));
         r.unmount();
       }
