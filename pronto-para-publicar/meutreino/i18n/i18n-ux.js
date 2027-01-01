@@ -260,3 +260,139 @@ I18N.add({
     [I18N.h(`Faltaram repetições: aumente a ajuda da máquina para {n} ${u}.`)]: `You fell short on reps: increase the machine assistance to {n} ${u}.`,
     [I18N.h(`Mantenha a ajuda em {n} ${u} e tente {n} repetição a mais por série.`)]: `Keep the assistance at {n} ${u} and try {n} more rep per set.` });
   I18N.add(d); }
+
+/* Textos enxutos (31/12/2026). */
+{ const D = {
+  "{n} de {n} dias respondidos. Linhas: {n} (boa) e {n} (baixa). Pontos embaixo: dias com treino.": "{n} of {n} days answered. Lines: {n} (good) and {n} (low). Dots below: training days.",
+  "Escolha, baixe o arquivo e abra para pôr no calendário.": "Choose, download the file and open it to add to your calendar.",
+  "Para ganhar massa e força.": "For building muscle and strength.",
+  "Para agilidade, equilíbrio e movimentos do dia a dia.": "For agility, balance and everyday movements.",
+  "Para condicionamento geral. Aprenda a técnica antes de acelerar.": "For general conditioning. Learn the technique before speeding up.",
+  "Para ganhar força e fôlego em pouco tempo.": "For strength and stamina in little time.",
+  "Para ganhar força com pouco equipamento.": "For building strength with little equipment.",
+  "Para unir força, massa e saúde do coração.": "For combining strength, muscle and heart health.",
+  "sugerido": "suggested",
+  "Mudar dias, locais ou saúde": "Change days, places or health",
+  "Escolha o estilo e o app monta o treino.": "Choose the style and the app builds the workout.",
+  "Escolha os novos dias, tempo e locais.": "Choose the new days, time and places.",
+  "Escolha o novo objetivo no questionário.": "Choose your new goal in the questionnaire.",
+  "Diga onde dói e tiramos o que incomoda.": "Tell us where it hurts and we remove what bothers you.",
+  "Outros exercícios para os mesmos músculos.": "Other exercises for the same muscles.",
+  "De 2 a 6 dias.": "2 to 6 days.",
+  "Sem nada? Montamos com o peso do corpo.": "Nothing? We use your body weight.",
+  "Tiramos do treino o que incomoda. O app não faz diagnóstico.": "We remove what bothers you from the workout. The app does not diagnose.",
+  "O treino evita o que pode piorar e reforça a região.": "The workout avoids what could make it worse and strengthens the area.",
+  "Mesma conta nos dois apps: peso, objetivo e dias de treino são compartilhados.": "Same account in both apps: weight, goal and training days are shared.",
+  "Seus dados são seus: veja os termos, baixe uma cópia ou apague sua conta.": "Your data is yours: see the terms, download a copy or delete your account.",
+  "Servem para variar ou ganhar tempo. Use no máximo uma por exercício, no fim do treino.": "Good for variety or saving time. Use at most one per exercise, at the end of the workout.",
+  "Monte seu treino para usar o aquecimento e o pós-treino.": "Build your workout to use the warm-up and cool-down.",
+  "O que você adicionar entra em todos os treinos. Para tirar, escolha o treino.": "What you add goes into every workout. To remove, choose the workout.",
+  "Escolha abaixo ou use a sugestão.": "Choose below or use the suggestion.",
+  "Antes do treino: 8 a 10 repetições de cada.": "Before your workout: 8 to 10 reps of each.",
+  "Depois do treino: 20 a 40 segundos cada, sem dor.": "After your workout: 20 to 40 seconds each, without pain.",
+  "Do começo aos 5 km, 10 km, meia maratona ou maratona.": "From your first runs to 5 km, 10 km, half marathon or marathon.",
+  "Se sobe no mesmo esforço, sua corrida está melhorando. Compare treinos parecidos.": "If it rises at the same effort, your running is improving. Compare similar workouts.",
+  "Pare se sentir dor no peito, falta de ar fora do normal, tontura ou palpitação.": "Stop if you feel chest pain, unusual shortness of breath, dizziness or palpitations.",
+  "Fontes": "Sources",
+  "OMS (2020); Tanaka et al. (2001) para a FC máxima; Helgerud et al. (2007) para o intervalado 4x4; Wewege et al. (2017) e Lundberg et al. (2022) para a escolha da sugestão do dia.": "WHO (2020); Tanaka et al. (2001) for max HR; Helgerud et al. (2007) for 4x4 intervals; Wewege et al. (2017) and Lundberg et al. (2022) for the suggestion of the day.",
+  "Estimativa pelo tempo de descanso.": "Estimate based on rest time.",
+  "seguem a diretriz do American College of Sports Medicine de {n}, que reuniu {n} revisões sistemáticas: todos os grandes grupos musculares pelo menos {n} vezes por semana, o que ajuda a força, e cerca de {n} séries por músculo por semana para ganhar massa.": "follow the {n} American College of Sports Medicine guideline, which brought together {n} systematic reviews: all major muscle groups at least {n} times per week, which helps strength, and about {n} sets per muscle per week to build muscle." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^FC máxima estimada: (\d+) bpm \(fórmula de Tanaka, erro típico de ±10 bpm\)\. Na zona 2 você fala frases inteiras\.$/, ([, n]) => `Estimated max HR: ${n} bpm (Tanaka formula, typical error ±10 bpm). In zone 2 you can speak full sentences.`]]);
+
+/* Questionário rápido (31/12/2026). */
+{ const D = {
+  "Qual é o seu objetivo?": "What is your goal?",
+  "Pergunta {n} de {n}": "Question {n} of {n}",
+  "Emagrecer": "Lose weight",
+  "Ganhar massa": "Build muscle",
+  "Manter": "Maintain",
+  "Perder gordura e ganhar massa": "Lose fat and build muscle",
+  "Melhorar no esporte": "Get better at a sport",
+  "Nenhuma dessas": "None of these",
+  "Trabalho físico": "Physical job",
+  "Responda {n} perguntas rápidas e o app monta tudo.": "Answer {n} quick questions and the app builds everything.",
+  "Você já treina?": "Do you already work out?",
+  "Quando você treina?": "When do you work out?",
+  "Seg": "Mon",
+  "Ter": "Tue",
+  "Qua": "Wed",
+  "Qui": "Thu",
+  "Sex": "Fri",
+  "Sáb": "Sat",
+  "Dom": "Sun",
+  "Quanto tempo por treino?": "How long per workout?",
+  "Onde você treina?": "Where do you work out?",
+  "Alguma dor ou limitação?": "Any pain or limitation?",
+  "Alguma resposta é sim?": "Is any answer yes?",
+  "Escolha uma opção.": "Choose an option.",
+  "Seu treino está pronto": "Your workout is ready",
+  "Confira e comece.": "Check it and start.",
+  "Toque no que quiser mudar.": "Tap what you want to change.",
+  "Trocar estilo": "Change style",
+  "Suas respostas": "Your answers",
+  "Dias e tempo": "Days and time",
+  "Saúde e dores": "Health and pain",
+  "Perguntas de segurança": "Safety questions",
+  "Nenhuma com sim": "None answered yes",
+  "{n} com sim": "{n} answered yes",
+  "Nada marcado": "Nothing selected",
+  "Ajustes finos (opcional)": "Fine-tuning (optional)",
+  "Foco extra": "Extra focus",
+  "Equipamentos que você prefere": "Equipment you prefer",
+  "Começar a treinar": "Start training" }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([
+  [/^(Feminino|Masculino|—), (\S+) anos, (\S+) (kg|lb), (\S+) cm$/, ([, s, i, p, u, a]) => `${{ Feminino: 'Female', Masculino: 'Male' }[s] || s}, ${i} years old, ${p.replace(',', '.')} ${u}, ${a} cm`],
+  [/^((?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom)(?:, (?:Seg|Ter|Qua|Qui|Sex|Sáb|Dom))*) · (\d+) min$/, ([, d, m]) => `${d.split(', ').map((x) => ({ Seg: 'Mon', Ter: 'Tue', Qua: 'Wed', Qui: 'Thu', Sex: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' })[x]).join(', ')} · ${m} min`]]);
+/* treino esquecido, dose em tempo e esforço do cardio (31/12/2026) */
+{ const D = {
+  'Treino antigo em aberto': 'Old workout still open', 'Começar novo': 'Start new', '{n} min cada lado': '{n} min each side',
+  'esforço {n}–{n} de {n}': 'effort {n}–{n} out of {n}', 'esforço {n} de {n}': 'effort {n} out of {n}' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
+  [/^O Treino (\S+) de (\d+\/\d+) não foi concluído\. Se começar um novo, .+ na aba Treino\.$/, (m, t) => 'Workout ' + m[1] + ' from ' + t(m[2]) + ' was not finished. If you start a new one, the sets you logged in it will be discarded. To keep them, tap Cancel and finish the old workout in the Workout tab.']]);
+/* nível da corrida e dor que desce para a perna (31/12/2026) */
+{ const D = {
+  'O nível da corrida vem das corridas que você registrou. Se você já corre há mais tempo, mude acima.': 'Your running level comes from the runs you logged. If you have been running for longer, change it above.',
+  'Você registrou uma dor que pede evitar impacto.': 'You logged a pain that calls for avoiding impact.',
+  'Converse com um profissional antes de seguir este plano. Enquanto isso, prefira a sugestão de cardio do dia.': 'Talk to a professional before following this plan. Meanwhile, prefer the cardio suggestion of the day.',
+  'Dor que desce para a perna:': 'Pain that travels down the leg:',
+  'corrida e saltos ficam de fora. Procure uma avaliação antes de voltar ao impacto.': 'running and jumping are left out. Get assessed before going back to impact.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* troca de exercício: mais parecidos primeiro e faixa de repetições (01/01/2027) */
+{ const D = {
+  'Mais parecidos': 'Most similar', 'Outras opções': 'Other options', 'já está neste treino': 'already in this workout',
+  'Exercício trocado. Repetições: de {n}–{n} para {n}–{n}.': 'Exercise swapped. Reps: from {n}–{n} to {n}–{n}.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }
+/* novidades de janeiro e ajustes do lançamento (01/01/2027) */
+{ const D = {
+  "Atualização de janeiro de 2027": "January 2027 update",
+  "Cartão:": "Card:",
+  "Manter o peso": "Maintain my weight",
+  "As assinaturas não estão disponíveis agora. Tente de novo mais tarde.": "Subscriptions are not available right now. Try again later.",
+  "Responda 7 perguntas rápidas e o app monta tudo.": "Answer 7 quick questions and the app builds everything.",
+  "Você ainda não montou seu treino.": "You haven't built your workout yet.",
+  "Montar meu treino": "Build my workout",
+  "Halteres + Bola suíça": "Dumbbells + Swiss ball",
+  "Treino pronto em 7 perguntas": "Your workout in 7 questions",
+  "Uma pergunta por tela e o treino no fim. O que você já respondeu no MeuPrato não é perguntado de novo.": "One question per screen and your workout at the end. What you already answered in MeuPrato is not asked again.",
+  "Seis estilos de treino": "Six workout styles",
+  "Tradicional, Funcional, Cross Training, Circuito, Calistenia ou Híbrido. Para mudar, abra Treinos e toque em Trocar ou criar.": "Traditional, Functional, Cross Training, Circuit, Calisthenics or Hybrid. To change, open Workouts and tap Swap or create.",
+  "Troca de exercício mais certeira": "Smarter exercise swaps",
+  "A lista mostra primeiro os mais parecidos e ajusta as repetições só quando o novo exercício pede.": "The list shows the most similar ones first and adjusts the reps only when the new exercise needs it.",
+  "Cardio junto do treino": "Cardio with your workout",
+  "Quando faz parte do seu plano, o cardio aparece no fim da ficha, no seu nível, com botão para registrar.": "When it is part of your plan, cardio appears at the end of the workout, at your level, with a button to log it.",
+  "Apito no fim do descanso": "Beep at the end of the rest",
+  "O cronômetro apita quando o descanso acaba, com o app aberto na tela. O volume fica nos ajustes do topo.": "The timer beeps when the rest is over, with the app open on screen. The volume is in the settings at the top.",
+  "Nada fica esquecido": "Nothing gets forgotten",
+  "Ao concluir o treino, o app mostra o que ficou em branco e deixa você voltar para preencher.": "When you finish a workout, the app shows what was left blank and lets you go back and fill it in.",
+  "Cuidados no seu treino": "Care in your workout",
+  "Gestação, pressão alta, diabetes, osteoporose e dores mudam os exercícios e o cardio, com avisos próprios.": "Pregnancy, high blood pressure, diabetes, osteoporosis and pain change the exercises and the cardio, with specific notices." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

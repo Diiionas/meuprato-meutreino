@@ -272,3 +272,25 @@ I18N.add({
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d);
   I18N.pat([[/^Não está na tabela: (.+)\. Escolha o mais parecido\.$/, ([, n], tr) => 'Not in the table: ' + tr(n) + '. Choose the closest one.']]); }
+/* novidades de janeiro e ajustes do lançamento (01/01/2027) */
+{ const D = {
+  "Atualização de janeiro de 2027": "January 2027 update",
+  "· {n} kcal, P {n} g, C {n} g, G {n} g a cada {n} g. Ajuste a quantidade e toque em Registrar.": "· {n} kcal, P {n} g, C {n} g, F {n} g per {n} g. Adjust the amount and tap Log.",
+  "Cartão:": "Card:",
+  "Manter o peso": "Maintain my weight",
+  "As assinaturas não estão disponíveis agora. Tente de novo mais tarde.": "Subscriptions are not available right now. Try again later.",
+  "Estimativa: o ritmo real diminui com o tempo.": "Estimate: the real pace slows over time.",
+  "Remover refeição livre": "Remove free meal",
+  "Remover dia livre": "Remove free day",
+  "Plano pronto em 6 perguntas": "Your plan in 6 questions",
+  "Uma pergunta por tela e o plano no fim. O que você já respondeu no MeuTreino não é perguntado de novo.": "One question per screen and your plan at the end. What you already answered in MeuTreino is not asked again.",
+  "Código de barras pela câmera": "Barcode with the camera",
+  "Agora também funciona no iPhone. Toque no + do topo, escolha o alimento pelo código de barras e aponte a câmera. A imagem não sai do aparelho.": "Now it also works on iPhone. Tap the + at the top, choose the food by barcode and point the camera. The image never leaves your device.",
+  "Hoje mais direto": "A more direct Today",
+  "Calorias que restam, sua semana, seu peso e as refeições do dia numa tela só. Sugestões de revisão ficam em Progresso, na aba Metas.": "Calories left, your week, your weight and today's meals on a single screen. Review suggestions are in Progress, under Targets.",
+  "Uma conta, dois apps": "One account, two apps",
+  "Peso, objetivo e dias de treino valem no MeuPrato e no MeuTreino. Em Perfil, escolha o que os dois compartilham.": "Weight, goal and training days apply to MeuPrato and MeuTreino. In Profile, choose what the two share.",
+  "Idioma e tema no topo": "Language and theme at the top",
+  "Toque nos ajustes do topo para trocar entre português e inglês e entre tema claro e escuro.": "Tap the settings at the top to switch between Portuguese and English and between light and dark theme." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

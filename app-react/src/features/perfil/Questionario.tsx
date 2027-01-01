@@ -8,7 +8,7 @@ import { perf } from '../../domain/alimentos/restricoes';
 import { FORA, GEST_FASES, OBJ, OBJ_NOME, type Cadastro } from '../../domain/cadastro/questoes';
 import { metas } from '../../domain/metas/calculo';
 import { bloqueioPlano, situacaoPeso } from '../../domain/metas/situacao';
-import { n0, num, vazio } from '../../shared/lib/format';
+import { alturaCm, n0, num, vazio } from '../../shared/lib/format';
 import { dcv, pesoIn } from '../../shared/lib/unidades';
 import { AvisoSituacao, textoBloqueio } from '../metas/AvisoSituacao';
 import { Cabecalho } from '../progresso/Cabecalho';
@@ -62,7 +62,7 @@ export function Questionario({ i }: { i: number }) {
       // sem mudança no campo, o peso em kg guardado não perde precisão
       if (peso === pesoIn(c.cad.peso, u)) x = num(c.cad.peso);
       else if (x != null && u === 'lb') x = Math.round(dcv(x, u)! * 10) / 10;
-      const y = { ...cad, idade: String(num(cad.idade) ?? ''), altura: String(num(cad.altura) ?? ''), peso: x == null ? '' : String(x) };
+      const y = { ...cad, idade: String(num(cad.idade) ?? ''), altura: String(alturaCm(cad.altura) ?? ''), peso: x == null ? '' : String(x) };
       novo = erroVoce(y, u === 'lb') || y;
     } else if (passo === 'movimento') novo = cad.fora && num(cad.treinos) != null ? cad : 'Escolha uma opção em cada pergunta.';
     else if (passo === 'comida') novo = aplicarComida(cad, comida);

@@ -12,6 +12,8 @@ export const num = (v: unknown): number | null => {
   const x = parseFloat(String(v ?? '').replace(',', '.'));
   return Number.isFinite(x) ? x : null;
 };
+/** altura em cm; aceita em metros ("1,65" vira 165) */
+export const alturaCm = (v: unknown): number | null => { const x = num(v); return x != null && x >= 1.2 && x <= 2.3 ? Math.round(x * 100) : x; };
 
 /** Data local no formato AAAA-MM-DD. */
 export const iso = (d: Date): string =>

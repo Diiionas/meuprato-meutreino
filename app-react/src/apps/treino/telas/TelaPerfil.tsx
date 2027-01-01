@@ -70,7 +70,7 @@ export function useAcoesPlano() {
   return { novoPlano, arquivar, usarAntigo };
 }
 
-export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }, priv?: { termos(): void; exportar(): Promise<void>; apagar(): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void; dorAplicarCfg(mudou: Record<string, unknown>, msg: string): Promise<void> } {
+export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, E: EstadoVendas | null, nov?: { mostraNovidades(): void; mostraPromo(): void; feedback(manual: boolean): void }, priv?: { termos(): void; exportar(): Promise<void>; apagar(): void }): TelaHtml & { abrirDor(i: number | null, motivo?: string): void; abrirWiz(etapa: number, motivo?: string): void; /** mostra o Perfil (termos, dados, plano) mesmo a quem ainda não montou o treino */ verPerfil(sim: boolean): void; dorAplicarCfg(mudou: Record<string, unknown>, msg: string): Promise<void> } {
   const s = useSessaoTreino();
   const dlg = useDialogo();
   const toast = useToast();
@@ -82,7 +82,9 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
   const { treinos, consent } = s.estado.dados as unknown as { treinos: TreinoArq[]; consent: { em?: string } | null };
   // o assistente abre sozinho para quem ainda não montou o treino (S.wiz no original)
   const [wiz0, setWiz] = useState<number | null>(null);
-  const wiz = wiz0 == null && !pronto(c) ? primeiroPasso(c) : wiz0;
+  // sem acesso (cobrança) ou quando a pessoa pediu o Perfil, aparece o Perfil: termos, plano e apagar a conta não podem depender do questionário
+  const [soPerfil, setSoPerfil] = useState(false);
+  const wiz = wiz0 == null && !pronto(c) && !soPerfil && vd.temAcesso('treino') ? primeiroPasso(c) : wiz0;
   // já passou por todas as perguntas: cada mudança volta para o resumo
   const [completo, setCompleto] = useState(false);
   const ajAberto = useRef(false);
@@ -364,6 +366,7 @@ export function useTelaPerfil(c: CtxHist, u: UnidadePeso, local: string | null, 
     dorAplicarCfg,
     abrirDor: (i, motivo) => { if (motivo) motivoWiz.current = motivo; abrirDor(i); },
     abrirWiz: (k, motivo) => { rascunho.current = null; motivoWiz.current = motivo || ''; setWiz(pronto(c) ? k : primeiroPasso(c)); location.hash = '#perfil'; },
+    verPerfil: (sim) => { setSoPerfil(sim); if (sim) setWiz(null); },
     depois: (el) => {
       depoisTela(el);
       const f = el.querySelector<HTMLFormElement>('#fWiz');
