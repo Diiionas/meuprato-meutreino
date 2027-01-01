@@ -32,6 +32,11 @@ describe('questionário do MeuPrato', () => {
       expect(alergiasDe(c).ids).toEqual([id]);
     }
   });
+  it('soja e glúten também tiram os produtos prontos que costumam levar', () => {
+    const soja = bloq({ alergias: 'Soja' }), gluten = bloq({ alergias: 'Glúten e trigo' }), celiaco = bloq({ restricoes: 'Sem glúten' }), livre = bloq({});
+    for (const k of ['oleo', 'hamburguer', 'linguicafr', 'chocolate']) expect([k, soja(k), livre(k)]).toEqual([k, true, false]);
+    expect([gluten('hamburguer'), celiaco('hamburguer'), celiaco('frango')]).toEqual([true, true, false]);
+  });
   it('cada "não gosto" tira pelo menos um alimento e volta marcado', () => {
     const livre = bloq({});
     for (const x of NAO_GOSTO) {

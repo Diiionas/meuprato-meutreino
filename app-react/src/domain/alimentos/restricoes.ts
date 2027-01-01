@@ -1,4 +1,5 @@
 import { PERFIS, type Cadastro, type ChavePerfil } from '../cadastro/questoes';
+import { COMPAT } from '../treino/compat';
 import { norm } from './normalizar';
 import type { Catalogo } from './tipos';
 
@@ -53,7 +54,13 @@ export const alergAtivas = (cad: Cadastro): Alergeno[] => {
   return ALERG.filter((a) => a.padrao.test(t));
 };
 
-export const alergBloq = (cad: Cadastro): Set<string> => new Set(alergAtivas(cad).flatMap((a) => a.alimentos));
+/* 1º/1/2027: produtos prontos que costumam levar o alérgeno na receita (proteína ou óleo de soja, farinha de trigo). Na dúvida, não sugerir. */
+const COSTUMA_TER: Readonly<Record<string, readonly string[]>> = {
+  soja: ['oleo', 'hamburguer', 'linguicafr', 'presunto', 'atumoleo', 'sardoleo', 'chocolate'],
+  gluten: ['hamburguer', 'linguicafr'],
+};
+const costumaTer = (id: string): readonly string[] => (!COMPAT.original && COSTUMA_TER[id]) || [];
+export const alergBloq = (cad: Cadastro): Set<string> => new Set(alergAtivas(cad).flatMap((a) => [...a.alimentos, ...costumaTer(a.id)]));
 
 /** Liga/desliga uma alergia dos botões sem perder o que a pessoa escreveu à mão. Retorna o novo texto. */
 export function alternarAlergia(alergias: string | undefined, id: string): string {
@@ -92,7 +99,7 @@ export function criarRestricoes(cad: Cadastro, F: Catalogo): Restricoes {
       if (p.veg && x.includes('m')) return true;
       if (p.vegano && /[oa]/.test(x)) return true;
       if (p.lac && x.includes('L')) return true;
-      if (p.cel && x.includes('G')) return true;
+      if (p.cel && (x.includes('G') || costumaTer('gluten').includes(k))) return true;
       if (p.has && x.includes('S')) return true;
       const nm = norm(f.n + ' ' + (f.w || ''));
       return ev.some((t) => nm.includes(t));

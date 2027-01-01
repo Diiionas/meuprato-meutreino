@@ -3,7 +3,7 @@
  * Equivalência com o app original: as mesmas entradas, aleatórias e com semente fixa,
  * passam pela versão TypeScript e pelas funções originais (carregadas pelo oráculo).
  */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../tools/oraculo.mjs';
 import { CATALOGO_BASE } from '../alimentos/catalogo';
@@ -118,6 +118,9 @@ describe('metas, situação e plano automático', () => {
 });
 
 describe('alimentos: restrições, trocas e reconhecimento', () => {
+  /* os bloqueios novos (soja e trigo em produtos prontos) ficam de fora da comparação */
+  beforeAll(() => { COMPAT.original = true; });
+  afterAll(() => { COMPAT.original = false; });
   it('bloqueios, sugestões, substitutos e equivalentes iguais ao original', () => {
     const r = rng(42);
     const chaves = Object.keys(F);

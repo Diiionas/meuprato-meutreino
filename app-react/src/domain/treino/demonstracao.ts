@@ -5,10 +5,10 @@
 import { esc } from '../../shared/lib/format';
 import { anSvg, figSvg } from './animacao';
 import { EX } from './dados/biblioteca';
-import { ANIMS, DEMOS, FIG, IMG, IMG_AERO, IMG_IA, IMG_NOTA, IMG_SRC, IMG_UNICA } from './dados/midia';
+import { imgId, notaImg } from './dados/correcoes';
+import { ANIMS, DEMOS, FIG, IMG, IMG_AERO, IMG_IA, IMG_UNICA } from './dados/midia';
 
-/** imagem emprestada de um exercício igual com outro equipamento */
-export const imgId = (id: string): string => IMG_SRC[id] || id;
+export { imgId };
 /** miniatura: ilustração própria (-t) ou o primeiro quadro (-0) */
 export const thumbEx = (id: string): string => imgId(id) + (IMG_IA.has(imgId(id)) ? '-t.webp' : '-0.webp');
 
@@ -31,7 +31,7 @@ export function animEx(id: string, cls = '', reduzir = false): string {
   const fg = FIG[id];
   if (fg && !IMG.has(id)) return `<div class="exfig ${cls}" role="img" aria-label="Animação ilustrativa${EX[id] ? ` de ${esc(EX[id]!.n)}` : ''}">${figSvg(fg, !reduzir)}</div>`;
   return IMG.has(id) || IMG_AERO.has(id)
-    ? `<div class="exanim ${cls}" role="img" aria-label="Demonstração${IMG_UNICA.has(id) ? '' : ': posição inicial e final'}${EX[id] ? ` de ${esc(IMG_NOTA[id] ? 'um movimento parecido com ' + EX[id]!.n : EX[id]!.n)}` : ``}"><img src="ex/${imgId(id)}-0.webp" alt="" loading="lazy" width="420" height="280">${IMG_UNICA.has(id) ? '' : `<img src="ex/${imgId(id)}-1.webp" alt="" loading="lazy" width="420" height="280" class="f2">`}</div>`
+    ? `<div class="exanim ${cls}" role="img" aria-label="Demonstração${IMG_UNICA.has(id) ? '' : ': posição inicial e final'}${EX[id] ? ` de ${esc(notaImg(id) ? 'um movimento parecido com ' + EX[id]!.n : EX[id]!.n)}` : ``}"><img src="ex/${imgId(id)}-0.webp" alt="" loading="lazy" width="420" height="280">${IMG_UNICA.has(id) ? '' : `<img src="ex/${imgId(id)}-1.webp" alt="" loading="lazy" width="420" height="280" class="f2">`}</div>`
     : '';
 }
 
