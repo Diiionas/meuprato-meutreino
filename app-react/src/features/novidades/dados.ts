@@ -70,7 +70,7 @@ export const NOVIDADES: readonly (readonly [string, string, string])[] = [
  [
   "🔎",
   "Código de barras",
-  "Ao adicionar um alimento, busque produtos embalados pelo código de barras: com a câmera (no Android) ou digitando os números. Os valores vêm do Open Food Facts, uma base aberta e gratuita, e o produto fica salvo em \"Seus produtos\" para as próximas vezes."
+  "Ao adicionar um alimento, busque produtos embalados pelo código de barras: com a câmera ou digitando os números. Os valores vêm do Open Food Facts, uma base aberta e gratuita, e o produto fica salvo em \"Seus produtos\" para as próximas vezes."
  ],
  [
   "📏",

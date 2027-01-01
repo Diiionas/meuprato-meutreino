@@ -80,6 +80,14 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
 - **"Revisões sugeridas" fora da tela Hoje (31/12), montado em `docs/prato`; falta `pronto-para-publicar/` e publicar:** peso antigo
   vira "Atualizar peso" no quadro de peso; as sugestões ficam em uma linha no alto de Metas, com um ponto na aba Progresso e um X que
   dispensa por 2 semanas. As regras não mudaram. Tela em `src/features/metas/Revisoes.tsx`.
+- **Código de barras pela câmera no iPhone (31/12), montado em `docs/prato`; falta o Johnny testar, `pronto-para-publicar/` e publicar:**
+  o iPhone não tem leitor de código no navegador; agora o app usa o ZXing (biblioteca aberta `zxing-wasm`, cerca de 1 MB, baixada só ao abrir
+  a câmera), e a imagem não sai do aparelho. Código em `src/features/dieta/leitorCodigo.ts`.
+- **Calorias por foto (31/12): pronta no código e DESLIGADA, por decisão do Johnny.** Ninguém vê o botão. A IA (Claude) sugere alimentos e
+  gramas, a pessoa corrige e a tabela do app calcula. Só assinantes de 18 anos ou mais, 5 fotos por dia, com autorização; a foto não é
+  guardada. Função `foto-prato.mjs`, tela `src/features/registro/FotoDoPrato.tsx`. Ainda não foi testada com a IA de verdade. Para ligar: `PUBLICAR.md`.
+- **Busca de alimento e código de barras fora da tela Hoje (31/12), montado em `docs/prato`:** a barra fixa cobria a refeição; agora ficam
+  só no botão + do topo. O Johnny vai decidir depois onde a busca volta a aparecer.
 - **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
 
 ## Pendente

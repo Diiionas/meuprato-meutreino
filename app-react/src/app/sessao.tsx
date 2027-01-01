@@ -38,6 +38,8 @@ export interface DadosUsuario {
   admin: boolean;
   unid?: 'kg' | 'lb';
   consent: unknown;
+  /** quando autorizou enviar fotos do prato à IA (users/{uid}.fotoAceite) */
+  fotoAceite?: string;
   /** compartilhamento entre os apps (users/{uid}.integra) */
   integra: Record<string, boolean>;
   /** prontidão diária (users/{uid}/prontidao) */
@@ -107,6 +109,7 @@ const porData = (campo: 'criado' | 'data') => (a: Record<string, unknown>, b: Re
 /** campos da tela que vêm do documento principal da conta */
 const dePerfil = (p: Record<string, unknown>): Partial<DadosUsuario> => ({
   consent: p.consent || null,
+  fotoAceite: typeof p.fotoAceite === 'string' ? p.fotoAceite : undefined,
   integra: (p.integra as Record<string, boolean>) || {},
   cad: { ...((p.cad as Cadastro) || {}) },
   aj: { ...((p.aj as AjustesMetas) || {}) },

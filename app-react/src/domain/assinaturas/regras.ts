@@ -10,6 +10,7 @@ export const NOME_APP: Record<App, string> = { prato: 'MeuPrato', treino: 'MeuTr
 
 export interface Vendas { teste?: boolean; bloquear?: boolean; diasTeste?: number; gateway?: string; pix?: boolean; promo?: Promo | null;
   /** dia em que as vendas abrem (AAAA-MM-DD); antes dele ninguém começa um plano novo. Vazio = abertas (dez/2026) */ abreEm?: string;
+  /** calorias por foto (functions/foto-prato). Ausente = desligada e invisível (dez/2026) */ fotoPrato?: boolean;
   /** quem vende, mostrado na tela de planos (Decreto 7.962/2013). Preenchido no painel, nunca no código */ vendedor?: Vendedor | null }
 export interface Vendedor { nome?: string; doc?: string; endereco?: string; email?: string }
 export interface Promo { plano: string; preco: number; meses?: number; validade?: number; /** oferta de lançamento: só para as primeiras N pessoas que pagarem (dez/2026) */ vagas?: number }

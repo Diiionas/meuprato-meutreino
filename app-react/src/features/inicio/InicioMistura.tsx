@@ -1,7 +1,7 @@
 /**
  * Tela Hoje do MeuPrato no layout "Mistura" (dez/2026), igual à prévia aprovada:
- * cabeçalho curto, conta do dia, semana + peso lado a lado, lista de refeições com a da vez aberta
- * e, no rodapé, a busca de alimento com o botão de código de barras.
+ * cabeçalho curto, conta do dia, semana + peso lado a lado e lista de refeições com a da vez aberta.
+ * A busca de alimento e o código de barras ficam no botão + do topo (FolhaRegistro): presos aqui, cobriam a refeição.
  * Os cartões de água e avisos continuam abaixo, sem mudar o que fazem.
  */
 import type { ReactNode } from 'react';
@@ -14,7 +14,7 @@ import type { Metas, Registro } from '../../domain/metas/tipos';
 import { mudarTela } from '../../app/estadoTela';
 import { n0, nf } from '../../shared/lib/format';
 import { paraTela, type UnidadePeso } from '../../shared/lib/unidades';
-import { AlimentosRegistrados, BarraRegistroAlimento } from '../registro/RegistroAlimento';
+import { AlimentosRegistrados } from '../registro/RegistroAlimento';
 
 interface Props {
   m: Metas | null;
@@ -171,7 +171,6 @@ export function InicioMistura(P: Props) {
 
       <AlimentosRegistrados />
       {P.children}
-      <BarraRegistroAlimento />
     </>
   );
 }
