@@ -18,6 +18,7 @@ import { grupoEx } from './progressao';
 import type { CtxHist } from './sessoes';
 import { ytEx } from './telaTreino';
 import type { Exercicio } from './tipos';
+import { semelhanca } from './troca';
 
 export const eqNomes = (e: string): string => e.split('|').map((a) => a.split('+').map((c) => EQ[c]).join(' + ')).join(' ou ');
 export const norm = (s: unknown): string => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -59,23 +60,28 @@ export function dlgComoHtml(id: string): string {
 }
 
 /* ----- trocar exercício: lista do mesmo padrão + busca por nome em todos os que dá para fazer no local ----- */
-export interface Troca { i: number; L: Exercicio[]; out: Exercicio[]; loc: string; atual: Exercicio | null; q: string }
+export interface Troca { i: number; L: Exercicio[]; out: Exercicio[]; loc: string; atual: Exercicio | null; q: string;
+  /** os mais parecidos com o atual ficam no alto da lista, em um quadro próprio */
+  perto?: number;
+  /** exercícios que já estão no treino do dia */
+  noDia?: ReadonlySet<string> }
 function swItem(c: CtxHist, x: Exercicio, i: number, atual: Exercicio | null, tag?: string): string {
   return `<li><button class="sw-o" data-act="troca-ok" data-i="${i}" data-id="${x.id}" ${x.id === atual?.id ? 'aria-current="true"' : ''}><span class="sw-n"><b>${esc(x.n)}</b><small>${tag ? esc(tag) + ' · ' : ''}${x.eq ? esc(eqNomes(x.eq)) : 'Peso do corpo'}</small></span><span class="sw-q">${x.id === atual?.id ? 'atual' : '●'.repeat(x.lv)}</span><span class="sw-d ${limOk(c, x) ? 'eq' : 'up'}">${limOk(c, x) ? '' : 'evite: sua limitação'}</span></button></li>`;
 }
 export function swLista(c: CtxHist, SW: Troca): string {
   const { i, L, out, loc, atual } = SW, q = norm(SW.q);
-  if (!q) return `<ul class="sw-list">${L.map((x) => swItem(c, x, i, atual)).join('')}</ul>${out.length ? `<p class="sw-l" style="margin-top:12px">Precisam de equipamento que não tem neste local: ${esc(out.slice(0, 6).map((x) => x.n).join(', '))}${out.length > 6 ? '…' : ''}</p>` : ''}`;
+  const tag = (x: Exercicio) => (x.id !== atual?.id && SW.noDia?.has(x.id) ? 'já está neste treino' : undefined), k = SW.perto || 0, sec = (t: string) => `<li class="sw-sec">${t}</li>`;
+  if (!q) return `<ul class="sw-list">${k ? sec('Mais parecidos') : ''}${L.map((x, j) => (k && j === k ? sec('Outras opções') : '') + swItem(c, x, i, atual, tag(x))).join('')}</ul>${out.length ? `<p class="sw-l" style="margin-top:12px">Precisam de equipamento que não tem neste local: ${esc(out.slice(0, 6).map((x) => x.n).join(', '))}${out.length > 6 ? '…' : ''}</p>` : ''}`;
   const I = (globalThis as { I18N?: { lang?: string; t?(s: string): string } }).I18N;
   const ws = q.split(/\s+/).filter(Boolean), en = !!I && I.lang === 'en', ok = (x: Exercicio) => { const t = norm(x.n + ' ' + (en ? I!.t!(x.n) : '') + ' ' + (PAD[x.pd] || [''])[0] + ' ' + (grupoEx(x) || '')); return ws.every((w) => t.includes(w)); },
     da = new Set(L.map((x) => x.id)), eqs = eqDe(c, loc), todos = EXL_IDS.map((x) => EX[x]!).filter((x) => x && ok(x)),
-    mesmo = L.filter(ok), outros = todos.filter((x) => !da.has(x.id) && temEq(x, eqs) && !dorBloqueia(c, x)).sort((a, b) => (Number(limOk(c, b)) - Number(limOk(c, a))) || a.n.localeCompare(b.n)), semEq = todos.filter((x) => !da.has(x.id) && !temEq(x, eqs));
+    mesmo = L.filter(ok), outros = todos.filter((x) => !da.has(x.id) && temEq(x, eqs) && !dorBloqueia(c, x)).sort((a, b) => (Number(limOk(c, b)) - Number(limOk(c, a))) || (!COMPAT.original && atual ? semelhanca(c, atual, b) - semelhanca(c, atual, a) : 0) || a.n.localeCompare(b.n)), semEq = todos.filter((x) => !da.has(x.id) && !temEq(x, eqs));
   if (!mesmo.length && !outros.length) return `<p class="sw-vazio">Nenhum exercício encontrado para “${esc(SW.q.trim())}” neste local.</p>${semEq.length ? `<p class="sw-l">Precisam de equipamento que não tem aqui: ${esc(semEq.slice(0, 6).map((x) => x.n).join(', '))}${semEq.length > 6 ? '…' : ''}</p>` : ''}`;
-  return `<ul class="sw-list">${mesmo.map((x) => swItem(c, x, i, atual)).join('')}${outros.length ? `<li class="sw-sec">${mesmo.length ? 'Outros exercícios' : 'Exercícios de outros grupos'}</li>` : ''}${outros.slice(0, 40).map((x) => swItem(c, x, i, atual, grupoEx(x))).join('')}</ul>${semEq.length ? `<p class="sw-l" style="margin-top:12px">Precisam de equipamento que não tem neste local: ${esc(semEq.slice(0, 6).map((x) => x.n).join(', '))}${semEq.length > 6 ? '…' : ''}</p>` : ''}`;
+  return `<ul class="sw-list">${mesmo.map((x) => swItem(c, x, i, atual, tag(x))).join('')}${outros.length ? `<li class="sw-sec">${mesmo.length ? 'Outros exercícios' : 'Exercícios de outros grupos'}</li>` : ''}${outros.slice(0, 40).map((x) => swItem(c, x, i, atual, grupoEx(x))).join('')}</ul>${semEq.length ? `<p class="sw-l" style="margin-top:12px">Precisam de equipamento que não tem neste local: ${esc(semEq.slice(0, 6).map((x) => x.n).join(', '))}${semEq.length > 6 ? '…' : ''}</p>` : ''}`;
 }
 /** prepara a troca do espaço i do dia (dlgTrocar): estado da busca e a marcação do diálogo */
 export function dlgTrocar(c: CtxHist, dia: DiaPlano, i: number, loc: string): { SW: Troca; html: string } {
-  const sl = dia.slots[i]!, atual = exsDoDia(c, dia, loc)[i] ?? null;
+  const sl = dia.slots[i]!, exs = exsDoDia(c, dia, loc), atual = exs[i] ?? null;
   const L = (() => {
     const cs = candidatos(c, sl.pd, loc, false, sl.lim, true), sb = atual ? subsEx(atual.id) : [];
     cs.sort((a, b) => (sb.includes(a.id) ? sb.indexOf(a.id) : 99) - (sb.includes(b.id) ? sb.indexOf(b.id) : 99));
@@ -84,6 +90,15 @@ export function dlgTrocar(c: CtxHist, dia: DiaPlano, i: number, loc: string): { 
     return [...cs, ...cuid];
   })(), out = EXL_IDS.map((x) => EX[x]!).filter((x) => x.pd === sl.pd && !L.includes(x));
   const SW: Troca = { i, L, out, loc, atual, q: '' };
+  if (!COMPAT.original && atual) {
+    /* ordem: o atual, os mais parecidos, os que já estão no treino e, no fim, os que pedem cuidado */
+    const noDia = new Set(exs.flatMap((x) => (x && x.id !== atual.id ? [x.id] : []))), nota = new Map(L.map((x) => [x.id, x.id === atual.id ? Infinity : semelhanca(c, atual, x)]));
+    const fila = (x: Exercicio) => (x.id === atual.id ? 0 : !limOk(c, x) ? 3 : noDia.has(x.id) ? 2 : 1);
+    L.sort((a, b) => fila(a) - fila(b) || (nota.get(b.id)! - nota.get(a.id)! || 0) || a.n.localeCompare(b.n));
+    const bons = L.filter((x) => fila(x) <= 1).length, temAtual = L[0]?.id === atual.id ? 1 : 0;
+    SW.noDia = noDia;
+    if (L.length > 7 + temAtual) SW.perto = Math.min(bons, 6 + temAtual);
+  }
   const html = `<div class="sw-h"><div><b>Trocar ${esc(atual?.n || '')}</b><span>Opções de ${esc(PAD[sl.pd]![0].toLowerCase())} para ${esc(LOCAIS[loc]![0].toLowerCase())}</span></div><button class="btn ghost sm" data-act="dlg-no" aria-label="Fechar">✕</button></div><div class="sw-busca"><input type="search" id="swBusca" placeholder="Buscar exercício (ex.: búlgaro)" aria-label="Buscar exercício" autocomplete="off" enterkeyhint="search"></div><div id="swRes">${swLista(c, SW)}</div>`;
   return { SW, html };
 }

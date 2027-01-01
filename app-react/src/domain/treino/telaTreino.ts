@@ -25,6 +25,7 @@ import { ehBarra, ehTempo, fmtDesc, fmtR, grupoEx, kgf, ladosEx, RD_AJ, rdAj, su
 import { temaMistura } from '../../shared/lib/tema';
 import { assimMedida, cautela, estagnados, pedeLeve, pronto, proximoDia, type CtxHist, type Sessao } from './sessoes';
 import type { Exercicio } from './tipos';
+import { diaNoLocal } from './troca';
 import { cardioDoTreino, cardioTreinoHtml } from './cardioTreino';
 import { COMPAT, enx } from './compat';
 import { exThumb } from './telaExercicios';
@@ -186,10 +187,10 @@ const numTela = (n: number) => String(n).replace('.', ',');
 export function treinoHtml(c: CtxHist, o: OpcoesTreino): { html: string; dia: string | null; local: string | null } {
   if (!pronto(c)) return { html: vhead('treino', 'Treino') + cardMontarHtml(c), dia: null, local: null };
   const P = c.plano!, dias = P.dias as DiaPlano[], px = proximoDia(c)!, A = o.ativo || null;
-  const dia = dias.find((d) => d.k === (A ? A.dia : o.dia)) || px;
+  const dia0 = dias.find((d) => d.k === (A ? A.dia : o.dia)) || px;
   const EST = new Set(ciclo(c).leve ? [] : estagnados(c).map((x) => x.ex)), AJ = rdAj(c);
   const locais = (c.cfg.locais as string[] | undefined) || [];
-  const loc = A ? A.local : (o.local || locais[0]!), exs = exsDoDia(c, dia, loc), C = ciclo(c), u = o.u;
+  const loc = A ? A.local : (o.local || locais[0]!), exs = exsDoDia(c, dia0, loc), dia = diaNoLocal(c, dia0, loc, exs), C = ciclo(c), u = o.u;
   /* layout da prévia "Mistura" (ambiente de teste) com treino em andamento: cabeçalho próprio, sem sub-abas */
   const MX = !COMPAT.original && temaMistura() && !!A;
   let h = MX ? '' : !A && !COMPAT.original
@@ -378,7 +379,7 @@ export function depoisTreino(el: Element): void {
 
 /** sessão gravada ao concluir o treino (concluirTreino do original): só as séries feitas, com a técnica e a dor */
 export function montarSessao(c: CtxHist, A: TreinoAtivo, rpe: string, agora = Date.now()): Sessao & { id: string; dia: string; min: number } {
-  const dia = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === A.dia)!, exs = exsDoDia(c, dia, A.local);
+  const dia0 = ((c.plano?.dias || []) as DiaPlano[]).find((d) => d.k === A.dia)!, exs = exsDoDia(c, dia0, A.local), dia = diaNoLocal(c, dia0, A.local, exs);
   const num0 = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
   const itens = dia.slots.map((sl, i) => ({
     ex: exs[i]?.id, pd: sl.pd,

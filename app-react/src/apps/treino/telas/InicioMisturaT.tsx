@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { EX } from '../../../domain/treino/dados/biblioteca';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
+import { diaNoLocal } from '../../../domain/treino/troca';
 import { fmtR, grupoEx, kgf, sugestao, ultimo } from '../../../domain/treino/progressao';
 import { tempoDia } from '../../../domain/treino/montagem';
 import { cardioDoTreino } from '../../../domain/treino/cardioTreino';
@@ -72,7 +73,7 @@ function ultimaTxt(c: CtxHist, exId: string, u: UnidadePeso): string {
 export function InicioMisturaT(P: Props) {
   const { c, u, px } = P;
   const brutos = exsDoDia(c as never, px, P.loc);
-  const linhas = px.slots.map((sl, i) => ({ sl, ex: brutos[i] })).filter((x) => !!x.ex);
+  const linhas = diaNoLocal(c as never, px, P.loc, brutos).slots.map((sl, i) => ({ sl, ex: brutos[i] })).filter((x) => !!x.ex);
   const gruposHoje = [...new Set(linhas.map((x) => grupoEx(x.ex!)).filter((g): g is string => !!g))];
   const rec = recuperacao(c, c.hoje);
   const outros = Object.keys(rec).filter((g) => !gruposHoje.includes(g)).sort((a, b) => rec[a]! - rec[b]!);

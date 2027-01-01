@@ -364,3 +364,9 @@ I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
   'corrida e saltos ficam de fora. Procure uma avaliação antes de voltar ao impacto.': 'running and jumping are left out. Get assessed before going back to impact.' }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* troca de exercício: mais parecidos primeiro e faixa de repetições (01/01/2027) */
+{ const D = {
+  'Mais parecidos': 'Most similar', 'Outras opções': 'Other options', 'já está neste treino': 'already in this workout',
+  'Exercício trocado. Repetições: de {n}–{n} para {n}–{n}.': 'Exercise swapped. Reps: from {n}–{n} to {n}–{n}.' }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

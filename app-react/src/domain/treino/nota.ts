@@ -38,6 +38,8 @@ export interface Espaco {
   /** escolhas do usuário por local */
   esc?: Record<string, string>;
   esc2?: Record<string, string>;
+  /** trocas feitas pela pessoa, por local: o exercício pode pedir outra faixa de repetições (troca.ts) */
+  tr?: Record<string, string>;
   /** 1 = conjugado com o próximo; 2 = bi-set */
   bs?: number;
   [extra: string]: unknown;

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EX, LOCAIS } from '../../../domain/treino/dados/biblioteca';
 import { lerWodV, wodTxt } from '../../../domain/treino/blocos';
 import { exsDoDia, type DiaPlano } from '../../../domain/treino/nota';
+import { espacoEx, trocarNoEspaco } from '../../../domain/treino/troca';
 import { ehTempo, rdAj, sugestao } from '../../../domain/treino/progressao';
 import { cautela, type CtxHist } from '../../../domain/treino/sessoes';
 import { ciclo } from '../../../domain/treino/prescricao';
@@ -212,10 +213,10 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       // a escolha vale para os próximos treinos neste local
       const plano = structuredClone(P) as typeof P;
       const sl = ((plano.dias || []) as DiaPlano[]).find((x) => x.k === d.k)!.slots[Number(b.dataset.i)]!;
-      sl.esc = { ...(sl.esc || {}), [loc]: b.dataset.id! };
+      const faixa = trocarNoEspaco(c, sl, EX[b.dataset.id!]!, loc, t.SW.atual);
       dlg.fechar();
       s.mudar({ plano: plano as never });
-      void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? 'Exercício trocado. Vale para os próximos treinos neste local.' : 'Não consegui salvar a troca.', !ok));
+      void s.gravar(`users/${uid}/treino/plano`, limpa(plano as Record<string, unknown>)).then((ok) => toast(ok ? (faixa ? `Exercício trocado. Repetições: de ${faixa.de} para ${faixa.para}.` : 'Exercício trocado. Vale para os próximos treinos neste local.') : 'Não consegui salvar a troca.', !ok));
     });
     dlg.aposAbrir(() => {
       const q = document.getElementById('swBusca') as HTMLInputElement | null;
@@ -339,7 +340,7 @@ export function useTelaTreino(c: CtxHist, u: UnidadePeso, comp?: CompartilhadoTr
       const i = Number(b.dataset.i), j = Number(b.dataset.j);
       const d = diaAtivo();
       if (!d || !Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || !d.slots[i]) return;
-      const sl = d.slots[i]!, exs = exsDoDia(c, d, A.local), ex = exs[i];
+      const exs = exsDoDia(c, d, A.local), ex = exs[i], sl = espacoEx(c, d.slots[i]!, ex, A.local);
       if (!ex) return;
       const it = (A.itens[i] = A.itens[i] || { ser: [] }), ser = (it.ser = it.ser || []), r = (ser[j] = ser[j] || {});
       // campo em branco ao tocar no ✓: repete a carga da série anterior ou usa a sugestão, que é o que aparece no campo
