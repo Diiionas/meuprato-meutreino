@@ -455,3 +455,9 @@ I18N.pat([[/^Continuar Treino (\S+)$/, (m) => 'Resume Workout ' + m[1]],
   "Empurre de volta ao centro e repita para o outro lado.": "Push back to the center and repeat on the other side." }, d = {};
   for (const k in D) d[I18N.h(k)] = D[k];
   I18N.add(d); }
+/* dor nos exercícios por tempo (01/01/2027) */
+{ const D = {
+  "Na última vez a dor foi {n}/{n}: segure menos tempo ou troque o exercício.": "Last time the pain was {n}/{n}: hold for less time or swap the exercise.",
+  "A dor piorou depois do último treino: segure menos tempo hoje.": "The pain got worse after the last workout: hold for less time today." }, d = {};
+  for (const k in D) d[I18N.h(k)] = D[k];
+  I18N.add(d); }

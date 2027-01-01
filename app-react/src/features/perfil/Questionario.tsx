@@ -4,7 +4,8 @@ import { useSessao } from '../../app/sessao';
 import { mudarTela } from '../../app/estadoTela';
 import { useContexto } from '../../app/useContexto';
 import { ALERGIAS, alergiasDe, aplicarComida, aplicarSaude, erroVoce, jeitoDe, NAO_GOSTO, naoGostaDe, PASSOS, SITUACOES, type Jeito, type Passo } from '../../domain/cadastro/questionario';
-import { perf } from '../../domain/alimentos/restricoes';
+import { alergNaoReconhecidas, perf } from '../../domain/alimentos/restricoes';
+import { CATALOGO_BASE } from '../../domain/alimentos/catalogo';
 import { FORA, GEST_FASES, OBJ, OBJ_NOME, type Cadastro } from '../../domain/cadastro/questoes';
 import { metas } from '../../domain/metas/calculo';
 import { bloqueioPlano, situacaoPeso } from '../../domain/metas/situacao';
@@ -92,6 +93,7 @@ export function Questionario({ i }: { i: number }) {
       </>
     );
   } else if (passo === 'comida') {
+    const foraDaLista = alergNaoReconhecidas({ alergias: comida.outras }, CATALOGO_BASE);
     nada = comida.jeito === 'tudo' && !comida.alergias.length && !comida.naoGosto.length && !comida.outras && !comida.outros;
     corpo = (
       <>
@@ -99,6 +101,7 @@ export function Questionario({ i }: { i: number }) {
         <Grupo t="Alergia ou intolerância">
           {ALERGIAS.map(([k, l]) => <Ficha key={k} nome="q_alerg" on={comida.alergias.includes(k)} muda={() => setComida({ ...comida, alergias: alternar(comida.alergias, k) })}>{l}</Ficha>)}
           <input className="q-tx" aria-label="Outra alergia" placeholder="Outra alergia" maxLength={200} value={comida.outras} onChange={(e) => setComida({ ...comida, outras: e.target.value })} />
+          {foraDaLista.length ? <p className="note" role="status"><b>Não reconheci esta alergia:</b>{` ${foraDaLista.join(', ')}. `}<span>O plano não consegue evitá-la sozinho. Confira os alimentos e os rótulos.</span></p> : null}
         </Grupo>
         <Grupo t="Não gosto">
           {NAO_GOSTO.map((l) => <Ficha key={l} nome="q_ng" on={comida.naoGosto.includes(l)} muda={() => setComida({ ...comida, naoGosto: alternar(comida.naoGosto, l) })}>{l}</Ficha>)}

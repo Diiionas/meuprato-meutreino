@@ -5,6 +5,7 @@ import { EX } from '../dados/biblioteca';
 import { dicaEx, imgId, notaImg } from '../dados/correcoes';
 import { IMG } from '../dados/midia';
 import { infoEx } from '../info';
+import { sugestao } from '../progressao';
 
 const RAIZ = `${process.cwd()}/public-treino/`;
 const ORDEM = ['core', 'i18n-dic', 'i18n-ex2', 'i18n-v3', 'i18n-along', 'i18n-sessao', 'i18n-plano', 'i18n-pix', 'i18n-sinc', 'i18n-ux'].map((f) => `${f}.js`);
@@ -35,4 +36,9 @@ describe('revisão dos exercícios', () => {
     }
     expect([...I18.falta]).toEqual([]);
   });
+});
+it('dor alta nos exercícios por tempo não sugere segurar mais', () => {
+  const c = { hoje: '2027-01-02', cfg: {}, cad: {}, dias: {}, sess: [{ id: 's', data: '2027-01-01', fim: '1', itens: [{ ex: 'prancha', dor: 8, ser: [{ r: 40 }, { r: 40 }] }] }] } as unknown as Parameters<typeof sugestao>[0];
+  const t = sugestao(c, EX.prancha!, { pd: 'core', lo: 20, hi: 40 } as unknown as Parameters<typeof sugestao>[2], 'kg');
+  expect(t?.txt).toBe('Na última vez a dor foi 8/10: segure menos tempo ou troque o exercício.');
 });

@@ -27,6 +27,7 @@ import {
 } from '../../../domain/treino/sessoes';
 import { dlgEstagHtml } from '../../../domain/treino/telaProgresso';
 import { rdDia, rdScore } from '../../../domain/prontidao/prontidao';
+import { minTreino } from '../../../domain/rotina/agua';
 import { addD, br, dt, n0, nf, num } from '../../../shared/lib/format';
 import { paraTela, resolverUnidade, type UnidadePeso } from '../../../shared/lib/unidades';
 import { ComEmojis } from '../../../shared/ui/ComEmojis';
@@ -77,7 +78,7 @@ function resumoDieta(c: CtxHist) {
   if (!p || !Array.isArray(p.refeicoes)) return null;
   const kcal = p.refeicoes.reduce((s, r) => s + (r.itens || []).reduce((a, i) => a + (Number(i.kcal) || 0), 0), 0), n = p.refeicoes.length, dd = (c.dias[c.hoje] || {}) as Record<string, unknown>,
     seg = Array.isArray(dd.ref) ? (dd.ref as unknown[]).slice(0, n).filter(Boolean).length : 0;
-  const base = aguaBase(c.cad), ex = Math.round(Math.min(180, Math.max(20, num(String(c.cad.duracao || '').match(/\d+/)?.[0]) || 60)) / 60 * 500 / 50) * 50;
+  const base = aguaBase(c.cad), ex = Math.round(minTreino(String(c.cad.duracao || '')) / 60 * 500 / 50) * 50;
   return { kcal, n, seg, agua: Number(dd.agua) || 0, aguaMeta: base + (dd.treino ? ex : 0), treino: !!dd.treino };
 }
 

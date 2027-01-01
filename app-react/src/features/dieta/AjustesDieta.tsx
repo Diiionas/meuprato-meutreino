@@ -1,6 +1,6 @@
 import { useSessao } from '../../app/sessao';
 import { useContexto } from '../../app/useContexto';
-import { ALERG, alergAtivas, alergBloq, alternarAlergia } from '../../domain/alimentos/restricoes';
+import { ALERG, alergAtivas, alergBloq, alergNaoReconhecidas, alternarAlergia } from '../../domain/alimentos/restricoes';
 import { OBJ } from '../../domain/cadastro/questoes';
 import { metas } from '../../domain/metas/calculo';
 import { situacaoPeso } from '../../domain/metas/situacao';
@@ -27,6 +27,7 @@ export function AjustesDieta() {
   const m = metas(c, c.agora);
   const sp = m ? situacaoPeso(m, c.cad) : null;
   const bloqueio = !!(sp && sp.bloq);
+  const algFora = alergNaoReconhecidas(c.cad, pl.F);
   const algPlano = alergNoPlano(p, alergBloq(c.cad));
 
   async function salvarCad(cad: typeof c.cad, txt: string) {
@@ -77,6 +78,7 @@ export function AjustesDieta() {
           })}
         </div>
       </div>
+      {algFora.length ? <div className="alert"><b>Não reconheci esta alergia:</b>{` ${algFora.join(', ')}. `}<span>O plano não consegue evitá-la sozinho. Confira os alimentos e os rótulos.</span></div> : null}
       {algPlano.length ? <div className="alert"><b>Seu plano atual tem alimentos que você marcou:</b>{` ${algPlano.join(', ')}.`}</div> : null}
       <p className="note dt-edu"><b>É uma sugestão educativa, não uma prescrição.</b> Se você tem alguma doença, está gestante ou amamentando, muito abaixo do peso ou tem dúvidas, mostre o plano a um nutricionista. O plano automático usa suas metas, preferências, restrições e horários. Ao mudar as refeições ou as alergias, o app oferece atualizar o plano na hora; o anterior fica no histórico.</p>
       <div className="dlgbtns">

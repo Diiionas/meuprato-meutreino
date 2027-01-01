@@ -106,7 +106,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   mais parecidos (músculo, movimento, equipamento, nível) e marca o que já está no treino. A faixa de repetições só muda quando a do treino não
   serve ao exercício novo (ex.: 6–8 no supino vira 10–12 no crucifixo), só naquele local, e volta ao desfazer. Circuitos, reforços e séries por
   tempo não mudam. Regras em `src/domain/treino/troca.ts`. Falta um profissional de Educação Física conferir as faixas.
-- **Falta:** refazer as ilustrações `alonga_quad_pe` (canela para o lado) e `alonga_quad_deitado` (pé malformado).
+- **Segunda opinião (ChatGPT, 01/01), corrigido:** tirar uma alergia apagava outra escrita junto ("leite e ovo"); plurais e outros nomes
+  ("camarões", "ovos", "caseína") não tiravam o alimento; alergia não reconhecida agora gera aviso; prancha e outros exercícios por tempo
+  sugeriam segurar mais mesmo com dor alta; "1h30" de treino contava 60 min (20 min no MeuTreino) na água; ajuste manual recusa proteína que
+  não cabe nas calorias. Testes em `segundaOpiniao0101.test.ts`.
+- **Ilustrações:** `alonga_quad_pe` já foi trocada. `alonga_quad_deitado`, `pant_balanco` e `flexao_relogio` ficam como estão (decisão do Johnny).
 
 ## Pendente
 - Testar o apito do descanso num iPhone, com música.

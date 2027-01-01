@@ -18,10 +18,14 @@ export function perf(cad: Cadastro): PerfilAlimentar {
   return o;
 }
 
+/** Singular de cada palavra já normalizada ("camaroes" → "camarao"), para o plural que a pessoa escreve achar o alimento. */
+export const singular = (t: string): string => t.replace(/-/g, ' ').split(' ').map((w) => (w.length < 4 ? w : w.replace(/(oes|aes)$/, 'ao').replace(/ns$/, 'm').replace(/([aeo])is$/, '$1l').replace(/s$/, ''))).join(' ');
+const VAZIO = /^(nenhum|nenhuma|nada|nao|sem|-)$/;
+
 /** Palavras de alimentos que a pessoa não come ou é alérgica. */
 export function evitados(cad: Cadastro): string[] {
   return ((cad.naoGosta || '') + ',' + (cad.alergias || ''))
-    .split(/[,;/]|\be\b/)
+    .split(COMPAT.original ? /[,;/]|\be\b/ : /[,;/\n]|\be\b/)
     .map((t) => norm(t))
     .filter((t) => t.length >= 3 && !/^(nenhum|nenhuma|nada|nao|sem)$/.test(t));
 }
@@ -34,6 +38,25 @@ export interface Alergeno {
   rotulo: string;
   alimentos: readonly string[];
   padrao: RegExp;
+}
+
+/* 1º/1/2027: outros nomes do mesmo alérgeno, como aparecem no rótulo ou como a pessoa costuma escrever. */
+const TAMBEM: Readonly<Record<string, RegExp>> = {
+  leite: /(casein|whey|lactoalbumina|lactoglobulina)/,
+  ovo: /(\balbumina|\bgemas?\b|\bclaras?\b|maionese)/,
+  gluten: /(cevada|malte|centeio|semolina)/,
+  soja: /(edamame|\bmisso\b|shoyu|\btofu\b)/,
+  castanhas: /\bnoze?\b/,
+  mar: /(lagost|mexilh|\bostra|vieira)/,
+  gergelim: /(tahin|sesamo)/,
+};
+/** o texto escrito fala deste alérgeno? (vale plural e outros nomes) */
+export function falaDe(a: Alergeno, texto: string): boolean {
+  const t = norm(texto);
+  if (a.padrao.test(t)) return true;
+  if (COMPAT.original) return false;
+  const s = singular(t);
+  return a.padrao.test(s) || !!TAMBEM[a.id]?.test(t) || !!TAMBEM[a.id]?.test(s);
 }
 
 export const ALERG: readonly Alergeno[] = [
@@ -50,9 +73,22 @@ export const ALERG: readonly Alergeno[] = [
 ];
 
 export const alergAtivas = (cad: Cadastro): Alergeno[] => {
-  const t = norm(cad.alergias || '');
-  return ALERG.filter((a) => a.padrao.test(t));
+  return ALERG.filter((a) => falaDe(a, cad.alergias || ''));
 };
+
+/** Separa as alergias escritas: vírgula, barra, linha ou "e". Os rótulos dos botões ("Leite e derivados") ficam inteiros. */
+export const separarAlergias = (t: string | undefined): string[] =>
+  String(t || '')
+    .split(/[,;/\n]/)
+    .flatMap((x) => (ALERG.some((a) => norm(a.rotulo) === norm(x)) ? [x] : x.split(/\s+e\s+/i)))
+    .map((x) => x.trim())
+    .filter((x) => x && !VAZIO.test(norm(x)));
+
+/** Alergias escritas que não batem com nenhum alérgeno nem alimento: o app não consegue tirar do plano e precisa avisar. */
+export function alergNaoReconhecidas(cad: Cadastro, F: Catalogo): string[] {
+  const nomes = Object.values(F).map((f) => singular(norm(f.n + ' ' + (f.w || ''))));
+  return separarAlergias(cad.alergias).filter((t) => !/^(nenhum|nao|sem|nada)/.test(norm(t)) && !ALERG.some((a) => falaDe(a, t)) && !nomes.some((n) => n.includes(singular(norm(t)))));
+}
 
 /* 1º/1/2027: produtos prontos que costumam levar o alérgeno na receita (proteína ou óleo de soja, farinha de trigo). Na dúvida, não sugerir. */
 const COSTUMA_TER: Readonly<Record<string, readonly string[]>> = {
@@ -67,6 +103,12 @@ export function alternarAlergia(alergias: string | undefined, id: string): strin
   const a = ALERG.find((x) => x.id === id);
   if (!a) return alergias ?? '';
   const on = alergAtivas({ alergias }).some((x) => x.id === id);
+  if (!COMPAT.original) {
+    // um trecho pode falar de dois alérgenos ("leite ovo"): ao tirar um, o outro continua
+    const P = separarAlergias(alergias);
+    const N = on ? P.flatMap((x) => (falaDe(a, x) ? ALERG.filter((o) => o !== a && falaDe(o, x)).map((o) => o.rotulo) : [x])) : [...P, a.rotulo];
+    return [...new Set(N)].join(', ') || 'Nenhuma';
+  }
   let L = (alergias || '')
     .split(/[,;]/)
     .map((x) => x.trim())
@@ -102,7 +144,10 @@ export function criarRestricoes(cad: Cadastro, F: Catalogo): Restricoes {
       if (p.cel && (x.includes('G') || costumaTer('gluten').includes(k))) return true;
       if (p.has && x.includes('S')) return true;
       const nm = norm(f.n + ' ' + (f.w || ''));
-      return ev.some((t) => nm.includes(t));
+      if (ev.some((t) => nm.includes(t))) return true;
+      if (COMPAT.original) return false;
+      const ns = singular(nm);
+      return ev.some((t) => ns.includes(singular(t)));
     },
   };
 }
