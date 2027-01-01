@@ -42,6 +42,11 @@ Este arquivo é público: não coloque chaves, dados pessoais, preços em estudo
   quem ainda não respondeu o questionário; assinatura trimestral e semestral com o período certo no Perfil; "Como você está hoje?" não
   abre mais por cima de outra janela; convite para instalar volta a cada 14 dias, não a cada abertura; Novidades de janeiro; botão
   "Começar agora" visível; título "Recuperação" sem sobreposição; altura em metros aceita; `robots.txt` do pacote libera a busca.
+- **Revisão dos exercícios (01/01)**, em `src/domain/treino/dados/correcoes.ts`: 16 músculos principais e 13 passo a passo
+  corrigidos, 8 ilustrações trocadas e tradução conferida em toda a biblioteca (`correcoes.test.ts`). Ilustrações ainda fracas:
+  `pant_balanco`, `flexao_relogio` e `alonga_quad_deitado`. No MeuPrato, alergia a soja e a glúten também tira produtos prontos
+  que costumam levar (hambúrguer, linguiça, óleo de soja).
+- O Admin publicado (versão de 27/12) lê os dados várias vezes ao abrir; corrigido no PR 38, chega com o pacote.
 - Decisões de 01/01: os termos citam o CPF na lista de dados; a demonstração não mostra mais o "Painel do admin".
 - **Pacote do lançamento (29/12), montado em `pronto-para-publicar/meutreino/` e ainda não publicado.** No MeuPrato só
   saem o campo do aviso no Admin e uma frase dos termos. Netlify e regras do Firestore não mudam. Contém:

@@ -5,16 +5,16 @@
  */
 import { COMPAT } from './compat';
 import { GRUPO_X, PAD_G, PI } from './dados/biblioteca';
+import { musculosEx } from './dados/correcoes';
 import { FICHA } from './dados/ficha';
 import { ESPECIAIS, SIMPLES } from './dados/regras';
-import { MUSC } from './dados/textos';
 import { ehCorpo, estiloT, exsDoDia, soCorpo, zonaEx, type DiaPlano, type Espaco } from './nota';
 import { nivelN, presc } from './prescricao';
 import { ehTempo } from './progressao';
 import type { CtxTreino, Exercicio } from './tipos';
 
 const grupo = (x: Exercicio): string | undefined => FICHA[x.id]?.g || GRUPO_X[x.id] || PAD_G[x.pd];
-const musculos = (x: Exercicio): readonly (readonly string[])[] => FICHA[x.id]?.m || MUSC[x.id] || [[], []];
+const musculos = (x: Exercicio): readonly (readonly string[])[] => musculosEx(x.id) || [[], []];
 /** parte em comum entre duas listas, de 0 a 1 */
 function comum(a: readonly string[] = [], b: readonly string[] = []): number {
   const t = new Set([...a, ...b]).size;

@@ -1,8 +1,9 @@
 // @vitest-environment node
 /** MeuTreino: textos do exercício no treino (informações, passo a passo, método, aquecimento, dor) iguais ao original. */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error módulo JS de ferramenta (sem tipos)
 import { carregarOriginal } from '../../../../tools/oraculo-treino.mjs';
+import { COMPAT } from '../compat';
 import { addD, hoje } from '../../../shared/lib/format';
 import { semearDemoTreino } from '../../../apps/treino/demo';
 import { EX } from '../dados/biblioteca';
@@ -24,7 +25,9 @@ function rng(seed: number) {
 beforeAll(() => { O = carregarOriginal().__O; });
 
 describe('textos do exercício', () => {
+  afterEach(() => { COMPAT.original = false; });
   it('infoEx e passo a passo de toda a biblioteca', () => {
+    COMPAT.original = true;
     for (const id of Object.keys(EX)) {
       expect(clone(infoEx(id)), id).toEqual(clone(O.infoEx(id)));
       expect(passos7Html(id), id).toBe(O.passos7Html(id));
